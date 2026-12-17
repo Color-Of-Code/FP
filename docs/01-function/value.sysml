@@ -1,22 +1,18 @@
-// SysML v2 — value activity diagram
-// Concept: a concrete value a0 inhabits the type a.
-
-package FunctionValueActivity {
+package IntegerValue {
     private import FpDiagram::*;
 
-    action def ValueConcept {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — one concrete representative, or witness, of type a."; }
-        item a0 : "a0 : a";
-        #FpNodePresentation { role = "type"; tooltip = "type a — the classification that a0 belongs to."; }
-        item a  : "type a";
+    part def Membership {
+        #FpNodePresentation { role = "value"; }
+        part value : "3";
+        #FpNodePresentation { role = "type"; }
+        part Integer : "{…, −1, 0, 1, 2, 3, 4, …}";
 
-        flow from a0 to a : "inhabits";
+        connection connect value to Integer : "belongs to (∈)";
     }
-    #FpViewPresentation { name = "value"; }
-    view diagram : FpActivityView {
-        doc /*Value a0 of type a*/
-        expose ValueConcept;
-        render fpActivityDiagram;
+
+    view diagram : FpIbdView {
+        doc /* 3 is one of the infinitely many integers */
+        expose Membership;
+        render fpIbdDiagram;
     }
 }
-

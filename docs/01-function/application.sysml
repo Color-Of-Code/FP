@@ -1,30 +1,26 @@
-// SysML v2 — application activity diagram
-// Concept: applying f to a concrete value a0 yields a concrete result b0.
-
-package FunctionApplicationActivity {
+package FunctionApplication {
     private import FpDiagram::*;
 
-  action def ApplyOp {
-    in  a : a;
-    out b : b;
-  }
+    action def Double {
+        in _ : Integer;
+        out _ : Integer;
+    }
 
-  action def ApplicationConcept {
-    #FpNodePresentation { role = "value"; tooltip = "a0 — a concrete input value of type a"; }
-    item a0;
-    #FpNodePresentation { role = "function"; tooltip = "Apply f to the input value"; }
-    action f  : ApplyOp;
-    #FpNodePresentation { role = "value"; tooltip = "b0 — the resulting value of type b"; }
-    item b0;
+    action def Calculation {
+        item argument : "3";
+        #FpNodePresentation { role = "function"; }
+        action double : Double;
+        item sum : "3 + 3";
+        item result : "6";
 
-    flow from a0 to f;
-    flow from f  to b0;
-  }
-    #FpViewPresentation { name = "apply"; }
+        flow from argument to double;
+        flow from double to sum;
+        flow from sum to result : "evaluate";
+    }
+
     view diagram : FpActivityView {
-        doc /*Application f(a0) = b0*/
-        expose ApplicationConcept;
+        doc /* Applying double to 3 gives 6 */
+        expose Calculation;
         render fpActivityDiagram;
     }
 }
-

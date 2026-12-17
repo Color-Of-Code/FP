@@ -1,30 +1,23 @@
-// SysML v2 — function activity diagram
-// Concept: f :: a ⟶ b maps a value from the domain type to the codomain type.
-
-package FunctionActivity {
+package FunctionMapping {
     private import FpDiagram::*;
 
-  action def FunctionOp {
-    in  a : a;
-    out b : b;
-  }
+    action def Mapping {
+        item zero : "0";
+        item one : "1";
+        item two : "2";
+        item twiceZero : "0";
+        item twiceOne : "2";
+        item twiceTwo : "4";
 
-  action def FunctionConcept {
-    #FpNodePresentation { role = "type"; tooltip = "type a — the domain of f"; }
-    item a : "type a";
-    #FpNodePresentation { role = "function"; tooltip = "f consumes a value of type a and produces a value of type b"; }
-    action f : FunctionOp;
-    #FpNodePresentation { role = "type"; tooltip = "type b — the codomain of f"; }
-    item b : "type b";
+        flow from zero to twiceZero : "double";
+        flow from one to twiceOne : "double";
+        flow from two to twiceTwo : "double";
+    }
 
-    flow from a to f : "domain";
-    flow from f to b : "codomain";
-  }
-    #FpViewPresentation { name = "function"; }
+    #FpViewPresentation { name = "Image: {0, 2, 4}"; }
     view diagram : FpActivityView {
-        doc /*Function f :: a ⟶ b*/
-        expose FunctionConcept;
+        doc /* double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4} */
+        expose Mapping;
         render fpActivityDiagram;
     }
 }
-

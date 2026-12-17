@@ -1,28 +1,29 @@
-// SysML v2 — total vs partial activity diagram
-// Concept: classification by whether the function is defined for every input.
-
-package FunctionDefinitionsActivity {
+package FunctionTotality {
     private import FpDiagram::*;
 
-  action def TotalityConcept {
-    #FpNodePresentation { role = "function"; tooltip = "A function under discussion."; }
-    item f       : "f :: a ⟶ b";
-    #FpNodePresentation { role = "decision"; tooltip = "A total function returns a result for every input in the domain."; }
-    decide total : "defined for every a?";
-    #FpNodePresentation { role = "value"; tooltip = "Total — defined for all values of type a."; }
-    item safe    : "total";
-    #FpNodePresentation { role = "value"; tooltip = "Partial — undefined for some values of type a."; }
-    item partial : "partial";
+    action def Comparison {
+        item zero : "x = 0";
+        item one : "x = 1";
+        item two : "x = 2";
 
-    flow from f     to total;
-    flow from total to safe    : "yes";
-    flow from total to partial : "no";
-  }
-    #FpViewPresentation { name = "totality"; }
+        item twiceZero : "0";
+        item twiceOne : "2";
+        item twiceTwo : "4";
+        item missing : "undefined";
+        item divideByOne : "2";
+        item divideByTwo : "1";
+
+        flow from zero to twiceZero : "double x";
+        flow from zero to missing : "2 div x";
+        flow from one to twiceOne : "double x";
+        flow from one to divideByOne : "2 div x";
+        flow from two to twiceTwo : "double x";
+        flow from two to divideByTwo : "2 div x";
+    }
+
     view diagram : FpActivityView {
-        doc /*Total vs partial*/
-        expose TotalityConcept;
+        doc /* On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0 */
+        expose Comparison;
         render fpActivityDiagram;
     }
 }
-

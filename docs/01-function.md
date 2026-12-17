@@ -1,41 +1,191 @@
 # 1. Function
 
-> Mathematical background: [Lambda Calculus](../ct/lambda-calculus.md) — abstraction, β-reduction,
-> and the Church-Turing thesis
+> Mathematical background: [Types and Functions](../ct/types-functions.md) — inputs and outputs;
+> [Lambda Calculus](../ct/lambda-calculus.md) — defining and applying functions.
 
-A **function** `f :: a ⟶ b` takes a value of type `a` (the domain) and produces a value of type `b`
-(the codomain).
+You need two tickets per guest. A **function** lets you write the rule once, whether you have three
+guests or five.
 
-![Type a](01-function/type.svg)
+## From a calculation to a function
 
-![Value a0 of type a](01-function/value.svg)
+```text
+-- Write the calculation each time
+3 + 3    -- 6
+5 + 5    -- 10
+```
 
-![Function f :: a ⟶ b](01-function/function.svg)
+```text
+-- Give the rule a name
+double x = x + x
 
-## Key distinctions
+double 3    -- 6
+double 5    -- 10
+```
 
-### Pure vs impure
+![Applying double to 3 gives 6](01-function/application.svg)
 
-A **pure function** has no side effects — its result depends solely on its arguments. You could
-memoize it. It is easy to test and reason about.
+The **definition** `double x = x + x` names the input **parameter** `x`. The **application**
+`double 3` supplies `3` as the **argument**. Many languages write `double(3)`.
 
-An **impure function** may read/write files, access global state, call non-deterministic operations
-(time, RNG), or throw exceptions. These effects are _not_ visible in the type signature.
+## Types and values
 
-### Total vs partial
+A **type** describes a set of possible values. `Bool` has just two:
 
-A **total function** produces a result for every value in the domain.
+![Bool has exactly two values: True and False](01-function/type.svg)
 
-A **partial function** is undefined on some inputs (e.g. division by zero, head of an empty list).
+A **value** is one member of a type. Read `3 :: Integer` as “3 has type Integer”.
 
-![Total vs partial](01-function/definitions.svg)
+![3 is one of the infinitely many integers](01-function/value.svg)
 
-## Declaration and application
+## Reading a type signature
 
-- **Declaration**: `f :: a ⟶ b` — `f` maps any value of type `a` to a value of type `b`.
+The **declaration** gives the input and output types, not the calculation.
 
-![Declaration f :: a ⟶ b](01-function/declaration.svg)
+![double :: Integer ⟶ Integer](01-function/declaration.svg)
 
-- **Application**: `f(a0) = b0` — applying `f` to a specific value `a0 :: a` yields `b0 :: b`.
+In `f :: a ⟶ b`, `a` is the **domain** (allowed inputs) and `b` the **codomain** (allowed outputs).
+They can differ: `isEven :: Integer ⟶ Bool`.
 
-![Application f(a0) = b0](01-function/application.svg)
+Now restrict `double` to three inputs:
+
+![double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4}](01-function/function.svg)
+
+The **image** is the set of outputs actually reached: `{0, 2, 4}`. The codomain also includes `1`
+and `3`.
+
+## Two questions about a function
+
+**Is it pure?** A pure function depends only on its arguments and has no observable side effects.
+Calling `double 3` twice gives `6` both times. A version that also prints a ticket is **impure**:
+replacing the call with `6` would lose the printout. Reading a changing guest count instead of
+taking it as an argument also breaks purity. Many languages leave such effects out of the signature.
+
+**Is it total?** A total function returns a result for every input in its domain. A **partial**
+function leaves some inputs without a result. Compare doubling with integer division `2 div x` on
+the entire three-value domain `{0, 1, 2}`.
+
+![On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0](01-function/definitions.svg)
+
+“Undefined” is not an extra integer. Restrict the domain to `{1, 2}` and division becomes total. The
+two questions are independent: division can be pure but partial, while a function that logs and
+doubles every input can be total but impure, assuming logging always succeeds.
+
+## Functions are values
+
+`double` is a function; `double 3` is a number. You can give the function another name without
+calling it, pass it to another function, or return it as a result. This is what **first-class
+functions** means.
+
+```text
+tickets = double    -- keep the function
+tickets 3           -- call it: 6
+```
+
+## Examples
+
+Pick a language you know. Each example gives the doubling function a second name and calls it with
+`3`. Only the surrounding code prints `6`; the function itself just returns a number.
+
+### C\#
+
+```csharp
+using System;
+
+static int Double(int x) => x + x;
+Func<int, int> tickets = Double;
+Console.WriteLine(tickets(3)); // 6
+```
+
+### F\#
+
+```fsharp
+let doubleTickets x = x + x
+let tickets = doubleTickets
+printfn "%d" (tickets 3) // 6
+```
+
+### Ruby
+
+```ruby
+double = ->(x) { x + x }
+tickets = double
+puts tickets.call(3) # 6
+```
+
+### C++
+
+```cpp
+#include <iostream>
+
+int main() {
+    auto twice = [](int x) { return x + x; };
+    auto tickets = twice;
+    std::cout << tickets(3) << '\n'; // 6
+}
+```
+
+### JavaScript
+
+```js
+const double = (x) => x + x;
+const tickets = double;
+console.log(tickets(3)); // 6
+```
+
+### Python
+
+```python
+def double(x: int) -> int:
+    return x + x
+
+tickets = double
+print(tickets(3))  # 6
+```
+
+### Haskell
+
+```hs
+double :: Integer -> Integer
+double x = x + x
+
+tickets = double
+
+main :: IO ()
+main = print (tickets 3)  -- 6
+```
+
+### Rust
+
+```rust
+fn double(x: i32) -> i32 {
+    x + x
+}
+
+fn main() {
+    let tickets = double;
+    println!("{}", tickets(3)); // 6
+}
+```
+
+### Go
+
+```go
+package main
+
+import "fmt"
+
+func double(x int) int { return x + x }
+
+func main() {
+    tickets := double
+    fmt.Println(tickets(3)) // 6
+}
+```
+
+## Check your understanding
+
+Predict `tickets (double 3)`. Which call gives you `6`, and which gives you `12`?
+
+Both calls produce a result without changing the input. What happens when the input is a guest list
+that other code still uses? [2. Immutability](./02-immutability.md) explores how to keep the
+original list intact.

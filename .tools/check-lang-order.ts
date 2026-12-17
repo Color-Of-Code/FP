@@ -30,7 +30,6 @@ export const REQUIRED: readonly string[] = [
 // Files that deliberately have no language-example sections
 // (discussion/comparison chapters rather than 9-language tutorials)
 export const SKIP_FILES: ReadonlySet<string> = new Set([
-  "01-function.md",
   "22-effects.md",
 ]);
 

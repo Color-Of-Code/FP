@@ -22,14 +22,8 @@ so write the escaped forms in Markdown headings.
 
 ## SKIP_FILES
 
-Files in `SKIP_FILES` (`.tools/check-lang-order.js`) are exempt from the language check. Currently:
-
-```js
-const SKIP_FILES = new Set(["01-function.md", "12-effects.md"]);
-```
-
-- `01-function.md` — introductory overview, not a per-language tutorial.
-- `12-effects.md` — comparison/discussion chapter covering only Haskell and F#.
+Only discussion chapters listed in [`SKIP_FILES`](../.tools/check-lang-order.ts) are exempt. The
+introductory function chapter includes examples and follows the standard order.
 
 **Do not add a file to SKIP_FILES to silence an error.** Fix the content instead. A file belongs in
 SKIP*FILES only when it is a \_discussion* document that deliberately does not have per-language

@@ -1,23 +1,23 @@
-// SysML v2 — declaration activity diagram
-// Concept: the signature f :: a ⟶ b declares the accepted and produced types.
-
-package FunctionDeclarationActivity {
+package FunctionDeclaration {
     private import FpDiagram::*;
 
-    action def DeclaredFunction {
-        in  a : a;
-        out b : b;
+    part def Signature {
+        port in x : Integer;
+        port out result : Integer;
+
+        #FpNodePresentation { role = "function"; }
+        part double : "Integer ⟶ Integer" {
+            port in _ : Integer;
+            port out y : Integer;
+        }
+
+        connection connect x to double._;
+        connection connect double.y to result;
     }
 
-    action def DeclarationConcept {
-        #FpNodePresentation { role = "function"; tooltip = "The function identified by the declaration f :: a ⟶ b."; }
-        action f : DeclaredFunction;
-    }
-    #FpViewPresentation { name = "declaration"; }
-    view diagram : FpActivityView {
-        doc /*Declaration f :: a ⟶ b*/
-        expose DeclarationConcept;
-        render fpActivityDiagram;
+    view diagram : FpIbdView {
+        doc /* double :: Integer ⟶ Integer */
+        expose Signature;
+        render fpIbdDiagram;
     }
 }
-
