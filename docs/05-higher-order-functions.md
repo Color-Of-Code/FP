@@ -1,321 +1,267 @@
 # 5. Higher-Order Functions
 
-A **higher-order function** (HOF) is a function that either takes one or more functions as
-arguments, or returns a function as its result — or both. Because [1. Function](./01-function.md)
-established that functions are values, passing them around is no different from passing an integer.
-Combined with [4. Composition](./04-composition.md), HOFs are the primary mechanism by which
-functional programs build large behaviour from small, reusable pieces.
+Look at two functions that walk a list and do different work:
 
-![Higher-order functions accept and return functions](05-higher-order-functions/higher-order-functions.svg)
+```text
+-- Pseudocode without a higher-order function
+doubleAll xs:
+    result = []
+    for x in xs:
+        result.append(x * 2)
+    return result
 
-## Core combinators
+squareAll xs:
+    result = []
+    for x in xs:
+        result.append(x * x)
+    return result
 
-| Combinator     | Signature                           | What it does                                       |
-| -------------- | ----------------------------------- | -------------------------------------------------- |
-| `map` / `fmap` | `(a → b) → [a] → [b]`               | Apply a function to every element                  |
-| `filter`       | `(a → Bool) → [a] → [a]`            | Keep elements satisfying a predicate               |
-| `zipWith`      | `(a → b → c) → [a] → [b] → [c]`     | Combine two lists element-wise                     |
-| `flip`         | `(a → b → c) → b → a → c`           | Swap the first two arguments                       |
-| `const`        | `a → b → a`                         | Return first argument, ignore second               |
-| `id`           | `a → a`                             | Return the argument unchanged                      |
-| `on`           | `(b → b → c) → (a → b) → a → a → c` | Apply a transform before a comparison              |
-| `fix`          | `(a → a) → a`                       | Find the fixed point; enables recursion as a value |
+doubleAll [1, 2, 3]  -- [2, 4, 6]
+squareAll [1, 2, 3]  -- [1, 4, 9]
+```
 
-![const :: a ⟶ b ⟶ a — inside const: the returned function receives y and drops it; x is captured and returned](05-higher-order-functions/const-ibd.svg)
+The traversal is the same; only the calculation changes. Extract that varying calculation as a
+function argument:
 
-Inside `const`: the frame is the function `const x` returns. Its argument `y` is wired to a dead end
-— received and discarded — while the captured `x` goes straight to the result.
+```text
+double x = x * 2
+square x = x * x
+
+doubleAll xs = map double xs
+squareAll xs = map square xs
+```
+
+Now one `map` can apply either function to each element. A **higher-order function** (HOF) is a
+function that takes a function as an argument, returns a function as its result, or does both.
+
+## Pass a function to `map`
+
+For lists, `map` applies the supplied function to each element and keeps the list's length and
+order:
+
+```text
+map square [1, 2, 3] = [1, 4, 9]
+```
+
+![mapping square over 1, 2, 3 yields 1, 4, 9](05-higher-order-functions/map-example.svg)
+
+Its general type is `map :: (a ⟶ b) ⟶ [a] ⟶ [b]`: it takes a function from `a` to `b`, then a list
+of `a`, and returns a list of `b`.
+
+In many languages, `map` is specifically the list operation. Haskell's `fmap` generalizes mapping to
+other types that support it; the more general abstraction is introduced in
+[Functor](./13-functor.md).
 
 ![map :: (a ⟶ b) ⟶ Container a ⟶ Container b — inside map: f is applied to each element; the shape bypasses f and is refilled with the results](05-higher-order-functions/map-ibd.svg)
 
-Inside `map`: the container is split into its elements and its _shape_. `f` sees only the elements;
-the shape bypasses it and is refilled with the results, so the output always has the same shape as
-the input.
+Inside `map`, the elements go through `f`, while the list's shape—its length and order—is kept
+separately and used to assemble the output.
 
-## Point-free style
-
-A function defined without mentioning its arguments — only by combining other functions — is
-**point-free** (or _tacit_). It emerges naturally from composition and HOFs:
+`filter` also takes a function, but uses it to select elements instead of transforming them:
 
 ```text
--- point-ful: argument xs is mentioned explicitly
-sumSquares xs = sum (map square xs)
-
--- point-free: argument suppressed; read as a pipeline of operations
-sumSquares = sum . map square
+map square [1, 2, 3, 4]   = [1, 4, 9, 16]
+filter even [1, 2, 3, 4]  = [2, 4]
 ```
 
-Point-free style emphasises _what_ the transformation is rather than _how_ values flow through it,
-and composes cleanly with other functions.
+`map` returns one result per input. `filter` returns only the inputs for which its predicate returns
+`true`.
 
-## Closures
+![map transforms each element while filter selects matching elements](05-higher-order-functions/higher-order-functions-motivation.svg)
 
-When a HOF returns a function, that returned function may **capture** variables from its surrounding
-scope — this is a **closure**:
+## Return a function
+
+A HOF can also return a function. For example, `adder 5` returns a function that adds five:
 
 ```text
-addN n = \x -> x + n      -- returns a function; n is captured
+adder n = \x -> x + n
 
-add3 = addN 3             -- add3 is \x -> x + 3
-add3 10 = 13
+add5 = adder 5    -- add5 is \x -> x + 5
+add5 3 = 8
 ```
 
-This is the mechanism behind [6. Currying & Partial Application](./06-currying.md): a curried
-function is a chain of closures, each capturing the arguments received so far.
+The returned function retains `n = 5` after `adder` has finished. This is a **closure**: a function
+together with the surrounding value it uses. The later call supplies `x = 3`; `x` is not the
+captured value.
 
-## Motivation
+![adder 5 returns x ↦ x + 5, which gives 8 for input 3](05-higher-order-functions/higher-order-functions.svg)
 
-```text
--- without HOFs: a separate function for every type of transformation
-sortByAge   users = sortBy (\a b -> compare (age a)  (age b))  users
-sortByName  users = sortBy (\a b -> compare (name a) (name b)) users
-sortByScore users = sortBy (\a b -> compare (score a)(score b)) users
--- every new sort key needs a new function; logic is duplicated
-```
+![adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function](05-higher-order-functions/adder-ibd.svg)
 
-```text
--- with HOFs: one combinator handles all cases
-sortOn :: (a -> b) -> [a] -> [a]
-sortOn key = sortBy (compare `on` key)
-
-sortByAge   = sortOn age
-sortByName  = sortOn name
-sortByScore = sortOn score
--- the transformation (which key to use) is passed in as a function
-```
-
-![One generic map replaces type-specific maps](05-higher-order-functions/higher-order-functions-motivation.svg)
+Chapter 4's `compose(g, f)` is a HOF in both ways: it takes functions `g` and `f`, then returns
+their composition. Other common examples such as `zipWith` also take a function, here to combine
+corresponding elements from two lists.
 
 ## Examples
+
+Each example maps `square` over `[1, 2, 3]`, then calls the function returned by `adder 5` with `3`.
+The results are `1 4 9` and `8`.
 
 ### C\#
 
 ```csharp
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
-// HOF: takes a function, returns a function (curried-style via Func<>)
-static Func<int, int> Adder(int n) => x => x + n;
-var add3 = Adder(3);
-Console.WriteLine(add3(10)); // 13
+class Program
+{
+    static int Square(int x) => x * x;
+    static Func<int, int> Adder(int n) => x => x + n;
 
-// map, filter, zipWith via LINQ
-int[] nums = [1, 2, 3, 4, 5];
-var squares   = nums.Select(x => x * x);          // map
-var evens     = nums.Where(x => x % 2 == 0);      // filter
-var doubled   = nums.Zip([10, 20, 30, 40, 50], (a, b) => a + b); // zipWith
+    static void Main()
+    {
+        int[] numbers = { 1, 2, 3 };
+        var squares = numbers.Select(Square).ToArray();
+        var add5 = Adder(5);
 
-// flip: swap arguments of a two-argument function
-static Func<B, A, C> Flip<A, B, C>(Func<A, B, C> f) => (b, a) => f(a, b);
-Func<int, int, int> subtract = (a, b) => a - b;
-var subtractFrom10 = Flip(subtract);
-Console.WriteLine(subtractFrom10(3, 10)); // 10 - 3 = 7
+        Console.WriteLine(string.Join(" ", squares)); // 1 4 9
+        Console.WriteLine(add5(3)); // 8
+    }
+}
 ```
+
+`Adder` takes an integer and returns a function; `Select` receives `Square` as its selector.
 
 ### F\#
 
 ```fsharp
-// HOF returning a function (closure capturing n)
+let square x = x * x
 let adder n = fun x -> x + n
-let add3 = adder 3
-printfn "%d" (add3 10) // 13
 
-// map, filter, zipWith
-let nums = [1; 2; 3; 4; 5]
-let squares = List.map (fun x -> x * x) nums
-let evens   = List.filter (fun x -> x % 2 = 0) nums
-let sums    = List.map2 (+) nums [10; 20; 30; 40; 50]
+let numbers = [1; 2; 3]
+let squares = List.map square numbers
+let add5 = adder 5
 
-// flip: swap first two arguments
-let flip f b a = f a b
-let subtract a b = a - b
-let subtractFrom = flip subtract
-printfn "%d" (subtractFrom 3 10) // 10 - 3 = 7
-
-// Point-free: compose without mentioning arguments
-let sumSquares = List.sum << List.map (fun x -> x * x)
-printfn "%d" (sumSquares nums) // 55
+printfn "%s" (String.concat " " (List.map string squares)) // 1 4 9
+printfn "%d" (add5 3) // 8
 ```
 
 ### Ruby
 
 ```ruby
-# HOF: a method returning a lambda (closure)
-def adder(n)
-  ->(x) { x + n }
-end
+square = ->(x) { x * x }
+adder = ->(n) { ->(x) { x + n } }
 
-add3 = adder(3)
-puts add3.call(10) # 13
+numbers = [1, 2, 3]
+squares = numbers.map(&square) # & passes the Proc as the block
+add5 = adder.call(5)
 
-# map, filter (select), zip
-nums = [1, 2, 3, 4, 5]
-squares = nums.map  { |x| x * x }        # [1, 4, 9, 16, 25]
-evens   = nums.select { |x| x.even? }    # [2, 4]
-sums    = nums.zip([10, 20, 30, 40, 50]).map { |a, b| a + b }
-
-# flip via lambda wrapping
-flip = ->(f) { ->(b, a) { f.call(a, b) } }
-subtract = ->(a, b) { a - b }
-subtract_from = flip.call(subtract)
-puts subtract_from.call(3, 10) # 7
+puts squares.join(" ") # 1 4 9
+puts add5.call(3) # 8
 ```
 
 ### C++
 
 ```cpp
 #include <algorithm>
-#include <functional>
+#include <cstddef>
+#include <iostream>
+#include <iterator>
 #include <vector>
 
-// HOF: function returning a lambda (closure)
+int square(int x) {
+    return x * x;
+}
+
 auto adder(int n) {
     return [n](int x) { return x + n; };
 }
-auto add3 = adder(3);
-// add3(10) == 13
 
-// map (std::transform), filter (std::copy_if), zipWith (std::transform on two ranges)
-std::vector<int> nums = {1, 2, 3, 4, 5};
-std::vector<int> squares(nums.size());
-std::transform(nums.begin(), nums.end(), squares.begin(),
-               [](int x) { return x * x; });
+int main() {
+    std::vector<int> numbers{1, 2, 3};
+    std::vector<int> squares;
+    std::transform(numbers.begin(), numbers.end(), std::back_inserter(squares), square);
+    auto add5 = adder(5);
 
-// flip: reverse argument order of a binary function
-template<typename F>
-auto flip(F f) {
-    return [f](auto b, auto a) { return f(a, b); };
+    for (std::size_t i = 0; i < squares.size(); ++i) {
+        if (i > 0) std::cout << ' ';
+        std::cout << squares[i];
+    }
+    std::cout << '\n' << add5(3) << '\n'; // 1 4 9, then 8
 }
-auto subtract  = [](int a, int b) { return a - b; };
-auto fromRight = flip(subtract);
-// fromRight(3, 10) == 7
 ```
 
 ### JavaScript
 
 ```js
-// HOF: function returning a function (closure)
+const square = (x) => x * x;
 const adder = (n) => (x) => x + n;
-const add3 = adder(3);
-console.log(add3(10)); // 13
 
-// map, filter, zipWith (Array methods)
-const nums = [1, 2, 3, 4, 5];
-const squares = nums.map((x) => x * x); // [1, 4, 9, 16, 25]
-const evens = nums.filter((x) => x % 2 === 0); // [2, 4]
-const sums = nums.map((x, i) => x + [10, 20, 30, 40, 50][i]); // zipWith (+)
+const numbers = [1, 2, 3];
+const squares = numbers.map(square);
+const add5 = adder(5);
 
-// flip
-const flip = (f) => (b, a) => f(a, b);
-const subtract = (a, b) => a - b;
-const subtractFrom = flip(subtract);
-console.log(subtractFrom(3, 10)); // 7
-
-// point-free: compose without explicit argument
-const compose = (f, g) => (x) => f(g(x));
-const sumSquares = (xs) => xs.reduce((a, b) => a + b, 0);
-const sumOfSquares = compose(sumSquares, (xs) => xs.map((x) => x * x));
-console.log(sumOfSquares(nums)); // 55
+console.log(squares.join(" ")); // 1 4 9
+console.log(add5(3)); // 8
 ```
 
 ### Python
 
 ```python
-from functools import reduce
-from typing import Callable, TypeVar
+def square(x: int) -> int:
+    return x * x
 
-A = TypeVar("A")
-B = TypeVar("B")
-C = TypeVar("C")
 
-# HOF: function returning a function (closure)
-def adder(n: int) -> Callable[[int], int]:
+def adder(n: int):
     return lambda x: x + n
 
-add3 = adder(3)
-print(add3(10))  # 13
 
-nums = [1, 2, 3, 4, 5]
-squares = list(map(lambda x: x * x, nums))          # [1, 4, 9, 16, 25]
-evens   = list(filter(lambda x: x % 2 == 0, nums))  # [2, 4]
-sums    = [a + b for a, b in zip(nums, [10, 20, 30, 40, 50])]
+numbers = [1, 2, 3]
+squares = list(map(square, numbers))
+add5 = adder(5)
 
-# flip
-def flip(f: Callable[[A, B], C]) -> Callable[[B, A], C]:
-    return lambda b, a: f(a, b)
-
-subtract     = lambda a, b: a - b
-subtract_from = flip(subtract)
-print(subtract_from(3, 10))  # 7
+print(" ".join(map(str, squares)))  # 1 4 9
+print(add5(3))  # 8
 ```
 
 ### Haskell
 
 ```hs
--- All built-in: map, filter, zipWith, flip, const, id, on
+square :: Int -> Int
+square x = x * x
 
-import Data.Function (on)
+adder :: Int -> (Int -> Int)
+adder n = \x -> x + n
 
--- HOF: function returning a function
-adder :: Int -> Int -> Int
-adder n x = n + x        -- or: adder = (+)
+numbers :: [Int]
+numbers = [1, 2, 3]
 
-add3 :: Int -> Int
-add3 = adder 3           -- partial application; a closure
-
--- map, filter, zipWith
 squares :: [Int]
-squares = map (^2) [1..5]               -- [1, 4, 9, 16, 25]
+squares = map square numbers
 
-evens :: [Int]
-evens = filter even [1..5]              -- [2, 4]
+add5 :: Int -> Int
+add5 = adder 5
 
-sums :: [Int]
-sums = zipWith (+) [1..5] [10,20..50]   -- [11, 22, 33, 44, 55]
-
--- flip
-subtract10From :: Int -> Int
-subtract10From = flip (-) 10            -- \x -> x - 10
-
--- on: apply a key function before comparing
-import Data.List (sortBy)
-data User = User { name :: String, age :: Int }
-sortByAge :: [User] -> [User]
-sortByAge = sortBy (compare `on` age)   -- point-free; `on` is a HOF
-
--- point-free sum of squares
-sumSquares :: [Int] -> Int
-sumSquares = sum . map (^2)
+main :: IO ()
+main = do
+    putStrLn (unwords (map show squares)) -- 1 4 9
+    print (add5 3) -- 8
 ```
+
+For lists, Haskell's `map` is list-specific; use `fmap` for the generalized mapping operation.
 
 ### Rust
 
 ```rust
-// HOFs use closures (which capture their environment)
+fn square(x: i32) -> i32 {
+    x * x
+}
+
 fn adder(n: i32) -> impl Fn(i32) -> i32 {
-    move |x| x + n   // closure captures n
+    move |x| x + n
 }
 
-let add3 = adder(3);
-println!("{}", add3(10)); // 13
+fn main() {
+    let numbers = vec![1, 2, 3];
+    let squares: Vec<i32> = numbers.iter().copied().map(square).collect();
+    let add5 = adder(5);
 
-// map, filter, zip (iterator adaptors — all lazy HOFs)
-let nums = vec![1i32, 2, 3, 4, 5];
-let squares: Vec<i32> = nums.iter().map(|&x| x * x).collect();
-let evens:   Vec<i32> = nums.iter().filter(|&&x| x % 2 == 0).cloned().collect();
-let sums:    Vec<i32> = nums.iter()
-    .zip([10i32, 20, 30, 40, 50].iter())
-    .map(|(&a, &b)| a + b)
-    .collect();
-
-// flip: reverse argument order
-fn flip<A, B, C>(f: impl Fn(A, B) -> C) -> impl Fn(B, A) -> C {
-    move |b, a| f(a, b)
+    println!(
+        "{}",
+        squares.iter().map(i32::to_string).collect::<Vec<_>>().join(" ")
+    ); // 1 4 9
+    println!("{}", add5(3)); // 8
 }
-let subtract = |a: i32, b: i32| a - b;
-let subtract_from = flip(subtract);
-println!("{}", subtract_from(3, 10)); // 7
 ```
 
 ### Go
@@ -325,40 +271,36 @@ package main
 
 import "fmt"
 
-// HOF: function returning a function (closure)
+func square(x int) int {
+	return x * x
+}
+
 func adder(n int) func(int) int {
-    return func(x int) int { return x + n }
+	return func(x int) int { return x + n }
 }
 
-// map as a generic HOF (Go 1.18+)
 func mapSlice[A, B any](xs []A, f func(A) B) []B {
-    result := make([]B, len(xs))
-    for i, x := range xs {
-        result[i] = f(x)
-    }
-    return result
-}
-
-// filter as a generic HOF
-func filter[A any](xs []A, pred func(A) bool) []A {
-    var result []A
-    for _, x := range xs {
-        if pred(x) {
-            result = append(result, x)
-        }
-    }
-    return result
+	result := make([]B, len(xs))
+	for i, x := range xs {
+		result[i] = f(x)
+	}
+	return result
 }
 
 func main() {
-    add3 := adder(3)
-    fmt.Println(add3(10)) // 13
+	numbers := []int{1, 2, 3}
+	squares := mapSlice(numbers, square)
+	add5 := adder(5)
 
-    nums    := []int{1, 2, 3, 4, 5}
-    squares := mapSlice(nums, func(x int) int { return x * x })
-    evens   := filter(nums, func(x int) bool { return x%2 == 0 })
-    fmt.Println(squares) // [1 4 9 16 25]
-    fmt.Println(evens)   // [2 4]
-    // see: github.com/samber/lo for a complete HOF library for Go
+	fmt.Println(squares[0], squares[1], squares[2]) // 1 4 9
+	fmt.Println(add5(3))                            // 8
 }
 ```
+
+## Try it
+
+Predict the results of `map double [1, 2, 3]` and `adder 7` called with `3`. Then change only the
+function passed to `map` from `double` to `square`. What stays the same, and what changes?
+
+Chapter 6, [Currying and Partial Application](./06-currying.md), explains how a multi-argument
+function can be applied one argument at a time to produce functions such as `add5`.

@@ -1,22 +1,45 @@
 package HigherOrderFunctionsMotivation {
     private import FpDiagram::*;
 
-    part def MapAlternatives {
-        #FpNodePresentation { role = "function"; tooltip = "Specialized mapping repeats the same structure for each container type."; }
-        part mapInts : "List Int ⟶ List Int";
-        part mapStrings : "List String ⟶ List String";
-        part mapUsers : "List User ⟶ List User";
-        #FpNodePresentation { role = "hof"; tooltip = "One function argument works for every element type."; }
-        part f : "a ⟶ b";
-        #FpNodePresentation { role = "function"; tooltip = "The generic map applies f to any list element type."; }
-        part genericMap : "(a ⟶ b) ⟶ List a ⟶ List b";
-
-        connection connect f to genericMap : "function argument";
+    action def MapSquare {
+        in function : "Int ⟶ Int";
+        in values : "List Int";
+        out _ : "List Int";
+    }
+    action def FilterEven {
+        in predicate : "Int ⟶ Bool";
+        in values : "List Int";
+        out _ : "List Int";
     }
 
-    view diagram : FpIbdView {
-        doc /* One generic map replaces type-specific maps */
-        expose MapAlternatives;
-        render fpIbdDiagram;
+    action def MapAndFilter {
+        #FpNodePresentation { role = "value"; }
+        item values : "[1, 2, 3, 4]";
+        #FpNodePresentation { role = "hof"; tooltip = "Square transforms each input value."; }
+        item square : "x ↦ x * x";
+        #FpNodePresentation { role = "function"; tooltip = "map returns one transformed value per input."; }
+        action map : MapSquare;
+        #FpNodePresentation { role = "value"; }
+        item squares : "[1, 4, 9, 16]";
+
+        #FpNodePresentation { role = "hof"; tooltip = "even returns true only for even inputs."; }
+        item even : "x ↦ x is even";
+        #FpNodePresentation { role = "function"; tooltip = "filter keeps inputs for which the predicate is true."; }
+        action filter : FilterEven;
+        #FpNodePresentation { role = "value"; }
+        item evens : "[2, 4]";
+
+        flow from values to map;
+        flow from square to map;
+        flow from map to squares;
+        flow from values to filter;
+        flow from even to filter;
+        flow from filter to evens;
+    }
+
+    view diagram : FpActivityView {
+        doc /* map transforms each element while filter selects matching elements */
+        expose MapAndFilter;
+        render fpActivityDiagram;
     }
 }
