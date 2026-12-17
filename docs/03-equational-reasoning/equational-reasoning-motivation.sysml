@@ -1,40 +1,24 @@
 package EquationalReasoningMotivation {
     private import FpDiagram::*;
 
-    action def ImpureCall {
-        in x : "x = 1";
-        out _ : "x = unknown";
-    }
-    action def InspectCall {
-        in state : "x = unknown";
-        out _ : "inspect f and every call it makes";
-    }
-    action def PureCompute {
-        in input : "x = compute(42), y = x + x";
-        out _ : "compute(42) + compute(42)";
-    }
-    action def Substitute {
-        in value : "compute(42) + compute(42)";
-        out _ : "84";
+    part def StatefulCalls {
+        #FpNodePresentation { role = "value"; tooltip = "The shared counter starts at zero."; }
+        part c0 : "counter = 0";
+        #FpNodePresentation { role = "value"; tooltip = "The first call returns 1 and changes the counter to 1."; }
+        part t1 : "1; counter = 1";
+        #FpNodePresentation { role = "value"; tooltip = "The second call returns 2 and changes the counter to 2."; }
+        part t2 : "2; counter = 2";
+        #FpNodePresentation { role = "value"; tooltip = "Adding the two returned values gives 3."; }
+        part sum : "3";
+
+        connection connect c0 to t1 : "tick()";
+        connection connect t1 to t2 : "tick()";
+        connection connect t2 to sum : "+";
     }
 
-    action def Comparison {
-        item initial : "x = 1";
-        action call : ImpureCall;
-        action inspect : InspectCall;
-        item input : "x = compute(42), y = x + x";
-        action compute : PureCompute;
-        action substitute : Substitute;
-
-        flow from initial to call;
-        flow from call to inspect;
-        flow from input to compute;
-        flow from compute to substitute;
-    }
-
-    view diagram : FpActivityView {
-        doc /* Purity makes substitution predictable */
-        expose Comparison;
-        render fpActivityDiagram;
+    view diagram : FpIbdView {
+        doc /* Repeated stateful calls return different values */
+        expose StatefulCalls;
+        render fpIbdDiagram;
     }
 }

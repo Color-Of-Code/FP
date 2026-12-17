@@ -1,40 +1,27 @@
 package EquationalReasoning {
     private import FpDiagram::*;
 
-    action def UnfoldInner {
-        in expression : "double (double 3)";
-        out _ : "double (3 + 3)";
-    }
-    action def EvaluateInner {
-        in expression : "double (3 + 3)";
-        out _ : "double 6";
-    }
-    action def UnfoldOuter {
-        in expression : "double 6";
-        out _ : "6 + 6";
-    }
-    action def Arithmetic {
-        in expression : "6 + 6";
-        out _ : "12";
-    }
-
-    action def Reduction {
+    part def Reduction {
         #FpNodePresentation { role = "value"; }
-        item expression : "double (double 3)";
-        action unfoldInner : UnfoldInner;
-        action evaluateInner : EvaluateInner;
-        action unfoldOuter : UnfoldOuter;
-        action arithmetic : Arithmetic;
+        part e1 : "double (double 3)";
+        #FpNodePresentation { role = "value"; }
+        part e2 : "double (3 + 3)";
+        #FpNodePresentation { role = "value"; }
+        part e3 : "double 6";
+        #FpNodePresentation { role = "value"; }
+        part e4 : "6 + 6";
+        #FpNodePresentation { role = "value"; }
+        part e5 : "12";
 
-        flow from expression to unfoldInner;
-        flow from unfoldInner to evaluateInner;
-        flow from evaluateInner to unfoldOuter;
-        flow from unfoldOuter to arithmetic;
+        connection connect e1 to e2 : "=";
+        connection connect e2 to e3 : "=";
+        connection connect e3 to e4 : "=";
+        connection connect e4 to e5 : "=";
     }
 
-    view diagram : FpActivityView {
-        doc /* Equational reasoning by substitution */
+    view diagram : FpIbdView {
+        doc /* Equal steps: double (double 3) = 12 */
         expose Reduction;
-        render fpActivityDiagram;
+        render fpIbdDiagram;
     }
 }
