@@ -6,15 +6,25 @@ diagrams, motivation, and code examples in **all nine languages in a fixed order
 
 See `specs/` for detailed specifications.
 
-## Teaching defaults
+## Chapter quality checks
 
-When writing or reviewing FP lessons in `docs/`, start with a concrete problem, then generalise.
-Apply the relevant skills together:
+Use [Chapter 1](docs/01-function.md) as the benchmark for FP lessons in `docs/`, not a fixed
+template or diagram count. Apply the relevant skills together:
 
 - [Lesson flow](.github/skills/fp-lesson/SKILL.md) — prerequisites, motivation, and progression.
 - [Concept accuracy](.github/skills/fp-precision/SKILL.md) — definitions, laws, and counterexamples.
 - [Code examples](.github/skills/fp-examples/SKILL.md) — equivalent behaviour across languages.
 - [Teaching diagrams](.github/skills/fp-diagrams/SKILL.md) — visible values and relationships.
+
+Before finishing a chapter or review, check that a reader can:
+
+1. Follow a concrete problem through the calculation to a visible result.
+2. Read the general rule and explain where it applies and where it fails.
+3. Connect each diagram to the example without relying on a long caption.
+4. Predict the result for a new input using only material already taught.
+
+Fix gaps within scope or flag them in reviews. Cut repeated prose before removing a visual
+explanation. Preserve both the concrete example and the abstraction it teaches.
 
 ## Build system
 

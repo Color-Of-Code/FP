@@ -30,9 +30,12 @@ Use a concept diagram and a motivation diagram when they each explain a distinct
 - `name.sysml` / `name.svg` — the concept itself (types, operations, flow)
 - `name-motivation.sysml` / `name-motivation.svg` — before/after showing why the concept exists
 
-This is a guide, not a diagram quota. Use a Markdown table, code example, or prose instead when it
-explains the point more clearly; do not keep a redundant diagram just to reach two. Monad detail
-pages may also use SysML for the two monad operations and their shared type signature:
+This is a guide, not a diagram quota. Preserve distinct visual explanations, even when they share an
+example. [Application](../docs/01-function/application.svg) shows what happens to `3`;
+[declaration](../docs/01-function/declaration.svg) shows what types the function accepts and
+returns. Shorten repetitive captions rather than dropping either perspective.
+
+Monad detail pages may also use SysML for the two monad operations and their shared type signature:
 
 - `name-pure.sysml` / `name-pure.svg` — activity: `pure :: a ⟶ Maybe a` (wrap in context)
 - `name-bind.sysml` / `name-bind.svg` — activity: `bind` (pattern match, apply, short-circuit)

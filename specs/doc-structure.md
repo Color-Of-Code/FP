@@ -7,21 +7,16 @@ number determines the position in the README learning-track table and must be un
 
 ### Suggested section order
 
+Use [Chapter 1](../docs/01-function.md) as a worked example. Adapt headings to the topic.
+
 ```markdown
 # NN. Concept Title
 
-> Mathematical background: [CT Concept](../ct/concept.md) — one-line description (optional)
+> Mathematical background: [CT Concept](../ct/concept.md) — one line when a counterpart exists
 
 > **In plain terms:** One sentence programmer-friendly analogy (optional, for abstract concepts)
 
-Intro paragraph (2–4 sentences). State what the concept is and which earlier concept it builds on.
-Link backward with [N. Name](./NN-name.md) syntax.
-
-![concept](diagrams/concept.svg)
-
-## Laws / Operations / Key ideas
-
-(tables and bullet points — no code here)
+Open with a concrete problem in one or two sentences. Link prerequisites where needed.
 
 ## Motivation
 
@@ -30,7 +25,13 @@ Two code blocks in `text` fences (no language highlighting):
 1. "without" — the painful status quo
 2. "with" — the improvement the concept provides
 
-![concept motivation](diagrams/concept-motivation.svg)
+![Concrete inputs and result](NN-name/concept-motivation.svg)
+
+## Key ideas
+
+Generalise from the example. Explain notation at first use. Contrast a boundary case.
+
+![The relationship behind the example](NN-name/concept.svg)
 
 ## Examples
 
@@ -41,6 +42,10 @@ Two code blocks in `text` fences (no language highlighting):
 ### F\#
 
 ... (repeat for all 9 languages in order)
+
+## Check your understanding
+
+Ask for a prediction using a new input. Connect the remaining problem to the next lesson.
 ```
 
 ### Rules
