@@ -1,5 +1,5 @@
 // SysML v2 — currying as an internal block diagram
-// curriedAdd :: Int ⟶ (Int ⟶ Int)    curriedAdd a b = a + b
+// curriedAdd :: Int ⟶ (Int ⟶ Int)    curriedAdd(a, b) = a + b
 //
 // Reading guide:
 //   • currying fixes NO value — it only splits the call interface into stages
@@ -38,7 +38,7 @@ package Function2Currying {
 
     #FpViewPresentation { name = "currying"; }
     view diagram : FpIbdView {
-        doc /*Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c) — one input port per call, no value fixed yet*/
+        doc /*Currying: (a,b) => c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet*/
         expose curriedAdd;
         render fpIbdDiagram;
     }

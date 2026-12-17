@@ -19,8 +19,8 @@ package Function2PartialApplication {
 
         #FpNodePresentation { role = "value"; tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again"; }
         part a : "Int = 5";
-        #FpNodePresentation { role = "function"; tooltip = "add : (Int, Int) ⟶ Int — the original two-parameter function, unchanged"; }
-        part add : "(Int, Int) ⟶ Int" {
+        #FpNodePresentation { role = "function"; tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged"; }
+        part add : "(Int, Int) => Int" {
             port in  a : Int;
             port in  b : Int;
             port out _ : Int;

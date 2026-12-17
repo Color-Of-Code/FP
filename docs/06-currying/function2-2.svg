@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 815 182" width="815" height="182" role="img" aria-labelledby="diagram-title diagram-description">
-  <title id="diagram-title">Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</title>
-  <desc id="diagram-description">Functional programming diagram: Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</desc>
+  <title id="diagram-title">Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</title>
+  <desc id="diagram-description">Functional programming diagram: Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</desc>
   <style>:root {
   color-scheme: light;
   --fp-canvas: #ffffff;
@@ -85,7 +85,7 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="407.5" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c)</text>
+  <text x="407.5" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c)</text>
   <text x="407.5" y="35" text-anchor="middle" font-size="11" font-weight="normal" font-family="sans-serif" fill="var(--fp-secondary-text)">one input port per call, no value fixed yet</text>
   <g transform="translate(0,44) scale(1)">
     <g transform="translate(49,0)">
