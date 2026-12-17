@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 577 179" width="577" height="179" role="img" aria-labelledby="diagram-title diagram-description">
-  <title id="diagram-title"> Immutability with structural sharing </title>
-  <desc id="diagram-description">Functional programming diagram:  Immutability with structural sharing </desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650.2 178" width="650.2" height="178" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title"> Prepending reuses the original list tail </title>
+  <desc id="diagram-description">Functional programming diagram:  Prepending reuses the original list tail </desc>
   <style>:root {
   color-scheme: light;
   --fp-canvas: #ffffff;
@@ -85,35 +85,44 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="288.5" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> Immutability with structural sharing </text>
+  <text x="325.1" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> Prepending reuses the original list tail </text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="577" height="151" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="650.2" height="150" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-block">
       <path d="M0,0 L133.8,0 L133.8,12 L123.80000000000001,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="66.9" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«block» SharedLists</text>
     </g>
     <g class="edge">
-      <path d="M205.2,49.0 L210.2,49.0 Q215.2,49.0 215.2,54.0 L215.2,95.0 Q215.2,101.0 221.2,101.0 L338.2,101.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="282.7" y="95" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">new head</text>
+      <path d="M180.0,101.0 L185.0,101.0 Q190.0,101.0 190.0,96.0 L190.0,88.0 Q190.0,82.0 196.0,82.0 L429.0,82.0 Q435.0,82.0 435.0,76.0 L435.0,49.0 L435.0,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="312.5" y="76" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">head</text>
     </g>
     <g class="edge">
-      <path d="M205.2,49.0 L338.2,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="277.7" y="43" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">shared tail (no copy)</text>
+      <path d="M180.0,49.0 L228.0,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="210" y="43" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">head</text>
+    </g>
+    <g class="edge">
+      <path d="M350.0,49.0 L433.0,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="397.5" y="43" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">shared tail</text>
     </g>
     <g class="object-node">
-      <title>The original list remains unchanged.</title>
-      <rect x="350.20000000000005" y="30" width="156.8" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="428.6" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">xs : xs = [1, 2, 3]</text>
+      <title>The original list starts at its first cell.</title>
+      <rect x="70" y="82" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="125" y="101" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">xs : xs</text>
     </g>
     <g class="object-node">
-      <title>Only the new head is allocated.</title>
-      <rect x="350.2" y="82" width="149.6" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="425" y="101" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">zero : new head: 0</text>
+      <title>The new list starts at its new head.</title>
+      <rect x="70" y="30" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="125" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">ys : ys</text>
     </g>
     <g class="object-node">
-      <title>A new list points at the new head and shared tail.</title>
-      <rect x="70" y="30" width="135.2" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="137.6" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">ys : ys = 0 : xs</text>
+      <title>The new head stores 0.</title>
+      <rect x="240" y="30" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="295" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">zero : 0</text>
+    </g>
+    <g class="object-node">
+      <title>The unchanged tail is grouped here; both lists share it.</title>
+      <rect x="445" y="30" width="135.2" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="512.6" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">tail : [1, 2, 3]</text>
     </g>
   </g>
 </svg>

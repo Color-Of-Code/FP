@@ -1,41 +1,30 @@
 package ImmutabilityMotivation {
     private import FpDiagram::*;
 
-    action def MutateInPlace {
-        in user : "User(age=30)";
-        out _ : "User(age=31)";
-    }
-    action def ObserveReferences {
-        in user : "User(age=31)";
-        out _ : "all references see age 31";
-    }
-    action def CopyWithUpdate {
-        in user : "User(age=30)";
-        out _ : "new User(age=31)";
-    }
-    action def Outcome {
-        in _ : "old and new User values";
+    part def Comparison {
+        #FpNodePresentation { role = "value"; tooltip = "Aliases A and B both point to the shared mutable user."; }
+        part mutAB : "A, B";
+        #FpNodePresentation { role = "type"; tooltip = "Mutation changes the shared user's age to 31."; }
+        part mutUser : "User age 31";
+
+        #FpNodePresentation { role = "value"; tooltip = "Aliases A and B still point to the original value."; }
+        part updAB : "A, B";
+        #FpNodePresentation { role = "type"; tooltip = "The original value remains unchanged."; }
+        part original : "User age 30";
+        #FpNodePresentation { role = "function"; tooltip = "The update uses the original to make a separate value."; }
+        part update : "with age=31";
+        #FpNodePresentation { role = "type"; tooltip = "The update creates a separate value."; }
+        part updated : "User age 31";
+
+        connection connect mutAB to mutUser : "both see";
+        connection connect updAB to original : "original";
+        connection connect original to update : "input";
+        connection connect update to updated : "new value";
     }
 
-    action def Comparison {
-        #FpNodePresentation { role = "value"; tooltip = "The starting value for both alternatives."; }
-        item user : "User(age=30)";
-        #FpNodePresentation { role = "function"; tooltip = "Mutation changes the value all aliases observe."; }
-        action mutate : MutateInPlace;
-        action observe : ObserveReferences;
-        #FpNodePresentation { role = "function"; tooltip = "An update returns a distinct value and leaves the input intact."; }
-        action copy : CopyWithUpdate;
-        action coexist : Outcome;
-
-        flow from user to mutate;
-        flow from mutate to observe;
-        flow from user to copy;
-        flow from copy to coexist;
-    }
-
-    view diagram : FpActivityView {
-        doc /* Immutability: mutation versus new values */
+    view diagram : FpIbdView {
+        doc /* Mutation and immutable update preserve different versions */
         expose Comparison;
-        render fpActivityDiagram;
+        render fpIbdDiagram;
     }
 }

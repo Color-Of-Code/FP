@@ -1,241 +1,255 @@
 # 2. Immutability
 
-**Immutability** means that a value, once created, can never be changed. An operation that appears
-to "update" a value instead returns a **new value** with the desired change, while the original
-remains intact. This is the natural consequence of [1. Function](./01-function.md) purity: if a
-function's output depends only on its inputs, it cannot silently alter data that other code still
-holds.
+An immutable value does not change after it is created. If we need a changed value, we create
+another one and keep the original.
 
-![Immutability with structural sharing](02-immutability/immutability.svg)
+Suppose two parts of a program refer to the same mutable user:
 
-## Core properties
+```text
+user = { name = "Alice", age = 30 }
+a = user
+b = user
+user.age = 31
 
-| Property                     | What it means                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| **No in-place mutation**     | Every "update" produces a fresh value; the original is untouched                      |
-| **Referential transparency** | A name always refers to the same value; you can substitute it for its definition      |
-| **Safe sharing**             | Multiple parts of a program can hold the same value without coordination              |
-| **Structural sharing**       | Persistent data structures reuse unchanged subtrees; memory cost is often logarithmic |
-| **Free undo / history**      | Old versions are never destroyed; snapshots come for free                             |
+-- a and b now both observe age 31
+```
+
+An immutable update gives us two versions instead:
+
+```text
+user  = { name = "Alice", age = 30 }
+a = user
+b = user
+older = { user | age = 31 }
+
+-- a and b still observe age 30; older has age 31
+```
+
+![Mutation and immutable update preserve different versions](02-immutability/immutability-motivation.svg)
+
+The diagram compares the same starting value. With mutation, both aliases see the changed user. With
+an immutable update, both aliases still refer to the original and the new version is separate.
+
+## What immutability does—and does not—mean
+
+**Immutability is a property of data. Purity is a property of computation.** They can support each
+other, but neither guarantees the other.
+
+| Idea                  | Meaning                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| **Immutable value**   | Its observable contents cannot be changed after creation.                                          |
+| **Immutable binding** | A name cannot be made to refer to another value. This does not by itself make the value immutable. |
+| **Pure function**     | Its result depends only on its inputs and it has no observable side effects.                       |
+
+A function can return an immutable timestamp and still be impure if it reads the changing clock.
+Conversely, an implementation of a pure calculation may use a private mutable buffer, provided that
+mutation cannot be observed and the result depends only on the inputs. Immutability does not make
+purity automatic or prove it.
+
+Likewise, `const`, `freeze`, a frozen dataclass, or a record update may only protect the outer
+value. For example, JavaScript's `Object.freeze` is shallow:
+
+```js
+const user = Object.freeze({
+  name: "Alice",
+  address: { city: "Berlin" },
+});
+
+user.address.city = "Paris"; // The nested object was not frozen.
+```
+
+The outer object is frozen, but its `address` object is still mutable. The same issue arises when a
+frozen record or copied object contains a mutable list, map, or object. Safe sharing requires the
+shared parts to be immutable too, or to be protected by some other discipline.
 
 ## Persistent data structures
 
-Naive immutability would copy the entire structure on every change — O(n) for every "update". A
-**persistent data structure** avoids this by sharing the parts that did not change:
+A **persistent data structure** keeps prior versions usable when an update creates a new version. It
+may do so by copying changed parts and sharing unchanged parts. Here, prepending `0` to a
+singly-linked list makes one new node and reuses the old list as its tail:
 
-```text
--- Prepend to a linked list: O(1), no copy
-xs = [1, 2, 3]
-ys = 0 : xs        -- ys = [0, 1, 2, 3]; xs is unchanged
-                   -- ys and xs share the tail [1, 2, 3]
+![Prepending reuses the original list tail](02-immutability/immutability.svg)
 
--- Update a balanced tree: O(log n) path copied, rest shared
-t  = insert 42 emptyTree
-t' = insert 99 t   -- only the path from root to 99 is new
-                   -- t is still valid, t and t' share most nodes
-```
+The diagram groups the unchanged cells `[1, 2, 3]` into one tail node: `xs` starts there, while `ys`
+starts at the new `0` node and then points to the same tail. That prepend takes O(1) time and space
+for this list representation. An update in a persistent balanced tree typically copies the path to
+the changed node, which takes O(log n) new nodes. These costs depend on the data structure and
+operation; immutability does not make every update cheap. For example, copying an ordinary array to
+change one item may take O(n).
 
-## Connection to purity
-
-A pure function cannot cause a mutation side effect, so it naturally operates on immutable values.
-Immutability, in turn, makes purity checkable: if values cannot change, there is no hidden mutable
-state for a function to observe or alter. The two concepts reinforce each other.
-
-## Motivation
-
-```text
--- mutable update: the original is destroyed
-
-user  = { name = "Alice", age = 30 }
-user.age = 31                -- user now has age 31
-
--- all code holding a reference to user now sees the new age
--- concurrent readers may observe a half-updated state
--- the old value is gone
-```
-
-```text
--- immutable update: a new value is returned
-
-user  = { name = "Alice", age = 30 }
-older = { user | age = 31 } -- a new record; user is unchanged
-
--- user still has age 30
--- older has age 31
--- both versions coexist; no coordination needed for safe concurrent reads
-```
-
-![Immutability: mutation versus new values](02-immutability/immutability-motivation.svg)
+Keeping an old version lets you inspect or restore it, but it is not free: retained versions use
+memory, even when they share most of their structure. Versions that are no longer reachable can be
+reclaimed by the runtime.
 
 ## Examples
+
+Each example starts with Alice at age 30 and creates a second value at age 31. The original
+remains 30. Whether a language enforces that guarantee, and whether it is shallow or deep, varies.
 
 ### C\#
 
 ```csharp
-// records are immutable by default; 'with' produces a new record
+using System;
+
 record User(string Name, int Age);
 
-var alice = new User("Alice", 30);
-var older = alice with { Age = 31 };   // new record; alice unchanged
-
-// Immutable list via ImmutableList<T> (.NET)
-using System.Collections.Immutable;
-
-var xs = ImmutableList.Create(1, 2, 3);
-var ys = xs.Insert(0, 0);              // new list; xs unchanged
-// ys = [0, 1, 2, 3],  xs = [1, 2, 3]
+class Program
+{
+    static void Main()
+    {
+        var alice = new User("Alice", 30);
+        var older = alice with { Age = 31 };
+        Console.WriteLine($"{alice.Age} -> {older.Age}"); // 30 -> 31
+    }
+}
 ```
+
+A record's `with` expression creates a new record. It is a shallow copy: a mutable object stored in
+one of its fields can still be shared.
 
 ### F\#
 
 ```fsharp
-// Records are immutable; copy-and-update creates a new record
 type User = { Name: string; Age: int }
 
 let alice = { Name = "Alice"; Age = 30 }
-let older = { alice with Age = 31 }   // new record; alice unchanged
+let older = { alice with Age = 31 }
 
-// Lists are persistent singly-linked lists
-let xs = [1; 2; 3]
-let ys = 0 :: xs    // prepend O(1); xs unchanged
-// ys = [0; 1; 2; 3],  xs = [1; 2; 3]
+printfn "%d -> %d" alice.Age older.Age // 30 -> 31
 ```
+
+F# record fields are immutable by default; the copy-and-update expression leaves `alice` unchanged.
+F# lists are persistent too: `0 :: [1; 2; 3]` reuses the original list as its tail.
 
 ### Ruby
 
 ```ruby
-# Freeze an object to enforce immutability at runtime
 user = { name: "Alice", age: 30 }.freeze
+older = user.merge(age: 31).freeze
 
-# "Update" by creating a new hash
-older = user.merge(age: 31)   # new hash; user unchanged
-
-# Ruby strings are mutable by default; use frozen string literals
-# frozen_string_literal: true
-name = "Alice".freeze
-# name << " Smith"  => FrozenError
+puts "#{user[:age]} -> #{older[:age]}" # 30 -> 31
 ```
+
+`freeze` prevents changing this hash, and `merge` returns a new hash. Freezing is shallow, so nested
+objects need their own protection.
 
 ### C++
 
 ```cpp
+#include <iostream>
 #include <string>
 
-// Immutable value type: use const references and value semantics
 struct User {
     const std::string name;
     const int age;
 };
 
-// "Update" by constructing a new value
-User alice{"Alice", 30};
-User older{alice.name, alice.age + 1};  // new object; alice unchanged
-
-// std::string is a value type; assignment copies, not shares
-std::string s1 = "hello";
-std::string s2 = s1;   // copy; s1 unchanged after s2 modification
+int main() {
+    const User alice{"Alice", 30};
+    const User older{alice.name, 31};
+    std::cout << alice.age << " -> " << older.age << '\n'; // 30 -> 31
+}
 ```
+
+Here the fields are `const`, and the strings are values. A `const` pointer or reference to a mutable
+object would not make that object's contents immutable.
 
 ### JavaScript
 
 ```js
-// Object.freeze prevents mutation at runtime
-const user = Object.freeze({ name: "Alice", age: 30 });
+const alice = Object.freeze({ name: "Alice", age: 30 });
+const older = Object.freeze({ ...alice, age: 31 });
 
-// Spread creates a new object; original unchanged
-const older = { ...user, age: 31 };
-
-// Immutable arrays via spread
-const xs = Object.freeze([1, 2, 3]);
-const ys = [0, ...xs]; // new array; xs unchanged
-// see: Immer, Immutable.js for persistent data structures
+console.log(`${alice.age} -> ${older.age}`); // 30 -> 31
 ```
+
+`Object.freeze` protects these records' own fields; it does not recursively freeze nested objects.
+Object spread makes a shallow copy, not a persistent data structure.
 
 ### Python
 
 ```python
 from dataclasses import dataclass, replace
 
-@dataclass(frozen=True)       # frozen=True makes all fields read-only
+@dataclass(frozen=True)
 class User:
     name: str
     age: int
 
 alice = User("Alice", 30)
-older = replace(alice, age=31)  # new instance; alice unchanged
+older = replace(alice, age=31)
 
-# Tuples are immutable; lists are mutable
-point = (1, 2)                  # tuple — cannot be changed
-# point[0] = 9                  # TypeError
-xs = (1, 2, 3)
-ys = (0,) + xs                  # new tuple; xs unchanged
+print(f"{alice.age} -> {older.age}")  # 30 -> 31
 ```
+
+`frozen=True` prevents rebinding the dataclass fields, but does not make mutable objects stored in
+those fields immutable.
 
 ### Haskell
 
 ```hs
--- All values are immutable by default in Haskell
-
 data User = User { name :: String, age :: Int } deriving Show
 
 alice :: User
 alice = User { name = "Alice", age = 30 }
 
--- Record update syntax returns a new value; alice is unchanged
 older :: User
 older = alice { age = 31 }
 
--- Persistent list: prepend is O(1), tail is shared
-xs :: [Int]
-xs = [1, 2, 3]
-
-ys :: [Int]
-ys = 0 : xs    -- [0, 1, 2, 3]; xs still [1, 2, 3]
+main :: IO ()
+main = print (age alice, age older) -- (30,31)
 ```
+
+The record update returns a new value; the original remains available.
 
 ### Rust
 
 ```rust
-// Structs are immutable by default; rebind to "update"
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 struct User {
     name: String,
     age: u32,
 }
 
-let alice = User { name: "Alice".to_string(), age: 30 };
-
-// Struct update syntax creates a new owned value
-let older = User { age: 31, ..alice.clone() };   // alice unchanged
-
-// im::Vector (im crate) — persistent, structurally shared
-// use im::Vector;
-// let xs = vector![1, 2, 3];
-// let ys = xs.clone().push_front(0);   // O(log n); xs unchanged
-// see: im crate for persistent collections
+fn main() {
+    let alice = User { name: String::from("Alice"), age: 30 };
+    let older = User { age: 31, ..alice.clone() };
+    println!("{} -> {}", alice.age, older.age); // 30 -> 31
+}
 ```
+
+An ordinary binding cannot be reassigned or mutated unless declared `mut`. Rust also provides
+interior-mutability types, so immutability is not a blanket property of every value.
 
 ### Go
 
 ```go
 package main
 
-// Structs are copied on assignment — value semantics enforce immutability
+import "fmt"
+
 type User struct {
-    Name string
-    Age  int
+	Name string
+	Age  int
 }
 
-alice := User{Name: "Alice", Age: 30}
-
-// "Update": copy the struct, change a field — original untouched
-older := alice          // copy
-older.Age = 31          // modifies only older; alice.Age still 30
-
-// Slices are reference types; use copy() to avoid shared backing array
-xs := []int{1, 2, 3}
-ys := make([]int, len(xs)+1)
-ys[0] = 0
-copy(ys[1:], xs)        // xs unchanged
-// see: github.com/tobyjsullivan/immer for persistent collections
+func main() {
+	alice := User{Name: "Alice", Age: 30}
+	older := alice
+	older.Age = 31
+	fmt.Printf("%d -> %d\n", alice.Age, older.Age) // 30 -> 31
+}
 ```
+
+Copying this struct separates its string and integer fields, but does not make either copy
+immutable—`older.Age` can be changed. Copies of structs containing slices or maps can still share
+underlying data.
+
+## Try it
+
+Predict the result if the new age changes from 31 to 32. The original still has age 30; the new
+value has age 32. What if the update also changes a nested address? The answer depends on whether
+that nested value was copied or shared and whether it is itself mutable.
+
+Chapter 3, [Equational Reasoning](./03-equational-reasoning.md), builds on purity and the absence of
+hidden mutation to explain when replacing an expression with its value preserves behaviour.
