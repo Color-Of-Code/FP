@@ -1,34 +1,43 @@
-package CompositionMotivation {
+package CompositionLaws {
     private import FpDiagram::*;
 
-    action def Compose {
-        in first : "a ⟶ b";
-        in second : "b ⟶ c";
-        out _ : "a ⟶ c";
+    action def ApplyGrouping {
+        in function : "Int ⟶ Int";
+        in value : Int;
+        out _ : Int;
     }
 
-    action def Pipelines {
-        item validateAndTrim : "validate_and_trim :: a ⟶ c";
-        item validateTrimFormat : "validate_trim_format :: a ⟶ d";
-        #FpNodePresentation { role = "hof"; tooltip = "Reusable validation step."; }
-        item validate : "validate :: a ⟶ b";
-        #FpNodePresentation { role = "hof"; tooltip = "Reusable trim step."; }
-        item trim : "trim :: b ⟶ c";
-        #FpNodePresentation { role = "hof"; tooltip = "Reusable formatting step."; }
-        item format : "format :: c ⟶ d";
-        #FpNodePresentation { role = "function"; tooltip = "Compose reusable functions into a pipeline instead of defining each wrapper."; }
-        action composeVT : Compose;
-        action composeFormat : Compose;
+    action def Associativity {
+        #FpNodePresentation { role = "hof"; tooltip = "For add1 x = x + 1, double x = x * 2, and square x = x * x."; }
+        item leftExpression : "((square ∘ double) ∘ add1) : Int ⟶ Int";
+        #FpNodePresentation { role = "hof"; tooltip = "The same input function values, grouped differently."; }
+        item rightExpression : "(square ∘ (double ∘ add1)) : Int ⟶ Int";
+        #FpNodePresentation { role = "value"; }
+        item input : "3";
+        #FpNodePresentation { role = "function"; tooltip = "Applying the left grouping to 3 gives 64."; }
+        action left : ApplyGrouping;
+        #FpNodePresentation { role = "value"; tooltip = "Both groupings produce the same result."; }
+        item leftResult : "64";
+        #FpNodePresentation { role = "function"; tooltip = "Applying the right grouping to the same input also gives 64."; }
+        action right : ApplyGrouping;
+        #FpNodePresentation { role = "value"; tooltip = "Both groupings produce the same result."; }
+        item rightResult : "64";
+        #FpNodePresentation { role = "function"; tooltip = "The outputs of both expressions are equal."; }
+        item equal : "=";
 
-        flow from validate to composeVT;
-        flow from trim to composeVT;
-        flow from composeVT to composeFormat;
-        flow from format to composeFormat;
+        flow from leftExpression to left;
+        flow from input to left;
+        flow from left to leftResult;
+        flow from rightExpression to right;
+        flow from input to right;
+        flow from right to rightResult;
+        flow from leftResult to equal;
+        flow from rightResult to equal;
     }
 
     view diagram : FpActivityView {
-        doc /* Composition replaces one-off wrapper functions */
-        expose Pipelines;
+        doc /* Function composition is associative: both groupings give 64 */
+        expose Associativity;
         render fpActivityDiagram;
     }
 }

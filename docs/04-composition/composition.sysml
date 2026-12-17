@@ -1,39 +1,36 @@
 package Composition {
     private import FpDiagram::*;
 
-    action def Compose {
-        in first : "a ⟶ b";
-        in second : "b ⟶ c";
-        out _ : "a ⟶ c";
+    action def Add1 {
+        in value : Int;
+        out _ : Int;
     }
-    action def Apply {
-        in function : "a ⟶ c";
-        in value : a;
-        out _ : c;
+    action def Double {
+        in value : Int;
+        out _ : Int;
     }
 
-    action def CompositionFlow {
-        #FpNodePresentation { role = "hof"; tooltip = "f transforms a value from a to b."; }
-        item f : "f :: a ⟶ b";
-        #FpNodePresentation { role = "hof"; tooltip = "g transforms the intermediate b to c."; }
-        item g : "g :: b ⟶ c";
+    action def ConcreteComposition {
         #FpNodePresentation { role = "value"; }
-        item x : a;
-        #FpNodePresentation { role = "function"; tooltip = "Composition creates a new function h = g ∘ f."; }
-        action compose : Compose;
-        item h : "h = g ∘ f :: a ⟶ c";
-        action apply : Apply;
+        item three : "3";
+        #FpNodePresentation { role = "function"; tooltip = "Add 1 to the input: 3 becomes 4."; }
+        action add1 : Add1;
+        #FpNodePresentation { role = "value"; tooltip = "The intermediate result from add1."; }
+        item four : "4";
+        #FpNodePresentation { role = "function"; tooltip = "Double the intermediate value: 4 becomes 8."; }
+        action double : Double;
+        #FpNodePresentation { role = "value"; }
+        item eight : "8";
 
-        flow from f to compose;
-        flow from g to compose;
-        flow from compose to h;
-        flow from h to apply;
-        flow from x to apply;
+        flow from three to add1;
+        flow from add1 to four;
+        flow from four to double;
+        flow from double to eight;
     }
 
     view diagram : FpActivityView {
-        doc /* Function composition applies f then g */
-        expose CompositionFlow;
+        doc /* Applying add1 then double to 3 gives 8 */
+        expose ConcreteComposition;
         render fpActivityDiagram;
     }
 }

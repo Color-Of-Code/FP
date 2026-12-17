@@ -1,149 +1,209 @@
 # 4. Composition
 
 > Mathematical background: [Category](../ct/category.md) — objects, morphisms, composition laws
->
-> **In plain terms:** Composing functions is like piping shell commands — `ls | grep ".md" | wc -l`
-> chains three tools end-to-end; function composition does the same thing in code.
 
-Given two functions `f :: a ⟶ b` and `g :: b ⟶ c`, their **composition** `h = g∘f :: a ⟶ c` is a new
-function that applies `f` first and then `g`.
+Composition combines two functions into a new function. First, see what that means for actual
+values.
 
-![Function composition applies f then g](04-composition/composition.svg)
+## Apply two functions
+
+Let `add1 x = x + 1` and `double x = x * 2`. We want a function that adds one, then doubles. Read
+`double ∘ add1` as “double after add1”:
+
+```text
+h = double ∘ add1
+
+h 3 = double (add1 3)
+    = double 4
+    = 8
+```
+
+![Applying add1 then double to 3 gives 8](04-composition/composition.svg)
+
+The order matters: the rightmost function runs first. This example evaluates one input; the
+definition below describes composition for every input of the right type.
+
+## The composition rule
+
+For functions `f :: A ⟶ B` and `g :: B ⟶ C`, composition creates a function from `A` to `C`:
+
+```text
+g ∘ f :: A ⟶ C
+(g ∘ f)(x) = g(f(x))
+```
+
+The output type of `f` must match the input type of `g`. The intermediate value of type `B` is
+passed from `f` to `g`; it is not returned by the composed function. In named helpers below,
+`compose(g, f)` uses the same order as `g ∘ f`.
 
 ![(∘) :: (b ⟶ c) ⟶ (a ⟶ b) ⟶ (a ⟶ c) — inside compose: f runs first, its result b feeds g; b never leaves the block](04-composition/composition-ibd.svg)
 
-Inside `compose`: the frame _is_ the new function `h`. Its ports are what a caller of `h` sees — the
-argument `x` goes in, the result comes out — while `f` and `g` are fixed inside, captured when `h`
-was built. `f` runs first, its result `b` is passed to `g`, and only `c` comes out. The wire
-carrying `b` is the single typing rule of composition: the output type of `f` must equal the input
-type of `g`.
+The frame shows the composed function's public interface: it receives `x` and returns `c`. The
+functions `f` and `g` are supplied when the composition is built; the intermediate `b` stays inside
+the calculation.
 
-This is the central mechanism of functional programming: building complex behaviour by combining
-small, pure functions.
+Composition lets us build a reusable function instead of writing a separate wrapper for each
+sequence. For example, `double ∘ add1` names the same calculation as `x => double(add1(x))`.
 
-## Motivation
+## Composition laws
 
-Without composition, combining functions requires writing new glue functions or nesting calls
-manually. Each combination is a one-off; the pieces cannot be assembled generically.
+The laws connect composition to the equational reasoning in
+[Chapter 3](./03-equational-reasoning.md). Assume the functions are pure, their input and output
+types line up, and equality means they return the same result for every input.
 
-```text
--- Without composition: each combination is written by hand
-function validate_and_format(x):
-    validated = validate(x)
-    trimmed   = trim(validated)
-    return format(trimmed)
+### Identity
 
-function validate_and_trim(x):
-    validated = validate(x)
-    return trim(validated)
--- Every new combination requires a new function.
--- Nesting grows inward: format(trim(validate(x)))
-```
+Let `id_A` leave a value of type `A` unchanged, and `id_B` leave a value of type `B` unchanged. For
+`f :: A ⟶ B`:
 
 ```text
--- With composition: functions are assembled like building blocks
-validate_and_format = format ∘ trim ∘ validate
-validate_and_trim   = trim   ∘ validate
-
--- The same pieces, rearranged freely without extra code.
--- Pipelines read left-to-right with |> operator:
-result = x |> validate |> trim |> format
+id_B ∘ f = f = f ∘ id_A
 ```
 
-![Composition replaces one-off wrapper functions](04-composition/composition-motivation.svg)
+Apply either side to `x :: A`:
+
+```text
+(id_B ∘ f)(x) = id_B(f(x)) = f(x)
+(f ∘ id_A)(x) = f(id_A(x)) = f(x)
+```
+
+### Associativity
+
+For `f :: A ⟶ B`, `g :: B ⟶ C`, and `h :: C ⟶ D`, grouping the compositions differently gives the
+same function:
+
+```text
+(h ∘ g) ∘ f = h ∘ (g ∘ f)
+```
+
+For any `x :: A`, both sides reduce to the same nested call:
+
+```text
+((h ∘ g) ∘ f)(x)
+= (h ∘ g)(f(x))
+= h(g(f(x)))
+= h((g ∘ f)(x))
+= (h ∘ (g ∘ f))(x)
+```
+
+With `add1`, `double`, and `square x = x * x`, both groupings applied to `3` produce `64`:
+
+![Function composition is associative: both groupings give 64](04-composition/composition-motivation.svg)
+
+Composition is associative, but not commutative: grouping may change, while the order of the
+functions must stay the same.
 
 ## Examples
+
+Each example composes `add1` followed by `double`, then applies the result to `3`. It prints `8`.
+F#, Ruby, and Haskell have built-in composition operators; those operators express the same order
+with their own notation. Other examples use `compose(g, f)`, where `f` runs first and `g` second.
 
 ### C\#
 
 ```csharp
-static Func<Ta, Tc> Compose<Ta, Tb, Tc>(
-    Func<Tb, Tc> g,
-    Func<Ta, Tb> f
-) {
-    return x => g(f(x));
-}
+using System;
 
-// use:
-var h = Compose(g, f);
+class Program
+{
+    static Func<Ta, Tc> Compose<Ta, Tb, Tc>(Func<Tb, Tc> g, Func<Ta, Tb> f) =>
+        x => g(f(x));
+
+    static void Main()
+    {
+        Func<int, int> add1 = x => x + 1;
+        Func<int, int> doubleValue = x => x * 2;
+        var h = Compose(doubleValue, add1);
+        Console.WriteLine(h(3)); // 8
+    }
+}
 ```
 
 ### F\#
 
-F# has the built-in `>>` (forward composition) and `<<` (backward composition) operators.
-
 ```fsharp
-// >> applies left function first, then right
-let h = f >> g
+let add1 x = x + 1
+let double x = x * 2
 
-// Equivalent manual definition
-let compose g f x = g (f x)
-let h = compose g f
+let h = add1 >> double // forward composition: left function runs first
+printfn "%d" (h 3) // 8
 ```
 
 ### Ruby
 
 ```ruby
-# Patch Proc and add * operator
-class Proc
-    def *(f)
-        lambda { |*args| self[f[*args]] }
-    end
-end
+add1 = ->(x) { x + 1 }
+double = ->(x) { x * 2 }
 
-# use:
-h = g * f
+h = add1 >> double # Proc#>> applies the left proc first
+puts h.call(3) # 8
 ```
 
 ### C++
 
-```c++
+```cpp
 #include <functional>
+#include <iostream>
 
-template <typename A, typename B, typename C>
-std::function<C(A)> compose(
-    std::function<C(B)> g,
-    std::function<B(A)> f
-) {
-    return [g, f](A x) { return g(f(x)); };
+using IntFunction = std::function<int(int)>;
+
+IntFunction compose(IntFunction g, IntFunction f) {
+    return [g, f](int x) { return g(f(x)); };
 }
 
-// use:
-auto h = compose(g, f);
+int main() {
+    IntFunction add1 = [](int x) { return x + 1; };
+    IntFunction doubleValue = [](int x) { return x * 2; };
+    auto h = compose(doubleValue, add1);
+    std::cout << h(3) << '\n'; // 8
+}
 ```
 
 ### JavaScript
 
 ```js
 const compose = (g, f) => (x) => g(f(x));
+const add1 = (x) => x + 1;
+const double = (x) => x * 2;
 
-// use:
-const h = compose(g, f);
+const h = compose(double, add1);
+console.log(h(3)); // 8
 ```
 
 ### Python
 
-```py
+```python
 def compose(g, f):
     return lambda x: g(f(x))
 
-# use:
-h = compose(g, f)
+
+add1 = lambda x: x + 1
+double = lambda x: x * 2
+h = compose(double, add1)
+
+print(h(3))  # 8
 ```
 
 ### Haskell
 
-Composition is built in as the `.` operator.
-
 ```hs
-h = g . f
+add1 :: Integer -> Integer
+add1 x = x + 1
+
+double :: Integer -> Integer
+double x = x * 2
+
+h :: Integer -> Integer
+h = double . add1
+
+main :: IO ()
+main = print (h 3) -- 8
 ```
 
 ### Rust
 
 ```rust
-// Rust has no built-in compose operator; write it as a generic function.
-fn compose<A, B, C, F, G>(f: F, g: G) -> impl Fn(A) -> C
+fn compose<A, B, C, F, G>(g: G, f: F) -> impl Fn(A) -> C
 where
     F: Fn(A) -> B,
     G: Fn(B) -> C,
@@ -151,31 +211,37 @@ where
     move |x| g(f(x))
 }
 
-let add1 = |x: i32| x + 1;
-let double = |x: i32| x * 2;
-
-let h = compose(add1, double); // double(add1(x))
-h(3); // 8
-
-// Iterator chaining is idiomatic composition for data pipelines.
-let result: Vec<i32> = vec![1, 2, 3]
-    .into_iter()
-    .map(|x| x + 1)
-    .map(|x| x * 2)
-    .collect(); // [4, 6, 8]
+fn main() {
+    let add1 = |x: i32| x + 1;
+    let double = |x: i32| x * 2;
+    let h = compose(double, add1);
+    println!("{}", h(3)); // 8
+}
 ```
 
 ### Go
 
 ```go
-// Go 1.18+: generic compose via type parameters.
-func Compose[A, B, C any](f func(A) B, g func(B) C) func(A) C {
+package main
+
+import "fmt"
+
+func compose[A, B, C any](g func(B) C, f func(A) B) func(A) C {
 	return func(x A) C { return g(f(x)) }
 }
 
-add1 := func(x int) int { return x + 1 }
-double := func(x int) int { return x * 2 }
-
-h := Compose(add1, double)
-h(3) // 8
+func main() {
+	add1 := func(x int) int { return x + 1 }
+	double := func(x int) int { return x * 2 }
+	h := compose(double, add1)
+	fmt.Println(h(3)) // 8
+}
 ```
+
+## Try it
+
+Predict the result of `add1 ∘ double` applied to `3`. The functions are the same, but the order
+changes: `double` runs first.
+
+Chapter 5, [Higher-Order Functions](./05-higher-order-functions.md), explores functions that take
+other functions as inputs—the capability that lets composition accept `f` and `g`.
