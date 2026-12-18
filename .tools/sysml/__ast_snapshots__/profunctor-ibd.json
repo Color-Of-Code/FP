@@ -14,7 +14,11 @@
               "type": "A' ⟶ A — captured",
               "ports": [],
               "role": "hof",
-              "tooltip": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied"
+              "tooltip": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied",
+              "laneId": "captured",
+              "laneLabel": "Captured functions",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
@@ -22,7 +26,11 @@
               "type": "A ⟶ B — captured",
               "ports": [],
               "role": "hof",
-              "tooltip": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged"
+              "tooltip": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged",
+              "laneId": "captured",
+              "laneLabel": "Captured functions",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
             },
             {
               "kind": "part",
@@ -30,7 +38,11 @@
               "type": "B ⟶ B' — captured",
               "ports": [],
               "role": "hof",
-              "tooltip": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type"
+              "tooltip": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type",
+              "laneId": "captured",
+              "laneLabel": "Captured functions",
+              "laneOrder": 0,
+              "laneMemberOrder": 3
             },
             {
               "kind": "part",
@@ -57,7 +69,11 @@
                 }
               ],
               "role": "function",
-              "tooltip": "Pre-map: turn the new input A' into the A that h expects."
+              "tooltip": "Pre-map: turn the new input A' into the A that h expects.",
+              "laneId": "applications",
+              "laneLabel": "Run the adapted function",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
@@ -84,7 +100,11 @@
                 }
               ],
               "role": "function",
-              "tooltip": "The original function, running on the adapted input."
+              "tooltip": "The original function, running on the adapted input.",
+              "laneId": "applications",
+              "laneLabel": "Run the adapted function",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
             },
             {
               "kind": "part",
@@ -111,7 +131,11 @@
                 }
               ],
               "role": "function",
-              "tooltip": "Post-map: turn h's B into the new output type B'."
+              "tooltip": "Post-map: turn h's B into the new output type B'.",
+              "laneId": "applications",
+              "laneLabel": "Run the adapted function",
+              "laneOrder": 1,
+              "laneMemberOrder": 3
             }
           ],
           "ports": [
@@ -120,14 +144,22 @@
               "id": "x",
               "type": "A'",
               "direction": "in",
-              "tooltip": "x : A' — actual parameter, supplied on every call of the adapted function"
+              "tooltip": "x : A' — actual parameter, supplied on every call of the adapted function",
+              "laneId": "applications",
+              "laneLabel": "Run the adapted function",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
             },
             {
               "kind": "port",
               "id": "result",
               "type": "B'",
               "direction": "out",
-              "tooltip": "result : B' — what each call returns: g (h (f x))"
+              "tooltip": "result : B' — what each call returns: g (h (f x))",
+              "laneId": "applications",
+              "laneLabel": "Run the adapted function",
+              "laneOrder": 1,
+              "laneMemberOrder": 4
             }
           ],
           "connections": [
@@ -174,6 +206,35 @@
             }
           ],
           "notes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "captured",
+              "label": "Captured functions",
+              "members": [
+                "f",
+                "h",
+                "g"
+              ],
+              "memberOrders": [
+                1,
+                2,
+                3
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "applications",
+              "label": "Run the adapted function",
+              "members": [
+                "port:x",
+                "pre",
+                "run",
+                "post",
+                "port:result"
+              ]
+            }
+          ],
           "shows": {
             "f": "hof",
             "h": "hof",
@@ -202,7 +263,8 @@
           "expose": "adapted",
           "rendering": "fpIbdDiagram",
           "title": "dimap :: (A' ⟶ A) ⟶ (B ⟶ B') ⟶ P A B ⟶ P A' B' — inside dimap (for functions): f adapts the input, h runs, g adapts the output",
-          "name": "dimap"
+          "name": "dimap",
+          "alignLaneColumns": true
         }
       ]
     }
@@ -211,6 +273,7 @@
     "diagType": "ibd",
     "title": "dimap :: (A' ⟶ A) ⟶ (B ⟶ B') ⟶ P A B ⟶ P A' B' — inside dimap (for functions): f adapts the input, h runs, g adapts the output",
     "name": "dimap",
+    "alignLaneColumns": true,
     "render": "adapted",
     "shows": {
       "f": "hof",

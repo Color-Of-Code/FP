@@ -93,6 +93,10 @@ const inflate = (b: Box, by: number): Box => ({ x0: b.x0 - by, y0: b.y0 - by, x1
 const clear = (pts: readonly Point[], boxes: readonly Box[]): boolean =>
   pts.slice(1).every((q, i) => boxes.every(b => !overlaps(pts[i]!, q, b)));
 
+export function pathClearsBoxes(path: readonly Point[], boxes: readonly Box[], clearance = 0): boolean {
+  return clear(path, boxes.map(box => inflate(box, clearance)));
+}
+
 const BEND_PENALTY = 24;
 
 

@@ -11,7 +11,7 @@ import {
   type PartDef, type DiagramMeta, type GNode, type GEdge, type PortUsage,
   PIN_SZ, COL, nodeDims,
 } from "../types.ts";
-import { layoutGraph, type LaneSpec } from "../layout.ts";
+import { layoutGraph, straightenHorizontalInputs, type LaneSpec } from "../layout.ts";
 import { appendDiagramFrame } from "./frame.ts";
 import { assignActionPins } from "./pin.ts";
 import { buildNodeMap, buildNotes, shiftCoordinates } from "./build-graph.ts";
@@ -156,8 +156,9 @@ export async function renderIbd(
     id: l.id, label: l.label, members: l.members,
     memberOrders: diagram.alignLaneColumns ? l.memberOrders ?? l.members.map((_, i) => i) : undefined,
   }));
+  const layout = await layoutGraph(nodes, pinnedEdges, "LR", laneSpecs);
   const { width: innerW, height: innerH, nodes: positioned, edgePaths, lanes } =
-    await layoutGraph(nodes, pinnedEdges, "LR", laneSpecs);
+    laneSpecs.length === 0 ? straightenHorizontalInputs(layout, pinnedEdges) : layout;
   const { shiftedNodes, shiftedPaths, shiftedLanes } =
     shiftCoordinates(positioned, edgePaths, lanes, MARGIN_X, MARGIN_Y);
 
@@ -200,6 +201,7 @@ export async function renderIbd(
         pinnedEdges,
         snappedPaths,
         shiftedLanes,
+        true,
       );
       inPorts.forEach((p, i) => {
         appendPortSquare(block, p, "left", 0, portCenter(p, i, inPorts));

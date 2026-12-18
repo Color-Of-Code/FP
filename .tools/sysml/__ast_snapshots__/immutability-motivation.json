@@ -34,7 +34,7 @@
                 "laneId": "mutation",
                 "laneLabel": "Mutation",
                 "laneOrder": 0,
-                "laneMemberOrder": 1
+                "laneMemberOrder": 2
               },
               {
                 "kind": "object",
@@ -45,7 +45,7 @@
                 "laneId": "mutation",
                 "laneLabel": "Mutation",
                 "laneOrder": 0,
-                "laneMemberOrder": 2
+                "laneMemberOrder": 1
               },
               {
                 "kind": "object",
@@ -67,7 +67,7 @@
                 "laneId": "update",
                 "laneLabel": "Immutable update",
                 "laneOrder": 1,
-                "laneMemberOrder": 1
+                "laneMemberOrder": 2
               },
               {
                 "kind": "object",
@@ -78,7 +78,7 @@
                 "laneId": "update",
                 "laneLabel": "Immutable update",
                 "laneOrder": 1,
-                "laneMemberOrder": 2
+                "laneMemberOrder": 1
               },
               {
                 "kind": "object",
@@ -86,10 +86,10 @@
                 "type": "older: age 31",
                 "role": "value",
                 "tooltip": "Only the new value has age 31.",
-                "laneId": "update",
-                "laneLabel": "Immutable update",
-                "laneOrder": 1,
-                "laneMemberOrder": 3
+                "laneId": "copy",
+                "laneLabel": "New record",
+                "laneOrder": 2,
+                "laneMemberOrder": 1
               }
             ],
             "decisions": [],
@@ -98,32 +98,28 @@
               {
                 "kind": "flow",
                 "from": "mutA",
-                "to": "mutatedUser",
-                "label": "same record"
+                "to": "mutatedUser"
               },
               {
                 "kind": "flow",
                 "from": "mutB",
-                "to": "mutatedUser",
-                "label": "same record"
+                "to": "mutatedUser"
               },
               {
                 "kind": "flow",
                 "from": "copyA",
-                "to": "original",
-                "label": "same record"
+                "to": "original"
               },
               {
                 "kind": "flow",
                 "from": "copyB",
-                "to": "original",
-                "label": "same record"
+                "to": "original"
               },
               {
                 "kind": "flow",
                 "from": "original",
                 "to": "older",
-                "label": "copy with age 31"
+                "label": "copy"
               }
             ],
             "successions": [],
@@ -135,8 +131,8 @@
                 "label": "Mutation",
                 "members": [
                   "mutA",
-                  "mutB",
-                  "mutatedUser"
+                  "mutatedUser",
+                  "mutB"
                 ]
               },
               {
@@ -145,9 +141,19 @@
                 "label": "Immutable update",
                 "members": [
                   "copyA",
-                  "copyB",
                   "original",
+                  "copyB"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "copy",
+                "label": "New record",
+                "members": [
                   "older"
+                ],
+                "memberOrders": [
+                  1
                 ]
               }
             ],
@@ -198,7 +204,7 @@
               "laneId": "mutation",
               "laneLabel": "Mutation",
               "laneOrder": 0,
-              "laneMemberOrder": 1
+              "laneMemberOrder": 2
             },
             {
               "kind": "object",
@@ -209,7 +215,7 @@
               "laneId": "mutation",
               "laneLabel": "Mutation",
               "laneOrder": 0,
-              "laneMemberOrder": 2
+              "laneMemberOrder": 1
             },
             {
               "kind": "object",
@@ -231,7 +237,7 @@
               "laneId": "update",
               "laneLabel": "Immutable update",
               "laneOrder": 1,
-              "laneMemberOrder": 1
+              "laneMemberOrder": 2
             },
             {
               "kind": "object",
@@ -242,7 +248,7 @@
               "laneId": "update",
               "laneLabel": "Immutable update",
               "laneOrder": 1,
-              "laneMemberOrder": 2
+              "laneMemberOrder": 1
             },
             {
               "kind": "object",
@@ -250,10 +256,10 @@
               "type": "older: age 31",
               "role": "value",
               "tooltip": "Only the new value has age 31.",
-              "laneId": "update",
-              "laneLabel": "Immutable update",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
+              "laneId": "copy",
+              "laneLabel": "New record",
+              "laneOrder": 2,
+              "laneMemberOrder": 1
             }
           ],
           "decisions": [],
@@ -262,32 +268,28 @@
             {
               "kind": "flow",
               "from": "mutA",
-              "to": "mutatedUser",
-              "label": "same record"
+              "to": "mutatedUser"
             },
             {
               "kind": "flow",
               "from": "mutB",
-              "to": "mutatedUser",
-              "label": "same record"
+              "to": "mutatedUser"
             },
             {
               "kind": "flow",
               "from": "copyA",
-              "to": "original",
-              "label": "same record"
+              "to": "original"
             },
             {
               "kind": "flow",
               "from": "copyB",
-              "to": "original",
-              "label": "same record"
+              "to": "original"
             },
             {
               "kind": "flow",
               "from": "original",
               "to": "older",
-              "label": "copy with age 31"
+              "label": "copy"
             }
           ],
           "successions": [],
@@ -299,8 +301,8 @@
               "label": "Mutation",
               "members": [
                 "mutA",
-                "mutB",
-                "mutatedUser"
+                "mutatedUser",
+                "mutB"
               ]
             },
             {
@@ -309,9 +311,19 @@
               "label": "Immutable update",
               "members": [
                 "copyA",
-                "copyB",
                 "original",
+                "copyB"
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "copy",
+              "label": "New record",
+              "members": [
                 "older"
+              ],
+              "memberOrders": [
+                1
               ]
             }
           ],

@@ -84,21 +84,33 @@
                 "id": "curry",
                 "type": "Curry",
                 "role": "function",
-                "tooltip": "Currying changes the call shape; it supplies no values."
+                "tooltip": "Currying changes the call shape; it supplies no values.",
+                "laneId": "build",
+                "laneLabel": "Curry the function",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
                 "id": "applyFirst",
                 "type": "ApplyFirst",
                 "role": "function",
-                "tooltip": "Call the curried function with a."
+                "tooltip": "Call the curried function with a.",
+                "laneId": "first",
+                "laneLabel": "Call 1",
+                "laneOrder": 1,
+                "laneMemberOrder": 2
               },
               {
                 "kind": "action",
                 "id": "applySecond",
                 "type": "ApplySecond",
                 "role": "function",
-                "tooltip": "Call the returned function with b."
+                "tooltip": "Call the returned function with b.",
+                "laneId": "second",
+                "laneLabel": "Call 2",
+                "laneOrder": 2,
+                "laneMemberOrder": 3
               }
             ],
             "objects": [
@@ -107,39 +119,63 @@
                 "id": "pairFunction",
                 "type": "f : (a, b) ⟶ c",
                 "role": "hof",
-                "tooltip": "One argument: the input is a pair."
+                "tooltip": "One argument: the input is a pair.",
+                "laneId": "build",
+                "laneLabel": "Curry the function",
+                "laneOrder": 0,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "curriedFunction",
                 "type": "curry(f) : a ⟶ (b ⟶ c)",
                 "role": "hof",
-                "tooltip": "The curried function takes a first, then returns a function for b."
+                "tooltip": "The curried function takes a first, then returns a function for b.",
+                "laneId": "build",
+                "laneLabel": "Curry the function",
+                "laneOrder": 0,
+                "laneMemberOrder": 2
               },
               {
                 "kind": "object",
-                "id": "firstArgument",
-                "type": "a (call 1)",
-                "role": "value"
+                "id": "a",
+                "type": "a",
+                "role": "value",
+                "laneId": "first",
+                "laneLabel": "Call 1",
+                "laneOrder": 1,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "partialFunction",
                 "type": "b ⟶ c",
                 "role": "hof",
-                "tooltip": "The first call returns this function for the second call."
+                "tooltip": "The first call returns this function for the second call.",
+                "laneId": "first",
+                "laneLabel": "Call 1",
+                "laneOrder": 1,
+                "laneMemberOrder": 3
               },
               {
                 "kind": "object",
-                "id": "secondArgument",
-                "type": "b (call 2)",
-                "role": "value"
+                "id": "b",
+                "type": "b",
+                "role": "value",
+                "laneId": "second",
+                "laneLabel": "Call 2",
+                "laneOrder": 2,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "result",
                 "type": "c",
-                "role": "value"
+                "role": "value",
+                "laneId": "second",
+                "laneLabel": "Call 2",
+                "laneOrder": 2,
+                "laneMemberOrder": 4
               }
             ],
             "decisions": [],
@@ -162,7 +198,7 @@
               },
               {
                 "kind": "flow",
-                "from": "firstArgument",
+                "from": "a",
                 "to": "applyFirst"
               },
               {
@@ -177,7 +213,7 @@
               },
               {
                 "kind": "flow",
-                "from": "secondArgument",
+                "from": "b",
                 "to": "applySecond"
               },
               {
@@ -188,16 +224,57 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "build",
+                "label": "Curry the function",
+                "members": [
+                  "pairFunction",
+                  "curry",
+                  "curriedFunction"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "first",
+                "label": "Call 1",
+                "members": [
+                  "a",
+                  "applyFirst",
+                  "partialFunction"
+                ],
+                "memberOrders": [
+                  0,
+                  2,
+                  3
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "second",
+                "label": "Call 2",
+                "members": [
+                  "b",
+                  "applySecond",
+                  "result"
+                ],
+                "memberOrders": [
+                  0,
+                  3,
+                  4
+                ]
+              }
+            ],
             "shows": {
               "curry": "function",
               "applyFirst": "function",
               "applySecond": "function",
               "pairFunction": "hof",
               "curriedFunction": "hof",
-              "firstArgument": "value",
+              "a": "value",
               "partialFunction": "hof",
-              "secondArgument": "value",
+              "b": "value",
               "result": "value"
             },
             "tooltips": {
@@ -221,21 +298,33 @@
               "id": "curry",
               "type": "Curry",
               "role": "function",
-              "tooltip": "Currying changes the call shape; it supplies no values."
+              "tooltip": "Currying changes the call shape; it supplies no values.",
+              "laneId": "build",
+              "laneLabel": "Curry the function",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
             },
             {
               "kind": "action",
               "id": "applyFirst",
               "type": "ApplyFirst",
               "role": "function",
-              "tooltip": "Call the curried function with a."
+              "tooltip": "Call the curried function with a.",
+              "laneId": "first",
+              "laneLabel": "Call 1",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
             },
             {
               "kind": "action",
               "id": "applySecond",
               "type": "ApplySecond",
               "role": "function",
-              "tooltip": "Call the returned function with b."
+              "tooltip": "Call the returned function with b.",
+              "laneId": "second",
+              "laneLabel": "Call 2",
+              "laneOrder": 2,
+              "laneMemberOrder": 3
             }
           ],
           "objects": [
@@ -244,39 +333,63 @@
               "id": "pairFunction",
               "type": "f : (a, b) ⟶ c",
               "role": "hof",
-              "tooltip": "One argument: the input is a pair."
+              "tooltip": "One argument: the input is a pair.",
+              "laneId": "build",
+              "laneLabel": "Curry the function",
+              "laneOrder": 0,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "curriedFunction",
               "type": "curry(f) : a ⟶ (b ⟶ c)",
               "role": "hof",
-              "tooltip": "The curried function takes a first, then returns a function for b."
+              "tooltip": "The curried function takes a first, then returns a function for b.",
+              "laneId": "build",
+              "laneLabel": "Curry the function",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
             },
             {
               "kind": "object",
-              "id": "firstArgument",
-              "type": "a (call 1)",
-              "role": "value"
+              "id": "a",
+              "type": "a",
+              "role": "value",
+              "laneId": "first",
+              "laneLabel": "Call 1",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "partialFunction",
               "type": "b ⟶ c",
               "role": "hof",
-              "tooltip": "The first call returns this function for the second call."
+              "tooltip": "The first call returns this function for the second call.",
+              "laneId": "first",
+              "laneLabel": "Call 1",
+              "laneOrder": 1,
+              "laneMemberOrder": 3
             },
             {
               "kind": "object",
-              "id": "secondArgument",
-              "type": "b (call 2)",
-              "role": "value"
+              "id": "b",
+              "type": "b",
+              "role": "value",
+              "laneId": "second",
+              "laneLabel": "Call 2",
+              "laneOrder": 2,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "result",
               "type": "c",
-              "role": "value"
+              "role": "value",
+              "laneId": "second",
+              "laneLabel": "Call 2",
+              "laneOrder": 2,
+              "laneMemberOrder": 4
             }
           ],
           "decisions": [],
@@ -299,7 +412,7 @@
             },
             {
               "kind": "flow",
-              "from": "firstArgument",
+              "from": "a",
               "to": "applyFirst"
             },
             {
@@ -314,7 +427,7 @@
             },
             {
               "kind": "flow",
-              "from": "secondArgument",
+              "from": "b",
               "to": "applySecond"
             },
             {
@@ -325,16 +438,57 @@
           ],
           "successions": [],
           "notes": [],
-          "lanes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "build",
+              "label": "Curry the function",
+              "members": [
+                "pairFunction",
+                "curry",
+                "curriedFunction"
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "first",
+              "label": "Call 1",
+              "members": [
+                "a",
+                "applyFirst",
+                "partialFunction"
+              ],
+              "memberOrders": [
+                0,
+                2,
+                3
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "second",
+              "label": "Call 2",
+              "members": [
+                "b",
+                "applySecond",
+                "result"
+              ],
+              "memberOrders": [
+                0,
+                3,
+                4
+              ]
+            }
+          ],
           "shows": {
             "curry": "function",
             "applyFirst": "function",
             "applySecond": "function",
             "pairFunction": "hof",
             "curriedFunction": "hof",
-            "firstArgument": "value",
+            "a": "value",
             "partialFunction": "hof",
-            "secondArgument": "value",
+            "b": "value",
             "result": "value"
           },
           "tooltips": {
@@ -354,7 +508,8 @@
           "viewType": "FpActivityView",
           "expose": "Currying",
           "rendering": "fpActivityDiagram",
-          "title": "Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2"
+          "title": "Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2",
+          "alignLaneColumns": true
         }
       ]
     }
@@ -362,6 +517,7 @@
   "diagram": {
     "diagType": "activity",
     "title": "Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2",
+    "alignLaneColumns": true,
     "render": "Currying",
     "shows": {
       "curry": "function",
@@ -369,9 +525,9 @@
       "applySecond": "function",
       "pairFunction": "hof",
       "curriedFunction": "hof",
-      "firstArgument": "value",
+      "a": "value",
       "partialFunction": "hof",
-      "secondArgument": "value",
+      "b": "value",
       "result": "value"
     },
     "tooltips": {

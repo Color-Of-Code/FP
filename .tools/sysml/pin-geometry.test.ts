@@ -58,9 +58,15 @@ describe("pinLabelAttrs", () => {
   it("anchors the label to the pin it belongs to", () => {
     expect(pinLabelAttrs("W", 10, 20)).toMatchObject({ x: 10 + PIN_SZ + 2, y: 20 + PIN_SZ / 2, "text-anchor": "start" });
     expect(pinLabelAttrs("E", 10, 20)).toMatchObject({ x: 10 - 2, "text-anchor": "end" });
-    expect(pinLabelAttrs("N", 10, 20)).toMatchObject({ y: 20 - 2, "text-anchor": "middle" });
-    expect(pinLabelAttrs("S", 10, 20)).toMatchObject({ y: 20 + PIN_SZ + 2, "dominant-baseline": "hanging" });
   });
+
+  it.each(["N", "S"] as const)(
+    "keeps the %s caption to the side of a vertical wire approach", side => {
+      const { x, "text-anchor": anchor } = pinLabelAttrs(side, 10, 20);
+      expect(x).toBeGreaterThan(10 + PIN_SZ);
+      expect(anchor).toBe("start");
+    },
+  );
 
   it("agrees with pinPosition", () => {
     const { px, py, labelAttrs } = pinPosition("W", 0, 2, { x: 100, y: 100, w: 80, h: 60 });

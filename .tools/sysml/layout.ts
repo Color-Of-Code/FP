@@ -15,9 +15,9 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { GNode, GEdge, PinSides, Side } from "./types.ts";
 import { defaultPinSide, findPinAnchor, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
-import { findClearRoute, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
+import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
-  nodeDims, ARROW_APPROACH, PIN_SZ,
+  nodeDims, ACTION_RX, ARROW_APPROACH, PIN_SZ,
   EDGE_EDGE, EDGE_LABEL, EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS,
   NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
 } from "./types.ts";
@@ -128,6 +128,7 @@ const LANE_TOP            = 14;
 const LANE_ROW            = 74;
 const LANE_PAD_Y          = 12;
 const LANE_HEADER_H       = 18;
+const ALIGNED_HEADER_GAP  = 8;
 const TOP_LANE_CLEARANCE  = 10;
 const LANE_WIRE_CLEARANCE = 8;
 const LANE_COLUMN_GAP = 2 * ARROW_APPROACH;
@@ -247,6 +248,7 @@ interface ElkGraphResult {
 export function buildRootLayoutOptions(
   direction: string,
   useLanes: boolean,
+  joinComponents = false,
 ): Record<string, string> {
   const base: Record<string, string> = {
     "elk.algorithm":                                     "layered",
@@ -261,6 +263,7 @@ export function buildRootLayoutOptions(
     "elk.layered.spacing.edgeNodeBetweenLayers":         String(EDGE_NODE_BETWEEN_LAYERS),
     "elk.layered.spacing.nodeNodeBetweenLayers":         String(NODE_NODE_BETWEEN_LAYERS),
     "elk.padding":                                       "[top=12,left=30,bottom=12,right=30]",
+    ...(joinComponents ? { "elk.separateConnectedComponents": "false" } : {}),
     "elk.spacing.edgeEdge":                              String(EDGE_EDGE),
     "elk.spacing.edgeLabel":                             String(EDGE_LABEL),
     "elk.spacing.edgeNode":                              String(EDGE_NODE),
@@ -278,6 +281,29 @@ export function buildRootLayoutOptions(
 }
 
 /**
+ * True when the graph splits into several chains of similar depth (longest paths differ by at most
+ * one node) and no isolated nodes. Such chains read as parallel rows, so ELK lays them out on shared
+ * layers instead of packing each component separately with its own column offsets.
+ */
+export function parallelComponents(nodes: readonly GNode[], edges: readonly GEdge[]): boolean {
+  const ids = new Set(nodes.map(n => n.id));
+  const links = edges.filter(e => e.from !== e.to && ids.has(e.from) && ids.has(e.to));
+  const rounds = nodes.map((_, i) => i);
+  const valueOf = (values: ReadonlyMap<string, number>, id: string) => values.get(id) ?? 0;
+  const component = rounds.reduce<ReadonlyMap<string, number>>(labels => links.reduce((acc, e) => {
+    const low = Math.min(valueOf(acc, e.from), valueOf(acc, e.to));
+    return new Map([...acc, [e.from, low], [e.to, low]]);
+  }, labels), new Map(nodes.map((n, i) => [n.id, i])));
+  const depth = rounds.reduce<ReadonlyMap<string, number>>(depths => links.reduce((acc, e) => new Map([...acc,
+    [e.to, Math.min(nodes.length, Math.max(valueOf(acc, e.to), valueOf(acc, e.from) + 1))]]), depths),
+  new Map(nodes.map(n => [n.id, 1])));
+  const groups = [...new Set(component.values())].map(key => nodes.filter(n => component.get(n.id) === key));
+  const depths = groups.map(group => Math.max(...group.map(n => valueOf(depth, n.id))));
+  return groups.length > 1 && groups.every(group => group.length > 1)
+    && Math.max(...depths) - Math.min(...depths) <= 1;
+}
+
+/**
  * Build the full ELK input graph from nodes, edges, and context.
  *
  * Every action pin gets a side (`inPinSides` / `outPinSides` on the returned nodes) and an
@@ -287,6 +313,7 @@ export function buildElkGraph(
   nodes: readonly GNode[],
   edges: readonly GEdge[],
   ctx: LayoutContext,
+  minWidths: ReadonlyMap<string, number> = new Map(),
 ): ElkGraphResult {
   const { nodeIndex, mergeIds, inSide, outSide, altSide, leafRankdir, useLanes } = ctx;
 
@@ -342,7 +369,7 @@ export function buildElkGraph(
       outPinSides: sidesOf(n.outPins, n.outPinSides, undefined, "out"),
     };
     const [w, h] = nodeDims(resolved);
-    return { ...resolved, w, h };
+    return { ...resolved, w: Math.max(w, minWidths.get(n.id) ?? 0), h };
   });
 
   // ── Build decision/merge port tables ───────────────────────────────────
@@ -506,7 +533,7 @@ export function buildElkGraph(
   });
 
   // ── Layout options ─────────────────────────────────────────────────────
-  const rootLayoutOptions = buildRootLayoutOptions(ctx.direction, useLanes);
+  const rootLayoutOptions = buildRootLayoutOptions(ctx.direction, useLanes, !useLanes && parallelComponents(nodes, edges));
 
   // ── Anchor lane rows ──────────────────────────────────────────────────
   const anchoredChildren = useLanes
@@ -557,6 +584,94 @@ export function applyElkPositions(
         : {}),
     };
   });
+}
+
+/** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
+export function straightenHorizontalInputs(
+  layout: LayoutResult, edges: readonly GEdge[], parallelActions?: ReadonlySet<string>,
+): LayoutResult {
+  // Straightening one feed can free the pin slot another feed needs, so repeat until stable.
+  const next = straightenHorizontalInputsOnce(layout, edges, parallelActions);
+  return next === layout ? layout : straightenHorizontalInputs(next, edges, parallelActions);
+}
+
+function straightenHorizontalInputsOnce(
+  layout: LayoutResult, edges: readonly GEdge[], parallelActions?: ReadonlySet<string>,
+): LayoutResult {
+  return edges.reduce((result, edge, i) => {
+    const path = result.edgePaths[i];
+    const target = result.nodes.find(n => n.id === edge.to);
+    const pins = target?.pinBoxes;
+    const input = edge.dstPin;
+    if (!edge.isObjectFlow || edge.isNoteAttachment || !path || path.length < 3
+      || (parallelActions && !parallelActions.has(edge.to))
+      || !target || !pins || input === undefined || pins.in[input]?.side !== "W"
+      || Object.values(pins.in).some(pin => pin.side !== "W")
+      || Object.values(pins.out).some(pin => pin.side !== "E")) return result;
+
+    // Keep an existing fan-out intact and remove only the final dogleg.
+    const start = parallelActions && path.length >= 4 ? path.length - 4 : 0;
+    const [sx, sy] = requireAt(path, start);
+    const [nextX, nextY] = requireAt(path, start + 1);
+    const [tx, ty] = requireAt(path, path.length - 1);
+    const [bendX, bendY] = requireAt(path, path.length - 2);
+    const labelWidth = (edge.label?.length ?? 0) * EDGE_LABEL_CHAR_W + 2 * EDGE_LABEL_PAD;
+    if (nextY !== sy || nextX <= sx || sy === ty || tx - sx < Math.max(ARROW_APPROACH, labelWidth)) return result;
+    if (parallelActions && (nextX !== bendX || bendY !== ty || tx <= bendX)) return result;
+
+    const pitch = PIN_SZ + PIN_PIN;
+    const pinY = sy - (target.y - target.h / 2) - PIN_SZ / 2;
+    const oldY = pins.in[input].y;
+    if (Object.entries(pins.in).some(([id, pin]) => id !== input
+      && (pin.y < oldY ? pinY - pin.y < pitch : pin.y - pinY < pitch))) return result;
+
+    const top = target.y - target.h / 2;
+    const inputCenters = Object.entries(pins.in).map(([id, pin]) =>
+      top + (id === input ? pinY : pin.y) + PIN_SZ / 2);
+    const outputCenters = Object.values(pins.out).map(pin => top + pin.y + PIN_SZ / 2);
+    const y = (Math.min(...inputCenters) + Math.max(...inputCenters)) / 2;
+    const h = Math.max(target.h, 2 * (ACTION_RX
+      + Math.max(...[...inputCenters, ...outputCenters].map(center => Math.abs(center - y)))));
+    const shift = top - (y - h / 2);
+    const moved = {
+      ...target, y, h,
+      pinBoxes: {
+        in: Object.fromEntries(Object.entries(pins.in).map(([id, pin]) =>
+          [id, { ...pin, y: (id === input ? pinY : pin.y) + shift }])),
+        out: Object.fromEntries(Object.entries(pins.out).map(([id, pin]) =>
+          [id, { ...pin, y: pin.y + shift }])),
+      },
+    };
+
+    const straight: EdgePolyline = [...path.slice(0, start + 1), [tx, sy]];
+    const changedRun: EdgePolyline = [[parallelActions ? nextX : sx, sy], [tx, sy]];
+    const boxes = result.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
+    if (!pathClearsBoxes(changedRun, boxes, 2)) return result;
+    const otherWires = result.edgePaths.flatMap((wire, j) => j === i ? [] : wire.slice(1).map(([x, y], k) => {
+      const [px, py] = requireAt(wire, k);
+      return { x0: Math.min(x, px), x1: Math.max(x, px), y0: Math.min(y, py), y1: Math.max(y, py) };
+    }));
+    if (!pathClearsBoxes(changedRun, otherWires, 2)) return result;
+
+    const box = boxOf(moved);
+    const oldBox = boxOf(target);
+    if ((box.y0 < oldBox.y0 || box.y1 > oldBox.y1) && (box.y0 < 0 || box.y1 > result.height
+      || result.nodes.some(n => {
+        if (n.id === target.id) return false;
+        const other = boxOf(n);
+        return box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1 && other.y0 < box.y1;
+      })
+      || result.edgePaths.some((wire, j) => {
+        const other = requireAt(edges, j);
+        return other.from !== target.id && other.to !== target.id && !pathClearsBoxes(wire, [box], 2);
+      }))) return result;
+
+    return {
+      ...result,
+      nodes: result.nodes.map(n => n.id === target.id ? moved : n),
+      edgePaths: result.edgePaths.map((wire, j) => i === j ? straight : wire),
+    };
+  }, layout);
 }
 
 // ── Post-layout: lane position adjustments ────────────────────────────────
@@ -768,7 +883,8 @@ function stackLanes(ctx: LayoutContext) {
       ({ patches: acc, floor }, lane) => {
         const laneNodes = lane.members.flatMap(id => nix.get(id) ?? []);
         const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
-        const baseline = 12 + Math.max(0, ...laneNodes.map(n => n.h / 2));
+        const baseline = LANE_HEADER_H + ALIGNED_HEADER_GAP - TOP_LANE_NODE_SHIFT
+          + Math.max(0, ...laneNodes.map(n => n.h / 2));
         const members = aligned
           ? laneNodes.map(n => ({ ...n, y: baseline }))
           : sortBy(laneNodes, n => n.y);
@@ -863,16 +979,18 @@ export function computeCanvasAndLanes(
   );
   const rawExtents = laneOrder.map(({ b }) => ({ minY: b.minY, maxY: b.maxY }));
 
-  const adjustedBoxes = laneOrder.map(({ b }, k) => {
-    const curRaw  = requireAt(rawExtents, k);
-    const prevRaw = k > 0 ? requireAt(rawExtents, k - 1) : null;
-    const nextRaw = k + 1 < laneOrder.length ? requireAt(rawExtents, k + 1) : null;
-    const top = prevRaw
+  const tops = rawExtents.map((curRaw, k) => {
+    if (ctx.laneColumnOf.size > 0) {
+      return Math.max(0, curRaw.minY - LANE_HEADER_H - ALIGNED_HEADER_GAP);
+    }
+    const prevRaw = rawExtents[k - 1];
+    return prevRaw
       ? (prevRaw.maxY + curRaw.minY) / 2
       : Math.max(0, curRaw.minY - LANE_PAD_Y - LANE_HEADER_H - TOP_LANE_CLEARANCE);
-    const bot = nextRaw
-      ? (curRaw.maxY + nextRaw.minY) / 2
-      : Math.min(totalH, curRaw.maxY + LANE_PAD_Y);
+  });
+  const adjustedBoxes = laneOrder.map(({ b }, k) => {
+    const top = requireAt(tops, k);
+    const bot = tops[k + 1] ?? Math.min(totalH, b.maxY + LANE_PAD_Y);
     return { ...b, minY: top, maxY: bot };
   });
 
@@ -1094,12 +1212,117 @@ export function snapDecisionMergeEdges(
 // `module.exports`, which the bundle also exposes as `.default`.
 const elk = new ElkBundle.default();
 
-/**
- * Run ELK layered + orthogonal routing on the graph.
- *
- * Returns positioned nodes (centre coordinates), routed edge polylines,
- * and lane geometry.  The input arrays are not mutated.
- */
+async function runElk(
+  nodes: readonly GNode[], edges: readonly GEdge[], ctx: LayoutContext, widths?: ReadonlyMap<string, number>,
+) {
+  const { graph, elkEdgeIdToOrig, nodes: resolvedNodes } = buildElkGraph(nodes, edges, ctx, widths);
+  const result = (await elk.layout(graph as never)) as ElkResult;
+  return { result, elkEdgeIdToOrig, positioned: applyElkPositions(result, resolvedNodes, ctx) };
+}
+
+function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[]) {
+  const byId = indexBy(nodes, n => n.id);
+  const targets = new Set(edges.map(e => e.to));
+  const branches = nodes.flatMap(node => {
+    if (node.kind !== "action" || node.inPins.length === 0) return [];
+    const incoming = edges.filter(e => e.to === node.id);
+    const inputs = node.inPins.flatMap(pin => {
+      const feeds = incoming.filter(e => e.isObjectFlow && e.dstPin === pin);
+      const feed = feeds[0];
+      const source = feed && byId.get(feed.from);
+      return feeds.length === 1 && source?.kind === "object" && !targets.has(source.id)
+        && node.pinBoxes?.in[pin]?.side === "W" ? [{ pin, source }] : [];
+    });
+    return inputs.length === node.inPins.length && incoming.length === inputs.length
+      ? [{ node, inputs, sources: new Set(inputs.map(input => input.source.id)) }] : [];
+  });
+  return branches.flatMap(({ node, inputs, sources }) => {
+    const peers = branches.filter(peer => peer.node.id !== node.id
+      && Math.abs(peer.node.x - node.x) < (peer.node.w + node.w) / 2
+      && [...sources].filter(id => peer.sources.has(id)).length
+        >= Math.min(2, sources.size, peer.sources.size));
+    if (peers.length === 0) return [];
+    const width = Math.max(node.w, ...peers.map(peer => peer.node.w));
+    const inPins = sortBy(inputs, input => input.source.y).map(input => input.pin);
+    return [{ id: node.id, inPins, width, changed: width > node.w || inPins.some((pin, i) => pin !== node.inPins[i]) }];
+  });
+}
+
+/** Give blocks of the same class that share a column the column's widest width. */
+function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
+  const blocks = nodes.filter(n => (n.kind === "action" || n.kind === "object") && !n.boundaryPort);
+  const classOf = (n: GNode) => `${n.kind}:${n.isHof}`;
+  return new Map(blocks.flatMap(node => {
+    const column = blocks.filter(other => classOf(other) === classOf(node)
+      && Math.abs(other.x - node.x) < Math.min(other.w, node.w) / 2);
+    const width = Math.max(...column.map(other => other.w));
+    return column.length > 1 && width > node.w ? [[node.id, width] as const] : [];
+  }));
+}
+
+function outputOrders(nodes: readonly GNode[], edges: readonly GEdge[]): ReadonlyMap<string, string[]> {
+  const byId = indexBy(nodes, n => n.id);
+  return new Map(nodes.flatMap(node => {
+    if (node.outPins.length < 2) return [];
+    const outputs = node.outPins.flatMap(pin => {
+      if (node.pinBoxes?.out[pin]?.side !== "E") return [];
+      const feeds = edges.filter(e => e.isObjectFlow && e.from === node.id && e.srcPin === pin);
+      const feed = feeds[0];
+      const target = feed && byId.get(feed.to);
+      const input = feed?.dstPin === undefined ? undefined : target?.pinBoxes?.in[feed.dstPin];
+      if (feeds.length !== 1 || !target || target.x <= node.x || input?.side !== "W") return [];
+      return [{ pin, targetY: target.y - target.h / 2 + input.y + PIN_SZ / 2 }];
+    });
+    if (outputs.length !== node.outPins.length) return [];
+    const ordered = sortBy(outputs, output => output.targetY).map(output => output.pin);
+    return ordered.some((pin, i) => pin !== node.outPins[i]) ? [[node.id, ordered] as const] : [];
+  }));
+}
+
+function inputOrders(nodes: readonly GNode[], edges: readonly GEdge[], rankdir: "LR" | "TB"): ReadonlyMap<string, string[]> {
+  const byId = indexBy(nodes, n => n.id);
+  const horizontal = rankdir === "LR";
+  const forward = horizontal ? "x" : "y";
+  const across = horizontal ? "y" : "x";
+  const size = horizontal ? "h" : "w";
+  const inputSide = defaultPinSide("in", rankdir);
+  const outputSide = defaultPinSide("out", rankdir);
+  return new Map(nodes.flatMap(node => {
+    if (node.inPins.length < 2) return [];
+    const incoming = edges.filter(edge => edge.isObjectFlow && edge.to === node.id);
+    if (incoming.length !== node.inPins.length) return [];
+    const sources = node.inPins.flatMap(pin => {
+      const feeds = incoming.filter(edge => edge.dstPin === pin);
+      const edge = feeds[0];
+      const source = edge && byId.get(edge.from);
+      if (feeds.length !== 1 || !source || source[forward] >= node[forward]
+        || node.pinBoxes?.in[pin]?.side !== inputSide) return [];
+      const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
+      if (source.kind === "action" && sourcePin?.side !== outputSide) return [];
+      const position = sourcePin
+        ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2
+        : source[across];
+      return [{ pin, position }];
+    });
+    if (sources.length !== node.inPins.length) return [];
+    const ordered = sortBy(sources, source => source.position).map(source => source.pin);
+    return ordered.some((pin, i) => pin !== node.inPins[i]) ? [[node.id, ordered] as const] : [];
+  }));
+}
+
+function countRouteCrossings(layout: Awaited<ReturnType<typeof runElk>>, edgeCount: number): number {
+  const paths = extractEdgePaths(layout.result, layout.elkEdgeIdToOrig, edgeCount);
+  const segments = paths.flatMap((path, wire) => path.slice(1).map((b, i) => ({
+    wire, a: requireAt(path, i), b,
+  })));
+  const vertical = segments.filter(({ a, b }) => a[0] === b[0] && a[1] !== b[1]);
+  return segments.reduce((count, { a, b, wire }) => a[1] !== b[1] ? count
+    : count + vertical.filter(v => v.wire !== wire && !pathClearsBoxes([a, b], [{
+      x0: v.a[0], x1: v.a[0], y0: Math.min(v.a[1], v.b[1]), y1: Math.max(v.a[1], v.b[1]),
+    }])).length, 0);
+}
+
+/** Run ELK layered placement and orthogonal routing without mutating the inputs. */
 export async function layoutGraph(
   nodes: readonly GNode[],
   edges: readonly GEdge[],
@@ -1118,10 +1341,35 @@ export async function layoutGraph(
   });
 
   const ctx = buildContext(sizedNodes, edges, rankdir, lanes);
-  const { graph, elkEdgeIdToOrig, nodes: resolvedNodes } = buildElkGraph(sizedNodes, edges, ctx);
-  const elkResult = (await elk.layout(graph as never)) as ElkResult;
-
-  const positioned = applyElkPositions(elkResult, resolvedNodes, ctx);
+  const first = await runElk(sizedNodes, edges, ctx);
+  const parallel = rankdir === "LR" && !ctx.useLanes ? parallelActionLayout(first.positioned, edges) : [];
+  const byId = indexBy(parallel, branch => branch.id);
+  const canOrderIbdPins = rankdir === "LR" && !ctx.useLanes && nodes.some(n => n.boundaryPort);
+  const outputs = canOrderIbdPins ? outputOrders(first.positioned, edges) : new Map<string, string[]>();
+  const orderedNodes = sizedNodes.map(n => ({
+    ...n, inPins: byId.get(n.id)?.inPins ?? n.inPins, outPins: outputs.get(n.id) ?? n.outPins,
+  }));
+  const parallelWidths = new Map(parallel.map(branch => [branch.id, branch.width] as const));
+  const unaligned = outputs.size > 0 || parallel.some(branch => branch.changed)
+    ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first;
+  // Equal column widths are worth it only when they do not make the diagram wider.
+  const columns = rankdir === "LR" && !ctx.useLanes ? columnWidths(first.positioned) : new Map<string, number>();
+  const widths = new Map([...parallelWidths, ...[...columns].map(([id, width]) =>
+    [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const)]);
+  const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
+  const aligned = columns.size > 0 ? await runElk(widened, edges, ctx, widths) : undefined;
+  const keepColumns = aligned !== undefined && (aligned.result.width ?? 0) <= (unaligned.result.width ?? 0) + 0.5;
+  const baseline = keepColumns ? aligned : unaligned;
+  const sizedForInputs = keepColumns ? widened : orderedNodes;
+  const sizes = keepColumns ? widths : parallelWidths;
+  const inputs = canOrderIbdPins || (rankdir === "TB" && !ctx.useLanes)
+    ? inputOrders(baseline.positioned, edges, rankdir) : new Map<string, string[]>();
+  const candidate = inputs.size > 0
+    ? await runElk(sizedForInputs.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })), edges, ctx, sizes)
+    : undefined;
+  const { result: elkResult, elkEdgeIdToOrig, positioned } = candidate
+    && countRouteCrossings(candidate, edges.length) < countRouteCrossings(baseline, edges.length)
+    ? candidate : baseline;
   const adjusted = ctx.useLanes ? adjustLanePositions(positioned, edges, ctx) : positioned;
 
   // Rebuild context with adjusted node positions for edge rewriting
@@ -1137,5 +1385,6 @@ export async function layoutGraph(
   const snappedPaths = attachNotes(edges, snapped, ctx2).map((path, i) =>
     requireAt(edges, i).isNoteAttachment ? path : ensureArrowApproach(path));
 
-  return { width: totalW, height: totalH, nodes: adjusted, edgePaths: snappedPaths, lanes: laneGeoms };
+  const layout = { width: totalW, height: totalH, nodes: adjusted, edgePaths: snappedPaths, lanes: laneGeoms };
+  return parallel.length === 0 ? layout : straightenHorizontalInputs(layout, edges, new Set(byId.keys()));
 }

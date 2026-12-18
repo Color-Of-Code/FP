@@ -14,22 +14,26 @@
               "type": "Int = 5",
               "ports": [],
               "role": "value",
-              "tooltip": "a = 5 — fixed when add5 was created; captured in the closure, never passed again"
+              "tooltip": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
+              "laneId": "captured",
+              "laneLabel": "Captured argument",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
               "id": "add",
-              "type": "(Int, Int) -> Int",
+              "type": "(Int, Int) => Int",
               "ports": [
                 {
                   "kind": "port",
-                  "id": "a",
+                  "id": "b",
                   "type": "Int",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
-                  "id": "b",
+                  "id": "a",
                   "type": "Int",
                   "direction": "in"
                 },
@@ -41,7 +45,11 @@
                 }
               ],
               "role": "function",
-              "tooltip": "add : (Int, Int) -> Int — the original two-parameter function, unchanged"
+              "tooltip": "add : (Int, Int) => Int — the original two-parameter function, unchanged",
+              "laneId": "call",
+              "laneLabel": "Call add5",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
             }
           ],
           "ports": [
@@ -50,28 +58,34 @@
               "id": "b",
               "type": "Int",
               "direction": "in",
-              "tooltip": "b : Int — actual parameter, supplied on every call: add5 3"
+              "tooltip": "b : Int — actual parameter, supplied on every call: add5(3)",
+              "laneId": "call",
+              "laneLabel": "Call add5",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
             },
             {
               "kind": "port",
               "id": "result",
               "type": "Int",
               "direction": "out",
-              "tooltip": "result : Int — what each call returns: add5 3 = 8"
+              "tooltip": "result : Int — what each call returns: add5(3) = 8",
+              "laneId": "call",
+              "laneLabel": "Call add5",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
             }
           ],
           "connections": [
             {
               "kind": "connection",
-              "from": "a",
-              "to": "add.a",
-              "label": "fixed"
+              "from": "b",
+              "to": "add.b"
             },
             {
               "kind": "connection",
-              "from": "b",
-              "to": "add.b",
-              "label": "actual"
+              "from": "a",
+              "to": "add.a"
             },
             {
               "kind": "connection",
@@ -80,13 +94,36 @@
             }
           ],
           "notes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "captured",
+              "label": "Captured argument",
+              "members": [
+                "a"
+              ],
+              "memberOrders": [
+                1
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "call",
+              "label": "Call add5",
+              "members": [
+                "port:b",
+                "add",
+                "port:result"
+              ]
+            }
+          ],
           "shows": {
             "a": "value",
             "add": "function"
           },
           "tooltips": {
             "a": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
-            "add": "add : (Int, Int) -> Int — the original two-parameter function, unchanged"
+            "add": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
           }
         }
       ],
@@ -99,16 +136,18 @@
           "viewType": "FpIbdView",
           "expose": "add5",
           "rendering": "fpIbdDiagram",
-          "title": "Partial application: add5(b) = add(5, b); a = 5 is captured and b is supplied on each call",
-          "name": "partial application"
+          "title": "Partial application: add5(b) = add(5, b)",
+          "name": "partial application",
+          "alignLaneColumns": true
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": "Partial application: add5(b) = add(5, b); a = 5 is captured and b is supplied on each call",
+    "title": "Partial application: add5(b) = add(5, b)",
     "name": "partial application",
+    "alignLaneColumns": true,
     "render": "add5",
     "shows": {
       "a": "value",
@@ -116,7 +155,7 @@
     },
     "tooltips": {
       "a": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
-      "add": "add : (Int, Int) -> Int — the original two-parameter function, unchanged"
+      "add": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
     }
   }
 }

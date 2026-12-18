@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode, nodeDims } from "./types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
-import { adjustLanePositions, ensureArrowApproach, layoutGraph, attachNotes, buildContext, type EdgePolyline, type LaneSpec } from "./layout.ts";
+import { adjustLanePositions, ensureArrowApproach, layoutGraph, attachNotes, buildContext, straightenHorizontalInputs, type EdgePolyline, type LaneSpec, type LayoutResult } from "./layout.ts";
 
 const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode => ({
   id, label: id, kind, isHof: false,
@@ -28,6 +28,22 @@ const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === 
 const close = (a: number, b: number): void => {
   expect(a).toBeCloseTo(b, 5);
 };
+
+it("keeps a bent input when straightening it would hit a neighbouring block", () => {
+  const layout: LayoutResult = {
+    width: 320, height: 110, lanes: [],
+    nodes: [
+      node("source", "object", { x: 20, y: 65, w: 40, h: 20 }),
+      node("blocker", "object", { x: 100, y: 65, w: 20, h: 12 }),
+      node("target", "action", {
+        x: 250, y: 50, w: 120, h: 44, inPins: ["in"],
+        pinBoxes: { in: { in: { x: -4, y: 18, side: "W" } }, out: {} },
+      }),
+    ],
+    edgePaths: [[[40, 65], [75, 65], [75, 50], [186, 50]]],
+  };
+  expect(straightenHorizontalInputs(layout, [flow("source", "target", { dstPin: "in" })])).toBe(layout);
+});
 
 describe("wires meet pins", () => {
   const graph = () => ({
@@ -346,10 +362,17 @@ describe("lanes", () => {
       flow("arg", "apply", { dstPin: "arg" }),
       flow("apply", "result", { srcPin: "_" }),
     ];
-    const { edgePaths } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
+    const { edgePaths, lanes, nodes: placed } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
     edgePaths.slice(1).forEach(wire => {
       expect(wire).toHaveLength(2);
       close(first(wire)[1], last(wire)[1]);
+    });
+    columnLanes.forEach((lane, i) => {
+      const top = Math.min(...lane.members.map(id => {
+        const n = byId(placed, id);
+        return n.y - n.h / 2;
+      }));
+      expect(top - (lanes[i]!.y + 18)).toBeGreaterThanOrEqual(8);
     });
   });
 });

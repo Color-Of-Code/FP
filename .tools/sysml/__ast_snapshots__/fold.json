@@ -37,6 +37,36 @@
         },
         {
           "kind": "actionDef",
+          "name": "ApplyLastStep",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "a",
+              "type": "a",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "b",
+              "type": "b",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "f",
+              "type": "b ⟶ a ⟶ b",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "bOut",
+              "type": "B",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
           "name": "FoldProcess",
           "pins": [],
           "activity": {
@@ -60,7 +90,7 @@
               {
                 "kind": "action",
                 "id": "step3",
-                "type": "ApplyStep",
+                "type": "ApplyLastStep",
                 "role": "function",
                 "tooltip": "Apply f to b2 and a3 → b3 (final result)"
               }
@@ -166,12 +196,12 @@
               },
               {
                 "kind": "flow",
-                "from": "b2",
+                "from": "a3",
                 "to": "step3"
               },
               {
                 "kind": "flow",
-                "from": "a3",
+                "from": "b2",
                 "to": "step3"
               },
               {
@@ -238,7 +268,7 @@
             {
               "kind": "action",
               "id": "step3",
-              "type": "ApplyStep",
+              "type": "ApplyLastStep",
               "role": "function",
               "tooltip": "Apply f to b2 and a3 → b3 (final result)"
             }
@@ -344,12 +374,12 @@
             },
             {
               "kind": "flow",
-              "from": "b2",
+              "from": "a3",
               "to": "step3"
             },
             {
               "kind": "flow",
-              "from": "a3",
+              "from": "b2",
               "to": "step3"
             },
             {

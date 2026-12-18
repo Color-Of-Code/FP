@@ -6,8 +6,8 @@
  */
 
 import { appendGNode } from "./nodes.ts";
-import { appendGEdge } from "./edges.ts";
-import { appendLaneBand } from "./lane.ts";
+import { appendGEdge, wireCrossings } from "./edges.ts";
+import { appendLaneBand, LANE_LABEL_H } from "./lane.ts";
 import type { GNode, GEdge } from "../types.ts";
 import type { EdgePolyline, LaneGeom } from "../layout.ts";
 import { requireAt } from "../lib/fp.ts";
@@ -23,12 +23,21 @@ export function appendDiagramElements(
   shiftedEdges: readonly GEdge[],
   shiftedPaths: readonly EdgePolyline[],
   shiftedLanes: readonly LaneGeom[],
+  avoidBlocksForLabels = false,
 ): void {
   shiftedLanes.forEach(l => {
     appendLaneBand(parent, l);
   });
+  const crossings = wireCrossings(shiftedEdges, shiftedPaths);
+  const labelBlockers = [
+    ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
+      .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
+    ...shiftedNodes.map(n => ({ x0: n.x - n.w / 2, x1: n.x + n.w / 2, y0: n.y - n.h / 2, y1: n.y + n.h / 2 })),
+  ];
   shiftedEdges.forEach((e, i) => {
-    appendGEdge(parent, e, requireAt(shiftedPaths, i));
+    appendGEdge(parent, e, requireAt(shiftedPaths, i), avoidBlocksForLabels ? shiftedNodes : [],
+      crossings.filter(crossing => crossing.over === i),
+      crossings.filter(crossing => crossing.under === i), labelBlockers);
   });
   shiftedNodes.forEach(n => {
     appendGNode(parent, n);

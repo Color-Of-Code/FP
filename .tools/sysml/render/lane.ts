@@ -12,7 +12,7 @@ import { COL } from "../types.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
 import type { LaneGeom } from "../layout.ts";
 
-const LANE_LABEL_H = 18;
+export const LANE_LABEL_H = 18;
 
 /** Draw a single lane band behind the nodes that belong to it. */
 export function appendLaneBand(parent: SvgParent, lane: LaneGeom): void {

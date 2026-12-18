@@ -11,7 +11,7 @@
             {
               "kind": "part",
               "id": "split",
-              "type": "elements + shape",
+              "type": "items + shape",
               "ports": [
                 {
                   "kind": "port",
@@ -65,7 +65,7 @@
             {
               "kind": "part",
               "id": "refill",
-              "type": "shape + results",
+              "type": "List b",
               "ports": [
                 {
                   "kind": "port",
@@ -117,26 +117,24 @@
             {
               "kind": "connection",
               "from": "xs",
-              "to": "split._",
-              "label": "container"
+              "to": "split._"
             },
             {
               "kind": "connection",
               "from": "f",
-              "to": "call.f",
-              "label": "function"
+              "to": "call.f"
             },
             {
               "kind": "connection",
               "from": "split.a_i",
               "to": "call.a",
-              "label": "once per element"
+              "label": "each element"
             },
             {
               "kind": "connection",
               "from": "split.shape",
               "to": "refill.shape",
-              "label": "shape bypasses f"
+              "label": "shape"
             },
             {
               "kind": "connection",

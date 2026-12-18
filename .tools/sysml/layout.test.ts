@@ -9,6 +9,7 @@ import {
   straightenLaneEdges,
   snapDecisionMergeEdges,
   adjustLanePositions,
+  parallelComponents,
   type LaneSpec,
 } from "./layout.ts";
 
@@ -52,6 +53,21 @@ describe("buildRootLayoutOptions", () => {
   it("lists options alphabetically", () => {
     const keys = Object.keys(buildRootLayoutOptions("RIGHT", false));
     expect(keys).toEqual([...keys].sort());
+  });
+});
+
+describe("parallelComponents", () => {
+  const nodesOf = (ids: string) => ids.split(" ").map(id => makeNode({ id }));
+  const chain = (ids: string) => ids.split(" ").slice(1)
+    .map((to, i) => makeEdge({ from: requireAt(ids.split(" "), i), to }));
+
+  it("joins chains of similar depth so they share layers", () => {
+    expect(parallelComponents(nodesOf("a b c x y"), [...chain("a b c"), ...chain("x y")])).toBe(true);
+  });
+
+  it("keeps components separate when a node is isolated or depths differ", () => {
+    expect(parallelComponents(nodesOf("a b c x y z"), [...chain("a b c"), ...chain("x y")])).toBe(false);
+    expect(parallelComponents(nodesOf("a b c d x y"), [...chain("a b c d"), ...chain("x y")])).toBe(false);
   });
 });
 

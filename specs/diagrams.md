@@ -340,6 +340,32 @@ renderer code; semantic tokens keep diagrams consistent and allow contrast to be
 there is no fixed canvas size. The layout engine uses Sugiyama-style layered placement (left→right)
 with barycentric ordering to reduce edge crossings.
 
+**Routing takes priority over fixed sizes and pin positions.** Prefer straight horizontal and
+vertical wires with no avoidable crossings. Reorder physical pins if that untangles a route, but
+preserve which named pin each wire connects to. Widen or enlarge blocks, or add spacing, only where
+it keeps ports aligned, removes bends, or provides necessary clearance. Use symmetry when it
+improves routing or makes parallel paths easier to compare. Keep the space below lane headers as
+small as the labels, pins, and routes allow. Avoid global padding increases to fix a local problem.
+A small semicircular line jump marks a crossing of independent wires, not a junction. At a mixed
+crossing the dashed wire jumps over the solid one; for matching styles the renderer prefers the
+horizontal wire. Shared starts, endpoints, and overlapping runs are not marked. In left-to-right
+views without lanes, parallel actions in the same column match widths when they share at least two
+source objects, or every source of the action with fewer inputs (for example, two single-input
+actions fed by the same object). Their input pins follow the sources' vertical order without
+changing their named connections. The renderer can extend an existing horizontal branch to its
+receiving pin and grow the action vertically, eliminating bends near the action without moving the
+branch point. In left-to-right IBDs without lanes, outputs that each feed a downstream input can
+follow their destinations' vertical order. The renderer tries ordering inputs by source height in
+those IBDs and by source column in top-to-bottom views without lanes. It keeps the new order only if
+rerouting reduces crossings. It can also align a receiving pin with its source and centre the
+receiving block around its inputs. It keeps the original route if the change would crowd
+neighbouring pins, wires, or blocks. When a straight connection bypasses a block, its label uses a
+clear span of the wire if the midpoint is obstructed. A label beside a vertical wire moves along
+that wire to the longest stretch clear of lane headers and blocks. In left-to-right views without
+lanes, blocks of the same kind that share a column take the column's widest width, unless that would
+make the diagram wider. When such a view consists of several chains of similar depth and no isolated
+nodes, the chains share the same columns instead of being packed independently.
+
 An `item` node with role `hof` renders as a rectangle with `«function»` stereotype above the label.
 Its fill, label, and flow use the HOF palette tokens in both color schemes.
 

@@ -19,8 +19,8 @@ type Box = Pick<GNode, "x" | "y" | "w" | "h">;
 /** Label placement for a pin square whose top-left corner is (px, py). */
 export function pinLabelAttrs(side: Side, px: number, py: number): Record<string, string | number> {
   switch (side) {
-    case "N": return { x: px + PIN_SZ / 2, y: py - 2, "text-anchor": "middle", "dominant-baseline": "alphabetic" };
-    case "S": return { x: px + PIN_SZ / 2, y: py + PIN_SZ + 2, "text-anchor": "middle", "dominant-baseline": "hanging" };
+    case "N": return { x: px + PIN_SZ + 4, y: py - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
+    case "S": return { x: px + PIN_SZ + 4, y: py + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
     case "W": return { x: px + PIN_SZ + 2, y: py + PIN_SZ / 2, "text-anchor": "start", "dominant-baseline": "middle" };
     default:  return { x: px - 2, y: py + PIN_SZ / 2, "text-anchor": "end", "dominant-baseline": "middle" };
   }

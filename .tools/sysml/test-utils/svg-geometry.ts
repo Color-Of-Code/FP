@@ -69,8 +69,18 @@ function parseWires(svg: string): Wire[] {
   return [...svg.matchAll(/<g class="edge[^"]*">\s*<path\b([^>]*)>/g)].flatMap((m): Wire[] => {
     const d = attr(m[1]!, "d");
     if (!d) return [];
-    const pts = [...d.matchAll(/([MLQ])\s*([-\d.,\s]+)/g)].flatMap(seg => {
+    const pts = [...d.matchAll(/([MLQA])\s*([-\d.,\s]+)/g)].flatMap((seg): Pt[] => {
       const nums = seg[2]!.trim().split(/[\s,]+/).map(num);
+      if (seg[1] === "A") {
+        // The renderer emits axis-aligned semicircles for line jumps.
+        const [rx, ry, , , sweep, x, y] = nums;
+        const prev = /([-\d.]+),([-\d.]+)$/.exec(d.slice(0, seg.index).trimEnd());
+        const px = Number(prev?.[1]), py = Number(prev?.[2]);
+        const apex: Pt = y === py
+          ? [(px + x!) / 2, py + Math.sign(px - x!) * (sweep ? 1 : -1) * ry!]
+          : [px + Math.sign(y! - py) * (sweep ? 1 : -1) * rx!, (py + y!) / 2];
+        return [apex, [x!, y!]];
+      }
       const pairs = nums.reduce<Pt[]>((acc, v, i) => (i % 2 === 0 ? [...acc, [v, nums[i + 1]!]] : acc), []);
       return pairs; // Q contributes its control point (the true corner) and its end
     });
@@ -132,10 +142,11 @@ const fmt = (p: Pt): string => `(${p[0].toFixed(1)}, ${p[1].toFixed(1)})`;
 // ── Audit ──────────────────────────────────────────────────────────────────
 
 export function auditSvg(svg: string): Finding[] {
-  const shapes = parseShapes(svg);
+  const geometry = svg.replace(/<mask\b[^>]*>[\s\S]*?<\/mask>/g, "");
+  const shapes = parseShapes(geometry);
   const nodes = shapes.filter((s): s is Extract<Shape, { kind: "rect" }> => s.kind === "rect" && !s.pin);
 
-  const wireFindings = parseWires(svg).flatMap((wire): Finding[] => {
+  const wireFindings = parseWires(geometry).flatMap((wire): Finding[] => {
     const { pts, hasArrow } = wire;
     if (pts.length < 2) return [];
     const first = pts[0]!;

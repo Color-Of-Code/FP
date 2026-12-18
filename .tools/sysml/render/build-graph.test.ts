@@ -124,7 +124,7 @@ describe("pinPosition", () => {
   it("returns label attrs with correct text-anchor for each side", () => {
     expect(pinPosition("W", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
     expect(pinPosition("E", 0, 1, box).labelAttrs["text-anchor"]).toBe("end");
-    expect(pinPosition("N", 0, 1, box).labelAttrs["text-anchor"]).toBe("middle");
-    expect(pinPosition("S", 0, 1, box).labelAttrs["text-anchor"]).toBe("middle");
+    expect(pinPosition("N", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
+    expect(pinPosition("S", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
   });
 });
