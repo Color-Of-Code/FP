@@ -11,7 +11,10 @@ description: Use when designing or reviewing SysML teaching diagrams and their r
 - Show inputs, intermediate values, results, and what stays unchanged. Use learner-facing labels.
 - Show sharing with references to the same node. Show equality with `=`, not a flow arrow.
   Distinguish building a function from calling it and captured values from call inputs.
-- Compare alternatives with identical starting conditions and explicit outcomes.
-- Follow [diagram conventions](../../../specs/diagrams.md). Inspect the rendered SVG at reading
-  width. Check for clipped or overlapping labels, missing results, and ambiguous arrows. Essential
-  information must be visible without tooltips or source access.
+- Compare alternatives with identical starting conditions, consistent branch order, and explicit
+  outcomes. Trace every input to its consumer: a sum needs both operands, not just the last result.
+- Follow [diagram conventions](../../../specs/diagrams.md). Cover the title and caption. Can a
+  reader explain the relationship and trace each wire to the correct pin without tooltips?
+- Inspect the rendered SVG using the [layout checks](../fp-layout/SKILL.md). Wrong connections
+  belong in the model; detached arrows belong in the renderer. Never add fake nodes, change
+  semantics, or hand-edit generated SVGs to improve spacing.

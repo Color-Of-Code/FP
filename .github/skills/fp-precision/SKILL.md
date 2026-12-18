@@ -12,5 +12,9 @@ description:
   structural sharing. Account for retained versions and shallow updates.
 - Separate mathematical properties from language defaults and implementation choices. Currying
   changes call shape; partial application fixes arguments. Neither requires the other.
+- Trace the same names, types, argument order, and results through captions, ports, prose, and code.
+  Distinguish a pair, two parameters, and successive calls. Explain changes in notation.
+- Label conceptual models as such. Preserving list shape does not require a `map` implementation to
+  extract and store that shape separately.
 - Check types and constraints at every step. Distinguish evaluating one input from proving a law for
   all inputs. Justify each rewrite and preserve observable behaviour.

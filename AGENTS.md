@@ -15,16 +15,25 @@ template or diagram count. Apply the relevant skills together:
 - [Concept accuracy](.github/skills/fp-precision/SKILL.md) — definitions, laws, and counterexamples.
 - [Code examples](.github/skills/fp-examples/SKILL.md) — equivalent behaviour across languages.
 - [Teaching diagrams](.github/skills/fp-diagrams/SKILL.md) — visible values and relationships.
+- [SysML layout](.github/skills/fp-layout/SKILL.md) — routing, geometry, and visual regression
+  checks.
 
-Before finishing a chapter or review, check that a reader can:
+Before rewriting, inventory the teaching objectives in the original prose, examples, diagrams, and
+[README](README.md). Classify each as **keep**, **improve**, **annex**, **defer** (name the
+destination), or **drop** (justify). Compare ideas, not filenames. Preserve both the concrete
+example and the abstraction. Cut repeated prose first.
 
-1. Follow a concrete problem through the calculation to a visible result.
-2. Read the general rule and explain where it applies and where it fails.
-3. Connect each diagram to the example without relying on a long caption.
-4. Predict the result for a new input using only material already taught.
+Before finishing a chapter or review, check:
 
-Fix gaps within scope or flag them in reviews. Cut repeated prose before removing a visual
-explanation. Preserve both the concrete example and the abstraction it teaches.
+- [ ] Original objectives accounted for; README matches the lesson.
+- [ ] A concrete problem leads to a visible result. No unexplained prerequisites or notation.
+- [ ] Definitions, signatures, assumptions, and laws agree across prose, diagrams, and code.
+- [ ] Examples demonstrate the intended distinction, not just the expected output.
+- [ ] Rendered diagrams are readable at article width and every wire reaches its intended target.
+- [ ] Readers can predict a new result before seeing the answer.
+
+Fix gaps within scope or flag them in reviews. Report moved or dropped objectives, checks run, and
+anything unverified. Passing lint alone does not establish correctness or legibility.
 
 ## Build system
 

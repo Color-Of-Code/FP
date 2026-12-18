@@ -7,11 +7,12 @@ description:
 
 Follow [AGENTS.md](../../AGENTS.md) and its teaching skills. Stay within the requested scope.
 
-1. Compare the lesson with [Chapter 1](../../docs/01-function.md). Identify prerequisites and the
-   prediction a reader should be able to make.
-2. Trace one example through prose, rendered diagrams, and code. Check names, types, and results.
-3. Apply the chapter quality checks. For each removed diagram, identify where its teaching point
-   remains visible. If it was lost, improve the diagram instead.
+1. Compare teaching objectives before and after the revision, including reused diagram filenames.
+   Check the README promise and what earlier chapters actually taught.
+2. Trace one example through prose, rendered diagrams, and code. Try a contrasting input that would
+   expose a wrong argument order, hidden effect, or missing step.
+3. Apply the [chapter checklist](../../AGENTS.md#chapter-quality-checks). Separate errors in the
+   lesson or SysML model from defects in the renderer. Do not disguise one by changing the other.
 
-For reviews, report location, learner impact, and smallest fix. Do not edit. For revisions, report
-what was verified, what was not, and why any diagram was removed.
+For reviews, report location, learner impact, and smallest fix. Do not edit. For revisions,
+summarise coverage changes and verification gaps; keep the checklist out of the lesson.
