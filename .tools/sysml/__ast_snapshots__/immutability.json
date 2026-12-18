@@ -11,34 +11,47 @@
             {
               "kind": "part",
               "id": "xs",
-              "type": "xs",
+              "type": "List",
               "ports": [],
               "role": "value",
-              "tooltip": "The original list starts at its first cell."
+              "laneId": "original",
+              "laneLabel": "Original list",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
             },
             {
               "kind": "part",
               "id": "ys",
-              "type": "ys",
+              "type": "List",
               "ports": [],
               "role": "value",
-              "tooltip": "The new list starts at its new head."
+              "laneId": "prepend",
+              "laneLabel": "After prepending 0",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
             },
             {
               "kind": "part",
-              "id": "zero",
+              "id": "head",
               "type": "0",
               "ports": [],
-              "role": "type",
-              "tooltip": "The new head stores 0."
+              "role": "value",
+              "laneId": "prepend",
+              "laneLabel": "After prepending 0",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
-              "id": "tail",
+              "id": "shared",
               "type": "[1, 2, 3]",
               "ports": [],
-              "role": "type",
-              "tooltip": "The unchanged tail is grouped here; both lists share it."
+              "role": "value",
+              "tooltip": "The whole original list and the tail of the new list are the same cells.",
+              "laneId": "prepend",
+              "laneLabel": "After prepending 0",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
             }
           ],
           "ports": [],
@@ -46,34 +59,53 @@
             {
               "kind": "connection",
               "from": "xs",
-              "to": "tail",
+              "to": "shared",
               "label": "head"
             },
             {
               "kind": "connection",
               "from": "ys",
-              "to": "zero",
-              "label": "head"
+              "to": "head"
             },
             {
               "kind": "connection",
-              "from": "zero",
-              "to": "tail",
-              "label": "shared tail"
+              "from": "head",
+              "to": "shared",
+              "label": "tail"
             }
           ],
           "notes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "original",
+              "label": "Original list",
+              "members": [
+                "xs"
+              ],
+              "memberOrders": [
+                2
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "prepend",
+              "label": "After prepending 0",
+              "members": [
+                "ys",
+                "head",
+                "shared"
+              ]
+            }
+          ],
           "shows": {
             "xs": "value",
             "ys": "value",
-            "zero": "type",
-            "tail": "type"
+            "head": "value",
+            "shared": "value"
           },
           "tooltips": {
-            "xs": "The original list starts at its first cell.",
-            "ys": "The new list starts at its new head.",
-            "zero": "The new head stores 0.",
-            "tail": "The unchanged tail is grouped here; both lists share it."
+            "shared": "The whole original list and the tail of the new list are the same cells."
           }
         }
       ],
@@ -86,7 +118,8 @@
           "viewType": "FpIbdView",
           "expose": "SharedLists",
           "rendering": "fpIbdDiagram",
-          "title": " Prepending reuses the original list tail "
+          "title": " Prepending reuses the original list tail ",
+          "alignLaneColumns": true
         }
       ]
     }
@@ -94,18 +127,16 @@
   "diagram": {
     "diagType": "ibd",
     "title": " Prepending reuses the original list tail ",
+    "alignLaneColumns": true,
     "render": "SharedLists",
     "shows": {
       "xs": "value",
       "ys": "value",
-      "zero": "type",
-      "tail": "type"
+      "head": "value",
+      "shared": "value"
     },
     "tooltips": {
-      "xs": "The original list starts at its first cell.",
-      "ys": "The new list starts at its new head.",
-      "zero": "The new head stores 0.",
-      "tail": "The unchanged tail is grouped here; both lists share it."
+      "shared": "The whole original list and the tail of the new list are the same cells."
     }
   }
 }

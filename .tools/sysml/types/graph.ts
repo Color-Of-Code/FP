@@ -8,7 +8,7 @@ import {
   OBJECT_W, OBJECT_H,
   INIT_R, FINAL_R,
   DECISION_SZ,
-  PIN_SZ,
+  PIN_SZ, PIN_PIN,
 } from "./theme.ts";
 import { maxBy } from "../lib/fp.ts";
 
@@ -103,11 +103,37 @@ export function nodeDims(n: GNode): [number, number] {
     return [w, DECISION_SZ];
   }
   if (n.kind === "action") {
-    // Grow with the longest label line so long signatures stay inside the node;
-    // the padding leaves room for pin squares and their captions on both sides.
+    // Reserve room for the centred action label plus captions on both sides.
     const longest = maxBy(n.label.split("\n"), l => l.length)?.length ?? 0;
     const charW = 6.0; // 11pt sans
-    return [Math.max(ACTION_W, Math.ceil(longest * charW) + 36), ACTION_H];
+    const captionW = (pins: readonly string[], visible: boolean): number =>
+      visible
+        ? Math.max(0, ...pins.filter(pin => pin !== "_").map(pin => Math.ceil(pin.length * 4.4)))
+        : 0;
+    const pinsOn = (side: Side, direction: "in" | "out"): string[] => {
+      const pins = direction === "in" ? n.inPins : n.outPins;
+      const sides = direction === "in" ? n.inPinSides : n.outPinSides;
+      return pins.filter(pin => (sides?.[pin] ?? (direction === "in" ? "W" : "E")) === side);
+    };
+    const sides = (["W", "E"] as const).map(side => ({
+      inputs: pinsOn(side, "in"),
+      outputs: pinsOn(side, "out"),
+    }));
+    const centreLabel = Math.ceil(longest * charW);
+    const baseWidth = Math.max(ACTION_W, centreLabel + 36);
+    const width = Math.max(
+      baseWidth,
+      ...sides.map(({ inputs, outputs }) =>
+        centreLabel + 2 * (Math.max(captionW(inputs, !n.hideInPinLabels), captionW(outputs, true)) + 12)),
+    );
+    const pinRows = Math.max(...sides.map(({ inputs, outputs }) => inputs.length + outputs.length));
+    const height = Math.max(
+      ACTION_H,
+      pinRows > 2 || (pinRows === 2 && width > baseWidth) ? 56 : ACTION_H,
+      pinRows * PIN_SZ + Math.max(0, pinRows - 1) * PIN_PIN + 12,
+      n.label.split("\n").length * 13 + 16,
+    );
+    return [width, height];
   }
   if (n.kind === "note") {
     // Width = longest line; height = number of lines × line-height + padding.

@@ -3,8 +3,7 @@ import {
   shortenEnd,
   polylineToD,
   roundedPolylineToD,
-  labelAnchor,
-  firstSegmentMidpoint,
+  edgeLabelPosition,
 } from "./edges.ts";
 import { requireAt } from "../lib/fp.ts";
 
@@ -66,28 +65,14 @@ describe("roundedPolylineToD", () => {
   });
 });
 
-// ── labelAnchor ────────────────────────────────────────────────────────────
-
-describe("labelAnchor", () => {
-  it("returns [0,0] for fewer than 2 points", () => {
-    expect(labelAnchor([[5, 5]])).toEqual([0, 0]);
+describe("edgeLabelPosition", () => {
+  it("places the label beside the longest run when it is vertical", () => {
+    expect(edgeLabelPosition([[0, 0], [10, 0], [10, 20]], false))
+      .toEqual({ x: 14, y: 10, "text-anchor": "start" });
   });
 
-  it("returns midpoint of the longest segment", () => {
-    // segment 0→10 is length 10, segment 10→12 is length 2
-    const anchor = labelAnchor([[0, 0], [10, 0], [12, 0]]);
-    expect(anchor).toEqual([5, 0]); // midpoint of longer segment
-  });
-});
-
-// ── firstSegmentMidpoint ───────────────────────────────────────────────────
-
-describe("firstSegmentMidpoint", () => {
-  it("returns [0,0] for fewer than 2 points", () => {
-    expect(firstSegmentMidpoint([[5, 5]])).toEqual([0, 0]);
-  });
-
-  it("returns midpoint of first segment", () => {
-    expect(firstSegmentMidpoint([[0, 0], [10, 0], [10, 20]])).toEqual([5, 0]);
+  it("keeps a near-source label on its first run", () => {
+    expect(edgeLabelPosition([[0, 0], [10, 0], [10, 20]], true))
+      .toEqual({ x: 5, y: -6, "text-anchor": "middle" });
   });
 });

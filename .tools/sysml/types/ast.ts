@@ -24,6 +24,10 @@ export interface PortUsage {
   direction?: "in" | "out" | "inout";
   role?: Role;
   tooltip?: string;
+  laneId?: string;
+  laneLabel?: string;
+  laneOrder?: number;
+  laneMemberOrder?: number;
 }
 
 export interface PartUsage {
@@ -33,6 +37,10 @@ export interface PartUsage {
   ports: PortUsage[];
   role?: Role;
   tooltip?: string;
+  laneId?: string;
+  laneLabel?: string;
+  laneOrder?: number;
+  laneMemberOrder?: number;
 }
 
 export interface ConnectionUsage {
@@ -51,6 +59,7 @@ export interface PartDef {
   ports: PortUsage[];
   connections: ConnectionUsage[];
   notes: NoteUsage[];
+  lanes?: LaneBlock[];
   shows: Record<string, Role>;
   tooltips: Record<string, string>;
 }
@@ -155,6 +164,7 @@ export interface LaneBlock {
   id:      string;
   label?:  string;
   members: string[];
+  memberOrders?: number[];
 }
 
 export interface ActivityDef {
@@ -192,6 +202,7 @@ export interface ViewUsage {
   title?: string;
   name?: string;
   direction?: "LR" | "TB";
+  alignLaneColumns?: boolean;
 }
 
 export interface DiagramMeta {
@@ -201,6 +212,7 @@ export interface DiagramMeta {
   name?: string;
   /** Layout direction: "LR" (default, left→right) or "TB" (top→bottom) */
   direction?: "LR" | "TB";
+  alignLaneColumns?: boolean;
   shows: Record<string, Role>;
   tooltips: Record<string, string>;
   render?: string;

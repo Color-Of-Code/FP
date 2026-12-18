@@ -107,6 +107,7 @@ export async function renderActivity(
   // ── Lanes (swimlane decoration) ─────────────────────────────────────────
   const laneSpecs: LaneSpec[] = actDef.lanes.map(l => ({
     id: l.id, label: l.label, members: l.members,
+    memberOrders: diagram.alignLaneColumns ? l.memberOrders ?? l.members.map((_, i) => i) : undefined,
   }));
 
   // ── Layout + routing via ELK ───────────────────────────────────────────

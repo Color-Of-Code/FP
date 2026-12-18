@@ -7,7 +7,7 @@ import * as G from "../generated/ast.ts";
 import { fromPairs, groupBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
   ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta, DiagramType,
-  DecisionNode, FlowUsage, MergeNode, NoteUsage, ObjectNode, PackageDecl,
+  DecisionNode, FlowUsage, LaneBlock, MergeNode, NoteUsage, ObjectNode, PackageDecl,
   PartDef, PartUsage, PortDef, PortUsage, Role, ViewUsage,
 } from "../types.ts";
 
@@ -183,6 +183,35 @@ function presentationMaps(nodes: readonly { id: string; role?: Role; tooltip?: s
   };
 }
 
+function adaptLanes(nodes: readonly (NodePresentation & { id: string })[]): LaneBlock[] {
+  const laneEntries = nodes.flatMap(node =>
+    node.laneId && node.laneLabel
+      ? [{
+          id: node.laneId,
+          label: node.laneLabel,
+          member: node.id,
+          order: node.laneOrder ?? 0,
+          memberOrder: node.laneMemberOrder ?? 0,
+        }]
+      : [],
+  );
+  return sortBy(
+    Object.entries(groupBy(laneEntries, entry => entry.id)).map(([id, entries]) => {
+      const sorted = sortBy(entries, entry => entry.memberOrder);
+      const memberOrders = sorted.map(entry => entry.memberOrder);
+      return {
+        kind: "lane" as const,
+        id,
+        label: entries[0]?.label,
+        order: entries[0]?.order ?? 0,
+        members: sorted.map(entry => entry.member),
+        ...(memberOrders.some((column, i) => column !== i) ? { memberOrders } : {}),
+      };
+    }),
+    lane => lane.order,
+  ).map(({ order: _order, ...lane }) => lane);
+}
+
 function adaptPartDef(g: G.PartDef): PartDef {
   const [parts, ports, connections, notes] = partitionByKind(
     g.members,
@@ -192,7 +221,12 @@ function adaptPartDef(g: G.PartDef): PartDef {
     [G.isNoteUsage, adaptNote],
   );
   const maps = presentationMaps([...parts, ...notes]);
-  return { kind: "partDef", name: g.name, parts, ports, connections, notes, ...maps };
+  const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))]);
+  return {
+    kind: "partDef", name: g.name, parts, ports, connections, notes,
+    ...(lanes.length > 0 ? { lanes } : {}),
+    ...maps,
+  };
 }
 
 function adaptActivityDef(g: G.ActionDef): ActivityDef {
@@ -208,27 +242,6 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
     [G.isPinDeclaration, adaptPortLike],
   );
   const nodes = [...actions, ...objects, ...decisions, ...merges, ...notes];
-  const laneEntries = nodes.flatMap(node =>
-    node.laneId && node.laneLabel
-      ? [{
-          id: node.laneId,
-          label: node.laneLabel,
-          member: node.id,
-          order: node.laneOrder ?? 0,
-          memberOrder: node.laneMemberOrder ?? 0,
-        }]
-      : [],
-  );
-  const lanes = sortBy(
-    Object.entries(groupBy(laneEntries, entry => entry.id)).map(([id, entries]) => ({
-      kind: "lane" as const,
-      id,
-      label: entries[0]?.label,
-      order: entries[0]?.order ?? 0,
-      members: sortBy(entries, entry => entry.memberOrder).map(entry => entry.member),
-    })),
-    lane => lane.order,
-  ).map(({ order: _order, ...lane }) => lane);
   return {
     kind: "activityDef",
     name: g.name,
@@ -239,7 +252,7 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
     flows,
     successions,
     notes,
-    lanes,
+    lanes: adaptLanes(nodes),
     ...presentationMaps(nodes),
   };
 }
@@ -267,6 +280,7 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
     title: docMatch?.[1] ?? doc?.text,
     name: option("name"),
     direction: option("direction") as "LR" | "TB" | undefined,
+    ...(option("alignLaneColumns") === "true" ? { alignLaneColumns: true } : {}),
   };
 }
 
@@ -298,6 +312,7 @@ export function adaptDiagramMeta(
     title: view.title,
     name: view.name,
     direction: view.direction,
+    ...(view.alignLaneColumns ? { alignLaneColumns: true } : {}),
     render: exposeTarget,
     shows: graph?.shows ?? {},
     tooltips: graph?.tooltips ?? {},

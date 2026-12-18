@@ -1,76 +1,47 @@
 {
   "packages": [
     {
-      "name": "ConstSignature",
+      "name": "ConstFunction",
       "portDefs": [],
       "partDefs": [
         {
           "kind": "partDef",
-          "name": "constant",
-          "parts": [
-            {
-              "kind": "part",
-              "id": "x",
-              "type": "a — captured",
-              "ports": [],
-              "role": "value",
-              "tooltip": "x : a — fixed when const was applied; captured in the closure"
-            },
-            {
-              "kind": "part",
-              "id": "discard",
-              "type": "ignored",
-              "ports": [
-                {
-                  "kind": "port",
-                  "id": "_",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "function",
-              "tooltip": "Dead end: y is received and thrown away. Nothing downstream depends on it."
-            }
-          ],
+          "name": "const",
+          "parts": [],
           "ports": [
+            {
+              "kind": "port",
+              "id": "x",
+              "type": "a",
+              "direction": "in",
+              "tooltip": "x : a — the value const returns"
+            },
             {
               "kind": "port",
               "id": "y",
               "type": "b",
               "direction": "in",
-              "tooltip": "y : b — actual parameter, supplied on every call — and never used"
+              "tooltip": "y : b — accepted as an argument but not used"
             },
             {
               "kind": "port",
               "id": "result",
               "type": "a",
               "direction": "out",
-              "tooltip": "result : a — always the captured x, whatever y is"
+              "tooltip": "result : a — the original x value"
             }
           ],
           "connections": [
             {
               "kind": "connection",
-              "from": "y",
-              "to": "discard._",
-              "label": "dropped"
-            },
-            {
-              "kind": "connection",
               "from": "x",
               "to": "result",
-              "label": "captured"
+              "label": "returned unchanged"
             }
           ],
           "notes": [],
-          "shows": {
-            "x": "value",
-            "discard": "function"
-          },
-          "tooltips": {
-            "x": "x : a — fixed when const was applied; captured in the closure",
-            "discard": "Dead end: y is received and thrown away. Nothing downstream depends on it."
-          }
+          "shows": {},
+          "tooltips": {}
         }
       ],
       "actionDefs": [],
@@ -78,28 +49,20 @@
       "views": [
         {
           "id": "diagram",
-          "packageName": "ConstSignature",
+          "packageName": "ConstFunction",
           "viewType": "FpIbdView",
-          "expose": "constant",
+          "expose": "const",
           "rendering": "fpIbdDiagram",
-          "title": "const :: a ⟶ b ⟶ a — inside const: the returned function receives y and drops it; x is captured and returned",
-          "name": "const"
+          "title": "const :: a ⟶ b ⟶ a — returns x and does not use y"
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": "const :: a ⟶ b ⟶ a — inside const: the returned function receives y and drops it; x is captured and returned",
-    "name": "const",
-    "render": "constant",
-    "shows": {
-      "x": "value",
-      "discard": "function"
-    },
-    "tooltips": {
-      "x": "x : a — fixed when const was applied; captured in the closure",
-      "discard": "Dead end: y is received and thrown away. Nothing downstream depends on it."
-    }
+    "title": "const :: a ⟶ b ⟶ a — returns x and does not use y",
+    "render": "const",
+    "shows": {},
+    "tooltips": {}
   }
 }

@@ -31,6 +31,30 @@
         },
         {
           "kind": "actionDef",
+          "name": "Add",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "right",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "left",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
           "name": "StatefulCalls",
           "pins": [],
           "activity": {
@@ -42,14 +66,30 @@
                 "id": "tick1",
                 "type": "Tick",
                 "role": "function",
-                "tooltip": "The first tick returns 1 and leaves the counter at 1."
+                "laneId": "state",
+                "laneLabel": "Counter state",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
                 "id": "tick2",
                 "type": "Tick",
                 "role": "function",
-                "tooltip": "The second tick starts from counter 1, returns 2, and leaves the counter at 2."
+                "laneId": "state",
+                "laneLabel": "Counter state",
+                "laneOrder": 0,
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "action",
+                "id": "add",
+                "type": "Add",
+                "role": "function",
+                "laneId": "sum",
+                "laneLabel": "Returned values",
+                "laneOrder": 1,
+                "laneMemberOrder": 3
               }
             ],
             "objects": [
@@ -58,28 +98,30 @@
                 "id": "start",
                 "type": "counter 0",
                 "role": "value",
-                "tooltip": "The counter starts at zero for this run."
+                "laneId": "state",
+                "laneLabel": "Counter state",
+                "laneOrder": 0,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "finish",
                 "type": "counter 2",
                 "role": "value",
-                "tooltip": "The final counter value is 2."
-              },
-              {
-                "kind": "object",
-                "id": "add",
-                "type": "+",
-                "role": "function",
-                "tooltip": "Both tick results are added: 1 + 2."
+                "laneId": "state",
+                "laneLabel": "Counter state",
+                "laneOrder": 0,
+                "laneMemberOrder": 4
               },
               {
                 "kind": "object",
                 "id": "sum",
                 "type": "sum 3",
                 "role": "value",
-                "tooltip": "The sum is 3."
+                "laneId": "sum",
+                "laneLabel": "Returned values",
+                "laneOrder": 1,
+                "laneMemberOrder": 4
               }
             ],
             "decisions": [],
@@ -88,32 +130,30 @@
               {
                 "kind": "flow",
                 "from": "start",
-                "to": "tick1",
-                "label": "0"
+                "to": "tick1"
               },
               {
                 "kind": "flow",
                 "from": "tick1",
                 "to": "tick2",
-                "label": "1"
+                "label": "counter 1"
               },
               {
                 "kind": "flow",
                 "from": "tick2",
-                "to": "finish",
-                "label": "2"
+                "to": "finish"
+              },
+              {
+                "kind": "flow",
+                "from": "tick2",
+                "to": "add",
+                "label": "value 2"
               },
               {
                 "kind": "flow",
                 "from": "tick1",
                 "to": "add",
-                "label": "1"
-              },
-              {
-                "kind": "flow",
-                "from": "tick2",
-                "to": "add",
-                "label": "2"
+                "label": "value 1"
               },
               {
                 "kind": "flow",
@@ -123,23 +163,47 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "state",
+                "label": "Counter state",
+                "members": [
+                  "start",
+                  "tick1",
+                  "tick2",
+                  "finish"
+                ],
+                "memberOrders": [
+                  0,
+                  1,
+                  2,
+                  4
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "sum",
+                "label": "Returned values",
+                "members": [
+                  "add",
+                  "sum"
+                ],
+                "memberOrders": [
+                  3,
+                  4
+                ]
+              }
+            ],
             "shows": {
               "tick1": "function",
               "tick2": "function",
+              "add": "function",
               "start": "value",
               "finish": "value",
-              "add": "function",
               "sum": "value"
             },
-            "tooltips": {
-              "tick1": "The first tick returns 1 and leaves the counter at 1.",
-              "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
-              "start": "The counter starts at zero for this run.",
-              "finish": "The final counter value is 2.",
-              "add": "Both tick results are added: 1 + 2.",
-              "sum": "The sum is 3."
-            }
+            "tooltips": {}
           }
         }
       ],
@@ -153,14 +217,30 @@
               "id": "tick1",
               "type": "Tick",
               "role": "function",
-              "tooltip": "The first tick returns 1 and leaves the counter at 1."
+              "laneId": "state",
+              "laneLabel": "Counter state",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
             },
             {
               "kind": "action",
               "id": "tick2",
               "type": "Tick",
               "role": "function",
-              "tooltip": "The second tick starts from counter 1, returns 2, and leaves the counter at 2."
+              "laneId": "state",
+              "laneLabel": "Counter state",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
+            },
+            {
+              "kind": "action",
+              "id": "add",
+              "type": "Add",
+              "role": "function",
+              "laneId": "sum",
+              "laneLabel": "Returned values",
+              "laneOrder": 1,
+              "laneMemberOrder": 3
             }
           ],
           "objects": [
@@ -169,28 +249,30 @@
               "id": "start",
               "type": "counter 0",
               "role": "value",
-              "tooltip": "The counter starts at zero for this run."
+              "laneId": "state",
+              "laneLabel": "Counter state",
+              "laneOrder": 0,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "finish",
               "type": "counter 2",
               "role": "value",
-              "tooltip": "The final counter value is 2."
-            },
-            {
-              "kind": "object",
-              "id": "add",
-              "type": "+",
-              "role": "function",
-              "tooltip": "Both tick results are added: 1 + 2."
+              "laneId": "state",
+              "laneLabel": "Counter state",
+              "laneOrder": 0,
+              "laneMemberOrder": 4
             },
             {
               "kind": "object",
               "id": "sum",
               "type": "sum 3",
               "role": "value",
-              "tooltip": "The sum is 3."
+              "laneId": "sum",
+              "laneLabel": "Returned values",
+              "laneOrder": 1,
+              "laneMemberOrder": 4
             }
           ],
           "decisions": [],
@@ -199,32 +281,30 @@
             {
               "kind": "flow",
               "from": "start",
-              "to": "tick1",
-              "label": "0"
+              "to": "tick1"
             },
             {
               "kind": "flow",
               "from": "tick1",
               "to": "tick2",
-              "label": "1"
+              "label": "counter 1"
             },
             {
               "kind": "flow",
               "from": "tick2",
-              "to": "finish",
-              "label": "2"
+              "to": "finish"
+            },
+            {
+              "kind": "flow",
+              "from": "tick2",
+              "to": "add",
+              "label": "value 2"
             },
             {
               "kind": "flow",
               "from": "tick1",
               "to": "add",
-              "label": "1"
-            },
-            {
-              "kind": "flow",
-              "from": "tick2",
-              "to": "add",
-              "label": "2"
+              "label": "value 1"
             },
             {
               "kind": "flow",
@@ -234,23 +314,47 @@
           ],
           "successions": [],
           "notes": [],
-          "lanes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "state",
+              "label": "Counter state",
+              "members": [
+                "start",
+                "tick1",
+                "tick2",
+                "finish"
+              ],
+              "memberOrders": [
+                0,
+                1,
+                2,
+                4
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "sum",
+              "label": "Returned values",
+              "members": [
+                "add",
+                "sum"
+              ],
+              "memberOrders": [
+                3,
+                4
+              ]
+            }
+          ],
           "shows": {
             "tick1": "function",
             "tick2": "function",
+            "add": "function",
             "start": "value",
             "finish": "value",
-            "add": "function",
             "sum": "value"
           },
-          "tooltips": {
-            "tick1": "The first tick returns 1 and leaves the counter at 1.",
-            "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
-            "start": "The counter starts at zero for this run.",
-            "finish": "The final counter value is 2.",
-            "add": "Both tick results are added: 1 + 2.",
-            "sum": "The sum is 3."
-          }
+          "tooltips": {}
         }
       ],
       "views": [
@@ -260,30 +364,25 @@
           "viewType": "FpActivityView",
           "expose": "StatefulCalls",
           "rendering": "fpActivityDiagram",
-          "title": " tick() + tick() threads the counter and adds both results "
+          "title": " tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3 ",
+          "alignLaneColumns": true
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " tick() + tick() threads the counter and adds both results ",
+    "title": " tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3 ",
+    "alignLaneColumns": true,
     "render": "StatefulCalls",
     "shows": {
       "tick1": "function",
       "tick2": "function",
+      "add": "function",
       "start": "value",
       "finish": "value",
-      "add": "function",
       "sum": "value"
     },
-    "tooltips": {
-      "tick1": "The first tick returns 1 and leaves the counter at 1.",
-      "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
-      "start": "The counter starts at zero for this run.",
-      "finish": "The final counter value is 2.",
-      "add": "Both tick results are added: 1 + 2.",
-      "sum": "The sum is 3."
-    }
+    "tooltips": {}
   }
 }

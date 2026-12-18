@@ -82,26 +82,17 @@ export function roundedPolylineToD(
   return `M${fmt(x0)},${fmt(y0)}${corners.join("")} L${fmt(xn)},${fmt(yn)}`;
 }
 
-/** Find the midpoint of the longest segment. */
-export function labelAnchor(pts: readonly (readonly [number, number])[]): [number, number] {
-  if (pts.length < 2) return [0, 0];
-  const segments = times(pts.length - 1, i => {
+/** Put the label above a horizontal run or beside a vertical one. */
+export function edgeLabelPosition(pts: EdgePolyline, nearSource: boolean) {
+  const segments = times(nearSource ? 1 : pts.length - 1, i => {
     const [ax, ay] = requireAt(pts, i);
     const [bx, by] = requireAt(pts, i + 1);
-    return { len: Math.hypot(bx - ax, by - ay), mid: [(ax + bx) / 2, (ay + by) / 2] as [number, number] };
+    return { dx: bx - ax, len: Math.hypot(bx - ax, by - ay), x: (ax + bx) / 2, y: (ay + by) / 2 };
   });
-  const best = maxBy(segments, s => s.len)!;
-  return best.mid;
-}
-
-/** Midpoint of the first segment — used for "near source" label placement. */
-export function firstSegmentMidpoint(
-  pts: readonly (readonly [number, number])[],
-): [number, number] {
-  if (pts.length < 2) return [0, 0];
-  const [ax, ay] = requireAt(pts, 0);
-  const [bx, by] = requireAt(pts, 1);
-  return [(ax + bx) / 2, (ay + by) / 2];
+  const best = maxBy(segments, s => s.len) ?? requireAt(segments, 0);
+  return Math.abs(best.dx) < 0.5
+    ? { x: best.x + 4, y: best.y, "text-anchor": "start" }
+    : { x: best.x, y: best.y - 6, "text-anchor": "middle" };
 }
 
 // ── Edge renderer ──────────────────────────────────────────────────────────
@@ -161,22 +152,8 @@ export function appendGEdge(
   if (!e.isObjectFlow) path.attr("stroke-dasharray", theme.dashes.controlFlow);
 
   if (e.label) {
-    const [lx, ly] = e.labelNearSource
-      ? firstSegmentMidpoint(pts)
-      : labelAnchor(pts);
-    // For a vertical first segment the label sits *beside* the line (east),
-    // not above it, so it does not collide with parallel rails below.
-    const verticalFirst =
-      e.labelNearSource &&
-      pts.length >= 2 &&
-      Math.abs(requireAt(pts, 0)[0] - requireAt(pts, 1)[0]) < 0.5;
-    const tx = verticalFirst ? lx + 4 : lx;
-    const ty = verticalFirst ? ly     : ly - 6;
-    const anchor = verticalFirst ? "start" : "middle";
     appendText(group, e.label, {
-      x: tx,
-      y: ty,
-      "text-anchor": anchor,
+      ...edgeLabelPosition(pts, e.labelNearSource ?? false),
       "dominant-baseline": "middle",
       "font-size": 9,
       "font-family": "sans-serif",

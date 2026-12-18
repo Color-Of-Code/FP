@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode } from "./types.ts";
+import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode, nodeDims } from "./types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { adjustLanePositions, ensureArrowApproach, layoutGraph, attachNotes, buildContext, type EdgePolyline, type LaneSpec } from "./layout.ts";
 
@@ -107,6 +107,21 @@ describe("wires meet pins", () => {
     const act = byId(r.nodes, "act");
     expect(act.pinBoxes!.in._!.side).toBe("W");
     expect(act.pinBoxes!.out._!.side).toBe("E");
+  });
+});
+
+describe("action sizing", () => {
+  it("reserves space for pin captions and grows for multiple pin rows", () => {
+    const simple = node("simple", "action", { label: "run", inPins: ["x"], outPins: ["_"] });
+    const multi = node("multi", "action", {
+      label: "apply",
+      inPins: ["function", "value"],
+      outPins: ["_"],
+    });
+    const [simpleW, simpleH] = nodeDims(simple);
+    const [multiW, multiH] = nodeDims(multi);
+    expect(multiW).toBeGreaterThan(simpleW);
+    expect(multiH).toBeGreaterThan(simpleH);
   });
 });
 
@@ -268,5 +283,73 @@ describe("lanes", () => {
     const upperBottom = Math.max(...["x", "h"].map(id => byId(out, id).y + byId(out, id).h / 2));
     const lowerTop = byId(out, "bind").y - byId(out, "bind").h / 2;
     expect(lowerTop).toBeGreaterThan(upperBottom);
+  });
+
+  it("keeps a plain-lane result beside the HOF, not between it and the action", async () => {
+    const defaultLanes: LaneSpec[] = [
+      { id: "plain", members: ["h", "result"] },
+      { id: "monad", members: ["x", "bind"] },
+    ];
+    const result = node("result", "object");
+    const inputs = [
+      node("x", "action", { outPins: ["_"] }),
+      nodes[1]!,
+      nodes[2]!,
+      result,
+    ];
+    const connections = [
+      flow("x", "bind", { srcPin: "_", dstPin: "m" }),
+      flow("h", "bind", { dstPin: "f", isHof: true }),
+      flow("bind", result.id, { srcPin: "_" }),
+    ];
+    const { nodes: out, edgePaths } = await layoutGraph(inputs, connections, "LR", defaultLanes);
+    const hof = byId(out, "h"), output = byId(out, result.id);
+    expect(output.x).toBeGreaterThan(hof.x + hof.w / 2 + output.w / 2);
+    close(output.y, hof.y);
+    const wire = edgePaths[1]!;
+    expect(wire).toHaveLength(2);
+    close(first(wire)[0], last(wire)[0]);
+  });
+
+  it("aligns explicit columns on compact row baselines, including unconnected values", () => {
+    const columnLanes: LaneSpec[] = [
+      { id: "mapped", label: "Mapped", members: ["input", "output"], memberOrders: [0, 1] },
+      { id: "codomain", label: "Codomain", members: ["unreached"], memberOrders: [1] },
+    ];
+    const placed = [
+      node("input", "object", { x: 60, y: 50, w: 110, h: 38 }),
+      node("output", "object", { x: 220, y: 115, w: 110, h: 38 }),
+      node("unreached", "object", { x: 20, y: 400, w: 110, h: 38 }),
+    ];
+    const edge = flow("input", "output", { label: "double" });
+    const ctx = buildContext(placed, [edge], "LR", columnLanes);
+    const out = adjustLanePositions(placed, [edge], ctx);
+    close(byId(out, "output").x, byId(out, "unreached").x);
+    close(byId(out, "output").y, byId(out, "input").y);
+    expect(byId(out, "output").x).toBeGreaterThan(byId(out, "input").x);
+    expect(byId(out, "unreached").y - byId(out, "output").y).toBeLessThan(100);
+  });
+
+  it("keeps the call row straight when a function arrives at a perpendicular pin", async () => {
+    const columnLanes: LaneSpec[] = [
+      { id: "function", members: ["f"], memberOrders: [1] },
+      { id: "call", members: ["arg", "apply", "result"], memberOrders: [0, 1, 2] },
+    ];
+    const callNodes = [
+      node("f", "object", { isHof: true }),
+      node("arg", "object"),
+      node("apply", "action", { inPins: ["f", "arg"], outPins: ["_"] }),
+      node("result", "object"),
+    ];
+    const callEdges = [
+      flow("f", "apply", { dstPin: "f", isHof: true }),
+      flow("arg", "apply", { dstPin: "arg" }),
+      flow("apply", "result", { srcPin: "_" }),
+    ];
+    const { edgePaths } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
+    edgePaths.slice(1).forEach(wire => {
+      expect(wire).toHaveLength(2);
+      close(first(wire)[1], last(wire)[1]);
+    });
   });
 });

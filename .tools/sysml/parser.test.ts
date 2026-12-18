@@ -65,7 +65,7 @@ describe("SysML → AST snapshots", () => {
       flow from f to map;
     }
 
-    #FpViewPresentation { name = "example"; direction = "TB"; }
+    #FpViewPresentation { name = "example"; direction = "LR"; alignLaneColumns = "true"; }
     view diagram : FpActivityView {
       doc /*Example flow*/
       expose Chain;
@@ -78,7 +78,8 @@ describe("SysML → AST snapshots", () => {
         diagType: "activity",
         title: "Example flow",
         name: "example",
-        direction: "TB",
+        direction: "LR",
+        alignLaneColumns: true,
         render: "Chain",
         shows: { f: "hof", map: "function" },
         tooltips: { f: "Function argument" },

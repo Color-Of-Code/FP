@@ -10,76 +10,22 @@
           "parts": [
             {
               "kind": "part",
-              "id": "e1",
-              "type": "double (double 3)",
+              "id": "rewrite",
+              "type": "double ([double 3]) = double ([3 + 3])",
               "ports": [],
-              "role": "value"
-            },
-            {
-              "kind": "part",
-              "id": "e2",
-              "type": "double (3 + 3)",
-              "ports": [],
-              "role": "value"
-            },
-            {
-              "kind": "part",
-              "id": "e3",
-              "type": "double 6",
-              "ports": [],
-              "role": "value"
-            },
-            {
-              "kind": "part",
-              "id": "e4",
-              "type": "6 + 6",
-              "ports": [],
-              "role": "value"
-            },
-            {
-              "kind": "part",
-              "id": "e5",
-              "type": "12",
-              "ports": [],
-              "role": "value"
+              "role": "value",
+              "tooltip": "Only the square-bracketed inner expression changes."
             }
           ],
           "ports": [],
-          "connections": [
-            {
-              "kind": "connection",
-              "from": "e1",
-              "to": "e2",
-              "label": "="
-            },
-            {
-              "kind": "connection",
-              "from": "e2",
-              "to": "e3",
-              "label": "="
-            },
-            {
-              "kind": "connection",
-              "from": "e3",
-              "to": "e4",
-              "label": "="
-            },
-            {
-              "kind": "connection",
-              "from": "e4",
-              "to": "e5",
-              "label": "="
-            }
-          ],
+          "connections": [],
           "notes": [],
           "shows": {
-            "e1": "value",
-            "e2": "value",
-            "e3": "value",
-            "e4": "value",
-            "e5": "value"
+            "rewrite": "value"
           },
-          "tooltips": {}
+          "tooltips": {
+            "rewrite": "Only the square-bracketed inner expression changes."
+          }
         }
       ],
       "actionDefs": [],
@@ -91,22 +37,20 @@
           "viewType": "FpIbdView",
           "expose": "Reduction",
           "rendering": "fpIbdDiagram",
-          "title": " Equal steps: double (double 3) = 12 "
+          "title": " Replacing the inner double 3 with 3 + 3 leaves the outer call unchanged "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": " Equal steps: double (double 3) = 12 ",
+    "title": " Replacing the inner double 3 with 3 + 3 leaves the outer call unchanged ",
     "render": "Reduction",
     "shows": {
-      "e1": "value",
-      "e2": "value",
-      "e3": "value",
-      "e4": "value",
-      "e5": "value"
+      "rewrite": "value"
     },
-    "tooltips": {}
+    "tooltips": {
+      "rewrite": "Only the square-bracketed inner expression changes."
+    }
   }
 }

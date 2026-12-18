@@ -11,133 +11,181 @@
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ b — captured",
+              "type": "A ⟶ B — captured",
               "ports": [],
               "role": "hof",
-              "tooltip": "f : a ⟶ b — fixed when h was built; runs first"
+              "tooltip": "f : A ⟶ B — fixed when h was built; runs first",
+              "laneId": "captured",
+              "laneLabel": "Captured functions",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
               "id": "g",
-              "type": "b ⟶ c — captured",
+              "type": "B ⟶ C — captured",
               "ports": [],
               "role": "hof",
-              "tooltip": "g : b ⟶ c — fixed when h was built; runs second. Its input type must equal f's output type."
+              "tooltip": "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.",
+              "laneId": "captured",
+              "laneLabel": "Captured functions",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
             },
             {
               "kind": "part",
-              "id": "run_f",
-              "type": "f x",
+              "id": "apply_f",
+              "type": "f(x)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ b",
+                  "type": "A ⟶ B",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
-                  "id": "a",
-                  "type": "a",
+                  "id": "x",
+                  "type": "A",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
+                  "type": "B",
                   "direction": "out"
                 }
               ],
               "role": "function",
-              "tooltip": "Apply f to the argument: the first step of h."
+              "tooltip": "First application: f receives x and produces the intermediate value B.",
+              "laneId": "applications",
+              "laneLabel": "Run the composition",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
             },
             {
               "kind": "part",
-              "id": "run_g",
-              "type": "g b",
+              "id": "apply_g",
+              "type": "g(f(x))",
               "ports": [
                 {
                   "kind": "port",
                   "id": "g",
-                  "type": "b ⟶ c",
+                  "type": "B ⟶ C",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "b",
+                  "type": "B",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "c",
+                  "type": "C",
                   "direction": "out"
                 }
               ],
               "role": "function",
-              "tooltip": "Apply g to the result of f: the second step of h. This is the only place where f's output meets g's input."
+              "tooltip": "Second application: g receives f(x) and produces the result C.",
+              "laneId": "applications",
+              "laneLabel": "Run the composition",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
             }
           ],
           "ports": [
             {
               "kind": "port",
               "id": "x",
-              "type": "a",
+              "type": "A",
               "direction": "in",
-              "tooltip": "x : a — actual parameter, supplied on every call: h x"
+              "tooltip": "x : A — actual parameter, supplied on every call: h x",
+              "laneId": "applications",
+              "laneLabel": "Run the composition",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "c",
+              "type": "C",
               "direction": "out",
-              "tooltip": "result : c — what each call returns: h x = g (f x)"
+              "tooltip": "result : C — what each call returns: h x = g (f x)",
+              "laneId": "applications",
+              "laneLabel": "Run the composition",
+              "laneOrder": 1,
+              "laneMemberOrder": 3
             }
           ],
           "connections": [
             {
               "kind": "connection",
               "from": "f",
-              "to": "run_f.f",
-              "label": "captured"
+              "to": "apply_f.f"
             },
             {
               "kind": "connection",
               "from": "x",
-              "to": "run_f.a",
+              "to": "apply_f.x",
               "label": "argument"
             },
             {
               "kind": "connection",
-              "from": "run_f._",
-              "to": "run_g.b",
-              "label": "b (internal only)"
+              "from": "apply_f._",
+              "to": "apply_g.b",
+              "label": "B (internal only)"
             },
             {
               "kind": "connection",
               "from": "g",
-              "to": "run_g.g",
-              "label": "captured"
+              "to": "apply_g.g"
             },
             {
               "kind": "connection",
-              "from": "run_g._",
+              "from": "apply_g._",
               "to": "result"
             }
           ],
           "notes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "captured",
+              "label": "Captured functions",
+              "members": [
+                "f",
+                "g"
+              ],
+              "memberOrders": [
+                1,
+                2
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "applications",
+              "label": "Run the composition",
+              "members": [
+                "port:x",
+                "apply_f",
+                "apply_g",
+                "port:result"
+              ]
+            }
+          ],
           "shows": {
             "f": "hof",
             "g": "hof",
-            "run_f": "function",
-            "run_g": "function"
+            "apply_f": "function",
+            "apply_g": "function"
           },
           "tooltips": {
-            "f": "f : a ⟶ b — fixed when h was built; runs first",
-            "g": "g : b ⟶ c — fixed when h was built; runs second. Its input type must equal f's output type.",
-            "run_f": "Apply f to the argument: the first step of h.",
-            "run_g": "Apply g to the result of f: the second step of h. This is the only place where f's output meets g's input."
+            "f": "f : A ⟶ B — fixed when h was built; runs first",
+            "g": "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.",
+            "apply_f": "First application: f receives x and produces the intermediate value B.",
+            "apply_g": "Second application: g receives f(x) and produces the result C."
           }
         }
       ],
@@ -150,28 +198,30 @@
           "viewType": "FpIbdView",
           "expose": "composed",
           "rendering": "fpIbdDiagram",
-          "title": "(∘) :: (b ⟶ c) ⟶ (a ⟶ b) ⟶ (a ⟶ c) — inside compose: f runs first, its result b feeds g; b never leaves the block",
-          "name": "compose"
+          "title": "(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g",
+          "name": "compose",
+          "alignLaneColumns": true
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": "(∘) :: (b ⟶ c) ⟶ (a ⟶ b) ⟶ (a ⟶ c) — inside compose: f runs first, its result b feeds g; b never leaves the block",
+    "title": "(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g",
     "name": "compose",
+    "alignLaneColumns": true,
     "render": "composed",
     "shows": {
       "f": "hof",
       "g": "hof",
-      "run_f": "function",
-      "run_g": "function"
+      "apply_f": "function",
+      "apply_g": "function"
     },
     "tooltips": {
-      "f": "f : a ⟶ b — fixed when h was built; runs first",
-      "g": "g : b ⟶ c — fixed when h was built; runs second. Its input type must equal f's output type.",
-      "run_f": "Apply f to the argument: the first step of h.",
-      "run_g": "Apply g to the result of f: the second step of h. This is the only place where f's output meets g's input."
+      "f": "f : A ⟶ B — fixed when h was built; runs first",
+      "g": "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.",
+      "apply_f": "First application: f receives x and produces the intermediate value B.",
+      "apply_g": "Second application: g receives f(x) and produces the result C."
     }
   }
 }

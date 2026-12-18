@@ -33,6 +33,8 @@ export interface LaneSpec {
   id:      string;
   label?:  string;
   members: string[];
+  /** Shared column numbers for views that opt in; otherwise members are only ordered. */
+  memberOrders?: number[];
 }
 
 /** Geometry of one rendered lane band (absolute SVG coordinates). */
@@ -128,6 +130,7 @@ const LANE_PAD_Y          = 12;
 const LANE_HEADER_H       = 18;
 const TOP_LANE_CLEARANCE  = 10;
 const LANE_WIRE_CLEARANCE = 8;
+const LANE_COLUMN_GAP = 2 * ARROW_APPROACH;
 /** Vertical room between the lowest node of one lane and the highest of the next (header included). */
 const LANE_BAND_GAP        = 40;
 
@@ -169,6 +172,8 @@ export interface LayoutContext {
   readonly laneOf:     Map<string, string>;
   /** nodeId → lane index (empty when no lanes). */
   readonly laneRankOf: Map<string, number>;
+  /** nodeId → shared column in an aligned view. */
+  readonly laneColumnOf: Map<string, number>;
 }
 
 export function buildContext(
@@ -195,11 +200,18 @@ export function buildContext(
   const laneRankOf = new Map<string, number>(
     lanes.flatMap((l, i) => l.members.map(m => [m, i] as const)),
   );
+  const laneColumnOf = new Map(
+    rankdir === "LR" ? lanes.flatMap(l => l.members.flatMap((id, i) => {
+      const column = l.memberOrders?.[i];
+      return column !== undefined && Number.isFinite(column) && nodeIndex.has(id)
+        ? [[id, column] as const] : [];
+    })) : [],
+  );
 
   return {
     nodeIndex, mergeIds, hasOutgoing, hasIncoming,
     useLanes, lanes, rankdir, direction, leafRankdir,
-    inSide, outSide, altSide, laneOf, laneRankOf,
+    inSide, outSide, altSide, laneOf, laneRankOf, laneColumnOf,
   };
 }
 
@@ -322,14 +334,16 @@ export function buildElkGraph(
     direction: "in" | "out",
   ): PinSides =>
     Object.fromEntries(pins.map(p => [p, patch?.[p] ?? given?.[p] ?? defaultPinSide(direction, ctx.rankdir)]));
-  const patchedNodes = nodes.map(n =>
-    n.kind === "action"
-      ? {
-          ...n,
-          inPinSides:  sidesOf(n.inPins,  n.inPinSides,  crossLane.pinSidePatches.get(n.id), "in"),
-          outPinSides: sidesOf(n.outPins, n.outPinSides, undefined, "out"),
-        }
-      : n);
+  const patchedNodes = nodes.map(n => {
+    if (n.kind !== "action") return n;
+    const resolved = {
+      ...n,
+      inPinSides: sidesOf(n.inPins, n.inPinSides, crossLane.pinSidePatches.get(n.id), "in"),
+      outPinSides: sidesOf(n.outPins, n.outPinSides, undefined, "out"),
+    };
+    const [w, h] = nodeDims(resolved);
+    return { ...resolved, w, h };
+  });
 
   // ── Build decision/merge port tables ───────────────────────────────────
   // Pre-compute edge→port assignments for decision/merge nodes.
@@ -522,17 +536,24 @@ export function applyElkPositions(
     const c = childMap.get(n.id);
     if (!c) return n;
     const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
-    const boxesOf = (direction: "in" | "out", pins: readonly string[], sides: PinSides | undefined) =>
-      Object.fromEntries(pins.flatMap(pin => {
+    const slots = (["in", "out"] as const).flatMap(direction =>
+      nodePinSlots(n, direction, ctx.rankdir).map(slot => ({ ...slot, direction })));
+    const boxesOf = (direction: "in" | "out") =>
+      Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
         const port = placed.get(portIdOf(n.id, direction, pin));
-        return port ? [[pin, { side: sides?.[pin] ?? defaultPinSide(direction, ctx.rankdir), x: port.x ?? 0, y: port.y ?? 0 }]] : [];
+        if (!port) return [];
+        // Grid rows route again after placement. Keep solitary side pins on the row
+        // baseline even if ELK offsets them to leave room for a perpendicular pin.
+        const centre = ctx.laneColumnOf.has(n.id) && (side === "W" || side === "E")
+          && slots.filter(slot => slot.side === side).length === 1;
+        return [[pin, { side, x: port.x ?? 0, y: centre ? (n.h - PIN_SZ) / 2 : port.y ?? 0 }]];
       }));
     return {
       ...n,
       x: (c.x ?? 0) + n.w / 2,
       y: (c.y ?? 0) + n.h / 2,
       ...(n.kind === "action" && (c.ports?.length ?? 0) > 0
-        ? { pinBoxes: { in: boxesOf("in", n.inPins, n.inPinSides), out: boxesOf("out", n.outPins, n.outPinSides) } }
+        ? { pinBoxes: { in: boxesOf("in"), out: boxesOf("out") } }
         : {}),
     };
   });
@@ -541,15 +562,8 @@ export function applyElkPositions(
 // ── Post-layout: lane position adjustments ────────────────────────────────
 
 /**
- * All lane-specific position adjustments: cross-lane column alignment,
- * lower-lane compaction, HOF re-alignment, terminal sink pull-back,
- * and vertical lane-member shifts.
- *
- * Each pass is a pure function that consumes the current node array and
- * returns a Map of id→{x?,y?} patches.  The final result threads the five
- * passes through `applyPatches` in order.
- *
- * Only called when `ctx.useLanes` is true.
+ * Lane-specific position adjustments. Each pass returns coordinate patches
+ * for the next pass to consume.
  */
 
 // ── Patch helpers (private, shared across passes) ─────────────────────────
@@ -710,13 +724,40 @@ function pullTerminalSinks(
   };
 }
 
+/** Align members with the same declared order into shared columns. */
+function alignLaneColumns(
+  edges: readonly GEdge[],
+  ctx: LayoutContext,
+) {
+  const { laneColumnOf } = ctx;
+  return (nodes: readonly GNode[]): PatchMap => {
+    const columns = [...new Set(laneColumnOf.values())].sort((a, b) => a - b);
+    if (columns.length === 0) return emptyPatchMap;
+    const widths = columns.map(column =>
+      Math.max(0, ...nodes.filter(n => laneColumnOf.get(n.id) === column).map(n => n.w)));
+    const positions = columns.reduce<number[]>((xs, column, i) => {
+      const width = requireAt(widths, i);
+      if (i === 0) return [30 + width / 2];
+      const previous = requireAt(columns, i - 1);
+      const gap = Math.max(LANE_COLUMN_GAP, ...edges.flatMap(({ from, to, label }) => {
+        const a = laneColumnOf.get(from), b = laneColumnOf.get(to);
+        const crossesGap = (a === previous && b === column) || (b === previous && a === column);
+        return crossesGap && label ? [Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12] : [];
+      }));
+      return [...xs, requireAt(xs, i - 1) + requireAt(widths, i - 1) / 2 + gap + width / 2];
+    }, []);
+    const centerOf = new Map(columns.map((column, i) => [column, requireAt(positions, i)]));
+    return new Map([...laneColumnOf].map(([id, column]) => [id, { x: centerOf.get(column)! }]));
+  };
+}
+
 /**
- * Pass 5: keep lanes as separate bands.  Within a lane, members that overlap
+ * Keep lanes as separate bands. Within a lane, members that overlap
  * (after the column alignments above) are stacked in top-to-bottom order; each
  * lane is then pushed below the one above it, leaving room for its header.
  */
 function stackLanes(ctx: LayoutContext) {
-  const { lanes } = ctx;
+  const { lanes, laneColumnOf } = ctx;
   const overlapping = (a: GNode, b: GNode): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 + NODE_NODE && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + NODE_NODE;
   const top = (ns: readonly GNode[]): number => Math.min(...ns.map(n => n.y - n.h / 2));
@@ -725,7 +766,12 @@ function stackLanes(ctx: LayoutContext) {
     const nix = indexNodes(nodes);
     const { patches } = lanes.reduce(
       ({ patches: acc, floor }, lane) => {
-        const members = sortBy(lane.members.flatMap(id => nix.get(id) ?? []), n => n.y);
+        const laneNodes = lane.members.flatMap(id => nix.get(id) ?? []);
+        const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
+        const baseline = 12 + Math.max(0, ...laneNodes.map(n => n.h / 2));
+        const members = aligned
+          ? laneNodes.map(n => ({ ...n, y: baseline }))
+          : sortBy(laneNodes, n => n.y);
         if (members.length === 0) return { patches: acc, floor };
         const stacked = members.reduce<GNode[]>((done, n) => {
           const blockers = done.filter(d => overlapping(d, n));
@@ -745,9 +791,9 @@ function stackLanes(ctx: LayoutContext) {
   };
 }
 
-/** Pass 6: shift lane members vertically (top lane vs lower lanes). */
+/** Shift lane members vertically (top lane vs lower lanes). */
 function shiftLaneMembersVertically(ctx: LayoutContext) {
-  const { lanes } = ctx;
+  const { lanes, laneColumnOf } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     const shiftMembers = (members: readonly string[], dy: number) =>
@@ -756,7 +802,8 @@ function shiftLaneMembersVertically(ctx: LayoutContext) {
         .map(m => [m, { y: nix.get(m)!.y + dy }] as const);
     return new Map([
       ...shiftMembers(lanes[0]?.members ?? [], TOP_LANE_NODE_SHIFT),
-      ...lanes.slice(1).flatMap(l => shiftMembers(l.members, LOWER_LANE_NODE_SHIFT)),
+      ...lanes.slice(1).flatMap(l => shiftMembers(
+        l.members, laneColumnOf.size > 0 ? TOP_LANE_NODE_SHIFT : LOWER_LANE_NODE_SHIFT)),
     ]);
   };
 }
@@ -766,11 +813,13 @@ export function adjustLanePositions(
   edges: readonly GEdge[],
   ctx: LayoutContext,
 ): GNode[] {
+  const horizontalPasses = ctx.laneColumnOf.size > 0
+    ? [alignLaneColumns(edges, ctx), realignHofs(edges, ctx)]
+    : [realignHofs(edges, ctx), pullTerminalSinks(edges, ctx)];
   return runPasses(nodes, [
     alignCrossLaneObjects(edges, ctx),
     compactLowerLanes(edges, ctx),
-    realignHofs(edges, ctx),
-    pullTerminalSinks(edges, ctx),
+    ...horizontalPasses,
     stackLanes(ctx),
     shiftLaneMembersVertically(ctx),
   ]);
@@ -1063,6 +1112,7 @@ export async function layoutGraph(
 
   // Ensure widths/heights are up to date with current label content.
   const sizedNodes = nodes.map(n => {
+    if (n.kind === "action") return n; // Action sizing depends on the resolved pin sides.
     const [w, h] = nodeDims(n);
     return { ...n, w, h };
   });

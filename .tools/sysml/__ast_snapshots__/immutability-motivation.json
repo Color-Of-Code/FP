@@ -3,139 +3,373 @@
     {
       "name": "ImmutabilityMotivation",
       "portDefs": [],
-      "partDefs": [
+      "partDefs": [],
+      "actionDefs": [
         {
-          "kind": "partDef",
+          "kind": "actionDef",
           "name": "Comparison",
-          "parts": [
-            {
-              "kind": "part",
-              "id": "mutAB",
-              "type": "A, B",
-              "ports": [],
-              "role": "value",
-              "tooltip": "Aliases A and B both point to the shared mutable user."
+          "pins": [],
+          "activity": {
+            "kind": "activityDef",
+            "name": "Comparison",
+            "actions": [],
+            "objects": [
+              {
+                "kind": "object",
+                "id": "mutA",
+                "type": "a",
+                "role": "value",
+                "tooltip": "Alias a refers to the same mutable user as b.",
+                "laneId": "mutation",
+                "laneLabel": "Mutation",
+                "laneOrder": 0,
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "object",
+                "id": "mutB",
+                "type": "b",
+                "role": "value",
+                "tooltip": "Alias b refers to the same mutable user as a.",
+                "laneId": "mutation",
+                "laneLabel": "Mutation",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "mutatedUser",
+                "type": "User: age 30 → 31",
+                "role": "type",
+                "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
+                "laneId": "mutation",
+                "laneLabel": "Mutation",
+                "laneOrder": 0,
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "object",
+                "id": "copyA",
+                "type": "a",
+                "role": "value",
+                "tooltip": "Alias a still refers to the original user.",
+                "laneId": "update",
+                "laneLabel": "Immutable update",
+                "laneOrder": 1,
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "object",
+                "id": "copyB",
+                "type": "b",
+                "role": "value",
+                "tooltip": "Alias b still refers to the original user.",
+                "laneId": "update",
+                "laneLabel": "Immutable update",
+                "laneOrder": 1,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "original",
+                "type": "User: age 30",
+                "role": "type",
+                "tooltip": "The original user remains at age 30.",
+                "laneId": "update",
+                "laneLabel": "Immutable update",
+                "laneOrder": 1,
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "object",
+                "id": "older",
+                "type": "older: age 31",
+                "role": "value",
+                "tooltip": "Only the new value has age 31.",
+                "laneId": "update",
+                "laneLabel": "Immutable update",
+                "laneOrder": 1,
+                "laneMemberOrder": 3
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "mutA",
+                "to": "mutatedUser",
+                "label": "same record"
+              },
+              {
+                "kind": "flow",
+                "from": "mutB",
+                "to": "mutatedUser",
+                "label": "same record"
+              },
+              {
+                "kind": "flow",
+                "from": "copyA",
+                "to": "original",
+                "label": "same record"
+              },
+              {
+                "kind": "flow",
+                "from": "copyB",
+                "to": "original",
+                "label": "same record"
+              },
+              {
+                "kind": "flow",
+                "from": "original",
+                "to": "older",
+                "label": "copy with age 31"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "mutation",
+                "label": "Mutation",
+                "members": [
+                  "mutA",
+                  "mutB",
+                  "mutatedUser"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "update",
+                "label": "Immutable update",
+                "members": [
+                  "copyA",
+                  "copyB",
+                  "original",
+                  "older"
+                ]
+              }
+            ],
+            "shows": {
+              "mutA": "value",
+              "mutB": "value",
+              "mutatedUser": "type",
+              "copyA": "value",
+              "copyB": "value",
+              "original": "type",
+              "older": "value"
             },
-            {
-              "kind": "part",
-              "id": "mutUser",
-              "type": "User age 31",
-              "ports": [],
-              "role": "type",
-              "tooltip": "Mutation changes the shared user's age to 31."
-            },
-            {
-              "kind": "part",
-              "id": "updAB",
-              "type": "A, B",
-              "ports": [],
-              "role": "value",
-              "tooltip": "Aliases A and B still point to the original value."
-            },
-            {
-              "kind": "part",
-              "id": "original",
-              "type": "User age 30",
-              "ports": [],
-              "role": "type",
-              "tooltip": "The original value remains unchanged."
-            },
-            {
-              "kind": "part",
-              "id": "update",
-              "type": "with age=31",
-              "ports": [],
-              "role": "function",
-              "tooltip": "The update uses the original to make a separate value."
-            },
-            {
-              "kind": "part",
-              "id": "updated",
-              "type": "User age 31",
-              "ports": [],
-              "role": "type",
-              "tooltip": "The update creates a separate value."
+            "tooltips": {
+              "mutA": "Alias a refers to the same mutable user as b.",
+              "mutB": "Alias b refers to the same mutable user as a.",
+              "mutatedUser": "The shared record starts at age 30 and mutation changes it to 31.",
+              "copyA": "Alias a still refers to the original user.",
+              "copyB": "Alias b still refers to the original user.",
+              "original": "The original user remains at age 30.",
+              "older": "Only the new value has age 31."
             }
-          ],
-          "ports": [],
-          "connections": [
-            {
-              "kind": "connection",
-              "from": "mutAB",
-              "to": "mutUser",
-              "label": "both see"
-            },
-            {
-              "kind": "connection",
-              "from": "updAB",
-              "to": "original",
-              "label": "original"
-            },
-            {
-              "kind": "connection",
-              "from": "original",
-              "to": "update",
-              "label": "input"
-            },
-            {
-              "kind": "connection",
-              "from": "update",
-              "to": "updated",
-              "label": "new value"
-            }
-          ],
-          "notes": [],
-          "shows": {
-            "mutAB": "value",
-            "mutUser": "type",
-            "updAB": "value",
-            "original": "type",
-            "update": "function",
-            "updated": "type"
-          },
-          "tooltips": {
-            "mutAB": "Aliases A and B both point to the shared mutable user.",
-            "mutUser": "Mutation changes the shared user's age to 31.",
-            "updAB": "Aliases A and B still point to the original value.",
-            "original": "The original value remains unchanged.",
-            "update": "The update uses the original to make a separate value.",
-            "updated": "The update creates a separate value."
           }
         }
       ],
-      "actionDefs": [],
-      "activityDefs": [],
+      "activityDefs": [
+        {
+          "kind": "activityDef",
+          "name": "Comparison",
+          "actions": [],
+          "objects": [
+            {
+              "kind": "object",
+              "id": "mutA",
+              "type": "a",
+              "role": "value",
+              "tooltip": "Alias a refers to the same mutable user as b.",
+              "laneId": "mutation",
+              "laneLabel": "Mutation",
+              "laneOrder": 0,
+              "laneMemberOrder": 0
+            },
+            {
+              "kind": "object",
+              "id": "mutB",
+              "type": "b",
+              "role": "value",
+              "tooltip": "Alias b refers to the same mutable user as a.",
+              "laneId": "mutation",
+              "laneLabel": "Mutation",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "mutatedUser",
+              "type": "User: age 30 → 31",
+              "role": "type",
+              "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
+              "laneId": "mutation",
+              "laneLabel": "Mutation",
+              "laneOrder": 0,
+              "laneMemberOrder": 2
+            },
+            {
+              "kind": "object",
+              "id": "copyA",
+              "type": "a",
+              "role": "value",
+              "tooltip": "Alias a still refers to the original user.",
+              "laneId": "update",
+              "laneLabel": "Immutable update",
+              "laneOrder": 1,
+              "laneMemberOrder": 0
+            },
+            {
+              "kind": "object",
+              "id": "copyB",
+              "type": "b",
+              "role": "value",
+              "tooltip": "Alias b still refers to the original user.",
+              "laneId": "update",
+              "laneLabel": "Immutable update",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "original",
+              "type": "User: age 30",
+              "role": "type",
+              "tooltip": "The original user remains at age 30.",
+              "laneId": "update",
+              "laneLabel": "Immutable update",
+              "laneOrder": 1,
+              "laneMemberOrder": 2
+            },
+            {
+              "kind": "object",
+              "id": "older",
+              "type": "older: age 31",
+              "role": "value",
+              "tooltip": "Only the new value has age 31.",
+              "laneId": "update",
+              "laneLabel": "Immutable update",
+              "laneOrder": 1,
+              "laneMemberOrder": 3
+            }
+          ],
+          "decisions": [],
+          "merges": [],
+          "flows": [
+            {
+              "kind": "flow",
+              "from": "mutA",
+              "to": "mutatedUser",
+              "label": "same record"
+            },
+            {
+              "kind": "flow",
+              "from": "mutB",
+              "to": "mutatedUser",
+              "label": "same record"
+            },
+            {
+              "kind": "flow",
+              "from": "copyA",
+              "to": "original",
+              "label": "same record"
+            },
+            {
+              "kind": "flow",
+              "from": "copyB",
+              "to": "original",
+              "label": "same record"
+            },
+            {
+              "kind": "flow",
+              "from": "original",
+              "to": "older",
+              "label": "copy with age 31"
+            }
+          ],
+          "successions": [],
+          "notes": [],
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "mutation",
+              "label": "Mutation",
+              "members": [
+                "mutA",
+                "mutB",
+                "mutatedUser"
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "update",
+              "label": "Immutable update",
+              "members": [
+                "copyA",
+                "copyB",
+                "original",
+                "older"
+              ]
+            }
+          ],
+          "shows": {
+            "mutA": "value",
+            "mutB": "value",
+            "mutatedUser": "type",
+            "copyA": "value",
+            "copyB": "value",
+            "original": "type",
+            "older": "value"
+          },
+          "tooltips": {
+            "mutA": "Alias a refers to the same mutable user as b.",
+            "mutB": "Alias b refers to the same mutable user as a.",
+            "mutatedUser": "The shared record starts at age 30 and mutation changes it to 31.",
+            "copyA": "Alias a still refers to the original user.",
+            "copyB": "Alias b still refers to the original user.",
+            "original": "The original user remains at age 30.",
+            "older": "Only the new value has age 31."
+          }
+        }
+      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ImmutabilityMotivation",
-          "viewType": "FpIbdView",
+          "viewType": "FpActivityView",
           "expose": "Comparison",
-          "rendering": "fpIbdDiagram",
-          "title": " Mutation and immutable update preserve different versions "
+          "rendering": "fpActivityDiagram",
+          "title": " Who still sees age 30? ",
+          "alignLaneColumns": true
         }
       ]
     }
   ],
   "diagram": {
-    "diagType": "ibd",
-    "title": " Mutation and immutable update preserve different versions ",
+    "diagType": "activity",
+    "title": " Who still sees age 30? ",
+    "alignLaneColumns": true,
     "render": "Comparison",
     "shows": {
-      "mutAB": "value",
-      "mutUser": "type",
-      "updAB": "value",
+      "mutA": "value",
+      "mutB": "value",
+      "mutatedUser": "type",
+      "copyA": "value",
+      "copyB": "value",
       "original": "type",
-      "update": "function",
-      "updated": "type"
+      "older": "value"
     },
     "tooltips": {
-      "mutAB": "Aliases A and B both point to the shared mutable user.",
-      "mutUser": "Mutation changes the shared user's age to 31.",
-      "updAB": "Aliases A and B still point to the original value.",
-      "original": "The original value remains unchanged.",
-      "update": "The update uses the original to make a separate value.",
-      "updated": "The update creates a separate value."
+      "mutA": "Alias a refers to the same mutable user as b.",
+      "mutB": "Alias b refers to the same mutable user as a.",
+      "mutatedUser": "The shared record starts at age 30 and mutation changes it to 31.",
+      "copyA": "Alias a still refers to the original user.",
+      "copyB": "Alias b still refers to the original user.",
+      "original": "The original user remains at age 30.",
+      "older": "Only the new value has age 31."
     }
   }
 }

@@ -16,7 +16,7 @@
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Container a",
+                  "type": "List a",
                   "direction": "in"
                 },
                 {
@@ -33,7 +33,7 @@
                 }
               ],
               "role": "function",
-              "tooltip": "Take the container apart: elements one at a time, and the shape (how many, in what order) kept aside."
+              "tooltip": "Conceptually separate list elements from their order and length."
             },
             {
               "kind": "part",
@@ -60,7 +60,7 @@
                 }
               ],
               "role": "function",
-              "tooltip": "Applied once per element. f sees only the element, never the shape."
+              "tooltip": "Conceptually apply f to each element."
             },
             {
               "kind": "part",
@@ -69,25 +69,25 @@
               "ports": [
                 {
                   "kind": "port",
-                  "id": "shape",
-                  "type": "shape",
-                  "direction": "in"
-                },
-                {
-                  "kind": "port",
                   "id": "b_i",
                   "type": "b",
                   "direction": "in"
                 },
                 {
                   "kind": "port",
+                  "id": "shape",
+                  "type": "shape",
+                  "direction": "in"
+                },
+                {
+                  "kind": "port",
                   "id": "_",
-                  "type": "Container b",
+                  "type": "List b",
                   "direction": "out"
                 }
               ],
               "role": "function",
-              "tooltip": "Refill the shape with the results, in the original positions."
+              "tooltip": "Collect mapped values in their original order."
             }
           ],
           "ports": [
@@ -101,16 +101,16 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "Container a",
+              "type": "List a",
               "direction": "in",
-              "tooltip": "xs : Container a — list, tree, Maybe, …"
+              "tooltip": "xs : List a — the input list"
             },
             {
               "kind": "port",
               "id": "ys",
-              "type": "Container b",
+              "type": "List b",
               "direction": "out",
-              "tooltip": "ys : Container b — same shape as xs, new elements"
+              "tooltip": "ys : List b — one mapped result for each input element"
             }
           ],
           "connections": [
@@ -157,9 +157,9 @@
             "refill": "function"
           },
           "tooltips": {
-            "split": "Take the container apart: elements one at a time, and the shape (how many, in what order) kept aside.",
-            "call": "Applied once per element. f sees only the element, never the shape.",
-            "refill": "Refill the shape with the results, in the original positions."
+            "split": "Conceptually separate list elements from their order and length.",
+            "call": "Conceptually apply f to each element.",
+            "refill": "Collect mapped values in their original order."
           }
         }
       ],
@@ -172,7 +172,7 @@
           "viewType": "FpIbdView",
           "expose": "map",
           "rendering": "fpIbdDiagram",
-          "title": "map :: (a ⟶ b) ⟶ Container a ⟶ Container b — inside map: f is applied to each element; the shape bypasses f and is refilled with the results",
+          "title": "map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved",
           "name": "map"
         }
       ]
@@ -180,7 +180,7 @@
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": "map :: (a ⟶ b) ⟶ Container a ⟶ Container b — inside map: f is applied to each element; the shape bypasses f and is refilled with the results",
+    "title": "map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved",
     "name": "map",
     "render": "map",
     "shows": {
@@ -189,9 +189,9 @@
       "refill": "function"
     },
     "tooltips": {
-      "split": "Take the container apart: elements one at a time, and the shape (how many, in what order) kept aside.",
-      "call": "Applied once per element. f sees only the element, never the shape.",
-      "refill": "Refill the shape with the results, in the original positions."
+      "split": "Conceptually separate list elements from their order and length.",
+      "call": "Conceptually apply f to each element.",
+      "refill": "Collect mapped values in their original order."
     }
   }
 }

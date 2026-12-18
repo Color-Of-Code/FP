@@ -17,32 +17,82 @@
               {
                 "kind": "object",
                 "id": "zero",
-                "type": "0"
-              },
-              {
-                "kind": "object",
-                "id": "one",
-                "type": "1"
-              },
-              {
-                "kind": "object",
-                "id": "two",
-                "type": "2"
+                "type": "0",
+                "role": "value",
+                "laneId": "target0",
+                "laneLabel": "codomain 0",
+                "laneOrder": 0,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "twiceZero",
-                "type": "0"
+                "type": "0",
+                "role": "value",
+                "laneId": "target0",
+                "laneLabel": "codomain 0",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "unusedOne",
+                "type": "1",
+                "role": "value",
+                "laneId": "target1",
+                "laneLabel": "codomain 1",
+                "laneOrder": 1,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "one",
+                "type": "1",
+                "role": "value",
+                "laneId": "target2",
+                "laneLabel": "codomain 2",
+                "laneOrder": 2,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "twiceOne",
-                "type": "2"
+                "type": "2",
+                "role": "value",
+                "laneId": "target2",
+                "laneLabel": "codomain 2",
+                "laneOrder": 2,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "unusedThree",
+                "type": "3",
+                "role": "value",
+                "laneId": "target3",
+                "laneLabel": "codomain 3",
+                "laneOrder": 3,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "object",
+                "id": "two",
+                "type": "2",
+                "role": "value",
+                "laneId": "target4",
+                "laneLabel": "codomain 4",
+                "laneOrder": 4,
+                "laneMemberOrder": 0
               },
               {
                 "kind": "object",
                 "id": "twiceTwo",
-                "type": "4"
+                "type": "4",
+                "role": "value",
+                "laneId": "target4",
+                "laneLabel": "codomain 4",
+                "laneOrder": 4,
+                "laneMemberOrder": 1
               }
             ],
             "decisions": [],
@@ -69,8 +119,67 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
-            "shows": {},
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "target0",
+                "label": "codomain 0",
+                "members": [
+                  "zero",
+                  "twiceZero"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "target1",
+                "label": "codomain 1",
+                "members": [
+                  "unusedOne"
+                ],
+                "memberOrders": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "target2",
+                "label": "codomain 2",
+                "members": [
+                  "one",
+                  "twiceOne"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "target3",
+                "label": "codomain 3",
+                "members": [
+                  "unusedThree"
+                ],
+                "memberOrders": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "target4",
+                "label": "codomain 4",
+                "members": [
+                  "two",
+                  "twiceTwo"
+                ]
+              }
+            ],
+            "shows": {
+              "zero": "value",
+              "twiceZero": "value",
+              "unusedOne": "value",
+              "one": "value",
+              "twiceOne": "value",
+              "unusedThree": "value",
+              "two": "value",
+              "twiceTwo": "value"
+            },
             "tooltips": {}
           }
         }
@@ -84,32 +193,82 @@
             {
               "kind": "object",
               "id": "zero",
-              "type": "0"
-            },
-            {
-              "kind": "object",
-              "id": "one",
-              "type": "1"
-            },
-            {
-              "kind": "object",
-              "id": "two",
-              "type": "2"
+              "type": "0",
+              "role": "value",
+              "laneId": "target0",
+              "laneLabel": "codomain 0",
+              "laneOrder": 0,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "twiceZero",
-              "type": "0"
+              "type": "0",
+              "role": "value",
+              "laneId": "target0",
+              "laneLabel": "codomain 0",
+              "laneOrder": 0,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "unusedOne",
+              "type": "1",
+              "role": "value",
+              "laneId": "target1",
+              "laneLabel": "codomain 1",
+              "laneOrder": 1,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "one",
+              "type": "1",
+              "role": "value",
+              "laneId": "target2",
+              "laneLabel": "codomain 2",
+              "laneOrder": 2,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "twiceOne",
-              "type": "2"
+              "type": "2",
+              "role": "value",
+              "laneId": "target2",
+              "laneLabel": "codomain 2",
+              "laneOrder": 2,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "unusedThree",
+              "type": "3",
+              "role": "value",
+              "laneId": "target3",
+              "laneLabel": "codomain 3",
+              "laneOrder": 3,
+              "laneMemberOrder": 1
+            },
+            {
+              "kind": "object",
+              "id": "two",
+              "type": "2",
+              "role": "value",
+              "laneId": "target4",
+              "laneLabel": "codomain 4",
+              "laneOrder": 4,
+              "laneMemberOrder": 0
             },
             {
               "kind": "object",
               "id": "twiceTwo",
-              "type": "4"
+              "type": "4",
+              "role": "value",
+              "laneId": "target4",
+              "laneLabel": "codomain 4",
+              "laneOrder": 4,
+              "laneMemberOrder": 1
             }
           ],
           "decisions": [],
@@ -136,8 +295,67 @@
           ],
           "successions": [],
           "notes": [],
-          "lanes": [],
-          "shows": {},
+          "lanes": [
+            {
+              "kind": "lane",
+              "id": "target0",
+              "label": "codomain 0",
+              "members": [
+                "zero",
+                "twiceZero"
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "target1",
+              "label": "codomain 1",
+              "members": [
+                "unusedOne"
+              ],
+              "memberOrders": [
+                1
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "target2",
+              "label": "codomain 2",
+              "members": [
+                "one",
+                "twiceOne"
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "target3",
+              "label": "codomain 3",
+              "members": [
+                "unusedThree"
+              ],
+              "memberOrders": [
+                1
+              ]
+            },
+            {
+              "kind": "lane",
+              "id": "target4",
+              "label": "codomain 4",
+              "members": [
+                "two",
+                "twiceTwo"
+              ]
+            }
+          ],
+          "shows": {
+            "zero": "value",
+            "twiceZero": "value",
+            "unusedOne": "value",
+            "one": "value",
+            "twiceOne": "value",
+            "unusedThree": "value",
+            "two": "value",
+            "twiceTwo": "value"
+          },
           "tooltips": {}
         }
       ],
@@ -148,18 +366,27 @@
           "viewType": "FpActivityView",
           "expose": "Mapping",
           "rendering": "fpActivityDiagram",
-          "title": " double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4} ",
-          "name": "Image: {0, 2, 4}"
+          "title": " double: image versus codomain ",
+          "alignLaneColumns": true
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4} ",
-    "name": "Image: {0, 2, 4}",
+    "title": " double: image versus codomain ",
+    "alignLaneColumns": true,
     "render": "Mapping",
-    "shows": {},
+    "shows": {
+      "zero": "value",
+      "twiceZero": "value",
+      "unusedOne": "value",
+      "one": "value",
+      "twiceOne": "value",
+      "unusedThree": "value",
+      "two": "value",
+      "twiceTwo": "value"
+    },
     "tooltips": {}
   }
 }

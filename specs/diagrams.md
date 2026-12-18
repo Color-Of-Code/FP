@@ -208,14 +208,15 @@ view diagram : FpActivityView {
 }
 ```
 
-| Metadata field                 | Purpose                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`. |
-| `tooltip`                      | Adds hover text to a node.                                                                            |
-| `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                        |
-| `laneOrder`, `laneMemberOrder` | Explicitly controls lane and within-lane order.                                                       |
-| View `name`                    | Short frame label.                                                                                    |
-| View `direction`               | `LR` or `TB`; layout engine details are renderer-controlled.                                          |
+| Metadata field                 | Purpose                                                                                                                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                                                                      |
+| `tooltip`                      | Adds hover text to a node.                                                                                                                                                 |
+| `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                                                                                             |
+| `laneOrder`, `laneMemberOrder` | Explicitly controls lane and within-lane order.                                                                                                                            |
+| View `name`                    | Short frame label.                                                                                                                                                         |
+| View `direction`               | `LR` or `TB`; layout engine details are renderer-controlled.                                                                                                               |
+| View `alignLaneColumns`        | Set to `"true"` for left-to-right comparison grids: equal `laneMemberOrder` values share a column, and each lane starts on a common baseline. Omit for ordinary swimlanes. |
 
 Each source has one `view`. `expose` selects the definition and `render` selects the activity or IBD
 renderer. The view's `doc` comment supplies the SVG title. The legacy `#diagram` extension is not

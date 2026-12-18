@@ -14,6 +14,7 @@ package FpDiagram {
     metadata def FpViewPresentation {
         attribute name : String;
         attribute direction : String;
+        attribute alignLaneColumns : String;
     }
 
     view def FpActivityView specializes ActionFlowView;

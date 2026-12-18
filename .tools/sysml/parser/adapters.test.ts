@@ -89,8 +89,17 @@ describe("adaptPackage", () => {
   });
 
   it("adapts a PartDef with mixed members", () => {
-    const port = stub("InlinePort", { id: "p1", direction: "in" });
-    const part = stub("PartUsage", { id: "cpu", ports: [] });
+    const laneMetadata = (memberOrder: number) => [stub("NodeMetadata", {
+      name: "FpNodePresentation",
+      fields: [
+        stub("MetadataField", { key: "laneId", value: '"application"' }),
+        stub("MetadataField", { key: "laneLabel", value: '"Applications"' }),
+        stub("MetadataField", { key: "laneOrder", value: '"1"' }),
+        stub("MetadataField", { key: "laneMemberOrder", value: `"${memberOrder}"` }),
+      ],
+    })];
+    const port = stub("InlinePort", { id: "p1", direction: "in", metadata: laneMetadata(0) });
+    const part = stub("PartUsage", { id: "cpu", ports: [], metadata: laneMetadata(2) });
     const conn = stub("ConnectionUsage", { from: "a", to: "b" });
     const note = stub("NoteUsage", { id: "n1", target: "cpu", text: "note" });
     const partDef = stub("PartDef", { name: "Board", members: [port, part, conn, note] });
@@ -101,6 +110,13 @@ describe("adaptPackage", () => {
     expect(pd.parts).toHaveLength(1);
     expect(pd.connections).toHaveLength(1);
     expect(pd.notes).toHaveLength(1);
+    expect(pd.lanes).toEqual([{
+      kind: "lane",
+      id: "application",
+      label: "Applications",
+      members: ["port:p1", "cpu"],
+      memberOrders: [0, 2],
+    }]);
     expect(pd.shows).toEqual({});
     expect(pd.tooltips).toEqual({});
   });
@@ -149,6 +165,7 @@ describe("adaptPackage", () => {
       id: "plain",
       label: "Plain values",
       members: ["o1"],
+      memberOrders: [1],
     });
     expect(ad.shows).toEqual({ o1: "value" });
     expect(ad.tooltips).toEqual({ o1: "object tip" });
