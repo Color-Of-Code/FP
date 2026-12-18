@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398.4 228" width="398.4" height="228" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390.4 228" width="390.4" height="228" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title"> One mconcat works for every Monoid instance </title>
   <desc id="diagram-description">Functional programming diagram:  One mconcat works for every Monoid instance </desc>
   <style>:root {
@@ -85,40 +85,40 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="199.2" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> One mconcat works for every Monoid instance </text>
+  <text x="195.2" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> One mconcat works for every Monoid instance </text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="398.4" height="200" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="390.4" height="200" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-activity">
       <path d="M0,0 L195.8,0 L195.8,12 L185.8,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="97.9" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«activity» GenericAggregation</text>
     </g>
     <g class="edge hof-edge">
-      <path d="M178.4,59.0 L196.4,59.0 Q202.4,59.0 202.4,65.0 L202.4,92.0 Q202.4,98.0 208.4,98.0 L214.4,98.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <path d="M178.4,59.0 L196.4,59.0 Q202.4,59.0 202.4,65.0 L202.4,87.0 Q202.4,93.0 208.4,93.0 L214.4,93.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
     </g>
     <g class="edge">
       <path d="M178.4,111.0 L214.4,111.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M178.4,163.0 L196.4,163.0 Q202.4,163.0 202.4,157.0 L202.4,130.0 Q202.4,124.0 208.4,124.0 L214.4,124.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M178.4,163.0 L196.4,163.0 Q202.4,163.0 202.4,157.0 L202.4,135.0 Q202.4,129.0 208.4,129.0 L214.4,129.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="action-node">
       <title>One aggregation function works for any Monoid instance.</title>
-      <rect x="234.39999999999998" y="89" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="294.4" y="111" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">mconcat</text>
+      <rect x="230.39999999999998" y="89" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="290.4" y="111" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">mconcat</text>
       <g class="pin pin-in">
-        <rect x="230.39999999999998" y="96" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="240.39999999999998" y="100" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">combine</text>
+        <rect x="226.39999999999998" y="89" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="236.39999999999998" y="93" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">combine</text>
       </g>
       <g class="pin pin-in">
-        <rect x="230.39999999999998" y="107" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="240.39999999999998" y="111" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">identity</text>
+        <rect x="226.39999999999998" y="107" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="236.39999999999998" y="111" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">identity</text>
       </g>
       <g class="pin pin-in">
-        <rect x="230.39999999999998" y="118" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="240.39999999999998" y="122" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">values</text>
+        <rect x="226.39999999999998" y="125" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="236.39999999999998" y="129" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">values</text>
       </g>
       <g class="pin pin-out">
-        <rect x="350.4" y="107" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="346.4" y="107" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="object-node hof">

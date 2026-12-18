@@ -13,11 +13,13 @@
  */
 
 import ElkBundle from "elkjs/lib/elk.bundled.js";
-import type { GNode, GEdge } from "./types.ts";
+import type { GNode, GEdge, PinSides, Side } from "./types.ts";
+import { defaultPinSide, findPinAnchor, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
+import { findClearRoute, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
-  nodeDims, PIN_SZ,
+  nodeDims, ARROW_APPROACH, PIN_SZ,
   EDGE_EDGE, EDGE_LABEL, EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS,
-  NODE_NODE, NODE_NODE_BETWEEN_LAYERS,
+  NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
 } from "./types.ts";
 import { indexBy, requireAt, sortBy, times } from "./lib/fp.ts";
 
@@ -104,6 +106,19 @@ interface ElkEdgeIn {
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
+const ELK_SIDE: Readonly<Record<Side, string>> = { N: "NORTH", S: "SOUTH", E: "EAST", W: "WEST" };
+
+/**
+ * Position of a pin in ELK's fixed port order, which runs clockwise from the
+ * top-left: top side left→right, east top→bottom, bottom right→left, west
+ * bottom→top.  The first pin declared on a side is the top / leftmost one.
+ */
+const clockwiseRank = ({ side, index, total }: PinSlot): number =>
+  side === "N" ? index
+  : side === "E" ? 1000 + index
+  : side === "S" ? 2000 + (total - 1 - index)
+  : 3000 + (total - 1 - index);
+
 const EDGE_LABEL_CHAR_W   = 5.0;
 const EDGE_LABEL_PAD      = 4;
 const EDGE_LABEL_H        = 14;
@@ -112,6 +127,11 @@ const LANE_ROW            = 74;
 const LANE_PAD_Y          = 12;
 const LANE_HEADER_H       = 18;
 const TOP_LANE_CLEARANCE  = 10;
+const LANE_WIRE_CLEARANCE = 8;
+/** Vertical room between the lowest node of one lane and the highest of the next (header included). */
+const LANE_BAND_GAP        = 40;
+
+const boxOf = (n: GNode): Box => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 });
 const TOP_LANE_NODE_SHIFT   = 8;
 const LOWER_LANE_NODE_SHIFT = 14;
 
@@ -119,6 +139,9 @@ const LOWER_LANE_NODE_SHIFT = 14;
 
 const portIdOf = (nodeId: string, side: "in" | "out", pin: string): string =>
   `${nodeId}__${side}__${pin}`;
+
+const controlPortIdOf = (nodeId: string, edgeIndex: number): string =>
+  `${nodeId}__ctl${edgeIndex}`;
 
 const decisionPortIdOf = (nodeId: string, role: "in" | "outFwd" | "outAlt", i: number): string =>
   `${nodeId}__d__${role}__${i}`;
@@ -192,6 +215,9 @@ function isInitialSource(n: GNode, ctx: LayoutContext): boolean {
 
 // ── ELK graph construction ────────────────────────────────────────────────
 
+/** A succession edge: control flow between nodes, not a value passing through a pin. */
+const isControlEdge = (e: GEdge): boolean => !e.isObjectFlow && !e.isNoteAttachment;
+
 interface ElkGraphResult {
   graph: {
     id: string;
@@ -201,6 +227,8 @@ interface ElkGraphResult {
   };
   /** Map from ELK edge id (`e0`, `e1`, …) back to the original `edges[]` index. */
   elkEdgeIdToOrig: Map<string, number>;
+  /** The input nodes with the side of every action pin resolved. */
+  nodes: GNode[];
 }
 
 /** ELK options for the root graph, in alphabetical order. */
@@ -240,7 +268,8 @@ export function buildRootLayoutOptions(
 /**
  * Build the full ELK input graph from nodes, edges, and context.
  *
- * Side effects: may set `tgt.pinSides` for cross-lane action nodes.
+ * Every action pin gets a side (`inPinSides` / `outPinSides` on the returned nodes) and an
+ * ELK port at exactly the position where the pin is drawn.
  */
 export function buildElkGraph(
   nodes: readonly GNode[],
@@ -251,10 +280,9 @@ export function buildElkGraph(
 
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
   interface CrossLaneState {
-    readonly pinSideOverride: ReadonlyMap<string, string>;
     readonly objectSrcPort:   ReadonlyMap<number, string>;
     readonly objectPorts:     ReadonlyMap<string, readonly { side: string; portId: string }[]>;
-    readonly pinSidePatches:  ReadonlyMap<string, NonNullable<GNode["pinSides"]>>;
+    readonly pinSidePatches:  ReadonlyMap<string, Readonly<PinSides>>;
   }
 
   const crossLane: CrossLaneState = useLanes
@@ -270,8 +298,7 @@ export function buildElkGraph(
           ? (sr < tr ? ["WEST", "EAST"] : ["EAST", "WEST"])
           : (sr < tr ? ["NORTH", "SOUTH"] : ["SOUTH", "NORTH"]);
 
-        const newPinSide = new Map([...acc.pinSideOverride, [portIdOf(tgt.id, "in", e.dstPin), actSide]]);
-        const compass = actSide[0] as "N" | "S" | "E" | "W";
+        const compass = actSide[0] as Side;
         const existingPatch = acc.pinSidePatches.get(tgt.id) ?? {};
         const newPatches = new Map([...acc.pinSidePatches, [tgt.id, { ...existingPatch, [e.dstPin]: compass }]]);
 
@@ -282,16 +309,27 @@ export function buildElkGraph(
           : new Map([...acc.objectPorts, [src.id, [...list, { side: objSide, portId }]]]);
         const newSrcPort = new Map([...acc.objectSrcPort, [idx, portId]]);
 
-        return { pinSideOverride: newPinSide, objectSrcPort: newSrcPort, objectPorts: newObjPorts, pinSidePatches: newPatches };
-      }, { pinSideOverride: new Map(), objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() })
-    : { pinSideOverride: new Map(), objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() };
+        return { objectSrcPort: newSrcPort, objectPorts: newObjPorts, pinSidePatches: newPatches };
+      }, { objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() })
+    : { objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() };
 
-  const { pinSideOverride, objectSrcPort, objectPorts } = crossLane;
-  // Apply pinSides patches to nodes (produces new array for pure callers)
-  const patchedNodes = nodes.map(n => {
-    const patch = crossLane.pinSidePatches.get(n.id);
-    return patch ? { ...n, pinSides: { ...(n.pinSides ?? {}), ...patch } } : n;
-  });
+  const { objectSrcPort, objectPorts } = crossLane;
+  // Resolve the side of every action pin (produces new nodes; inputs are not mutated).
+  const sidesOf = (
+    pins: readonly string[],
+    given: Readonly<PinSides> | undefined,
+    patch: Readonly<PinSides> | undefined,
+    direction: "in" | "out",
+  ): PinSides =>
+    Object.fromEntries(pins.map(p => [p, patch?.[p] ?? given?.[p] ?? defaultPinSide(direction, ctx.rankdir)]));
+  const patchedNodes = nodes.map(n =>
+    n.kind === "action"
+      ? {
+          ...n,
+          inPinSides:  sidesOf(n.inPins,  n.inPinSides,  crossLane.pinSidePatches.get(n.id), "in"),
+          outPinSides: sidesOf(n.outPins, n.outPinSides, undefined, "out"),
+        }
+      : n);
 
   // ── Build decision/merge port tables ───────────────────────────────────
   // Pre-compute edge→port assignments for decision/merge nodes.
@@ -331,32 +369,31 @@ export function buildElkGraph(
       const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
       const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
 
+      const sideOfElk = (elkSide: string): Side =>
+        (Object.entries(ELK_SIDE).find(([, v]) => v === elkSide)?.[0] ?? "W") as Side;
+      // Ports have zero size and sit on the diamond's vertices, so every wire
+      // touches a vertex even when several share one side.
+      const vertexPort = (id: string, elkSide: string): ElkPort => {
+        const side = sideOfElk(elkSide);
+        const x = side === "E" ? n.w : side === "W" ? 0 : n.w / 2;
+        const y = side === "S" ? n.h : side === "N" ? 0 : n.h / 2;
+        return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
+      };
+
       const inPorts: ElkPort[] = (n.kind === "merge" && inEdges.length > 0)
-        ? [{
-            id: decisionPortIdOf(n.id, "in", 0), width: 1, height: 1,
-            layoutOptions: { "port.side": inSide },
-          }]
-        : inEdges.map((_, i) => ({
-            id: decisionPortIdOf(n.id, "in", i), width: 1, height: 1,
-            layoutOptions: { "port.side": inSide },
-          }));
+        ? [vertexPort(decisionPortIdOf(n.id, "in", 0), inSide)]
+        : inEdges.map((_, i) => vertexPort(decisionPortIdOf(n.id, "in", i), inSide));
 
       const outPorts: ElkPort[] = outEdges.map(({ edge }, i) => {
         const toMerge = mergeIds.has(edge.to);
         const side = (n.kind === "decision" && toMerge) ? altSide : outSide;
         const role = side === outSide ? "outFwd" : "outAlt";
-        return {
-          id: decisionPortIdOf(n.id, role, i), width: 1, height: 1,
-          layoutOptions: { "port.side": side },
-        };
+        return vertexPort(decisionPortIdOf(n.id, role, i), side);
       });
 
       return {
         id: n.id, width: n.w, height: n.h, ports: [...inPorts, ...outPorts],
-        layoutOptions: {
-          "portConstraints":           "FIXED_SIDE",
-          "elk.portAlignment.default": "CENTER",
-        },
+        layoutOptions: { "portConstraints": "FIXED_POS" },
       };
     }
     if (n.kind !== "action") {
@@ -378,38 +415,42 @@ export function buildElkGraph(
           : {}),
       };
     }
-    // Action node — one port per pin.
-    const inPortList: ElkPort[] = n.inPins.map((pin, i) => {
-      const pid = portIdOf(n.id, "in", pin);
-      const side = pinSideOverride.get(pid) ?? inSide;
-      return {
-        id: pid,
-        width: PIN_SZ, height: PIN_SZ,
-        layoutOptions: {
-          "port.side":  side,
-          "port.index": String(n.inPins.length - 1 - i),
-        },
-      };
-    });
-    const outPortList: ElkPort[] = n.outPins.map((pin, i) => {
-      const pid = portIdOf(n.id, "out", pin);
-      const side = pinSideOverride.get(pid) ?? outSide;
-      return {
-        id: pid,
-        width: PIN_SZ, height: PIN_SZ,
-        layoutOptions: {
-          "port.side":  side,
-          "port.index": String(i),
-        },
-      };
-    });
+    // Action node — one port per pin; ELK places them and the result is
+    // recorded on the node (see applyElkPositions) so the pins are drawn where
+    // the wires end.
+    const slots = [
+      ...nodePinSlots(n, "in", ctx.rankdir).map(slot => ({ slot, direction: "in" as const })),
+      ...nodePinSlots(n, "out", ctx.rankdir).map(slot => ({ slot, direction: "out" as const })),
+    ];
+    const clockwise = [...slots].sort((a, b) => clockwiseRank(a.slot) - clockwiseRank(b.slot));
+    // Control-flow edges attach to zero-size ports on the top side (west side
+    // in TB layouts) after any pins there, so they never land on a pin.
+    const controlSide: Side = ctx.rankdir === "TB" ? "E" : "N";
+    const controlPorts = edges.flatMap((e, i) =>
+      isControlEdge(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     return {
       id: n.id,
       width: n.w, height: n.h,
-      ports: [...inPortList, ...outPortList],
+      ports: [...controlPorts.map((edgeIndex, k): ElkPort => ({
+        id: controlPortIdOf(n.id, edgeIndex),
+        width: 0, height: 0,
+        layoutOptions: {
+          "port.index": String(slots.length + k),
+          "port.side":  ELK_SIDE[controlSide],
+        },
+      })), ...slots.map(({ slot, direction }): ElkPort => ({
+        id: portIdOf(n.id, direction, slot.pin),
+        width: PIN_SZ, height: PIN_SZ,
+        layoutOptions: {
+          "port.borderOffset": String(-PIN_SZ / 2), // straddle the node border like the drawn pin
+          "port.index":        String(clockwise.findIndex(c => c.direction === direction && c.slot.pin === slot.pin)),
+          "port.side":         ELK_SIDE[slot.side],
+        },
+      }))],
       layoutOptions: {
-        "portConstraints":            "FIXED_ORDER",
-        "elk.portAlignment.default":  "DISTRIBUTED",
+        "elk.portAlignment.default": "CENTER",
+        "elk.spacing.portPort":      String(PIN_PIN),
+        "portConstraints":           "FIXED_ORDER",
       },
     };
   });
@@ -427,12 +468,16 @@ export function buildElkGraph(
       objectSrcPort.get(i) ??
       (src!.kind === "action" && e.isObjectFlow && e.srcPin
         ? portIdOf(src!.id, "out", e.srcPin)
-        : src!.id);
+        : src!.kind === "action" && isControlEdge(e)
+          ? controlPortIdOf(src!.id, i)
+          : src!.id);
     const targetId =
       edgeTgtPort.get(i) ??
       (tgt!.kind === "action" && e.isObjectFlow && e.dstPin
         ? portIdOf(tgt!.id, "in", e.dstPin)
-        : tgt!.id);
+        : tgt!.kind === "action" && isControlEdge(e)
+          ? controlPortIdOf(tgt!.id, i)
+          : tgt!.id);
 
     return {
       id: `e${i}`, sources: [sourceId], targets: [targetId],
@@ -460,6 +505,7 @@ export function buildElkGraph(
   return {
     graph: { id: "root", layoutOptions: rootLayoutOptions, children: anchoredChildren, edges: elkEdges },
     elkEdgeIdToOrig,
+    nodes: patchedNodes,
   };
 }
 
@@ -469,14 +515,26 @@ export function buildElkGraph(
 export function applyElkPositions(
   elkResult: ElkResult,
   nodes: readonly GNode[],
-  _ctx: LayoutContext,
+  ctx: LayoutContext,
 ): GNode[] {
-  const childMap = new Map(
-    (elkResult.children ?? []).map(c => [c.id, { x: c.x ?? 0, y: c.y ?? 0, w: c.width ?? 0, h: c.height ?? 0 }]),
-  );
+  const childMap = new Map((elkResult.children ?? []).map(c => [c.id, c]));
   return nodes.map(n => {
     const c = childMap.get(n.id);
-    return c ? { ...n, x: c.x + n.w / 2, y: c.y + n.h / 2 } : n;
+    if (!c) return n;
+    const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
+    const boxesOf = (direction: "in" | "out", pins: readonly string[], sides: PinSides | undefined) =>
+      Object.fromEntries(pins.flatMap(pin => {
+        const port = placed.get(portIdOf(n.id, direction, pin));
+        return port ? [[pin, { side: sides?.[pin] ?? defaultPinSide(direction, ctx.rankdir), x: port.x ?? 0, y: port.y ?? 0 }]] : [];
+      }));
+    return {
+      ...n,
+      x: (c.x ?? 0) + n.w / 2,
+      y: (c.y ?? 0) + n.h / 2,
+      ...(n.kind === "action" && (c.ports?.length ?? 0) > 0
+        ? { pinBoxes: { in: boxesOf("in", n.inPins, n.inPinSides), out: boxesOf("out", n.outPins, n.outPinSides) } }
+        : {}),
+    };
   });
 }
 
@@ -652,7 +710,42 @@ function pullTerminalSinks(
   };
 }
 
-/** Pass 5: shift lane members vertically (top lane vs lower lanes). */
+/**
+ * Pass 5: keep lanes as separate bands.  Within a lane, members that overlap
+ * (after the column alignments above) are stacked in top-to-bottom order; each
+ * lane is then pushed below the one above it, leaving room for its header.
+ */
+function stackLanes(ctx: LayoutContext) {
+  const { lanes } = ctx;
+  const overlapping = (a: GNode, b: GNode): boolean =>
+    Math.abs(a.x - b.x) < (a.w + b.w) / 2 + NODE_NODE && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + NODE_NODE;
+  const top = (ns: readonly GNode[]): number => Math.min(...ns.map(n => n.y - n.h / 2));
+  const bottom = (ns: readonly GNode[]): number => Math.max(...ns.map(n => n.y + n.h / 2));
+  return (nodes: readonly GNode[]): PatchMap => {
+    const nix = indexNodes(nodes);
+    const { patches } = lanes.reduce(
+      ({ patches: acc, floor }, lane) => {
+        const members = sortBy(lane.members.flatMap(id => nix.get(id) ?? []), n => n.y);
+        if (members.length === 0) return { patches: acc, floor };
+        const stacked = members.reduce<GNode[]>((done, n) => {
+          const blockers = done.filter(d => overlapping(d, n));
+          const y = Math.max(n.y, ...blockers.map(d => d.y + d.h / 2 + NODE_NODE + n.h / 2));
+          return [...done, { ...n, y }];
+        }, []);
+        const drop = Math.max(0, floor + LANE_BAND_GAP - top(stacked));
+        const placed = stacked.map(n => ({ ...n, y: n.y + drop }));
+        return {
+          patches: new Map([...acc, ...placed.map(n => [n.id, { y: n.y }] as const)]),
+          floor: bottom(placed),
+        };
+      },
+      { patches: emptyPatchMap, floor: -Infinity },
+    );
+    return patches;
+  };
+}
+
+/** Pass 6: shift lane members vertically (top lane vs lower lanes). */
 function shiftLaneMembersVertically(ctx: LayoutContext) {
   const { lanes } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
@@ -678,6 +771,7 @@ export function adjustLanePositions(
     compactLowerLanes(edges, ctx),
     realignHofs(edges, ctx),
     pullTerminalSinks(edges, ctx),
+    stackLanes(ctx),
     shiftLaneMembersVertically(ctx),
   ]);
 }
@@ -775,14 +869,100 @@ export function extractEdgePaths(
   return times(edgeCount, i => edgeMap.get(i) ?? []);
 }
 
-// ── Edge rewriting: same-lane straightening ───────────────────────────────
+// ── Edge rewriting: arrow approach ────────────────────────────────────────
 
 /**
- * Rewrite edge polylines for lane diagrams:
- * - Same-lane horizontal chain edges → straight segment.
- * - Cross-lane object→action edges → clean vertical drop.
- * - Action→top-lane terminal object edges → L-shaped.
- * - Other cross-lane object flows → rebuilt from current positions.
+ * Make the final straight run of a wire at least `minLength` long so the
+ * arrowhead has room and keeps its direction.  The run before the final bend
+ * moves outward with that bend; a wire without such a run is left alone.
+ */
+export function ensureArrowApproach(pts: EdgePolyline, minLength: number = ARROW_APPROACH): EdgePolyline {
+  if (pts.length < 4) return pts;
+  const [ax, ay] = requireAt(pts, pts.length - 3);
+  const [bx, by] = requireAt(pts, pts.length - 2);
+  const [ex, ey] = requireAt(pts, pts.length - 1);
+  const len = Math.hypot(ex - bx, ey - by);
+  if (len === 0 || len >= minLength) return pts;
+  const ux = (ex - bx) / len, uy = (ey - by) / len;
+  const perpendicular = Math.abs((bx - ax) * ux + (by - ay) * uy) < 0.01;
+  if (!perpendicular) return pts;
+  const shift = len - minLength;
+  const moved = (p: readonly [number, number]): [number, number] => [p[0] + ux * shift, p[1] + uy * shift];
+  return pts.map((p, i) => i === pts.length - 3 || i === pts.length - 2 ? moved(p) : p);
+}
+
+// ── Edge rewriting: note attachments ──────────────────────────────────────
+
+/**
+ * Redraw each note's attachment line between the facing side midpoints of the
+ * note and its target, so it touches both borders away from the corners.
+ */
+export function attachNotes(
+  edges: readonly GEdge[],
+  edgePaths: readonly EdgePolyline[],
+  ctx: LayoutContext,
+): EdgePolyline[] {
+  return edgePaths.map((path, i) => {
+    const e = requireAt(edges, i);
+    const note = ctx.nodeIndex.get(e.from);
+    const target = ctx.nodeIndex.get(e.to);
+    if (!e.isNoteAttachment || !note || !target) return path;
+    // A note whose centre lies above or below its target attaches on the free
+    // top / bottom side, as does one that would otherwise land on a pin side.
+    const pinSides = new Set([
+      ...Object.values(target.pinBoxes?.in ?? {}),
+      ...Object.values(target.pinBoxes?.out ?? {}),
+    ].map(b => b.side));
+    const sideward: Vec = [target.x > note.x ? 1 : -1, 0];
+    const horizontalSide: Side = sideward[0] > 0 ? "W" : "E"; // side of the target facing the note
+    const apart = Math.abs(note.y - target.y) > target.h / 2 || pinSides.has(horizontalSide);
+    const toward: Vec = apart ? [0, target.y > note.y ? 1 : -1] : sideward;
+    const portOn = (n: GNode, outward: Vec): Port => ({
+      point: [n.x + outward[0] * n.w / 2, n.y + outward[1] * n.h / 2],
+      outward,
+    });
+    const from = portOn(note, toward);
+    const to = portOn(target, [-toward[0], -toward[1]]);
+    return routeBetween(from, to, 0);
+  });
+}
+
+// ── Edge rewriting: same-lane straightening ───────────────────────────────
+
+const SIDES: readonly Vec[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+/**
+ * Where a node can attach a wire, best first: its pin when it has one, else
+ * the middle of each side, starting with the side facing `toward`.
+ */
+function attachPorts(
+  n: GNode,
+  direction: "in" | "out",
+  pin: string | undefined,
+  toward: Port | Point,
+  rankdir: "LR" | "TB",
+): Port[] {
+  const anchor = pin === undefined ? undefined : findPinAnchor(n, direction, pin, rankdir);
+  if (anchor) return [{ point: [anchor.x, anchor.y], outward: anchor.outward }];
+  const [tx, ty] = "point" in toward ? toward.point : toward;
+  // Prefer the axis the other port enters on, if it has one.
+  const vertical = "outward" in toward
+    ? toward.outward[0] === 0
+    : Math.abs(ty - n.y) > Math.abs(tx - n.x);
+  const facing: Vec = vertical ? [0, ty >= n.y ? 1 : -1] : [tx >= n.x ? 1 : -1, 0];
+  const rest = SIDES.filter(v => v[0] !== facing[0] || v[1] !== facing[1]);
+  return [facing, ...rest].map(outward => ({
+    point: [n.x + outward[0] * n.w / 2, n.y + outward[1] * n.h / 2] as Point,
+    outward,
+  }));
+}
+
+/**
+ * Rewrite edge polylines for lane diagrams, where layout moves nodes after
+ * ELK has routed:
+ * - Object flows between actions and objects → rebuilt between the real pin /
+ *   border points (arriving along the pin's outward axis) and routed around
+ *   other nodes.
  *
  * Only called when `ctx.useLanes` is true.
  */
@@ -791,64 +971,28 @@ export function straightenLaneEdges(
   edgePaths: readonly EdgePolyline[],
   ctx: LayoutContext,
 ): EdgePolyline[] {
-  const { laneOf, lanes, hasOutgoing } = ctx;
+  const { rankdir } = ctx;
   const nix = new Map(ctx.nodeIndex);
+  const obstacles = [...nix.values()].filter(n => n.kind === "action" || n.kind === "object");
 
   return edgePaths.map((path, i) => {
     const e = requireAt(edges, i);
     const src = nix.get(e.from);
     const tgt = nix.get(e.to);
     if (!src || !tgt || path.length < 2) return path;
-    const sLane = laneOf.get(e.from);
-    const tLane = laneOf.get(e.to);
+    const rebuildable = (n: GNode): boolean => n.kind === "action" || n.kind === "object";
+    if (!e.isObjectFlow || !rebuildable(src) || !rebuildable(tgt)) return path;
 
-    // Same-lane horizontal: collapse to a straight line on shared y.
-    if (sLane && sLane === tLane && src.kind === "action" && tgt.kind === "action") {
-      if (Math.abs(src.y - tgt.y) <= 0.5) {
-        const sx = src.x + src.w / 2 + (e.srcPin ? PIN_SZ / 2 : 0);
-        const tx = tgt.x - tgt.w / 2 - (e.dstPin ? PIN_SZ / 2 : 0);
-        return [[sx, src.y], [tx, tgt.y]] as EdgePolyline;
-      }
-      return path;
-    }
-    // Cross-lane object → action: route as a clean vertical drop.
-    if (sLane && tLane && sLane !== tLane && e.isObjectFlow && src.kind === "object" && tgt.kind === "action") {
-      const sx = src.x;
-      const sy = src.y + src.h / 2;
-      const fx = tgt.x;
-      const ty = tgt.y - tgt.h / 2 - PIN_SZ / 2;
-      return Math.abs(sx - fx) <= 0.5
-        ? ([[sx, sy], [fx, ty]] as EdgePolyline)
-        : ([[sx, sy], [sx, ty], [fx, ty]] as EdgePolyline);
-    }
-    // Final action → top-lane object: leave via east pin, then rise.
-    if (
-      sLane && tLane && sLane !== tLane && e.isObjectFlow && !e.isHof &&
-      src.kind === "action" && tgt.kind === "object" &&
-      (laneOf.get(src.id) === lanes[1]?.id) && (laneOf.get(tgt.id) === lanes[0]?.id) &&
-      !hasOutgoing.has(tgt.id)
-    ) {
-      const sx = src.x + src.w / 2;
-      const sy = src.y;
-      const tx = tgt.x;
-      const ty = tgt.y + tgt.h / 2;
-      return [[sx, sy], [tx, sy], [tx, ty]] as EdgePolyline;
-    }
-    // Other cross-lane object/action edges: rebuilt from current positions.
-    if (sLane && tLane && sLane !== tLane && e.isObjectFlow) {
-      const sx = src.kind === "action"
-        ? src.x + src.w / 2
-        : (src.x <= tgt.x ? src.x + src.w / 2 : src.x - src.w / 2);
-      const sy = src.y;
-      const tx = tgt.kind === "action"
-        ? tgt.x - tgt.w / 2
-        : (sx <= tgt.x ? tgt.x - tgt.w / 2 : tgt.x + tgt.w / 2);
-      const ty = tgt.y;
-      return (Math.abs(sx - tx) <= 0.5 || Math.abs(sy - ty) <= 0.5)
-        ? ([[sx, sy], [tx, ty]] as EdgePolyline)
-        : ([[sx, sy], [sx, ty], [tx, ty]] as EdgePolyline);
-    }
-    return path;
+    // The nodes moved after ELK routed, so connect the real attachment points again.
+    const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);
+    const targets = attachPorts(tgt, "in", e.dstPin, [src.x, src.y], rankdir);
+    const sources = attachPorts(src, "out", e.srcPin, targets[0]!, rankdir);
+    const options = sources.flatMap(s => targets.map(t => [s, t] as const));
+    const clearRoute = options.reduce<Point[] | undefined>(
+      (found, [s, t]) => found ?? findClearRoute(s, t, others, LANE_WIRE_CLEARANCE),
+      undefined,
+    );
+    return (clearRoute ?? routeBetween(sources[0]!, targets[0]!));
   });
 }
 
@@ -924,10 +1068,10 @@ export async function layoutGraph(
   });
 
   const ctx = buildContext(sizedNodes, edges, rankdir, lanes);
-  const { graph, elkEdgeIdToOrig } = buildElkGraph(sizedNodes, edges, ctx);
+  const { graph, elkEdgeIdToOrig, nodes: resolvedNodes } = buildElkGraph(sizedNodes, edges, ctx);
   const elkResult = (await elk.layout(graph as never)) as ElkResult;
 
-  const positioned = applyElkPositions(elkResult, sizedNodes, ctx);
+  const positioned = applyElkPositions(elkResult, resolvedNodes, ctx);
   const adjusted = ctx.useLanes ? adjustLanePositions(positioned, edges, ctx) : positioned;
 
   // Rebuild context with adjusted node positions for edge rewriting
@@ -939,7 +1083,9 @@ export async function layoutGraph(
 
   const rawPaths = extractEdgePaths(elkResult, elkEdgeIdToOrig, edges.length);
   const lanePaths = ctx.useLanes ? straightenLaneEdges(edges, rawPaths, ctx2) : rawPaths;
-  const { snappedPaths } = snapDecisionMergeEdges(edges, lanePaths, ctx2);
+  const { snappedPaths: snapped } = snapDecisionMergeEdges(edges, lanePaths, ctx2);
+  const snappedPaths = attachNotes(edges, snapped, ctx2).map((path, i) =>
+    requireAt(edges, i).isNoteAttachment ? path : ensureArrowApproach(path));
 
   return { width: totalW, height: totalH, nodes: adjusted, edgePaths: snappedPaths, lanes: laneGeoms };
 }

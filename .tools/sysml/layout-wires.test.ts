@@ -1,0 +1,272 @@
+/**
+ * End-to-end checks of where wires start and end after layout: each test lays
+ * out a tiny graph with the real ELK pipeline and inspects node and wire
+ * coordinates.  One test per defect that used to show up in diagrams.
+ */
+
+import { describe, expect, it } from "vitest";
+import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode } from "./types.ts";
+import { findPinAnchor } from "./pin-geometry.ts";
+import { adjustLanePositions, ensureArrowApproach, layoutGraph, attachNotes, buildContext, type EdgePolyline, type LaneSpec } from "./layout.ts";
+
+const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode => ({
+  id, label: id, kind, isHof: false,
+  x: 0, y: 0, w: 0, h: 0, inPins: [], outPins: [],
+  ...extra,
+});
+const flow = (from: string, to: string, extra: Partial<GEdge> = {}): GEdge => ({
+  from, to, label: undefined, isHof: false, isObjectFlow: true, ...extra,
+});
+
+const first = (p: EdgePolyline) => p[0]!;
+const last = (p: EdgePolyline) => p[p.length - 1]!;
+const lastRun = (p: EdgePolyline): number => {
+  const [a, b] = [p[p.length - 2]!, last(p)];
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+};
+const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === id)!;
+const close = (a: number, b: number): void => {
+  expect(a).toBeCloseTo(b, 5);
+};
+
+describe("wires meet pins", () => {
+  const graph = () => ({
+    nodes: [
+      node("a", "object", { label: "a" }),
+      node("act", "action", { inPins: ["x", "y"], outPins: ["r"] }),
+      node("c", "object", { label: "c" }),
+    ],
+    edges: [
+      flow("a", "act", { dstPin: "y" }),
+      flow("act", "c", { srcPin: "r" }),
+    ],
+  });
+
+  // Wires used to stop 4 px short of every input pin because ELK's port and
+  // the drawn pin were positioned independently.
+  it("ends an input wire on the outer edge of the pin it targets (LR)", async () => {
+    const { nodes, edges } = graph();
+    const r = await layoutGraph(nodes, edges, "LR");
+    const anchor = findPinAnchor(byId(r.nodes, "act"), "in", "y", "LR")!;
+    close(last(r.edgePaths[0]!)[0], anchor.x);
+    close(last(r.edgePaths[0]!)[1], anchor.y);
+  });
+
+  it("starts an output wire on the outer edge of its pin (LR)", async () => {
+    const { nodes, edges } = graph();
+    const r = await layoutGraph(nodes, edges, "LR");
+    const anchor = findPinAnchor(byId(r.nodes, "act"), "out", "r", "LR")!;
+    close(first(r.edgePaths[1]!)[0], anchor.x);
+    close(first(r.edgePaths[1]!)[1], anchor.y);
+  });
+
+  it("records where layout placed every pin of an action", async () => {
+    const { nodes, edges } = graph();
+    const act = byId((await layoutGraph(nodes, edges, "LR")).nodes, "act");
+    expect(Object.keys(act.pinBoxes!.in)).toEqual(["x", "y"]);
+    expect(Object.keys(act.pinBoxes!.out)).toEqual(["r"]);
+  });
+
+  it("centres each pin square on the node border", async () => {
+    const { nodes, edges } = graph();
+    const act = byId((await layoutGraph(nodes, edges, "LR")).nodes, "act");
+    close(act.pinBoxes!.in.x!.x, -PIN_SZ / 2);
+    close(act.pinBoxes!.out.r!.x, act.w - PIN_SZ / 2);
+  });
+
+  it("keeps the first declared input pin above the second", async () => {
+    const { nodes, edges } = graph();
+    const act = byId((await layoutGraph(nodes, edges, "LR")).nodes, "act");
+    expect(act.pinBoxes!.in.x!.y).toBeLessThan(act.pinBoxes!.in.y!.y);
+  });
+
+  it("centres a lone pin on its side", async () => {
+    const nodes = [node("a", "object"), node("act", "action", { inPins: ["x"], outPins: ["r"] }), node("c", "object")];
+    const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "x" }), flow("act", "c", { srcPin: "r" })], "LR");
+    const act = byId(r.nodes, "act");
+    close(findPinAnchor(act, "in", "x", "LR")!.y, act.y);
+  });
+
+  // In TB layouts ELK routed to the north / south sides while the pins stayed
+  // on west / east, so arrows entered a node where no pin was drawn.
+  it("draws pins on the north and south sides in TB layouts and ends wires on them", async () => {
+    const { nodes, edges } = graph();
+    const r = await layoutGraph(nodes, edges, "TB");
+    const act = byId(r.nodes, "act");
+    expect(act.pinBoxes!.in.y!.side).toBe("N");
+    expect(act.pinBoxes!.out.r!.side).toBe("S");
+    const anchor = findPinAnchor(act, "in", "y", "TB")!;
+    close(last(r.edgePaths[0]!)[0], anchor.x);
+    close(last(r.edgePaths[0]!)[1], anchor.y);
+    expect(last(r.edgePaths[0]!)[0]).toBe(r.edgePaths[0]![r.edgePaths[0]!.length - 2]![0]); // arrives vertically
+  });
+
+  it("keeps same-named in and out pins apart", async () => {
+    const nodes = [node("a", "object"), node("act", "action", { inPins: ["_"], outPins: ["_"] }), node("c", "object")];
+    const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "_" }), flow("act", "c", { srcPin: "_" })], "LR");
+    const act = byId(r.nodes, "act");
+    expect(act.pinBoxes!.in._!.side).toBe("W");
+    expect(act.pinBoxes!.out._!.side).toBe("E");
+  });
+});
+
+describe("wires meet nodes without pins", () => {
+  // Giving an action fixed pin positions made ELK attach pin-less wires at the
+  // node's top corner instead of the middle of its side.
+  it("attaches to the middle of a side of a pin-less action, not its corner", async () => {
+    const nodes = [node("a", "object"), node("act", "action"), node("c", "object")];
+    const r = await layoutGraph(nodes, [flow("a", "act"), flow("act", "c")], "LR");
+    const act = byId(r.nodes, "act");
+    const end = last(r.edgePaths[0]!);
+    close(end[0], act.x - act.w / 2);
+    expect(Math.abs(end[1] - act.y)).toBeLessThan(act.h / 2 - 6);
+  });
+});
+
+describe("control-flow wires", () => {
+  const twoActions = () => ({
+    nodes: [
+      node("p", "action", { inPins: ["i"], outPins: ["o"] }),
+      node("q", "action", { inPins: ["i"], outPins: ["o"] }),
+    ],
+    edges: [flow("p", "q", { isObjectFlow: false })],
+  });
+
+  it("leaves and enters on the top border, away from the pins", async () => {
+    const { nodes, edges } = twoActions();
+    const r = await layoutGraph(nodes, edges, "LR");
+    const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
+    close(first(r.edgePaths[0]!)[1], p.y - p.h / 2);
+    close(last(r.edgePaths[0]!)[1], q.y - q.h / 2);
+  });
+
+  it("gives the arrowhead a straight run into the target", async () => {
+    const { nodes, edges } = twoActions();
+    const r = await layoutGraph(nodes, edges, "LR");
+    expect(lastRun(r.edgePaths[0]!)).toBeGreaterThanOrEqual(ARROW_DEPTH);
+  });
+});
+
+describe("decision and merge nodes", () => {
+  it("starts every branch on the diamond's vertex", async () => {
+    const nodes = [
+      node("src", "object"), node("d", "decision"), node("l", "object"), node("r", "object"),
+    ];
+    const edges = [flow("src", "d"), flow("d", "l", { isObjectFlow: false }), flow("d", "r", { isObjectFlow: false })];
+    const res = await layoutGraph(nodes, edges, "LR");
+    const d = byId(res.nodes, "d");
+    [1, 2].forEach(i => {
+      close(first(res.edgePaths[i]!)[0], d.x + d.w / 2);
+      close(first(res.edgePaths[i]!)[1], d.y);
+    });
+    close(last(res.edgePaths[0]!)[0], d.x - d.w / 2);
+    close(last(res.edgePaths[0]!)[1], d.y);
+  });
+});
+
+describe("ensureArrowApproach", () => {
+  const p = (...pts: [number, number][]): EdgePolyline => pts;
+
+  // ELK sometimes bends 8 px above a node, leaving a final segment shorter
+  // than the 12 px arrowhead; the renderer then trimmed it to nothing and the
+  // arrow lost its direction.
+  it("lengthens a final run that is too short by moving the run before it", () => {
+    const out = ensureArrowApproach(p([0, 100], [0, 40], [300, 40], [300, 48]));
+    expect(lastRun(out)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(out[out.length - 1]).toEqual([300, 48]);
+    expect(out[0]).toEqual([0, 100]);
+    expect(out[1]![1]).toBe(out[2]![1]); // the shifted run stays level
+  });
+
+  it("leaves a long enough run alone", () => {
+    const path = p([0, 100], [0, 20], [300, 20], [300, 48]);
+    expect(ensureArrowApproach(path)).toEqual(path);
+  });
+
+  it("does not move a pin by shifting the first point", () => {
+    const path = p([0, 40], [300, 40], [300, 48]);
+    expect(ensureArrowApproach(path)).toEqual(path);
+  });
+});
+
+describe("note attachments", () => {
+  const setup = (noteX: number, noteY: number, pins: Partial<GNode> = {}) => {
+    const target = node("t", "action", { x: 200, y: 100, w: 120, h: 44, ...pins });
+    const note = node("n", "note", { x: noteX, y: noteY, w: 100, h: 40 });
+    const edges = [flow("n", "t", { isObjectFlow: false, isNoteAttachment: true })];
+    const ctx = buildContext([note, target], edges, "LR", []);
+    return { target, note, run: () => attachNotes(edges, [[[0, 0], [1, 1]]], ctx)[0]! };
+  };
+
+  // ELK ended these dashed lines in the target's top-left corner.
+  it("meets the target on the middle of a border, not a corner", () => {
+    const { target, run } = setup(200, 20);
+    const end = last(run());
+    close(end[0], target.x);
+    close(end[1], target.y - target.h / 2);
+  });
+
+  it("avoids the side that carries the target's pins", () => {
+    const { target, run } = setup(40, 100, {
+      inPins: ["a"],
+      pinBoxes: { in: { a: { side: "W", x: -4, y: 18 } }, out: {} },
+    });
+    const end = last(run());
+    expect(end[0]).not.toBeCloseTo(target.x - target.w / 2);
+  });
+});
+
+describe("lanes", () => {
+  const lanes: LaneSpec[] = [
+    { id: "plain", label: "Plain", members: ["x", "h"] },
+    { id: "monad", label: "Monad", members: ["bind"] },
+  ];
+  const nodes = [
+    node("x", "object", { label: "xs" }),
+    node("h", "object", { label: "fn", isHof: true }),
+    node("bind", "action", { inPins: ["m", "f"], outPins: ["_"] }),
+  ];
+  const edges = [flow("x", "bind", { dstPin: "m" }), flow("h", "bind", { dstPin: "f", isHof: true })];
+
+  it("records that cross-lane inputs sit on the top of the action", async () => {
+    const bind = byId((await layoutGraph(nodes, edges, "LR", lanes)).nodes, "bind");
+    expect(bind.pinBoxes!.in.m!.side).toBe("N");
+    expect(bind.pinBoxes!.in.f!.side).toBe("N");
+  });
+
+  // The lane rewrite used the node centre for the pin, so wires ended between
+  // two pins or came in horizontally.
+  it("ends each cross-lane wire on its own pin, arriving from above", async () => {
+    const r = await layoutGraph(nodes, edges, "LR", lanes);
+    const bind = byId(r.nodes, "bind");
+    ["m", "f"].forEach((pin, i) => {
+      const anchor = findPinAnchor(bind, "in", pin, "LR")!;
+      const path = r.edgePaths[i]!;
+      close(last(path)[0], anchor.x);
+      close(last(path)[1], anchor.y);
+      expect(path[path.length - 2]![0]).toBeCloseTo(anchor.x); // final run is vertical
+      expect(path[path.length - 2]![1]).toBeLessThan(anchor.y);
+    });
+  });
+
+  // Both inputs are aligned over the same action; they used to be drawn on top
+  // of one another, hiding one.
+  it("stacks members that the column alignment puts in the same place", () => {
+    const placed = [
+      node("x", "object", { x: 60, y: 50, w: 110, h: 38 }),
+      node("h", "object", { x: 220, y: 50, w: 110, h: 38, isHof: true }),
+      node("bind", "action", { x: 400, y: 200, w: 120, h: 44, inPins: ["m", "f"], outPins: ["_"] }),
+    ];
+    const out = adjustLanePositions(placed, edges, buildContext(placed, edges, "LR", lanes));
+    const [x, h] = [byId(out, "x"), byId(out, "h")];
+    expect(x.x).toBe(h.x); // both aligned over the action...
+    expect(Math.abs(x.y - h.y)).toBeGreaterThanOrEqual((x.h + h.h) / 2); // ...but not on top of each other
+  });
+
+  it("keeps each lane below the one above it", async () => {
+    const { nodes: out } = await layoutGraph(nodes, edges, "LR", lanes);
+    const upperBottom = Math.max(...["x", "h"].map(id => byId(out, id).y + byId(out, id).h / 2));
+    const lowerTop = byId(out, "bind").y - byId(out, "bind").h / 2;
+    expect(lowerTop).toBeGreaterThan(upperBottom);
+  });
+});

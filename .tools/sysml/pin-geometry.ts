@@ -1,0 +1,134 @@
+/**
+ * Pin geometry shared by layout (ELK port positions, edge end points) and
+ * rendering (pin squares).  Keeping one implementation guarantees that a
+ * wire ends exactly where its pin is drawn.
+ */
+
+import { PIN_SZ, type GNode, type Side } from "./types.ts";
+
+export type PinDirection = "in" | "out";
+
+export interface PinPos {
+  px: number;
+  py: number;
+  labelAttrs: Record<string, string | number>;
+}
+
+type Box = Pick<GNode, "x" | "y" | "w" | "h">;
+
+/** Label placement for a pin square whose top-left corner is (px, py). */
+export function pinLabelAttrs(side: Side, px: number, py: number): Record<string, string | number> {
+  switch (side) {
+    case "N": return { x: px + PIN_SZ / 2, y: py - 2, "text-anchor": "middle", "dominant-baseline": "alphabetic" };
+    case "S": return { x: px + PIN_SZ / 2, y: py + PIN_SZ + 2, "text-anchor": "middle", "dominant-baseline": "hanging" };
+    case "W": return { x: px + PIN_SZ + 2, y: py + PIN_SZ / 2, "text-anchor": "start", "dominant-baseline": "middle" };
+    default:  return { x: px - 2, y: py + PIN_SZ / 2, "text-anchor": "end", "dominant-baseline": "middle" };
+  }
+}
+
+/**
+ * Default pin square for slot `i` of `total` on `side`: pins sharing a side
+ * are spaced evenly, centred on the node's border.  Used when layout has not
+ * recorded where it placed the pin.
+ */
+export function pinPosition(side: Side, i: number, total: number, n: Box): PinPos {
+  const left = n.x - n.w / 2, top = n.y - n.h / 2;
+  const [px, py] =
+    side === "N" ? [left + (n.w / (total + 1)) * (i + 1) - PIN_SZ / 2, top - PIN_SZ / 2]
+    : side === "S" ? [left + (n.w / (total + 1)) * (i + 1) - PIN_SZ / 2, top + n.h - PIN_SZ / 2]
+    : side === "W" ? [left - PIN_SZ / 2, top + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2]
+    : [left + n.w - PIN_SZ / 2, top + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2];
+  return { px, py, labelAttrs: pinLabelAttrs(side, px, py) };
+}
+
+/** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
+export function defaultPinSide(direction: PinDirection, rankdir: "LR" | "TB"): Side {
+  if (rankdir === "TB") return direction === "in" ? "N" : "S";
+  return direction === "in" ? "W" : "E";
+}
+
+export interface PinSlot {
+  readonly pin: string;
+  readonly side: Side;
+  /** Position among the pins on the same side. */
+  readonly index: number;
+  /** Number of pins on that side. */
+  readonly total: number;
+}
+
+/**
+ * Assign every pin of one direction to its side and its slot on that side.
+ * Pins sharing a side are spaced evenly; a lone pin is centred.
+ */
+export function pinSlots(
+  pins: readonly string[],
+  sideOf: (pin: string) => Side,
+): PinSlot[] {
+  return pins.map((pin, i) => {
+    const side = sideOf(pin);
+    const onSide = pins.filter(q => sideOf(q) === side);
+    return { pin, side, index: pins.slice(0, i).filter(q => sideOf(q) === side).length, total: onSide.length };
+  });
+}
+
+/** Slots for the in or out pins of a node, honouring `inPinSides` / `outPinSides`. */
+export function nodePinSlots(
+  n: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
+  direction: PinDirection,
+  rankdir: "LR" | "TB" = "LR",
+): PinSlot[] {
+  const fallback = defaultPinSide(direction, rankdir);
+  const sides = direction === "in" ? n.inPinSides : n.outPinSides;
+  return pinSlots(
+    direction === "in" ? n.inPins : n.outPins,
+    pin => sides?.[pin] ?? fallback,
+  );
+}
+
+export interface PinRect {
+  readonly side: Side;
+  /** Top-left corner of the pin square in diagram coordinates. */
+  readonly px: number;
+  readonly py: number;
+}
+
+/** The drawn pin square: as placed by layout when recorded, else the default slot. */
+export function pinRect(
+  n: GNode,
+  direction: PinDirection,
+  pin: string,
+  rankdir: "LR" | "TB" = "LR",
+): PinRect | undefined {
+  const placed = n.pinBoxes?.[direction][pin];
+  if (placed) return { side: placed.side, px: n.x - n.w / 2 + placed.x, py: n.y - n.h / 2 + placed.y };
+  const slot = nodePinSlots(n, direction, rankdir).find(s => s.pin === pin);
+  if (!slot) return undefined;
+  const { px, py } = pinPosition(slot.side, slot.index, slot.total, n);
+  return { side: slot.side, px, py };
+}
+
+export interface PinAnchor {
+  /** Midpoint of the pin square's outer edge, where an attached wire's tip must land. */
+  readonly x: number;
+  readonly y: number;
+  /** Unit vector pointing away from the node. */
+  readonly outward: readonly [number, number];
+}
+
+/** Outer-edge midpoint and outward direction of a drawn pin, or undefined when the node has no such pin. */
+export function findPinAnchor(
+  n: GNode,
+  direction: PinDirection,
+  pin: string,
+  rankdir: "LR" | "TB" = "LR",
+): PinAnchor | undefined {
+  const r = pinRect(n, direction, pin, rankdir);
+  if (!r) return undefined;
+  const half = PIN_SZ / 2;
+  switch (r.side) {
+    case "N": return { x: r.px + half, y: r.py, outward: [0, -1] };
+    case "S": return { x: r.px + half, y: r.py + PIN_SZ, outward: [0, 1] };
+    case "W": return { x: r.px, y: r.py + half, outward: [-1, 0] };
+    default:  return { x: r.px + PIN_SZ, y: r.py + half, outward: [1, 0] };
+  }
+}

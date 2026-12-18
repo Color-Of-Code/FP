@@ -6,7 +6,7 @@
  * target node or pin square.
  */
 
-import { type GEdge, ARROW_DEPTH, PIN_SZ, COL, theme } from "../types.ts";
+import { type GEdge, ARROW_DEPTH, CORNER_RADIUS, COL, theme } from "../types.ts";
 import type { EdgePolyline } from "../layout.ts";
 import { maxBy, requireAt, times } from "../lib/fp.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
@@ -27,24 +27,6 @@ export function shortenEnd(pts: readonly (readonly [number, number])[], depth: n
   return [
     ...pts.slice(0, -1).map(p => [p[0], p[1]] as [number, number]),
     [px + dx * k, py + dy * k],
-  ];
-}
-
-/**
- * Extend the start of a polyline outward by `depth` units along its first
- * segment.  Used to push the source point onto the outer edge of a pin square
- * (which sits half-outside the source action body).
- */
-export function extendStart(pts: readonly (readonly [number, number])[], depth: number): [number, number][] {
-  const out = pts.map(p => [p[0], p[1]] as [number, number]);
-  if (out.length < 2 || depth <= 0) return out;
-  const [sx, sy] = requireAt(out, 0);
-  const [nx, ny] = requireAt(out, 1);
-  const dx = nx - sx, dy = ny - sy;
-  const len = Math.hypot(dx, dy) || 1;
-  return [
-    [sx - (dx / len) * depth, sy - (dy / len) * depth],
-    ...out.slice(1),
   ];
 }
 
@@ -99,9 +81,6 @@ export function roundedPolylineToD(
   const [xn, yn] = requireAt(pts, pts.length - 1);
   return `M${fmt(x0)},${fmt(y0)}${corners.join("")} L${fmt(xn)},${fmt(yn)}`;
 }
-
-/** Default corner-fillet radius in user-space units. */
-const CORNER_RADIUS = 6;
 
 /** Find the midpoint of the longest segment. */
 export function labelAnchor(pts: readonly (readonly [number, number])[]): [number, number] {
@@ -160,8 +139,7 @@ export function appendGEdge(
   // the path endpoint (`refX=0`), we must always pull the endpoint back by
   // the full marker depth so the visual tip lands exactly on that boundary.
   const endTrim   = ARROW_DEPTH;
-  const startExt  = e.srcPin ? PIN_SZ / 2 : 0;
-  const trimmed   = shortenEnd(extendStart(pts, startExt), endTrim);
+  const trimmed   = shortenEnd(pts, endTrim);
   const edgeCol   = e.isHof ? COL.hofEdge : COL.edgeStroke;
   const markerRef = !e.isObjectFlow ? "url(#arrowOpen)"
     : e.isHof ? "url(#arrowHof)"

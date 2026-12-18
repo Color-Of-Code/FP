@@ -15,6 +15,7 @@ import {
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL,
 } from "../types.ts";
+import { pinLabelAttrs, pinRect, type PinDirection } from "../pin-geometry.ts";
 import {
   appendElement,
   appendGroup,
@@ -25,78 +26,7 @@ import {
   type SvgParent,
 } from "../lib/svg.ts";
 
-// ── Pin positioning (shared by in-pins and out-pins) ───────────────────────
-
-type Side = "N" | "S" | "E" | "W";
-
-interface PinPos {
-  px: number;
-  py: number;
-  labelAttrs: Record<string, string | number>;
-}
-
-/** Compute the x/y origin and label-placement attrs for a single pin. */
-export function pinPosition(
-  side: Side,
-  i: number,
-  total: number,
-  n: { x: number; y: number; w: number; h: number },
-): PinPos {
-  switch (side) {
-    case "N": {
-      const inset = (n.w / (total + 1)) * (i + 1);
-      return {
-        px: n.x - n.w / 2 + inset - PIN_SZ / 2,
-        py: n.y - n.h / 2 - PIN_SZ / 2,
-        labelAttrs: {
-          x: n.x - n.w / 2 + inset,
-          y: n.y - n.h / 2 - PIN_SZ / 2 - 2,
-          "text-anchor": "middle",
-          "dominant-baseline": "alphabetic",
-        },
-      };
-    }
-    case "S": {
-      const inset = (n.w / (total + 1)) * (i + 1);
-      return {
-        px: n.x - n.w / 2 + inset - PIN_SZ / 2,
-        py: n.y + n.h / 2 - PIN_SZ / 2,
-        labelAttrs: {
-          x: n.x - n.w / 2 + inset,
-          y: n.y + n.h / 2 - PIN_SZ / 2 + PIN_SZ + 2,
-          "text-anchor": "middle",
-          "dominant-baseline": "hanging",
-        },
-      };
-    }
-    case "W": {
-      const py = n.y - n.h / 2 + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2;
-      return {
-        px: n.x - n.w / 2 - PIN_SZ / 2,
-        py,
-        labelAttrs: {
-          x: n.x - n.w / 2 - PIN_SZ / 2 + PIN_SZ + 2,
-          y: py + PIN_SZ / 2,
-          "text-anchor": "start",
-          "dominant-baseline": "middle",
-        },
-      };
-    }
-    default: { // "E"
-      const py = n.y - n.h / 2 + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2;
-      return {
-        px: n.x + n.w / 2 - PIN_SZ / 2,
-        py,
-        labelAttrs: {
-          x: n.x + n.w / 2 - PIN_SZ / 2 - 2,
-          y: py + PIN_SZ / 2,
-          "text-anchor": "end",
-          "dominant-baseline": "middle",
-        },
-      };
-    }
-  }
-}
+export { pinPosition } from "../pin-geometry.ts";
 
 // ── Action node ────────────────────────────────────────────────────────────
 
@@ -132,51 +62,18 @@ function appendActionNode(parent: SvgParent, n: GNode): void {
     textEl.text(line);
   });
 
-  // Group pins by their assigned side so each side distributes its own
-  // pins independently (one pin alone on a side is centred; two on the
-  // same side are spaced evenly).
-  const groupBySide = (
-    pins: readonly string[],
-    defaultSide: Side,
-  ): Map<Side, { pin: string; idxInSide: number; total: number }[]> => {
-    const grouped = pins.reduce<Map<Side, string[]>>((acc, p) => {
-      const s = n.pinSides?.[p] ?? defaultSide;
-      const list = acc.get(s) ?? [];
-      return new Map([...acc, [s, [...list, p]]]);
-    }, new Map<Side, string[]>());
-
-    return new Map(
-      [...grouped.entries()].map(([side, list]) =>
-        [side, list.map((pin, i) => ({ pin, idxInSide: i, total: list.length }))] as const,
-      ),
-    );
-  };
-
-  const inSideGroups  = groupBySide(n.inPins,  "W");
-  const outSideGroups = groupBySide(n.outPins, "E");
-  const lookupSide = (
-    groups: Map<Side, { pin: string; idxInSide: number; total: number }[]>,
-    pin: string,
-  ): { i: number; total: number } => {
-    const found = [...groups.values()]
-      .flatMap(list => list)
-      .find(x => x.pin === pin);
-    return found ? { i: found.idxInSide, total: found.total } : { i: 0, total: 1 };
-  };
-
   const appendPin = (
     pinGroup: SvgParent,
     pin: string,
-    side: Side,
-    sideInfo: { i: number; total: number },
-    cssClass: string,
+    direction: PinDirection,
     showLabel: boolean,
   ): void => {
-    const { px, py, labelAttrs } = pinPosition(side, sideInfo.i, sideInfo.total, n);
-    setAttrs(pinGroup, { class: cssClass });
+    const rect = pinRect(n, direction, pin);
+    if (!rect) return;
+    setAttrs(pinGroup, { class: `pin pin-${direction}` });
     appendElement(pinGroup, "rect", {
-      x: px,
-      y: py,
+      x: rect.px,
+      y: rect.py,
       width: PIN_SZ,
       height: PIN_SZ,
       fill: COL.pinFill,
@@ -184,7 +81,7 @@ function appendActionNode(parent: SvgParent, n: GNode): void {
       "stroke-width": 1,
     });
     if (showLabel && pin !== "_") appendText(pinGroup, pin, {
-      ...labelAttrs,
+      ...pinLabelAttrs(rect.side, rect.px, rect.py),
       "font-size": 8,
       "font-family": "sans-serif",
       fill: COL.pinLabel,
@@ -192,13 +89,11 @@ function appendActionNode(parent: SvgParent, n: GNode): void {
   };
 
   joinGroups(group, "g.pin-in", n.inPins, (pinGroup, pin) => {
-    const side = n.pinSides?.[pin] ?? "W";
-    appendPin(pinGroup, pin, side, lookupSide(inSideGroups, pin), "pin pin-in", !n.hideInPinLabels);
+    appendPin(pinGroup, pin, "in", !n.hideInPinLabels);
   });
 
   joinGroups(group, "g.pin-out", n.outPins, (pinGroup, pin) => {
-    const side = n.pinSides?.[pin] ?? "E";
-    appendPin(pinGroup, pin, side, lookupSide(outSideGroups, pin), "pin pin-out", true);
+    appendPin(pinGroup, pin, "out", true);
   });
 }
 

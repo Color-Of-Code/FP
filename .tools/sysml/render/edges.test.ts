@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   shortenEnd,
-  extendStart,
   polylineToD,
   roundedPolylineToD,
   labelAnchor,
@@ -32,22 +31,6 @@ describe("shortenEnd", () => {
   it("clamps depth to segment length", () => {
     const result = shortenEnd([[0, 0], [3, 0]], 10);
     expect(requireAt(result, 1)[0]).toBe(0); // clamped, not negative
-  });
-});
-
-// ── extendStart ────────────────────────────────────────────────────────────
-
-describe("extendStart", () => {
-  it("extends start backward along horizontal segment", () => {
-    const pts: [number, number][] = [[10, 0], [20, 0]];
-    const result = extendStart(pts, 5);
-    expect(result[0]).toEqual([5, 0]);
-    expect(result[1]).toEqual([20, 0]);
-  });
-
-  it("does nothing with zero depth", () => {
-    const pts: [number, number][] = [[10, 0], [20, 0]];
-    expect(extendStart(pts, 0)).toEqual(pts);
   });
 });
 

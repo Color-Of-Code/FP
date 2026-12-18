@@ -28,6 +28,7 @@ export const theme = {
     edgeNodeBetweenLayers:   24,   // ELK layered.spacing.edgeNodeBetweenLayers: clearance for wires running between layers
     nodeNode:                14,   // ELK spacing.nodeNode
     nodeNodeBetweenLayers:   16,   // ELK layered.spacing.nodeNodeBetweenLayers (minimum; layers with labels grow as needed)
+    pinPin:                  6,    // ELK spacing.portPort: gap between neighbouring pins on one side
 
     /**
      * Rendered depth of the arrowhead in SVG user-space units.
@@ -38,6 +39,9 @@ export const theme = {
      * Used with refX="0" so the tip lands exactly on the target boundary.
      */
     arrowDepth:     12,
+
+    /** Corner fillet radius of routed wires. */
+    cornerRadius:   6,
   },
   palette: {
     light: {
@@ -192,10 +196,14 @@ export const DECISION_SZ   = theme.dims.decisionSz;
 export const FRAME_PAD     = theme.dims.framePad;
 export const FRAME_TAB_W   = theme.dims.frameTabW;
 export const FRAME_TAB_H   = theme.dims.frameTabH;
+export const CORNER_RADIUS = theme.dims.cornerRadius;
+/** Shortest straight run a wire needs before its target: the arrowhead plus a fillet's worth of shaft. */
+export const ARROW_APPROACH = theme.dims.arrowDepth + theme.dims.cornerRadius;
 export const EDGE_EDGE                  = theme.dims.edgeEdge;
 export const EDGE_LABEL                 = theme.dims.edgeLabel;
 export const EDGE_NODE                  = theme.dims.edgeNode;
 export const EDGE_NODE_BETWEEN_LAYERS   = theme.dims.edgeNodeBetweenLayers;
 export const NODE_NODE                  = theme.dims.nodeNode;
 export const NODE_NODE_BETWEEN_LAYERS   = theme.dims.nodeNodeBetweenLayers;
+export const PIN_PIN                    = theme.dims.pinPin;
 export const ARROW_DEPTH   = theme.dims.arrowDepth;

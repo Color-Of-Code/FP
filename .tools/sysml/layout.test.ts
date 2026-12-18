@@ -241,51 +241,67 @@ describe("computeCanvasAndLanes", () => {
 // ── straightenLaneEdges ─────────────────────────────────────────────────────
 
 describe("straightenLaneEdges", () => {
-  it("straightens same-lane action→action edges on shared y", () => {
+  const lanesOf = (...members: string[][]): LaneSpec[] =>
+    members.map((m, i) => ({ id: `L${i}`, members: m }));
+
+  it("redraws a same-lane edge between the facing sides as a straight line when they are level", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 50, w: 40, h: 20 });
-    const edges: GEdge[] = [makeEdge({ from: "a", to: "b" })];
-    const lanes: LaneSpec[] = [{ id: "L", members: ["a", "b"] }];
-    const ctx = buildContext([a, b], edges, "LR", lanes);
+    const edges: GEdge[] = [makeEdge({ from: "a", to: "b", isObjectFlow: true })];
+    const ctx = buildContext([a, b], edges, "LR", lanesOf(["a", "b"]));
 
-    const edgePaths: (readonly (readonly [number, number])[])[] = [
-      [[70, 50], [70, 30], [130, 30], [130, 50]],
-    ];
-    const result = straightenLaneEdges(edges, edgePaths, ctx);
-    // Should be simplified to a straight horizontal line
-    expect(result[0]).toEqual([[70, 50], [130, 50]]);
+    const stale: (readonly (readonly [number, number])[])[] = [[[70, 50], [70, 30], [130, 30], [130, 50]]];
+    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[70, 50], [130, 50]]);
   });
 
-  it("does not straighten when nodes are at different y", () => {
+  // The ELK route is stale once lane passes have moved the nodes, so a
+  // same-lane edge between nodes at different heights is rebuilt too.
+  it("redraws a same-lane edge at different heights as a Z between the facing sides", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 80, w: 40, h: 20 });
-    const edges: GEdge[] = [makeEdge({ from: "a", to: "b" })];
-    const lanes: LaneSpec[] = [{ id: "L", members: ["a", "b"] }];
-    const ctx = buildContext([a, b], edges, "LR", lanes);
+    const edges: GEdge[] = [makeEdge({ from: "a", to: "b", isObjectFlow: true })];
+    const ctx = buildContext([a, b], edges, "LR", lanesOf(["a", "b"]));
 
-    const original: [number, number][] = [[70, 50], [130, 80]];
-    const edgePaths: (readonly (readonly [number, number])[])[] = [original];
-    const result = straightenLaneEdges(edges, edgePaths, ctx);
-    expect(result[0]).toBe(original); // unchanged
+    const stale: (readonly (readonly [number, number])[])[] = [[[70, 50], [130, 80]]];
+    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[70, 50], [100, 50], [100, 80], [130, 80]]);
   });
 
-  it("rewrites cross-lane object→action as vertical drop", () => {
+  it("drops a cross-lane object→action wire vertically onto the middle of the action's top", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30 });
     const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true })];
-    const lanes: LaneSpec[] = [
-      { id: "top", members: ["obj"] },
-      { id: "bot", members: ["act"] },
-    ];
-    const ctx = buildContext([obj, act], edges, "LR", lanes);
+    const ctx = buildContext([obj, act], edges, "LR", lanesOf(["obj"], ["act"]));
 
-    const edgePaths: (readonly (readonly [number, number])[])[] = [
-      [[100, 40], [80, 50], [80, 60], [100, 65]],
-    ];
-    const result = straightenLaneEdges(edges, edgePaths, ctx);
-    // Should be a clean vertical drop: [obj bottom] → [act top - PIN_SZ/2]
-    // ty = act.y - act.h/2 - PIN_SZ/2 = 80 - 15 - 4 = 61
-    expect(result[0]).toEqual([[100, 40], [100, 61]]);
+    const stale: (readonly (readonly [number, number])[])[] = [[[100, 40], [80, 50], [80, 60], [100, 65]]];
+    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[100, 40], [100, 65]]);
+  });
+
+  it("ends a cross-lane wire on the pin's outer edge, not on the node centre", () => {
+    const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
+    const act = makeNode({
+      id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30, inPins: ["a", "b"],
+      pinBoxes: { in: { a: { side: "N", x: 14, y: -4 }, b: { side: "N", x: 38, y: -4 } }, out: {} },
+    });
+    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true, dstPin: "b" })];
+    const ctx = buildContext([obj, act], edges, "LR", lanesOf(["obj"], ["act"]));
+
+    const [path] = straightenLaneEdges(edges, [[[0, 0], [1, 1]]], ctx);
+    expect(path![path!.length - 1]).toEqual([100 - 30 + 38 + 4, 80 - 15 - 4]);
+  });
+
+  it("routes a wire around a node that stands between its ends", () => {
+    const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
+    const blocker = makeNode({ id: "blk", kind: "object", x: 100, y: 80, w: 60, h: 20 });
+    const act = makeNode({ id: "act", kind: "action", x: 100, y: 140, w: 60, h: 30 });
+    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true })];
+    const ctx = buildContext([obj, blocker, act], edges, "LR", lanesOf(["obj", "blk"], ["act"]));
+
+    const [path] = straightenLaneEdges(edges, [[[0, 0], [1, 1]]], ctx);
+    const insideBlocker = path!.slice(1).some((q, i) => {
+      const p = path![i]!;
+      return Math.max(p[0], q[0]) > 70 && Math.min(p[0], q[0]) < 130 && Math.max(p[1], q[1]) > 70 && Math.min(p[1], q[1]) < 90;
+    });
+    expect(insideBlocker).toBe(false);
   });
 });
 

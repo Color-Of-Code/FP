@@ -12,6 +12,21 @@ import {
 } from "./theme.ts";
 import { maxBy } from "../lib/fp.ts";
 
+// ── Pin placement ──────────────────────────────────────────────────────────
+
+/** Compass side of a node's border. */
+export type Side = "N" | "S" | "E" | "W";
+
+/** The side each pin of one direction sits on, keyed by pin name. */
+export type PinSides = Record<string, Side>;
+
+/** A pin square placed by layout: its side and top-left corner relative to the node's top-left. */
+export interface PinBox {
+  side: Side;
+  x: number;
+  y: number;
+}
+
 // ── Graph node ─────────────────────────────────────────────────────────────
 
 export interface GNode {
@@ -28,12 +43,23 @@ export interface GNode {
   inPins:     string[];
   outPins:    string[];
   /**
-   * Optional per-pin side override (action nodes only).  When set, the pin
-   * is rendered on the named edge of the node instead of the default
-   * (in pins on west, out pins on east in LR layout).  Values are the
-   * compass-style sides used by ELK: "N", "S", "E", "W".
+   * Side of the node each in pin / out pin is drawn on, keyed by pin name
+   * (action nodes only).  Layout fills these for every pin so the drawn pin
+   * and the routed wire agree; absent entries fall back to the layout
+   * direction's default (LR: in west, out east; TB: in north, out south).
+   * Values are compass-style sides: "N", "S", "E", "W".
    */
-  pinSides?:  Record<string, "N" | "S" | "E" | "W">;
+  inPinSides?:  PinSides;
+  outPinSides?: PinSides;
+  /**
+   * Where layout actually placed each pin square: its side and its top-left
+   * corner relative to the node's top-left corner.  Rendering and edge
+   * rewriting use this so a wire ends exactly where its pin is drawn.
+   */
+  pinBoxes?: {
+    in:  Record<string, PinBox>;
+    out: Record<string, PinBox>;
+  };
   /**
    * IBD block-boundary port.  Laid out as a tiny object node so connections
    * can be routed to it, then drawn as a port square on the block frame.
