@@ -1,0 +1,495 @@
+{
+  "packages": [
+    {
+      "name": "CurryingPartialMap",
+      "portDefs": [],
+      "partDefs": [],
+      "actionDefs": [
+        {
+          "kind": "actionDef",
+          "name": "Curry",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "function",
+              "type": "(Int, Int) ⟶ Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int ⟶ (Int ⟶ Int)",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "ApplyFirst",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "function",
+              "type": "Int ⟶ (Int ⟶ Int)",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "value",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int ⟶ Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Apply",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "function",
+              "type": "Int ⟶ Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "value",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Map",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "function",
+              "type": "Int ⟶ Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "values",
+              "type": "List Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "List Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "CurryingPartialMap",
+          "pins": [],
+          "activity": {
+            "kind": "activityDef",
+            "name": "CurryingPartialMap",
+            "actions": [
+              {
+                "kind": "action",
+                "id": "curry",
+                "type": "Curry",
+                "role": "function",
+                "tooltip": "Currying changes the call shape; no value is supplied yet."
+              },
+              {
+                "kind": "action",
+                "id": "applyFirst",
+                "type": "ApplyFirst",
+                "role": "function",
+                "tooltip": "Applying the first argument returns a function for the second."
+              },
+              {
+                "kind": "action",
+                "id": "apply",
+                "type": "Apply",
+                "role": "function",
+                "tooltip": "Call add5 with 3."
+              },
+              {
+                "kind": "action",
+                "id": "map",
+                "type": "Map",
+                "role": "function",
+                "tooltip": "map applies add5 to each list element."
+              }
+            ],
+            "objects": [
+              {
+                "kind": "object",
+                "id": "addPair",
+                "type": "addPair((a, b)) = a + b",
+                "role": "hof",
+                "tooltip": "The original function takes two arguments."
+              },
+              {
+                "kind": "object",
+                "id": "curriedAdd",
+                "type": "a ↦ (b ↦ a + b)",
+                "role": "hof",
+                "tooltip": "This function can take any a and b."
+              },
+              {
+                "kind": "object",
+                "id": "five",
+                "type": "5",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "add5",
+                "type": "b ↦ 5 + b",
+                "role": "hof",
+                "tooltip": "The first argument is fixed at 5; b is still supplied on each call."
+              },
+              {
+                "kind": "object",
+                "id": "three",
+                "type": "3",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "eight",
+                "type": "8",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "numbers",
+                "type": "[1, 2, 3]",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "results",
+                "type": "[6, 7, 8]",
+                "role": "value",
+                "tooltip": "Each element is increased by 5; the list order is unchanged."
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "addPair",
+                "to": "curry"
+              },
+              {
+                "kind": "flow",
+                "from": "curry",
+                "to": "curriedAdd"
+              },
+              {
+                "kind": "flow",
+                "from": "curriedAdd",
+                "to": "applyFirst"
+              },
+              {
+                "kind": "flow",
+                "from": "five",
+                "to": "applyFirst"
+              },
+              {
+                "kind": "flow",
+                "from": "applyFirst",
+                "to": "add5"
+              },
+              {
+                "kind": "flow",
+                "from": "add5",
+                "to": "apply"
+              },
+              {
+                "kind": "flow",
+                "from": "three",
+                "to": "apply"
+              },
+              {
+                "kind": "flow",
+                "from": "apply",
+                "to": "eight"
+              },
+              {
+                "kind": "flow",
+                "from": "add5",
+                "to": "map"
+              },
+              {
+                "kind": "flow",
+                "from": "numbers",
+                "to": "map"
+              },
+              {
+                "kind": "flow",
+                "from": "map",
+                "to": "results"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [],
+            "shows": {
+              "curry": "function",
+              "applyFirst": "function",
+              "apply": "function",
+              "map": "function",
+              "addPair": "hof",
+              "curriedAdd": "hof",
+              "five": "value",
+              "add5": "hof",
+              "three": "value",
+              "eight": "value",
+              "numbers": "value",
+              "results": "value"
+            },
+            "tooltips": {
+              "curry": "Currying changes the call shape; no value is supplied yet.",
+              "applyFirst": "Applying the first argument returns a function for the second.",
+              "apply": "Call add5 with 3.",
+              "map": "map applies add5 to each list element.",
+              "addPair": "The original function takes two arguments.",
+              "curriedAdd": "This function can take any a and b.",
+              "add5": "The first argument is fixed at 5; b is still supplied on each call.",
+              "results": "Each element is increased by 5; the list order is unchanged."
+            }
+          }
+        }
+      ],
+      "activityDefs": [
+        {
+          "kind": "activityDef",
+          "name": "CurryingPartialMap",
+          "actions": [
+            {
+              "kind": "action",
+              "id": "curry",
+              "type": "Curry",
+              "role": "function",
+              "tooltip": "Currying changes the call shape; no value is supplied yet."
+            },
+            {
+              "kind": "action",
+              "id": "applyFirst",
+              "type": "ApplyFirst",
+              "role": "function",
+              "tooltip": "Applying the first argument returns a function for the second."
+            },
+            {
+              "kind": "action",
+              "id": "apply",
+              "type": "Apply",
+              "role": "function",
+              "tooltip": "Call add5 with 3."
+            },
+            {
+              "kind": "action",
+              "id": "map",
+              "type": "Map",
+              "role": "function",
+              "tooltip": "map applies add5 to each list element."
+            }
+          ],
+          "objects": [
+            {
+              "kind": "object",
+              "id": "addPair",
+              "type": "addPair((a, b)) = a + b",
+              "role": "hof",
+              "tooltip": "The original function takes two arguments."
+            },
+            {
+              "kind": "object",
+              "id": "curriedAdd",
+              "type": "a ↦ (b ↦ a + b)",
+              "role": "hof",
+              "tooltip": "This function can take any a and b."
+            },
+            {
+              "kind": "object",
+              "id": "five",
+              "type": "5",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "add5",
+              "type": "b ↦ 5 + b",
+              "role": "hof",
+              "tooltip": "The first argument is fixed at 5; b is still supplied on each call."
+            },
+            {
+              "kind": "object",
+              "id": "three",
+              "type": "3",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "eight",
+              "type": "8",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "numbers",
+              "type": "[1, 2, 3]",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "results",
+              "type": "[6, 7, 8]",
+              "role": "value",
+              "tooltip": "Each element is increased by 5; the list order is unchanged."
+            }
+          ],
+          "decisions": [],
+          "merges": [],
+          "flows": [
+            {
+              "kind": "flow",
+              "from": "addPair",
+              "to": "curry"
+            },
+            {
+              "kind": "flow",
+              "from": "curry",
+              "to": "curriedAdd"
+            },
+            {
+              "kind": "flow",
+              "from": "curriedAdd",
+              "to": "applyFirst"
+            },
+            {
+              "kind": "flow",
+              "from": "five",
+              "to": "applyFirst"
+            },
+            {
+              "kind": "flow",
+              "from": "applyFirst",
+              "to": "add5"
+            },
+            {
+              "kind": "flow",
+              "from": "add5",
+              "to": "apply"
+            },
+            {
+              "kind": "flow",
+              "from": "three",
+              "to": "apply"
+            },
+            {
+              "kind": "flow",
+              "from": "apply",
+              "to": "eight"
+            },
+            {
+              "kind": "flow",
+              "from": "add5",
+              "to": "map"
+            },
+            {
+              "kind": "flow",
+              "from": "numbers",
+              "to": "map"
+            },
+            {
+              "kind": "flow",
+              "from": "map",
+              "to": "results"
+            }
+          ],
+          "successions": [],
+          "notes": [],
+          "lanes": [],
+          "shows": {
+            "curry": "function",
+            "applyFirst": "function",
+            "apply": "function",
+            "map": "function",
+            "addPair": "hof",
+            "curriedAdd": "hof",
+            "five": "value",
+            "add5": "hof",
+            "three": "value",
+            "eight": "value",
+            "numbers": "value",
+            "results": "value"
+          },
+          "tooltips": {
+            "curry": "Currying changes the call shape; no value is supplied yet.",
+            "applyFirst": "Applying the first argument returns a function for the second.",
+            "apply": "Call add5 with 3.",
+            "map": "map applies add5 to each list element.",
+            "addPair": "The original function takes two arguments.",
+            "curriedAdd": "This function can take any a and b.",
+            "add5": "The first argument is fixed at 5; b is still supplied on each call.",
+            "results": "Each element is increased by 5; the list order is unchanged."
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "CurryingPartialMap",
+          "viewType": "FpActivityView",
+          "expose": "CurryingPartialMap",
+          "rendering": "fpActivityDiagram",
+          "title": "Currying addPair, fixing 5, and mapping add5"
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "diagType": "activity",
+    "title": "Currying addPair, fixing 5, and mapping add5",
+    "render": "CurryingPartialMap",
+    "shows": {
+      "curry": "function",
+      "applyFirst": "function",
+      "apply": "function",
+      "map": "function",
+      "addPair": "hof",
+      "curriedAdd": "hof",
+      "five": "value",
+      "add5": "hof",
+      "three": "value",
+      "eight": "value",
+      "numbers": "value",
+      "results": "value"
+    },
+    "tooltips": {
+      "curry": "Currying changes the call shape; no value is supplied yet.",
+      "applyFirst": "Applying the first argument returns a function for the second.",
+      "apply": "Call add5 with 3.",
+      "map": "map applies add5 to each list element.",
+      "addPair": "The original function takes two arguments.",
+      "curriedAdd": "This function can take any a and b.",
+      "add5": "The first argument is fixed at 5; b is still supplied on each call.",
+      "results": "Each element is increased by 5; the list order is unchanged."
+    }
+  }
+}

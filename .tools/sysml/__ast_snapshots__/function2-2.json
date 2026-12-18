@@ -125,7 +125,7 @@
           "viewType": "FpIbdView",
           "expose": "curriedAdd",
           "rendering": "fpIbdDiagram",
-          "title": "Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c) — one input port per call, no value fixed yet",
+          "title": "Currying: (a,b) => c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet",
           "name": "currying"
         }
       ]
@@ -133,7 +133,7 @@
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": "Currying: (a,b) ⟶ c  ⟹  a ⟶ (b ⟶ c) — one input port per call, no value fixed yet",
+    "title": "Currying: (a,b) => c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet",
     "name": "currying",
     "render": "curriedAdd",
     "shows": {

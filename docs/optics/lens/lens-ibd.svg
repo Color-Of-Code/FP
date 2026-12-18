@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1203.6 237" width="1203.6" height="237" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1343.6 237" width="1343.6" height="237" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title">over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s — inside over: get the focus, apply f to it, then set the result back into the original s</title>
   <desc id="diagram-description">Functional programming diagram: over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s — inside over: get the focus, apply f to it, then set the result back into the original s</desc>
   <style>:root {
@@ -85,45 +85,45 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="601.8" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s</text>
-  <text x="601.8" y="35" text-anchor="middle" font-size="11" font-weight="normal" font-family="sans-serif" fill="var(--fp-secondary-text)">inside over: get the focus, apply f to it, then set the result back into the original s</text>
+  <text x="671.8" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s</text>
+  <text x="671.8" y="35" text-anchor="middle" font-size="11" font-weight="normal" font-family="sans-serif" fill="var(--fp-secondary-text)">inside over: get the focus, apply f to it, then set the result back into the original s</text>
   <g transform="translate(0,44) scale(1)">
     <g transform="translate(38,0)">
-      <rect x="0" y="0" width="1100.6" height="193" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+      <rect x="0" y="0" width="1240.6" height="193" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
       <g class="diagram-frame-tab tab-block">
         <path d="M0,0 L109,0 L109,12 L99,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
         <text x="54.5" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«block» updater</text>
       </g>
       <g class="edge hof-edge">
-        <path d="M255.6,78.0 L303.6,78.0 Q309.6,78.0 309.6,84.0 L309.6,100.3 Q309.6,104.0 313.3,104.0 L316.9,104.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
-        <text x="282.6" y="72" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">lens</text>
+        <path d="M255.6,78.0 L345.6,78.0 Q351.6,78.0 351.6,84.0 L351.6,98.0 Q351.6,104.0 357.6,104.0 L372.9,104.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+        <text x="303.6" y="72" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">lens</text>
       </g>
       <g class="edge">
-        <path d="M4.0,115.0 L306.1,115.0 Q309.6,115.0 309.6,118.5 L309.6,118.5 Q309.6,122.0 313.1,122.0 L316.9,122.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="156.8" y="109" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">read</text>
+        <path d="M4.0,115.0 L348.1,115.0 Q351.6,115.0 351.6,118.5 L351.6,118.5 Q351.6,122.0 355.1,122.0 L372.9,122.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+        <text x="177.8" y="109" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">read</text>
       </g>
       <g class="edge">
-        <path d="M460.9,113.0 L610.6,113.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="543.7666666666667" y="107" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">focus</text>
+        <path d="M516.9,113.0 L722.6,113.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+        <text x="627.7666666666667" y="107" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">focus</text>
       </g>
       <g class="edge hof-edge">
-        <path d="M483.6,58.0 L488.6,58.0 Q493.6,58.0 493.6,63.0 L493.6,77.0 Q493.6,83.0 499.6,83.0 L606.6,83.0 Q612.6,83.0 612.6,89.0 L612.6,95.0 L612.6,95.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
-        <text x="553.1" y="77" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">update</text>
+        <path d="M539.6,58.0 L557.6,58.0 Q563.6,58.0 563.6,64.0 L563.6,77.0 Q563.6,83.0 569.6,83.0 L704.6,83.0 Q710.6,83.0 710.6,89.0 L710.6,89.0 Q710.6,95.0 716.6,95.0 L722.6,95.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+        <text x="637.1" y="77" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">update</text>
       </g>
       <g class="edge hof-edge">
-        <path d="M255.6,78.0 L260.6,78.0 Q265.6,78.0 265.6,73.0 L265.6,36.0 Q265.6,30.0 271.6,30.0 L842.6,30.0 Q848.6,30.0 848.6,36.0 L848.6,91.0 L848.6,91.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
-        <text x="557.1" y="24" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">same lens</text>
+        <path d="M255.6,78.0 L273.6,78.0 Q279.6,78.0 279.6,72.0 L279.6,36.0 Q279.6,30.0 285.6,30.0 L968.6,30.0 Q974.6,30.0 974.6,36.0 L974.6,85.0 Q974.6,91.0 980.6,91.0 L986.6,91.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+        <text x="627.1" y="24" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">same lens</text>
       </g>
       <g class="edge">
-        <path d="M754.6,104.0 L846.6,104.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="808.6" y="98" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">new focus a'</text>
+        <path d="M866.6,104.0 L986.6,104.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+        <text x="934.6" y="98" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">new focus a'</text>
       </g>
       <g class="edge">
-        <path d="M4.0,115.0 L259.6,115.0 Q265.6,115.0 265.6,121.0 L265.6,137.0 Q265.6,143.0 271.6,143.0 L842.6,143.0 Q848.6,143.0 848.6,137.0 L848.6,117.0 L848.6,117.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="557.1" y="137" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">original bypasses f</text>
+        <path d="M4.0,115.0 L273.6,115.0 Q279.6,115.0 279.6,121.0 L279.6,137.0 Q279.6,143.0 285.6,143.0 L968.6,143.0 Q974.6,143.0 974.6,137.0 L974.6,123.0 Q974.6,117.0 980.6,117.0 L986.6,117.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+        <text x="627.1" y="137" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">original bypasses f</text>
       </g>
       <g class="edge">
-        <path d="M1002.6,104.0 L1084.6,104.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+        <path d="M1142.6,104.0 L1224.6,104.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
       </g>
       <g class="object-node hof">
         <title>l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied</title>
@@ -133,60 +133,60 @@
       </g>
       <g class="object-node hof">
         <title>f : a ⟶ a — update applied to the focused field only; fixed when over was applied</title>
-        <rect x="319.6" y="39" width="164" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
-        <text x="401.6" y="51" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
-        <text x="401.6" y="65" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">f : a ⟶ a — captured</text>
+        <rect x="375.6" y="39" width="164" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+        <text x="457.6" y="51" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+        <text x="457.6" y="65" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">f : a ⟶ a — captured</text>
       </g>
       <g class="action-node">
         <title>get l s :: a — read the focused field.</title>
-        <rect x="336.93333333333334" y="91" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-        <text class="action-label" x="396.93333333333334" y="113" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">get : get l s</text>
+        <rect x="392.93333333333334" y="91" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+        <text class="action-label" x="452.93333333333334" y="113" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">get : get l s</text>
         <g class="pin pin-in">
-          <rect x="332.93333333333334" y="101.66666666666667" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="342.93333333333334" y="105.66666666666667" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">l</text>
+          <rect x="388.93333333333334" y="101.66666666666667" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="398.93333333333334" y="105.66666666666667" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">l</text>
         </g>
         <g class="pin pin-in">
-          <rect x="332.93333333333334" y="116.33333333333333" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="342.93333333333334" y="120.33333333333333" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">s</text>
+          <rect x="388.93333333333334" y="116.33333333333333" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="398.93333333333334" y="120.33333333333333" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">s</text>
         </g>
         <g class="pin pin-out">
-          <rect x="452.93333333333334" y="109" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <rect x="508.9333333333334" y="109" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         </g>
       </g>
       <g class="action-node">
         <title>Apply the update to the focus. f never sees the rest of s.</title>
-        <rect x="630.6" y="82" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-        <text class="action-label" x="690.6" y="104" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">call : f a</text>
+        <rect x="742.6" y="82" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+        <text class="action-label" x="802.6" y="104" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">call : f a</text>
         <g class="pin pin-in">
-          <rect x="626.6" y="92.66666666666667" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="636.6" y="96.66666666666667" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">f</text>
+          <rect x="738.6" y="92.66666666666667" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="748.6" y="96.66666666666667" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">f</text>
         </g>
         <g class="pin pin-in">
-          <rect x="626.6" y="107.33333333333333" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="636.6" y="111.33333333333333" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">a</text>
+          <rect x="738.6" y="107.33333333333333" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="748.6" y="111.33333333333333" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">a</text>
         </g>
         <g class="pin pin-out">
-          <rect x="746.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <rect x="858.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         </g>
       </g>
       <g class="action-node">
         <title>set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s.</title>
-        <rect x="866.6" y="82" width="132" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-        <text class="action-label" x="932.6" y="104" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">set : set l a' s</text>
+        <rect x="1006.5999999999999" y="82" width="132" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+        <text class="action-label" x="1072.6" y="104" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">set : set l a' s</text>
         <g class="pin pin-in">
-          <rect x="862.6" y="89" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="872.6" y="93" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">l</text>
+          <rect x="1002.5999999999999" y="89" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="1012.5999999999999" y="93" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">l</text>
         </g>
         <g class="pin pin-in">
-          <rect x="862.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="872.6" y="104" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">a</text>
+          <rect x="1002.5999999999999" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="1012.5999999999999" y="104" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">a</text>
         </g>
         <g class="pin pin-in">
-          <rect x="862.6" y="111" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="872.6" y="115" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">s</text>
+          <rect x="1002.5999999999999" y="111" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <text x="1012.5999999999999" y="115" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">s</text>
         </g>
         <g class="pin pin-out">
-          <rect x="994.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+          <rect x="1134.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         </g>
       </g>
       <g class="port port-left">
@@ -196,8 +196,8 @@
       </g>
       <g class="port port-right">
         <title>result : s — a copy of the input with the focused field updated; nothing is mutated</title>
-        <rect x="1096.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1.5"/>
-        <text x="1107.6" y="98" font-size="9" font-family="sans-serif" text-anchor="start" fill="var(--fp-port-label)">result : s</text>
+        <rect x="1236.6" y="100" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1.5"/>
+        <text x="1247.6" y="98" font-size="9" font-family="sans-serif" text-anchor="start" fill="var(--fp-port-label)">result : s</text>
       </g>
     </g>
   </g>

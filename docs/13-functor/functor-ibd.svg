@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 519.6 178" width="519.6" height="178" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 547.6 178" width="547.6" height="178" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title">fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb</title>
   <desc id="diagram-description">Functional programming diagram: fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb</desc>
   <style>:root {
@@ -85,21 +85,21 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="259.8" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb</text>
+  <text x="273.8" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb</text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="519.6" height="150" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="547.6" height="150" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-block">
       <path d="M0,0 L133.8,0 L133.8,12 L123.80000000000001,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="66.9" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«block» FmapContext</text>
     </g>
     <g class="edge hof-edge">
-      <path d="M183.6,101.0 L188.6,101.0 Q193.6,101.0 193.6,96.0 L193.6,63.0 L193.6,63.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <path d="M183.6,101.0 L201.6,101.0 Q207.6,101.0 207.6,95.0 L207.6,69.0 Q207.6,63.0 213.6,63.0 L219.6,63.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
     </g>
     <g class="edge">
-      <path d="M183.6,49.0 L191.6,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M183.6,49.0 L219.6,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M323.6,56.0 L327.6,56.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M351.6,56.0 L355.6,56.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="object-node hof">
       <title>(a ⟶ b) — plain function, flowing in as a structural argument</title>
@@ -114,13 +114,13 @@
     </g>
     <g class="action-node">
       <title>fmap: lifts a plain function to operate inside the functor</title>
-      <rect x="203.60000000000002" y="34" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="263.6" y="56" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">fmap : FmapOp</text>
+      <rect x="231.60000000000002" y="34" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="291.6" y="56" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">fmap : FmapOp</text>
     </g>
     <g class="object-node">
       <title>Fb — result inside the same functor context</title>
-      <rect x="339.6" y="37" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="394.6" y="56" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">fb_val : Fb</text>
+      <rect x="367.6" y="37" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="422.6" y="56" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">fb_val : Fb</text>
     </g>
   </g>
 </svg>

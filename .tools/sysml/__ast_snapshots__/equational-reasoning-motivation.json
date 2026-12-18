@@ -7,115 +7,79 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "ImpureCall",
+          "name": "Tick",
           "pins": [
             {
               "kind": "port",
-              "id": "x",
-              "type": "x = 1",
+              "id": "before",
+              "type": "Counter",
               "direction": "in"
             },
             {
               "kind": "port",
-              "id": "_",
-              "type": "x = unknown",
+              "id": "after",
+              "type": "Counter",
+              "direction": "out"
+            },
+            {
+              "kind": "port",
+              "id": "result",
+              "type": "Int",
               "direction": "out"
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "InspectCall",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "state",
-              "type": "x = unknown",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "inspect f and every call it makes",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "PureCompute",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "input",
-              "type": "x = compute(42), y = x + x",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "compute(42) + compute(42)",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Substitute",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "value",
-              "type": "compute(42) + compute(42)",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "84",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Comparison",
+          "name": "StatefulCalls",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "Comparison",
+            "name": "StatefulCalls",
             "actions": [
               {
                 "kind": "action",
-                "id": "call",
-                "type": "ImpureCall"
+                "id": "tick1",
+                "type": "Tick",
+                "role": "function",
+                "tooltip": "The first tick returns 1 and leaves the counter at 1."
               },
               {
                 "kind": "action",
-                "id": "inspect",
-                "type": "InspectCall"
-              },
-              {
-                "kind": "action",
-                "id": "compute",
-                "type": "PureCompute"
-              },
-              {
-                "kind": "action",
-                "id": "substitute",
-                "type": "Substitute"
+                "id": "tick2",
+                "type": "Tick",
+                "role": "function",
+                "tooltip": "The second tick starts from counter 1, returns 2, and leaves the counter at 2."
               }
             ],
             "objects": [
               {
                 "kind": "object",
-                "id": "initial",
-                "type": "x = 1"
+                "id": "start",
+                "type": "counter 0",
+                "role": "value",
+                "tooltip": "The counter starts at zero for this run."
               },
               {
                 "kind": "object",
-                "id": "input",
-                "type": "x = compute(42), y = x + x"
+                "id": "finish",
+                "type": "counter 2",
+                "role": "value",
+                "tooltip": "The final counter value is 2."
+              },
+              {
+                "kind": "object",
+                "id": "add",
+                "type": "+",
+                "role": "function",
+                "tooltip": "Both tick results are added: 1 + 2."
+              },
+              {
+                "kind": "object",
+                "id": "sum",
+                "type": "sum 3",
+                "role": "value",
+                "tooltip": "The sum is 3."
               }
             ],
             "decisions": [],
@@ -123,69 +87,110 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "initial",
-                "to": "call"
+                "from": "start",
+                "to": "tick1",
+                "label": "0"
               },
               {
                 "kind": "flow",
-                "from": "call",
-                "to": "inspect"
+                "from": "tick1",
+                "to": "tick2",
+                "label": "1"
               },
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "compute"
+                "from": "tick2",
+                "to": "finish",
+                "label": "2"
               },
               {
                 "kind": "flow",
-                "from": "compute",
-                "to": "substitute"
+                "from": "tick1",
+                "to": "add",
+                "label": "1"
+              },
+              {
+                "kind": "flow",
+                "from": "tick2",
+                "to": "add",
+                "label": "2"
+              },
+              {
+                "kind": "flow",
+                "from": "add",
+                "to": "sum"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
-            "shows": {},
-            "tooltips": {}
+            "shows": {
+              "tick1": "function",
+              "tick2": "function",
+              "start": "value",
+              "finish": "value",
+              "add": "function",
+              "sum": "value"
+            },
+            "tooltips": {
+              "tick1": "The first tick returns 1 and leaves the counter at 1.",
+              "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
+              "start": "The counter starts at zero for this run.",
+              "finish": "The final counter value is 2.",
+              "add": "Both tick results are added: 1 + 2.",
+              "sum": "The sum is 3."
+            }
           }
         }
       ],
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "Comparison",
+          "name": "StatefulCalls",
           "actions": [
             {
               "kind": "action",
-              "id": "call",
-              "type": "ImpureCall"
+              "id": "tick1",
+              "type": "Tick",
+              "role": "function",
+              "tooltip": "The first tick returns 1 and leaves the counter at 1."
             },
             {
               "kind": "action",
-              "id": "inspect",
-              "type": "InspectCall"
-            },
-            {
-              "kind": "action",
-              "id": "compute",
-              "type": "PureCompute"
-            },
-            {
-              "kind": "action",
-              "id": "substitute",
-              "type": "Substitute"
+              "id": "tick2",
+              "type": "Tick",
+              "role": "function",
+              "tooltip": "The second tick starts from counter 1, returns 2, and leaves the counter at 2."
             }
           ],
           "objects": [
             {
               "kind": "object",
-              "id": "initial",
-              "type": "x = 1"
+              "id": "start",
+              "type": "counter 0",
+              "role": "value",
+              "tooltip": "The counter starts at zero for this run."
             },
             {
               "kind": "object",
-              "id": "input",
-              "type": "x = compute(42), y = x + x"
+              "id": "finish",
+              "type": "counter 2",
+              "role": "value",
+              "tooltip": "The final counter value is 2."
+            },
+            {
+              "kind": "object",
+              "id": "add",
+              "type": "+",
+              "role": "function",
+              "tooltip": "Both tick results are added: 1 + 2."
+            },
+            {
+              "kind": "object",
+              "id": "sum",
+              "type": "sum 3",
+              "role": "value",
+              "tooltip": "The sum is 3."
             }
           ],
           "decisions": [],
@@ -193,30 +198,59 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "initial",
-              "to": "call"
+              "from": "start",
+              "to": "tick1",
+              "label": "0"
             },
             {
               "kind": "flow",
-              "from": "call",
-              "to": "inspect"
+              "from": "tick1",
+              "to": "tick2",
+              "label": "1"
             },
             {
               "kind": "flow",
-              "from": "input",
-              "to": "compute"
+              "from": "tick2",
+              "to": "finish",
+              "label": "2"
             },
             {
               "kind": "flow",
-              "from": "compute",
-              "to": "substitute"
+              "from": "tick1",
+              "to": "add",
+              "label": "1"
+            },
+            {
+              "kind": "flow",
+              "from": "tick2",
+              "to": "add",
+              "label": "2"
+            },
+            {
+              "kind": "flow",
+              "from": "add",
+              "to": "sum"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
-          "shows": {},
-          "tooltips": {}
+          "shows": {
+            "tick1": "function",
+            "tick2": "function",
+            "start": "value",
+            "finish": "value",
+            "add": "function",
+            "sum": "value"
+          },
+          "tooltips": {
+            "tick1": "The first tick returns 1 and leaves the counter at 1.",
+            "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
+            "start": "The counter starts at zero for this run.",
+            "finish": "The final counter value is 2.",
+            "add": "Both tick results are added: 1 + 2.",
+            "sum": "The sum is 3."
+          }
         }
       ],
       "views": [
@@ -224,18 +258,32 @@
           "id": "diagram",
           "packageName": "EquationalReasoningMotivation",
           "viewType": "FpActivityView",
-          "expose": "Comparison",
+          "expose": "StatefulCalls",
           "rendering": "fpActivityDiagram",
-          "title": " Purity makes substitution predictable "
+          "title": " tick() + tick() threads the counter and adds both results "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " Purity makes substitution predictable ",
-    "render": "Comparison",
-    "shows": {},
-    "tooltips": {}
+    "title": " tick() + tick() threads the counter and adds both results ",
+    "render": "StatefulCalls",
+    "shows": {
+      "tick1": "function",
+      "tick2": "function",
+      "start": "value",
+      "finish": "value",
+      "add": "function",
+      "sum": "value"
+    },
+    "tooltips": {
+      "tick1": "The first tick returns 1 and leaves the counter at 1.",
+      "tick2": "The second tick starts from counter 1, returns 2, and leaves the counter at 2.",
+      "start": "The counter starts at zero for this run.",
+      "finish": "The final counter value is 2.",
+      "add": "Both tick results are added: 1 + 2.",
+      "sum": "The sum is 3."
+    }
   }
 }

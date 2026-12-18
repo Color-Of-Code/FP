@@ -7,84 +7,94 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "Map",
+          "name": "Adder",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "n",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int ⟶ Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Apply",
           "pins": [
             {
               "kind": "port",
               "id": "function",
-              "type": "a ⟶ b",
+              "type": "Int ⟶ Int",
               "direction": "in"
             },
-            {
-              "kind": "port",
-              "id": "container",
-              "type": "Container a",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "Container b",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Const",
-          "pins": [
             {
               "kind": "port",
               "id": "value",
-              "type": "a",
+              "type": "Int",
               "direction": "in"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "b ⟶ a",
+              "type": "Int",
               "direction": "out"
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "HigherOrderExamples",
+          "name": "AdderExample",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "HigherOrderExamples",
+            "name": "AdderExample",
             "actions": [
               {
                 "kind": "action",
-                "id": "map",
-                "type": "Map",
+                "id": "adder",
+                "type": "Adder",
                 "role": "function",
-                "tooltip": "map accepts a function value and applies it to the container."
+                "tooltip": "Adder takes an integer and returns a function."
               },
               {
                 "kind": "action",
-                "id": "constant",
-                "type": "Const"
+                "id": "apply",
+                "type": "Apply",
+                "role": "function",
+                "tooltip": "Apply the returned function to 3."
               }
             ],
             "objects": [
               {
                 "kind": "object",
-                "id": "f",
-                "type": "f :: a ⟶ b",
+                "id": "five",
+                "type": "5",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "add5",
+                "type": "x ↦ x + 5",
                 "role": "hof",
-                "tooltip": "A function passed to map as an argument."
+                "tooltip": "The returned function retains the value 5."
               },
               {
                 "kind": "object",
-                "id": "values",
-                "type": "Container a"
+                "id": "three",
+                "type": "3",
+                "role": "value"
               },
               {
                 "kind": "object",
-                "id": "x",
-                "type": "a"
+                "id": "eight",
+                "type": "8",
+                "role": "value"
               }
             ],
             "decisions": [],
@@ -92,30 +102,45 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "map"
+                "from": "five",
+                "to": "adder"
               },
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "map"
+                "from": "adder",
+                "to": "add5"
               },
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "constant"
+                "from": "add5",
+                "to": "apply"
+              },
+              {
+                "kind": "flow",
+                "from": "three",
+                "to": "apply"
+              },
+              {
+                "kind": "flow",
+                "from": "apply",
+                "to": "eight"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
-              "map": "function",
-              "f": "hof"
+              "adder": "function",
+              "apply": "function",
+              "five": "value",
+              "add5": "hof",
+              "three": "value",
+              "eight": "value"
             },
             "tooltips": {
-              "map": "map accepts a function value and applies it to the container.",
-              "f": "A function passed to map as an argument."
+              "adder": "Adder takes an integer and returns a function.",
+              "apply": "Apply the returned function to 3.",
+              "add5": "The returned function retains the value 5."
             }
           }
         }
@@ -123,38 +148,48 @@
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "HigherOrderExamples",
+          "name": "AdderExample",
           "actions": [
             {
               "kind": "action",
-              "id": "map",
-              "type": "Map",
+              "id": "adder",
+              "type": "Adder",
               "role": "function",
-              "tooltip": "map accepts a function value and applies it to the container."
+              "tooltip": "Adder takes an integer and returns a function."
             },
             {
               "kind": "action",
-              "id": "constant",
-              "type": "Const"
+              "id": "apply",
+              "type": "Apply",
+              "role": "function",
+              "tooltip": "Apply the returned function to 3."
             }
           ],
           "objects": [
             {
               "kind": "object",
-              "id": "f",
-              "type": "f :: a ⟶ b",
+              "id": "five",
+              "type": "5",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "add5",
+              "type": "x ↦ x + 5",
               "role": "hof",
-              "tooltip": "A function passed to map as an argument."
+              "tooltip": "The returned function retains the value 5."
             },
             {
               "kind": "object",
-              "id": "values",
-              "type": "Container a"
+              "id": "three",
+              "type": "3",
+              "role": "value"
             },
             {
               "kind": "object",
-              "id": "x",
-              "type": "a"
+              "id": "eight",
+              "type": "8",
+              "role": "value"
             }
           ],
           "decisions": [],
@@ -162,30 +197,45 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "map"
+              "from": "five",
+              "to": "adder"
             },
             {
               "kind": "flow",
-              "from": "values",
-              "to": "map"
+              "from": "adder",
+              "to": "add5"
             },
             {
               "kind": "flow",
-              "from": "x",
-              "to": "constant"
+              "from": "add5",
+              "to": "apply"
+            },
+            {
+              "kind": "flow",
+              "from": "three",
+              "to": "apply"
+            },
+            {
+              "kind": "flow",
+              "from": "apply",
+              "to": "eight"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {
-            "map": "function",
-            "f": "hof"
+            "adder": "function",
+            "apply": "function",
+            "five": "value",
+            "add5": "hof",
+            "three": "value",
+            "eight": "value"
           },
           "tooltips": {
-            "map": "map accepts a function value and applies it to the container.",
-            "f": "A function passed to map as an argument."
+            "adder": "Adder takes an integer and returns a function.",
+            "apply": "Apply the returned function to 3.",
+            "add5": "The returned function retains the value 5."
           }
         }
       ],
@@ -194,24 +244,29 @@
           "id": "diagram",
           "packageName": "HigherOrderFunctions",
           "viewType": "FpActivityView",
-          "expose": "HigherOrderExamples",
+          "expose": "AdderExample",
           "rendering": "fpActivityDiagram",
-          "title": " Higher-order functions accept and return functions "
+          "title": " adder 5 returns x ↦ x + 5, which gives 8 for input 3 "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " Higher-order functions accept and return functions ",
-    "render": "HigherOrderExamples",
+    "title": " adder 5 returns x ↦ x + 5, which gives 8 for input 3 ",
+    "render": "AdderExample",
     "shows": {
-      "map": "function",
-      "f": "hof"
+      "adder": "function",
+      "apply": "function",
+      "five": "value",
+      "add5": "hof",
+      "three": "value",
+      "eight": "value"
     },
     "tooltips": {
-      "map": "map accepts a function value and applies it to the container.",
-      "f": "A function passed to map as an argument."
+      "adder": "Adder takes an integer and returns a function.",
+      "apply": "Apply the returned function to 3.",
+      "add5": "The returned function retains the value 5."
     }
   }
 }

@@ -22,8 +22,12 @@ export const theme = {
     frameTabH:      22,
 
     // Layout parameters (ELK)
-    edgeGap:        16,    // ELK spacing.nodeNodeBetweenLayers (minimum; layers with labels grow as needed)
-    nodeVgap:       14,    // ELK spacing.nodeNode
+    edgeEdge:                10,   // ELK spacing.edgeEdge
+    edgeLabel:               4,    // ELK spacing.edgeLabel
+    edgeNode:                8,    // ELK spacing.edgeNode
+    edgeNodeBetweenLayers:   24,   // ELK layered.spacing.edgeNodeBetweenLayers: clearance for wires running between layers
+    nodeNode:                14,   // ELK spacing.nodeNode
+    nodeNodeBetweenLayers:   16,   // ELK layered.spacing.nodeNodeBetweenLayers (minimum; layers with labels grow as needed)
 
     /**
      * Rendered depth of the arrowhead in SVG user-space units.
@@ -188,6 +192,10 @@ export const DECISION_SZ   = theme.dims.decisionSz;
 export const FRAME_PAD     = theme.dims.framePad;
 export const FRAME_TAB_W   = theme.dims.frameTabW;
 export const FRAME_TAB_H   = theme.dims.frameTabH;
-export const EDGE_GAP      = theme.dims.edgeGap;
-export const NODE_VGAP     = theme.dims.nodeVgap;
+export const EDGE_EDGE                  = theme.dims.edgeEdge;
+export const EDGE_LABEL                 = theme.dims.edgeLabel;
+export const EDGE_NODE                  = theme.dims.edgeNode;
+export const EDGE_NODE_BETWEEN_LAYERS   = theme.dims.edgeNodeBetweenLayers;
+export const NODE_NODE                  = theme.dims.nodeNode;
+export const NODE_NODE_BETWEEN_LAYERS   = theme.dims.nodeNodeBetweenLayers;
 export const ARROW_DEPTH   = theme.dims.arrowDepth;

@@ -1,0 +1,98 @@
+{
+  "packages": [
+    {
+      "name": "AdderClosure",
+      "portDefs": [],
+      "partDefs": [
+        {
+          "kind": "partDef",
+          "name": "adder",
+          "parts": [
+            {
+              "kind": "part",
+              "id": "closure",
+              "type": "x ↦ x + n",
+              "ports": [
+                {
+                  "kind": "port",
+                  "id": "n",
+                  "type": "Int",
+                  "direction": "in"
+                },
+                {
+                  "kind": "port",
+                  "id": "_",
+                  "type": "Int ⟶ Int",
+                  "direction": "out"
+                }
+              ],
+              "role": "function",
+              "tooltip": "This closure remembers n and uses it when called with x."
+            }
+          ],
+          "ports": [
+            {
+              "kind": "port",
+              "id": "n",
+              "type": "Int",
+              "direction": "in",
+              "tooltip": "n is supplied when adder is called."
+            },
+            {
+              "kind": "port",
+              "id": "result",
+              "type": "Int ⟶ Int",
+              "direction": "out",
+              "tooltip": "The returned function takes an Int and returns an Int."
+            }
+          ],
+          "connections": [
+            {
+              "kind": "connection",
+              "from": "n",
+              "to": "closure.n",
+              "label": "captured"
+            },
+            {
+              "kind": "connection",
+              "from": "closure._",
+              "to": "result"
+            }
+          ],
+          "notes": [],
+          "shows": {
+            "closure": "function"
+          },
+          "tooltips": {
+            "closure": "This closure remembers n and uses it when called with x."
+          }
+        }
+      ],
+      "actionDefs": [],
+      "activityDefs": [],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "AdderClosure",
+          "viewType": "FpIbdView",
+          "expose": "adder",
+          "rendering": "fpIbdDiagram",
+          "title": "adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function",
+          "name": "adder"
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "diagType": "ibd",
+    "title": "adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function",
+    "name": "adder",
+    "render": "adder",
+    "shows": {
+      "closure": "function"
+    },
+    "tooltips": {
+      "closure": "This closure remembers n and uses it when called with x."
+    }
+  }
+}

@@ -1,56 +1,58 @@
 {
   "packages": [
     {
-      "name": "FunctionApplicationActivity",
+      "name": "FunctionApplication",
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "ApplyOp",
+          "name": "Double",
           "pins": [
             {
               "kind": "port",
-              "id": "a",
-              "type": "a",
+              "id": "_",
+              "type": "Integer",
               "direction": "in"
             },
             {
               "kind": "port",
-              "id": "b",
-              "type": "b",
+              "id": "_",
+              "type": "Integer",
               "direction": "out"
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "ApplicationConcept",
+          "name": "Calculation",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "ApplicationConcept",
+            "name": "Calculation",
             "actions": [
               {
                 "kind": "action",
-                "id": "f",
-                "type": "ApplyOp",
-                "role": "function",
-                "tooltip": "Apply f to the input value"
+                "id": "double",
+                "type": "Double",
+                "role": "function"
               }
             ],
             "objects": [
               {
                 "kind": "object",
-                "id": "a0",
-                "role": "value",
-                "tooltip": "a0 — a concrete input value of type a"
+                "id": "argument",
+                "type": "3"
               },
               {
                 "kind": "object",
-                "id": "b0",
-                "role": "value",
-                "tooltip": "b0 — the resulting value of type b"
+                "id": "sum",
+                "type": "3 + 3"
+              },
+              {
+                "kind": "object",
+                "id": "result",
+                "type": "6"
               }
             ],
             "decisions": [],
@@ -58,56 +60,58 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "f"
+                "from": "argument",
+                "to": "double"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "b0"
+                "from": "double",
+                "to": "sum"
+              },
+              {
+                "kind": "flow",
+                "from": "sum",
+                "to": "result",
+                "label": "evaluate"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
-              "f": "function",
-              "a0": "value",
-              "b0": "value"
+              "double": "function"
             },
-            "tooltips": {
-              "f": "Apply f to the input value",
-              "a0": "a0 — a concrete input value of type a",
-              "b0": "b0 — the resulting value of type b"
-            }
+            "tooltips": {}
           }
         }
       ],
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "ApplicationConcept",
+          "name": "Calculation",
           "actions": [
             {
               "kind": "action",
-              "id": "f",
-              "type": "ApplyOp",
-              "role": "function",
-              "tooltip": "Apply f to the input value"
+              "id": "double",
+              "type": "Double",
+              "role": "function"
             }
           ],
           "objects": [
             {
               "kind": "object",
-              "id": "a0",
-              "role": "value",
-              "tooltip": "a0 — a concrete input value of type a"
+              "id": "argument",
+              "type": "3"
             },
             {
               "kind": "object",
-              "id": "b0",
-              "role": "value",
-              "tooltip": "b0 — the resulting value of type b"
+              "id": "sum",
+              "type": "3 + 3"
+            },
+            {
+              "kind": "object",
+              "id": "result",
+              "type": "6"
             }
           ],
           "decisions": [],
@@ -115,57 +119,49 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "f"
+              "from": "argument",
+              "to": "double"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "b0"
+              "from": "double",
+              "to": "sum"
+            },
+            {
+              "kind": "flow",
+              "from": "sum",
+              "to": "result",
+              "label": "evaluate"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {
-            "f": "function",
-            "a0": "value",
-            "b0": "value"
+            "double": "function"
           },
-          "tooltips": {
-            "f": "Apply f to the input value",
-            "a0": "a0 — a concrete input value of type a",
-            "b0": "b0 — the resulting value of type b"
-          }
+          "tooltips": {}
         }
       ],
       "views": [
         {
           "id": "diagram",
-          "packageName": "FunctionApplicationActivity",
+          "packageName": "FunctionApplication",
           "viewType": "FpActivityView",
-          "expose": "ApplicationConcept",
+          "expose": "Calculation",
           "rendering": "fpActivityDiagram",
-          "title": "Application f(a0) = b0",
-          "name": "apply"
+          "title": " Applying double to 3 gives 6 "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": "Application f(a0) = b0",
-    "name": "apply",
-    "render": "ApplicationConcept",
+    "title": " Applying double to 3 gives 6 ",
+    "render": "Calculation",
     "shows": {
-      "f": "function",
-      "a0": "value",
-      "b0": "value"
+      "double": "function"
     },
-    "tooltips": {
-      "f": "Apply f to the input value",
-      "a0": "a0 — a concrete input value of type a",
-      "b0": "b0 — the resulting value of type b"
-    }
+    "tooltips": {}
   }
 }

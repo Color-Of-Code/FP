@@ -19,7 +19,7 @@
             {
               "kind": "part",
               "id": "add",
-              "type": "(Int, Int) ⟶ Int",
+              "type": "(Int, Int) => Int",
               "ports": [
                 {
                   "kind": "port",
@@ -41,7 +41,7 @@
                 }
               ],
               "role": "function",
-              "tooltip": "add : (Int, Int) ⟶ Int — the original two-parameter function, unchanged"
+              "tooltip": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
             }
           ],
           "ports": [
@@ -86,7 +86,7 @@
           },
           "tooltips": {
             "a": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
-            "add": "add : (Int, Int) ⟶ Int — the original two-parameter function, unchanged"
+            "add": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
           }
         }
       ],
@@ -116,7 +116,7 @@
     },
     "tooltips": {
       "a": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
-      "add": "add : (Int, Int) ⟶ Int — the original two-parameter function, unchanged"
+      "add": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
     }
   }
 }

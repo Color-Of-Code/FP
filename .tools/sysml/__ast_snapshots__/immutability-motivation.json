@@ -3,259 +3,139 @@
     {
       "name": "ImmutabilityMotivation",
       "portDefs": [],
-      "partDefs": [],
-      "actionDefs": [
+      "partDefs": [
         {
-          "kind": "actionDef",
-          "name": "MutateInPlace",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "user",
-              "type": "User(age=30)",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "User(age=31)",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "ObserveReferences",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "user",
-              "type": "User(age=31)",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "all references see age 31",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "CopyWithUpdate",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "user",
-              "type": "User(age=30)",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "new User(age=31)",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Outcome",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "old and new User values",
-              "direction": "in"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
+          "kind": "partDef",
           "name": "Comparison",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Comparison",
-            "actions": [
-              {
-                "kind": "action",
-                "id": "mutate",
-                "type": "MutateInPlace",
-                "role": "function",
-                "tooltip": "Mutation changes the value all aliases observe."
-              },
-              {
-                "kind": "action",
-                "id": "observe",
-                "type": "ObserveReferences"
-              },
-              {
-                "kind": "action",
-                "id": "copy",
-                "type": "CopyWithUpdate",
-                "role": "function",
-                "tooltip": "An update returns a distinct value and leaves the input intact."
-              },
-              {
-                "kind": "action",
-                "id": "coexist",
-                "type": "Outcome"
-              }
-            ],
-            "objects": [
-              {
-                "kind": "object",
-                "id": "user",
-                "type": "User(age=30)",
-                "role": "value",
-                "tooltip": "The starting value for both alternatives."
-              }
-            ],
-            "decisions": [],
-            "merges": [],
-            "flows": [
-              {
-                "kind": "flow",
-                "from": "user",
-                "to": "mutate"
-              },
-              {
-                "kind": "flow",
-                "from": "mutate",
-                "to": "observe"
-              },
-              {
-                "kind": "flow",
-                "from": "user",
-                "to": "copy"
-              },
-              {
-                "kind": "flow",
-                "from": "copy",
-                "to": "coexist"
-              }
-            ],
-            "successions": [],
-            "notes": [],
-            "lanes": [],
-            "shows": {
-              "mutate": "function",
-              "copy": "function",
-              "user": "value"
-            },
-            "tooltips": {
-              "mutate": "Mutation changes the value all aliases observe.",
-              "copy": "An update returns a distinct value and leaves the input intact.",
-              "user": "The starting value for both alternatives."
-            }
-          }
-        }
-      ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Comparison",
-          "actions": [
+          "parts": [
             {
-              "kind": "action",
-              "id": "mutate",
-              "type": "MutateInPlace",
-              "role": "function",
-              "tooltip": "Mutation changes the value all aliases observe."
-            },
-            {
-              "kind": "action",
-              "id": "observe",
-              "type": "ObserveReferences"
-            },
-            {
-              "kind": "action",
-              "id": "copy",
-              "type": "CopyWithUpdate",
-              "role": "function",
-              "tooltip": "An update returns a distinct value and leaves the input intact."
-            },
-            {
-              "kind": "action",
-              "id": "coexist",
-              "type": "Outcome"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "user",
-              "type": "User(age=30)",
+              "kind": "part",
+              "id": "mutAB",
+              "type": "A, B",
+              "ports": [],
               "role": "value",
-              "tooltip": "The starting value for both alternatives."
+              "tooltip": "Aliases A and B both point to the shared mutable user."
+            },
+            {
+              "kind": "part",
+              "id": "mutUser",
+              "type": "User age 31",
+              "ports": [],
+              "role": "type",
+              "tooltip": "Mutation changes the shared user's age to 31."
+            },
+            {
+              "kind": "part",
+              "id": "updAB",
+              "type": "A, B",
+              "ports": [],
+              "role": "value",
+              "tooltip": "Aliases A and B still point to the original value."
+            },
+            {
+              "kind": "part",
+              "id": "original",
+              "type": "User age 30",
+              "ports": [],
+              "role": "type",
+              "tooltip": "The original value remains unchanged."
+            },
+            {
+              "kind": "part",
+              "id": "update",
+              "type": "with age=31",
+              "ports": [],
+              "role": "function",
+              "tooltip": "The update uses the original to make a separate value."
+            },
+            {
+              "kind": "part",
+              "id": "updated",
+              "type": "User age 31",
+              "ports": [],
+              "role": "type",
+              "tooltip": "The update creates a separate value."
             }
           ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
+          "ports": [],
+          "connections": [
             {
-              "kind": "flow",
-              "from": "user",
-              "to": "mutate"
+              "kind": "connection",
+              "from": "mutAB",
+              "to": "mutUser",
+              "label": "both see"
             },
             {
-              "kind": "flow",
-              "from": "mutate",
-              "to": "observe"
+              "kind": "connection",
+              "from": "updAB",
+              "to": "original",
+              "label": "original"
             },
             {
-              "kind": "flow",
-              "from": "user",
-              "to": "copy"
+              "kind": "connection",
+              "from": "original",
+              "to": "update",
+              "label": "input"
             },
             {
-              "kind": "flow",
-              "from": "copy",
-              "to": "coexist"
+              "kind": "connection",
+              "from": "update",
+              "to": "updated",
+              "label": "new value"
             }
           ],
-          "successions": [],
           "notes": [],
-          "lanes": [],
           "shows": {
-            "mutate": "function",
-            "copy": "function",
-            "user": "value"
+            "mutAB": "value",
+            "mutUser": "type",
+            "updAB": "value",
+            "original": "type",
+            "update": "function",
+            "updated": "type"
           },
           "tooltips": {
-            "mutate": "Mutation changes the value all aliases observe.",
-            "copy": "An update returns a distinct value and leaves the input intact.",
-            "user": "The starting value for both alternatives."
+            "mutAB": "Aliases A and B both point to the shared mutable user.",
+            "mutUser": "Mutation changes the shared user's age to 31.",
+            "updAB": "Aliases A and B still point to the original value.",
+            "original": "The original value remains unchanged.",
+            "update": "The update uses the original to make a separate value.",
+            "updated": "The update creates a separate value."
           }
         }
       ],
+      "actionDefs": [],
+      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ImmutabilityMotivation",
-          "viewType": "FpActivityView",
+          "viewType": "FpIbdView",
           "expose": "Comparison",
-          "rendering": "fpActivityDiagram",
-          "title": " Immutability: mutation versus new values "
+          "rendering": "fpIbdDiagram",
+          "title": " Mutation and immutable update preserve different versions "
         }
       ]
     }
   ],
   "diagram": {
-    "diagType": "activity",
-    "title": " Immutability: mutation versus new values ",
+    "diagType": "ibd",
+    "title": " Mutation and immutable update preserve different versions ",
     "render": "Comparison",
     "shows": {
-      "mutate": "function",
-      "copy": "function",
-      "user": "value"
+      "mutAB": "value",
+      "mutUser": "type",
+      "updAB": "value",
+      "original": "type",
+      "update": "function",
+      "updated": "type"
     },
     "tooltips": {
-      "mutate": "Mutation changes the value all aliases observe.",
-      "copy": "An update returns a distinct value and leaves the input intact.",
-      "user": "The starting value for both alternatives."
+      "mutAB": "Aliases A and B both point to the shared mutable user.",
+      "mutUser": "Mutation changes the shared user's age to 31.",
+      "updAB": "Aliases A and B still point to the original value.",
+      "original": "The original value remains unchanged.",
+      "update": "The update uses the original to make a separate value.",
+      "updated": "The update creates a separate value."
     }
   }
 }

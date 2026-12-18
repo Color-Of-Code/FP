@@ -1,58 +1,48 @@
 {
   "packages": [
     {
-      "name": "FunctionActivity",
+      "name": "FunctionMapping",
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "FunctionOp",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "a",
-              "type": "a",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "b",
-              "type": "b",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "FunctionConcept",
+          "name": "Mapping",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "FunctionConcept",
-            "actions": [
-              {
-                "kind": "action",
-                "id": "f",
-                "type": "FunctionOp",
-                "role": "function",
-                "tooltip": "f consumes a value of type a and produces a value of type b"
-              }
-            ],
+            "name": "Mapping",
+            "actions": [],
             "objects": [
               {
                 "kind": "object",
-                "id": "a",
-                "type": "type a",
-                "role": "type",
-                "tooltip": "type a — the domain of f"
+                "id": "zero",
+                "type": "0"
               },
               {
                 "kind": "object",
-                "id": "b",
-                "type": "type b",
-                "role": "type",
-                "tooltip": "type b — the codomain of f"
+                "id": "one",
+                "type": "1"
+              },
+              {
+                "kind": "object",
+                "id": "two",
+                "type": "2"
+              },
+              {
+                "kind": "object",
+                "id": "twiceZero",
+                "type": "0"
+              },
+              {
+                "kind": "object",
+                "id": "twiceOne",
+                "type": "2"
+              },
+              {
+                "kind": "object",
+                "id": "twiceTwo",
+                "type": "4"
               }
             ],
             "decisions": [],
@@ -60,60 +50,66 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a",
-                "to": "f",
-                "label": "domain"
+                "from": "zero",
+                "to": "twiceZero",
+                "label": "double"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "b",
-                "label": "codomain"
+                "from": "one",
+                "to": "twiceOne",
+                "label": "double"
+              },
+              {
+                "kind": "flow",
+                "from": "two",
+                "to": "twiceTwo",
+                "label": "double"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
-            "shows": {
-              "f": "function",
-              "a": "type",
-              "b": "type"
-            },
-            "tooltips": {
-              "f": "f consumes a value of type a and produces a value of type b",
-              "a": "type a — the domain of f",
-              "b": "type b — the codomain of f"
-            }
+            "shows": {},
+            "tooltips": {}
           }
         }
       ],
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "FunctionConcept",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "f",
-              "type": "FunctionOp",
-              "role": "function",
-              "tooltip": "f consumes a value of type a and produces a value of type b"
-            }
-          ],
+          "name": "Mapping",
+          "actions": [],
           "objects": [
             {
               "kind": "object",
-              "id": "a",
-              "type": "type a",
-              "role": "type",
-              "tooltip": "type a — the domain of f"
+              "id": "zero",
+              "type": "0"
             },
             {
               "kind": "object",
-              "id": "b",
-              "type": "type b",
-              "role": "type",
-              "tooltip": "type b — the codomain of f"
+              "id": "one",
+              "type": "1"
+            },
+            {
+              "kind": "object",
+              "id": "two",
+              "type": "2"
+            },
+            {
+              "kind": "object",
+              "id": "twiceZero",
+              "type": "0"
+            },
+            {
+              "kind": "object",
+              "id": "twiceOne",
+              "type": "2"
+            },
+            {
+              "kind": "object",
+              "id": "twiceTwo",
+              "type": "4"
             }
           ],
           "decisions": [],
@@ -121,59 +117,49 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a",
-              "to": "f",
-              "label": "domain"
+              "from": "zero",
+              "to": "twiceZero",
+              "label": "double"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "b",
-              "label": "codomain"
+              "from": "one",
+              "to": "twiceOne",
+              "label": "double"
+            },
+            {
+              "kind": "flow",
+              "from": "two",
+              "to": "twiceTwo",
+              "label": "double"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
-          "shows": {
-            "f": "function",
-            "a": "type",
-            "b": "type"
-          },
-          "tooltips": {
-            "f": "f consumes a value of type a and produces a value of type b",
-            "a": "type a — the domain of f",
-            "b": "type b — the codomain of f"
-          }
+          "shows": {},
+          "tooltips": {}
         }
       ],
       "views": [
         {
           "id": "diagram",
-          "packageName": "FunctionActivity",
+          "packageName": "FunctionMapping",
           "viewType": "FpActivityView",
-          "expose": "FunctionConcept",
+          "expose": "Mapping",
           "rendering": "fpActivityDiagram",
-          "title": "Function f :: a ⟶ b",
-          "name": "function"
+          "title": " double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4} ",
+          "name": "Image: {0, 2, 4}"
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": "Function f :: a ⟶ b",
-    "name": "function",
-    "render": "FunctionConcept",
-    "shows": {
-      "f": "function",
-      "a": "type",
-      "b": "type"
-    },
-    "tooltips": {
-      "f": "f consumes a value of type a and produces a value of type b",
-      "a": "type a — the domain of f",
-      "b": "type b — the codomain of f"
-    }
+    "title": " double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4} ",
+    "name": "Image: {0, 2, 4}",
+    "render": "Mapping",
+    "shows": {},
+    "tooltips": {}
   }
 }

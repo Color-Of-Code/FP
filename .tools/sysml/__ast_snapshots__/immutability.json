@@ -11,53 +11,69 @@
             {
               "kind": "part",
               "id": "xs",
-              "type": "xs = [1, 2, 3]",
-              "ports": [],
-              "role": "type",
-              "tooltip": "The original list remains unchanged."
-            },
-            {
-              "kind": "part",
-              "id": "zero",
-              "type": "new head: 0",
+              "type": "xs",
               "ports": [],
               "role": "value",
-              "tooltip": "Only the new head is allocated."
+              "tooltip": "The original list starts at its first cell."
             },
             {
               "kind": "part",
               "id": "ys",
-              "type": "ys = 0 : xs",
+              "type": "ys",
+              "ports": [],
+              "role": "value",
+              "tooltip": "The new list starts at its new head."
+            },
+            {
+              "kind": "part",
+              "id": "zero",
+              "type": "0",
               "ports": [],
               "role": "type",
-              "tooltip": "A new list points at the new head and shared tail."
+              "tooltip": "The new head stores 0."
+            },
+            {
+              "kind": "part",
+              "id": "tail",
+              "type": "[1, 2, 3]",
+              "ports": [],
+              "role": "type",
+              "tooltip": "The unchanged tail is grouped here; both lists share it."
             }
           ],
           "ports": [],
           "connections": [
             {
               "kind": "connection",
-              "from": "ys",
-              "to": "zero",
-              "label": "new head"
+              "from": "xs",
+              "to": "tail",
+              "label": "head"
             },
             {
               "kind": "connection",
               "from": "ys",
-              "to": "xs",
-              "label": "shared tail (no copy)"
+              "to": "zero",
+              "label": "head"
+            },
+            {
+              "kind": "connection",
+              "from": "zero",
+              "to": "tail",
+              "label": "shared tail"
             }
           ],
           "notes": [],
           "shows": {
-            "xs": "type",
-            "zero": "value",
-            "ys": "type"
+            "xs": "value",
+            "ys": "value",
+            "zero": "type",
+            "tail": "type"
           },
           "tooltips": {
-            "xs": "The original list remains unchanged.",
-            "zero": "Only the new head is allocated.",
-            "ys": "A new list points at the new head and shared tail."
+            "xs": "The original list starts at its first cell.",
+            "ys": "The new list starts at its new head.",
+            "zero": "The new head stores 0.",
+            "tail": "The unchanged tail is grouped here; both lists share it."
           }
         }
       ],
@@ -70,24 +86,26 @@
           "viewType": "FpIbdView",
           "expose": "SharedLists",
           "rendering": "fpIbdDiagram",
-          "title": " Immutability with structural sharing "
+          "title": " Prepending reuses the original list tail "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "ibd",
-    "title": " Immutability with structural sharing ",
+    "title": " Prepending reuses the original list tail ",
     "render": "SharedLists",
     "shows": {
-      "xs": "type",
-      "zero": "value",
-      "ys": "type"
+      "xs": "value",
+      "ys": "value",
+      "zero": "type",
+      "tail": "type"
     },
     "tooltips": {
-      "xs": "The original list remains unchanged.",
-      "zero": "Only the new head is allocated.",
-      "ys": "A new list points at the new head and shared tail."
+      "xs": "The original list starts at its first cell.",
+      "ys": "The new list starts at its new head.",
+      "zero": "The new head stores 0.",
+      "tail": "The unchanged tail is grouped here; both lists share it."
     }
   }
 }

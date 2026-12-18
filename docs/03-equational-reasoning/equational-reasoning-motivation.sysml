@@ -1,24 +1,37 @@
 package EquationalReasoningMotivation {
     private import FpDiagram::*;
 
-    part def StatefulCalls {
-        #FpNodePresentation { role = "value"; tooltip = "The shared counter starts at zero."; }
-        part c0 : "counter = 0";
-        #FpNodePresentation { role = "value"; tooltip = "The first call returns 1 and changes the counter to 1."; }
-        part t1 : "1; counter = 1";
-        #FpNodePresentation { role = "value"; tooltip = "The second call returns 2 and changes the counter to 2."; }
-        part t2 : "2; counter = 2";
-        #FpNodePresentation { role = "value"; tooltip = "Adding the two returned values gives 3."; }
-        part sum : "3";
-
-        connection connect c0 to t1 : "tick()";
-        connection connect t1 to t2 : "tick()";
-        connection connect t2 to sum : "+";
+    action def Tick {
+        in before : Counter;
+        out after : Counter;
+        out result : Int;
     }
 
-    view diagram : FpIbdView {
-        doc /* Repeated stateful calls return different values */
+    action def StatefulCalls {
+        #FpNodePresentation { role = "value"; tooltip = "The counter starts at zero for this run."; }
+        item start : "counter 0";
+        #FpNodePresentation { role = "function"; tooltip = "The first tick returns 1 and leaves the counter at 1."; }
+        action tick1 : Tick;
+        #FpNodePresentation { role = "function"; tooltip = "The second tick starts from counter 1, returns 2, and leaves the counter at 2."; }
+        action tick2 : Tick;
+        #FpNodePresentation { role = "value"; tooltip = "The final counter value is 2."; }
+        item finish : "counter 2";
+        #FpNodePresentation { role = "function"; tooltip = "Both tick results are added: 1 + 2."; }
+        item add : "+";
+        #FpNodePresentation { role = "value"; tooltip = "The sum is 3."; }
+        item sum : "sum 3";
+
+        flow from start to tick1 : "0";
+        flow from tick1 to tick2 : "1";
+        flow from tick2 to finish : "2";
+        flow from tick1 to add : "1";
+        flow from tick2 to add : "2";
+        flow from add to sum;
+    }
+
+    view diagram : FpActivityView {
+        doc /* tick() + tick() threads the counter and adds both results */
         expose StatefulCalls;
-        render fpIbdDiagram;
+        render fpActivityDiagram;
     }
 }

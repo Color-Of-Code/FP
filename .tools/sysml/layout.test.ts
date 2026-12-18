@@ -3,6 +3,7 @@ import type { GNode, GEdge } from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
 import {
   buildContext,
+  buildRootLayoutOptions,
   computeCanvasAndLanes,
   extractEdgePaths,
   straightenLaneEdges,
@@ -33,6 +34,26 @@ function makeEdge(overrides: Partial<GEdge> & { from: string; to: string }): GEd
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
+
+describe("buildRootLayoutOptions", () => {
+  it("reserves edge clearance between layers", () => {
+    const opts = buildRootLayoutOptions("RIGHT", false);
+    expect(opts["elk.layered.spacing.edgeNodeBetweenLayers"]).toBe("24");
+    expect(opts["elk.direction"]).toBe("RIGHT");
+  });
+
+  it("keeps the edge clearance and tightens layer spacing when lanes are used", () => {
+    const opts = buildRootLayoutOptions("RIGHT", true);
+    expect(opts["elk.layered.spacing.edgeNodeBetweenLayers"]).toBe("24");
+    expect(opts["elk.layered.nodePlacement.strategy"]).toBe("INTERACTIVE");
+    expect(opts["elk.layered.mergeEdges"]).toBe("false");
+  });
+
+  it("lists options alphabetically", () => {
+    const keys = Object.keys(buildRootLayoutOptions("RIGHT", false));
+    expect(keys).toEqual([...keys].sort());
+  });
+});
 
 describe("buildContext", () => {
   it("builds nodeIndex from nodes", () => {

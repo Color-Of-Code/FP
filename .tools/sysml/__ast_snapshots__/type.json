@@ -1,127 +1,60 @@
 {
   "packages": [
     {
-      "name": "FunctionTypeActivity",
+      "name": "BooleanType",
       "portDefs": [],
-      "partDefs": [],
-      "actionDefs": [
+      "partDefs": [
         {
-          "kind": "actionDef",
-          "name": "TypeConcept",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "TypeConcept",
-            "actions": [],
-            "objects": [
-              {
-                "kind": "object",
-                "id": "values",
-                "type": "{a0, a1, ...}",
-                "role": "value",
-                "tooltip": "A type can be seen as the set of values that may inhabit it."
-              },
-              {
-                "kind": "object",
-                "id": "a",
-                "type": "type a",
-                "role": "type",
-                "tooltip": "type a — used to describe the domain or codomain of a function."
-              }
-            ],
-            "decisions": [],
-            "merges": [],
-            "flows": [
-              {
-                "kind": "flow",
-                "from": "values",
-                "to": "a",
-                "label": "all possible values"
-              }
-            ],
-            "successions": [],
-            "notes": [],
-            "lanes": [],
-            "shows": {
-              "values": "value",
-              "a": "type"
-            },
-            "tooltips": {
-              "values": "A type can be seen as the set of values that may inhabit it.",
-              "a": "type a — used to describe the domain or codomain of a function."
-            }
-          }
-        }
-      ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "TypeConcept",
-          "actions": [],
-          "objects": [
+          "kind": "partDef",
+          "name": "Bool",
+          "parts": [
             {
-              "kind": "object",
-              "id": "values",
-              "type": "{a0, a1, ...}",
-              "role": "value",
-              "tooltip": "A type can be seen as the set of values that may inhabit it."
+              "kind": "part",
+              "id": "True",
+              "type": "Bool",
+              "ports": [],
+              "role": "value"
             },
             {
-              "kind": "object",
-              "id": "a",
-              "type": "type a",
-              "role": "type",
-              "tooltip": "type a — used to describe the domain or codomain of a function."
+              "kind": "part",
+              "id": "False",
+              "type": "Bool",
+              "ports": [],
+              "role": "value"
             }
           ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "values",
-              "to": "a",
-              "label": "all possible values"
-            }
-          ],
-          "successions": [],
+          "ports": [],
+          "connections": [],
           "notes": [],
-          "lanes": [],
           "shows": {
-            "values": "value",
-            "a": "type"
+            "True": "value",
+            "False": "value"
           },
-          "tooltips": {
-            "values": "A type can be seen as the set of values that may inhabit it.",
-            "a": "type a — used to describe the domain or codomain of a function."
-          }
+          "tooltips": {}
         }
       ],
+      "actionDefs": [],
+      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
-          "packageName": "FunctionTypeActivity",
-          "viewType": "FpActivityView",
-          "expose": "TypeConcept",
-          "rendering": "fpActivityDiagram",
-          "title": "Type a",
-          "name": "type"
+          "packageName": "BooleanType",
+          "viewType": "FpIbdView",
+          "expose": "Bool",
+          "rendering": "fpIbdDiagram",
+          "title": " Bool has exactly two values: True and False "
         }
       ]
     }
   ],
   "diagram": {
-    "diagType": "activity",
-    "title": "Type a",
-    "name": "type",
-    "render": "TypeConcept",
+    "diagType": "ibd",
+    "title": " Bool has exactly two values: True and False ",
+    "render": "Bool",
     "shows": {
-      "values": "value",
-      "a": "type"
+      "True": "value",
+      "False": "value"
     },
-    "tooltips": {
-      "values": "A type can be seen as the set of values that may inhabit it.",
-      "a": "type a — used to describe the domain or codomain of a function."
-    }
+    "tooltips": {}
   }
 }

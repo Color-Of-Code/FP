@@ -1,86 +1,98 @@
 {
   "packages": [
     {
-      "name": "CompositionMotivation",
+      "name": "CompositionLaws",
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "Compose",
+          "name": "ApplyGrouping",
           "pins": [
             {
               "kind": "port",
-              "id": "first",
-              "type": "a ⟶ b",
+              "id": "function",
+              "type": "Int ⟶ Int",
               "direction": "in"
             },
             {
               "kind": "port",
-              "id": "second",
-              "type": "b ⟶ c",
+              "id": "value",
+              "type": "Int",
               "direction": "in"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "a ⟶ c",
+              "type": "Int",
               "direction": "out"
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "Pipelines",
+          "name": "Associativity",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "Pipelines",
+            "name": "Associativity",
             "actions": [
               {
                 "kind": "action",
-                "id": "composeVT",
-                "type": "Compose",
+                "id": "left",
+                "type": "ApplyGrouping",
                 "role": "function",
-                "tooltip": "Compose reusable functions into a pipeline instead of defining each wrapper."
+                "tooltip": "Applying the left grouping to 3 gives 64."
               },
               {
                 "kind": "action",
-                "id": "composeFormat",
-                "type": "Compose"
+                "id": "right",
+                "type": "ApplyGrouping",
+                "role": "function",
+                "tooltip": "Applying the right grouping to the same input also gives 64."
               }
             ],
             "objects": [
               {
                 "kind": "object",
-                "id": "validateAndTrim",
-                "type": "validate_and_trim :: a ⟶ c"
-              },
-              {
-                "kind": "object",
-                "id": "validateTrimFormat",
-                "type": "validate_trim_format :: a ⟶ d"
-              },
-              {
-                "kind": "object",
-                "id": "validate",
-                "type": "validate :: a ⟶ b",
+                "id": "leftExpression",
+                "type": "((square ∘ double) ∘ add1) : Int ⟶ Int",
                 "role": "hof",
-                "tooltip": "Reusable validation step."
+                "tooltip": "For add1 x = x + 1, double x = x * 2, and square x = x * x."
               },
               {
                 "kind": "object",
-                "id": "trim",
-                "type": "trim :: b ⟶ c",
+                "id": "rightExpression",
+                "type": "(square ∘ (double ∘ add1)) : Int ⟶ Int",
                 "role": "hof",
-                "tooltip": "Reusable trim step."
+                "tooltip": "The same input function values, grouped differently."
               },
               {
                 "kind": "object",
-                "id": "format",
-                "type": "format :: c ⟶ d",
-                "role": "hof",
-                "tooltip": "Reusable formatting step."
+                "id": "input",
+                "type": "3",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "leftResult",
+                "type": "64",
+                "role": "value",
+                "tooltip": "Both groupings produce the same result."
+              },
+              {
+                "kind": "object",
+                "id": "rightResult",
+                "type": "64",
+                "role": "value",
+                "tooltip": "Both groupings produce the same result."
+              },
+              {
+                "kind": "object",
+                "id": "equal",
+                "type": "=",
+                "role": "function",
+                "tooltip": "The outputs of both expressions are equal."
               }
             ],
             "decisions": [],
@@ -88,39 +100,66 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "validate",
-                "to": "composeVT"
+                "from": "leftExpression",
+                "to": "left"
               },
               {
                 "kind": "flow",
-                "from": "trim",
-                "to": "composeVT"
+                "from": "input",
+                "to": "left"
               },
               {
                 "kind": "flow",
-                "from": "composeVT",
-                "to": "composeFormat"
+                "from": "left",
+                "to": "leftResult"
               },
               {
                 "kind": "flow",
-                "from": "format",
-                "to": "composeFormat"
+                "from": "rightExpression",
+                "to": "right"
+              },
+              {
+                "kind": "flow",
+                "from": "input",
+                "to": "right"
+              },
+              {
+                "kind": "flow",
+                "from": "right",
+                "to": "rightResult"
+              },
+              {
+                "kind": "flow",
+                "from": "leftResult",
+                "to": "equal"
+              },
+              {
+                "kind": "flow",
+                "from": "rightResult",
+                "to": "equal"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
-              "composeVT": "function",
-              "validate": "hof",
-              "trim": "hof",
-              "format": "hof"
+              "left": "function",
+              "right": "function",
+              "leftExpression": "hof",
+              "rightExpression": "hof",
+              "input": "value",
+              "leftResult": "value",
+              "rightResult": "value",
+              "equal": "function"
             },
             "tooltips": {
-              "composeVT": "Compose reusable functions into a pipeline instead of defining each wrapper.",
-              "validate": "Reusable validation step.",
-              "trim": "Reusable trim step.",
-              "format": "Reusable formatting step."
+              "left": "Applying the left grouping to 3 gives 64.",
+              "right": "Applying the right grouping to the same input also gives 64.",
+              "leftExpression": "For add1 x = x + 1, double x = x * 2, and square x = x * x.",
+              "rightExpression": "The same input function values, grouped differently.",
+              "leftResult": "Both groupings produce the same result.",
+              "rightResult": "Both groupings produce the same result.",
+              "equal": "The outputs of both expressions are equal."
             }
           }
         }
@@ -128,52 +167,64 @@
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "Pipelines",
+          "name": "Associativity",
           "actions": [
             {
               "kind": "action",
-              "id": "composeVT",
-              "type": "Compose",
+              "id": "left",
+              "type": "ApplyGrouping",
               "role": "function",
-              "tooltip": "Compose reusable functions into a pipeline instead of defining each wrapper."
+              "tooltip": "Applying the left grouping to 3 gives 64."
             },
             {
               "kind": "action",
-              "id": "composeFormat",
-              "type": "Compose"
+              "id": "right",
+              "type": "ApplyGrouping",
+              "role": "function",
+              "tooltip": "Applying the right grouping to the same input also gives 64."
             }
           ],
           "objects": [
             {
               "kind": "object",
-              "id": "validateAndTrim",
-              "type": "validate_and_trim :: a ⟶ c"
-            },
-            {
-              "kind": "object",
-              "id": "validateTrimFormat",
-              "type": "validate_trim_format :: a ⟶ d"
-            },
-            {
-              "kind": "object",
-              "id": "validate",
-              "type": "validate :: a ⟶ b",
+              "id": "leftExpression",
+              "type": "((square ∘ double) ∘ add1) : Int ⟶ Int",
               "role": "hof",
-              "tooltip": "Reusable validation step."
+              "tooltip": "For add1 x = x + 1, double x = x * 2, and square x = x * x."
             },
             {
               "kind": "object",
-              "id": "trim",
-              "type": "trim :: b ⟶ c",
+              "id": "rightExpression",
+              "type": "(square ∘ (double ∘ add1)) : Int ⟶ Int",
               "role": "hof",
-              "tooltip": "Reusable trim step."
+              "tooltip": "The same input function values, grouped differently."
             },
             {
               "kind": "object",
-              "id": "format",
-              "type": "format :: c ⟶ d",
-              "role": "hof",
-              "tooltip": "Reusable formatting step."
+              "id": "input",
+              "type": "3",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "leftResult",
+              "type": "64",
+              "role": "value",
+              "tooltip": "Both groupings produce the same result."
+            },
+            {
+              "kind": "object",
+              "id": "rightResult",
+              "type": "64",
+              "role": "value",
+              "tooltip": "Both groupings produce the same result."
+            },
+            {
+              "kind": "object",
+              "id": "equal",
+              "type": "=",
+              "role": "function",
+              "tooltip": "The outputs of both expressions are equal."
             }
           ],
           "decisions": [],
@@ -181,69 +232,103 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "validate",
-              "to": "composeVT"
+              "from": "leftExpression",
+              "to": "left"
             },
             {
               "kind": "flow",
-              "from": "trim",
-              "to": "composeVT"
+              "from": "input",
+              "to": "left"
             },
             {
               "kind": "flow",
-              "from": "composeVT",
-              "to": "composeFormat"
+              "from": "left",
+              "to": "leftResult"
             },
             {
               "kind": "flow",
-              "from": "format",
-              "to": "composeFormat"
+              "from": "rightExpression",
+              "to": "right"
+            },
+            {
+              "kind": "flow",
+              "from": "input",
+              "to": "right"
+            },
+            {
+              "kind": "flow",
+              "from": "right",
+              "to": "rightResult"
+            },
+            {
+              "kind": "flow",
+              "from": "leftResult",
+              "to": "equal"
+            },
+            {
+              "kind": "flow",
+              "from": "rightResult",
+              "to": "equal"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {
-            "composeVT": "function",
-            "validate": "hof",
-            "trim": "hof",
-            "format": "hof"
+            "left": "function",
+            "right": "function",
+            "leftExpression": "hof",
+            "rightExpression": "hof",
+            "input": "value",
+            "leftResult": "value",
+            "rightResult": "value",
+            "equal": "function"
           },
           "tooltips": {
-            "composeVT": "Compose reusable functions into a pipeline instead of defining each wrapper.",
-            "validate": "Reusable validation step.",
-            "trim": "Reusable trim step.",
-            "format": "Reusable formatting step."
+            "left": "Applying the left grouping to 3 gives 64.",
+            "right": "Applying the right grouping to the same input also gives 64.",
+            "leftExpression": "For add1 x = x + 1, double x = x * 2, and square x = x * x.",
+            "rightExpression": "The same input function values, grouped differently.",
+            "leftResult": "Both groupings produce the same result.",
+            "rightResult": "Both groupings produce the same result.",
+            "equal": "The outputs of both expressions are equal."
           }
         }
       ],
       "views": [
         {
           "id": "diagram",
-          "packageName": "CompositionMotivation",
+          "packageName": "CompositionLaws",
           "viewType": "FpActivityView",
-          "expose": "Pipelines",
+          "expose": "Associativity",
           "rendering": "fpActivityDiagram",
-          "title": " Composition replaces one-off wrapper functions "
+          "title": " Function composition is associative: both groupings give 64 "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " Composition replaces one-off wrapper functions ",
-    "render": "Pipelines",
+    "title": " Function composition is associative: both groupings give 64 ",
+    "render": "Associativity",
     "shows": {
-      "composeVT": "function",
-      "validate": "hof",
-      "trim": "hof",
-      "format": "hof"
+      "left": "function",
+      "right": "function",
+      "leftExpression": "hof",
+      "rightExpression": "hof",
+      "input": "value",
+      "leftResult": "value",
+      "rightResult": "value",
+      "equal": "function"
     },
     "tooltips": {
-      "composeVT": "Compose reusable functions into a pipeline instead of defining each wrapper.",
-      "validate": "Reusable validation step.",
-      "trim": "Reusable trim step.",
-      "format": "Reusable formatting step."
+      "left": "Applying the left grouping to 3 gives 64.",
+      "right": "Applying the right grouping to the same input also gives 64.",
+      "leftExpression": "For add1 x = x + 1, double x = x * 2, and square x = x * x.",
+      "rightExpression": "The same input function values, grouped differently.",
+      "leftResult": "Both groupings produce the same result.",
+      "rightResult": "Both groupings produce the same result.",
+      "equal": "The outputs of both expressions are equal."
     }
   }
 }

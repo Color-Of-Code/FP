@@ -1,111 +1,88 @@
 {
   "packages": [
     {
-      "name": "FunctionDeclarationActivity",
+      "name": "FunctionDeclaration",
       "portDefs": [],
-      "partDefs": [],
-      "actionDefs": [
+      "partDefs": [
         {
-          "kind": "actionDef",
-          "name": "DeclaredFunction",
-          "pins": [
+          "kind": "partDef",
+          "name": "Signature",
+          "parts": [
+            {
+              "kind": "part",
+              "id": "double",
+              "type": "Integer ⟶ Integer",
+              "ports": [
+                {
+                  "kind": "port",
+                  "id": "_",
+                  "type": "Integer",
+                  "direction": "in"
+                },
+                {
+                  "kind": "port",
+                  "id": "y",
+                  "type": "Integer",
+                  "direction": "out"
+                }
+              ],
+              "role": "function"
+            }
+          ],
+          "ports": [
             {
               "kind": "port",
-              "id": "a",
-              "type": "a",
+              "id": "x",
+              "type": "Integer",
               "direction": "in"
             },
             {
               "kind": "port",
-              "id": "b",
-              "type": "b",
+              "id": "result",
+              "type": "Integer",
               "direction": "out"
             }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "DeclarationConcept",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "DeclarationConcept",
-            "actions": [
-              {
-                "kind": "action",
-                "id": "f",
-                "type": "DeclaredFunction",
-                "role": "function",
-                "tooltip": "The function identified by the declaration f :: a ⟶ b."
-              }
-            ],
-            "objects": [],
-            "decisions": [],
-            "merges": [],
-            "flows": [],
-            "successions": [],
-            "notes": [],
-            "lanes": [],
-            "shows": {
-              "f": "function"
-            },
-            "tooltips": {
-              "f": "The function identified by the declaration f :: a ⟶ b."
-            }
-          }
-        }
-      ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "DeclarationConcept",
-          "actions": [
+          ],
+          "connections": [
             {
-              "kind": "action",
-              "id": "f",
-              "type": "DeclaredFunction",
-              "role": "function",
-              "tooltip": "The function identified by the declaration f :: a ⟶ b."
+              "kind": "connection",
+              "from": "x",
+              "to": "double._"
+            },
+            {
+              "kind": "connection",
+              "from": "double.y",
+              "to": "result"
             }
           ],
-          "objects": [],
-          "decisions": [],
-          "merges": [],
-          "flows": [],
-          "successions": [],
           "notes": [],
-          "lanes": [],
           "shows": {
-            "f": "function"
+            "double": "function"
           },
-          "tooltips": {
-            "f": "The function identified by the declaration f :: a ⟶ b."
-          }
+          "tooltips": {}
         }
       ],
+      "actionDefs": [],
+      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
-          "packageName": "FunctionDeclarationActivity",
-          "viewType": "FpActivityView",
-          "expose": "DeclarationConcept",
-          "rendering": "fpActivityDiagram",
-          "title": "Declaration f :: a ⟶ b",
-          "name": "declaration"
+          "packageName": "FunctionDeclaration",
+          "viewType": "FpIbdView",
+          "expose": "Signature",
+          "rendering": "fpIbdDiagram",
+          "title": " double :: Integer ⟶ Integer "
         }
       ]
     }
   ],
   "diagram": {
-    "diagType": "activity",
-    "title": "Declaration f :: a ⟶ b",
-    "name": "declaration",
-    "render": "DeclarationConcept",
+    "diagType": "ibd",
+    "title": " double :: Integer ⟶ Integer ",
+    "render": "Signature",
     "shows": {
-      "f": "function"
+      "double": "function"
     },
-    "tooltips": {
-      "f": "The function identified by the declaration f :: a ⟶ b."
-    }
+    "tooltips": {}
   }
 }

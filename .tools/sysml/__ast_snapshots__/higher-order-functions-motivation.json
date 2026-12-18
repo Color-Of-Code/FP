@@ -3,97 +3,306 @@
     {
       "name": "HigherOrderFunctionsMotivation",
       "portDefs": [],
-      "partDefs": [
+      "partDefs": [],
+      "actionDefs": [
         {
-          "kind": "partDef",
-          "name": "MapAlternatives",
-          "parts": [
+          "kind": "actionDef",
+          "name": "MapSquare",
+          "pins": [
             {
-              "kind": "part",
-              "id": "mapInts",
-              "type": "List Int ⟶ List Int",
-              "ports": [],
-              "role": "function",
-              "tooltip": "Specialized mapping repeats the same structure for each container type."
+              "kind": "port",
+              "id": "function",
+              "type": "Int ⟶ Int",
+              "direction": "in"
             },
             {
-              "kind": "part",
-              "id": "mapStrings",
-              "type": "List String ⟶ List String",
-              "ports": []
+              "kind": "port",
+              "id": "values",
+              "type": "List Int",
+              "direction": "in"
             },
             {
-              "kind": "part",
-              "id": "mapUsers",
-              "type": "List User ⟶ List User",
-              "ports": []
-            },
-            {
-              "kind": "part",
-              "id": "f",
-              "type": "a ⟶ b",
-              "ports": [],
-              "role": "hof",
-              "tooltip": "One function argument works for every element type."
-            },
-            {
-              "kind": "part",
-              "id": "genericMap",
-              "type": "(a ⟶ b) ⟶ List a ⟶ List b",
-              "ports": [],
-              "role": "function",
-              "tooltip": "The generic map applies f to any list element type."
+              "kind": "port",
+              "id": "_",
+              "type": "List Int",
+              "direction": "out"
             }
-          ],
-          "ports": [],
-          "connections": [
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "FilterEven",
+          "pins": [
             {
-              "kind": "connection",
-              "from": "f",
-              "to": "genericMap",
-              "label": "function argument"
+              "kind": "port",
+              "id": "predicate",
+              "type": "Int ⟶ Bool",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "values",
+              "type": "List Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "List Int",
+              "direction": "out"
             }
-          ],
-          "notes": [],
-          "shows": {
-            "mapInts": "function",
-            "f": "hof",
-            "genericMap": "function"
-          },
-          "tooltips": {
-            "mapInts": "Specialized mapping repeats the same structure for each container type.",
-            "f": "One function argument works for every element type.",
-            "genericMap": "The generic map applies f to any list element type."
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "MapAndFilter",
+          "pins": [],
+          "activity": {
+            "kind": "activityDef",
+            "name": "MapAndFilter",
+            "actions": [
+              {
+                "kind": "action",
+                "id": "map",
+                "type": "MapSquare",
+                "role": "function",
+                "tooltip": "map returns one transformed value per input."
+              },
+              {
+                "kind": "action",
+                "id": "filter",
+                "type": "FilterEven",
+                "role": "function",
+                "tooltip": "filter keeps inputs for which the predicate is true."
+              }
+            ],
+            "objects": [
+              {
+                "kind": "object",
+                "id": "values",
+                "type": "[1, 2, 3, 4]",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "square",
+                "type": "x ↦ x * x",
+                "role": "hof",
+                "tooltip": "Square transforms each input value."
+              },
+              {
+                "kind": "object",
+                "id": "squares",
+                "type": "[1, 4, 9, 16]",
+                "role": "value"
+              },
+              {
+                "kind": "object",
+                "id": "even",
+                "type": "x ↦ x is even",
+                "role": "hof",
+                "tooltip": "even returns true only for even inputs."
+              },
+              {
+                "kind": "object",
+                "id": "evens",
+                "type": "[2, 4]",
+                "role": "value"
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "values",
+                "to": "map"
+              },
+              {
+                "kind": "flow",
+                "from": "square",
+                "to": "map"
+              },
+              {
+                "kind": "flow",
+                "from": "map",
+                "to": "squares"
+              },
+              {
+                "kind": "flow",
+                "from": "values",
+                "to": "filter"
+              },
+              {
+                "kind": "flow",
+                "from": "even",
+                "to": "filter"
+              },
+              {
+                "kind": "flow",
+                "from": "filter",
+                "to": "evens"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [],
+            "shows": {
+              "map": "function",
+              "filter": "function",
+              "values": "value",
+              "square": "hof",
+              "squares": "value",
+              "even": "hof",
+              "evens": "value"
+            },
+            "tooltips": {
+              "map": "map returns one transformed value per input.",
+              "filter": "filter keeps inputs for which the predicate is true.",
+              "square": "Square transforms each input value.",
+              "even": "even returns true only for even inputs."
+            }
           }
         }
       ],
-      "actionDefs": [],
-      "activityDefs": [],
+      "activityDefs": [
+        {
+          "kind": "activityDef",
+          "name": "MapAndFilter",
+          "actions": [
+            {
+              "kind": "action",
+              "id": "map",
+              "type": "MapSquare",
+              "role": "function",
+              "tooltip": "map returns one transformed value per input."
+            },
+            {
+              "kind": "action",
+              "id": "filter",
+              "type": "FilterEven",
+              "role": "function",
+              "tooltip": "filter keeps inputs for which the predicate is true."
+            }
+          ],
+          "objects": [
+            {
+              "kind": "object",
+              "id": "values",
+              "type": "[1, 2, 3, 4]",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "square",
+              "type": "x ↦ x * x",
+              "role": "hof",
+              "tooltip": "Square transforms each input value."
+            },
+            {
+              "kind": "object",
+              "id": "squares",
+              "type": "[1, 4, 9, 16]",
+              "role": "value"
+            },
+            {
+              "kind": "object",
+              "id": "even",
+              "type": "x ↦ x is even",
+              "role": "hof",
+              "tooltip": "even returns true only for even inputs."
+            },
+            {
+              "kind": "object",
+              "id": "evens",
+              "type": "[2, 4]",
+              "role": "value"
+            }
+          ],
+          "decisions": [],
+          "merges": [],
+          "flows": [
+            {
+              "kind": "flow",
+              "from": "values",
+              "to": "map"
+            },
+            {
+              "kind": "flow",
+              "from": "square",
+              "to": "map"
+            },
+            {
+              "kind": "flow",
+              "from": "map",
+              "to": "squares"
+            },
+            {
+              "kind": "flow",
+              "from": "values",
+              "to": "filter"
+            },
+            {
+              "kind": "flow",
+              "from": "even",
+              "to": "filter"
+            },
+            {
+              "kind": "flow",
+              "from": "filter",
+              "to": "evens"
+            }
+          ],
+          "successions": [],
+          "notes": [],
+          "lanes": [],
+          "shows": {
+            "map": "function",
+            "filter": "function",
+            "values": "value",
+            "square": "hof",
+            "squares": "value",
+            "even": "hof",
+            "evens": "value"
+          },
+          "tooltips": {
+            "map": "map returns one transformed value per input.",
+            "filter": "filter keeps inputs for which the predicate is true.",
+            "square": "Square transforms each input value.",
+            "even": "even returns true only for even inputs."
+          }
+        }
+      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "HigherOrderFunctionsMotivation",
-          "viewType": "FpIbdView",
-          "expose": "MapAlternatives",
-          "rendering": "fpIbdDiagram",
-          "title": " One generic map replaces type-specific maps "
+          "viewType": "FpActivityView",
+          "expose": "MapAndFilter",
+          "rendering": "fpActivityDiagram",
+          "title": " map transforms each element while filter selects matching elements "
         }
       ]
     }
   ],
   "diagram": {
-    "diagType": "ibd",
-    "title": " One generic map replaces type-specific maps ",
-    "render": "MapAlternatives",
+    "diagType": "activity",
+    "title": " map transforms each element while filter selects matching elements ",
+    "render": "MapAndFilter",
     "shows": {
-      "mapInts": "function",
-      "f": "hof",
-      "genericMap": "function"
+      "map": "function",
+      "filter": "function",
+      "values": "value",
+      "square": "hof",
+      "squares": "value",
+      "even": "hof",
+      "evens": "value"
     },
     "tooltips": {
-      "mapInts": "Specialized mapping repeats the same structure for each container type.",
-      "f": "One function argument works for every element type.",
-      "genericMap": "The generic map applies f to any list element type."
+      "map": "map returns one transformed value per input.",
+      "filter": "filter keeps inputs for which the predicate is true.",
+      "square": "Square transforms each input value.",
+      "even": "even returns true only for even inputs."
     }
   }
 }

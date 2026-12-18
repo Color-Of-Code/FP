@@ -1,191 +1,229 @@
 {
   "packages": [
     {
-      "name": "FunctionDefinitionsActivity",
+      "name": "FunctionTotality",
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "TotalityConcept",
+          "name": "Comparison",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "TotalityConcept",
+            "name": "Comparison",
             "actions": [],
             "objects": [
               {
                 "kind": "object",
-                "id": "f",
-                "type": "f :: a ⟶ b",
-                "role": "function",
-                "tooltip": "A function under discussion."
+                "id": "zero",
+                "type": "x = 0"
               },
               {
                 "kind": "object",
-                "id": "safe",
-                "type": "total",
-                "role": "value",
-                "tooltip": "Total — defined for all values of type a."
+                "id": "one",
+                "type": "x = 1"
               },
               {
                 "kind": "object",
-                "id": "partial",
-                "type": "partial",
-                "role": "value",
-                "tooltip": "Partial — undefined for some values of type a."
-              }
-            ],
-            "decisions": [
+                "id": "two",
+                "type": "x = 2"
+              },
               {
-                "kind": "decision",
-                "id": "total",
-                "label": "defined for every a?",
-                "role": "decision",
-                "tooltip": "A total function returns a result for every input in the domain."
+                "kind": "object",
+                "id": "twiceZero",
+                "type": "0"
+              },
+              {
+                "kind": "object",
+                "id": "twiceOne",
+                "type": "2"
+              },
+              {
+                "kind": "object",
+                "id": "twiceTwo",
+                "type": "4"
+              },
+              {
+                "kind": "object",
+                "id": "missing",
+                "type": "undefined"
+              },
+              {
+                "kind": "object",
+                "id": "divideByOne",
+                "type": "2"
+              },
+              {
+                "kind": "object",
+                "id": "divideByTwo",
+                "type": "1"
               }
             ],
+            "decisions": [],
             "merges": [],
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "total"
+                "from": "zero",
+                "to": "twiceZero",
+                "label": "double x"
               },
               {
                 "kind": "flow",
-                "from": "total",
-                "to": "safe",
-                "label": "yes"
+                "from": "zero",
+                "to": "missing",
+                "label": "2 div x"
               },
               {
                 "kind": "flow",
-                "from": "total",
-                "to": "partial",
-                "label": "no"
+                "from": "one",
+                "to": "twiceOne",
+                "label": "double x"
+              },
+              {
+                "kind": "flow",
+                "from": "one",
+                "to": "divideByOne",
+                "label": "2 div x"
+              },
+              {
+                "kind": "flow",
+                "from": "two",
+                "to": "twiceTwo",
+                "label": "double x"
+              },
+              {
+                "kind": "flow",
+                "from": "two",
+                "to": "divideByTwo",
+                "label": "2 div x"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
-            "shows": {
-              "f": "function",
-              "safe": "value",
-              "partial": "value",
-              "total": "decision"
-            },
-            "tooltips": {
-              "f": "A function under discussion.",
-              "safe": "Total — defined for all values of type a.",
-              "partial": "Partial — undefined for some values of type a.",
-              "total": "A total function returns a result for every input in the domain."
-            }
+            "shows": {},
+            "tooltips": {}
           }
         }
       ],
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "TotalityConcept",
+          "name": "Comparison",
           "actions": [],
           "objects": [
             {
               "kind": "object",
-              "id": "f",
-              "type": "f :: a ⟶ b",
-              "role": "function",
-              "tooltip": "A function under discussion."
+              "id": "zero",
+              "type": "x = 0"
             },
             {
               "kind": "object",
-              "id": "safe",
-              "type": "total",
-              "role": "value",
-              "tooltip": "Total — defined for all values of type a."
+              "id": "one",
+              "type": "x = 1"
             },
             {
               "kind": "object",
-              "id": "partial",
-              "type": "partial",
-              "role": "value",
-              "tooltip": "Partial — undefined for some values of type a."
-            }
-          ],
-          "decisions": [
+              "id": "two",
+              "type": "x = 2"
+            },
             {
-              "kind": "decision",
-              "id": "total",
-              "label": "defined for every a?",
-              "role": "decision",
-              "tooltip": "A total function returns a result for every input in the domain."
+              "kind": "object",
+              "id": "twiceZero",
+              "type": "0"
+            },
+            {
+              "kind": "object",
+              "id": "twiceOne",
+              "type": "2"
+            },
+            {
+              "kind": "object",
+              "id": "twiceTwo",
+              "type": "4"
+            },
+            {
+              "kind": "object",
+              "id": "missing",
+              "type": "undefined"
+            },
+            {
+              "kind": "object",
+              "id": "divideByOne",
+              "type": "2"
+            },
+            {
+              "kind": "object",
+              "id": "divideByTwo",
+              "type": "1"
             }
           ],
+          "decisions": [],
           "merges": [],
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "total"
+              "from": "zero",
+              "to": "twiceZero",
+              "label": "double x"
             },
             {
               "kind": "flow",
-              "from": "total",
-              "to": "safe",
-              "label": "yes"
+              "from": "zero",
+              "to": "missing",
+              "label": "2 div x"
             },
             {
               "kind": "flow",
-              "from": "total",
-              "to": "partial",
-              "label": "no"
+              "from": "one",
+              "to": "twiceOne",
+              "label": "double x"
+            },
+            {
+              "kind": "flow",
+              "from": "one",
+              "to": "divideByOne",
+              "label": "2 div x"
+            },
+            {
+              "kind": "flow",
+              "from": "two",
+              "to": "twiceTwo",
+              "label": "double x"
+            },
+            {
+              "kind": "flow",
+              "from": "two",
+              "to": "divideByTwo",
+              "label": "2 div x"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
-          "shows": {
-            "f": "function",
-            "safe": "value",
-            "partial": "value",
-            "total": "decision"
-          },
-          "tooltips": {
-            "f": "A function under discussion.",
-            "safe": "Total — defined for all values of type a.",
-            "partial": "Partial — undefined for some values of type a.",
-            "total": "A total function returns a result for every input in the domain."
-          }
+          "shows": {},
+          "tooltips": {}
         }
       ],
       "views": [
         {
           "id": "diagram",
-          "packageName": "FunctionDefinitionsActivity",
+          "packageName": "FunctionTotality",
           "viewType": "FpActivityView",
-          "expose": "TotalityConcept",
+          "expose": "Comparison",
           "rendering": "fpActivityDiagram",
-          "title": "Total vs partial",
-          "name": "totality"
+          "title": " On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0 "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": "Total vs partial",
-    "name": "totality",
-    "render": "TotalityConcept",
-    "shows": {
-      "f": "function",
-      "safe": "value",
-      "partial": "value",
-      "total": "decision"
-    },
-    "tooltips": {
-      "f": "A function under discussion.",
-      "safe": "Total — defined for all values of type a.",
-      "partial": "Partial — undefined for some values of type a.",
-      "total": "A total function returns a result for every input in the domain."
-    }
+    "title": " On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0 ",
+    "render": "Comparison",
+    "shows": {},
+    "tooltips": {}
   }
 }

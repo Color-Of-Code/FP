@@ -60,7 +60,7 @@ total  = first + second   -- 3
 The two calls have different results, so neither occurrence has one fixed value that can replace
 every call. The diagram shows the changing counter and returned values:
 
-![Repeated stateful calls return different values](03-equational-reasoning/equational-reasoning-motivation.svg)
+![tick() + tick() threads the counter and adds both results](03-equational-reasoning/equational-reasoning-motivation.svg)
 
 Equational reasoning is not permission to reorder any code. An expression that can perform I/O,
 change state, throw an exception, or fail to terminate may be observable in ways a pure calculation

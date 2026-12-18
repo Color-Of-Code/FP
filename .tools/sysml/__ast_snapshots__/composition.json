@@ -7,98 +7,82 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "Compose",
+          "name": "Add1",
           "pins": [
-            {
-              "kind": "port",
-              "id": "first",
-              "type": "a ⟶ b",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "second",
-              "type": "b ⟶ c",
-              "direction": "in"
-            },
-            {
-              "kind": "port",
-              "id": "_",
-              "type": "a ⟶ c",
-              "direction": "out"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Apply",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "function",
-              "type": "a ⟶ c",
-              "direction": "in"
-            },
             {
               "kind": "port",
               "id": "value",
-              "type": "a",
+              "type": "Int",
               "direction": "in"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "c",
+              "type": "Int",
               "direction": "out"
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "CompositionFlow",
+          "name": "Double",
+          "pins": [
+            {
+              "kind": "port",
+              "id": "value",
+              "type": "Int",
+              "direction": "in"
+            },
+            {
+              "kind": "port",
+              "id": "_",
+              "type": "Int",
+              "direction": "out"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "ConcreteComposition",
           "pins": [],
           "activity": {
             "kind": "activityDef",
-            "name": "CompositionFlow",
+            "name": "ConcreteComposition",
             "actions": [
               {
                 "kind": "action",
-                "id": "compose",
-                "type": "Compose",
+                "id": "add1",
+                "type": "Add1",
                 "role": "function",
-                "tooltip": "Composition creates a new function h = g ∘ f."
+                "tooltip": "Add 1 to the input: 3 becomes 4."
               },
               {
                 "kind": "action",
-                "id": "apply",
-                "type": "Apply"
+                "id": "double",
+                "type": "Double",
+                "role": "function",
+                "tooltip": "Double the intermediate value: 4 becomes 8."
               }
             ],
             "objects": [
               {
                 "kind": "object",
-                "id": "f",
-                "type": "f :: a ⟶ b",
-                "role": "hof",
-                "tooltip": "f transforms a value from a to b."
-              },
-              {
-                "kind": "object",
-                "id": "g",
-                "type": "g :: b ⟶ c",
-                "role": "hof",
-                "tooltip": "g transforms the intermediate b to c."
-              },
-              {
-                "kind": "object",
-                "id": "x",
-                "type": "a",
+                "id": "three",
+                "type": "3",
                 "role": "value"
               },
               {
                 "kind": "object",
-                "id": "h",
-                "type": "h = g ∘ f :: a ⟶ c"
+                "id": "four",
+                "type": "4",
+                "role": "value",
+                "tooltip": "The intermediate result from add1."
+              },
+              {
+                "kind": "object",
+                "id": "eight",
+                "type": "8",
+                "role": "value"
               }
             ],
             "decisions": [],
@@ -106,43 +90,39 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "compose"
+                "from": "three",
+                "to": "add1"
               },
               {
                 "kind": "flow",
-                "from": "g",
-                "to": "compose"
+                "from": "add1",
+                "to": "four"
               },
               {
                 "kind": "flow",
-                "from": "compose",
-                "to": "h"
+                "from": "four",
+                "to": "double"
               },
               {
                 "kind": "flow",
-                "from": "h",
-                "to": "apply"
-              },
-              {
-                "kind": "flow",
-                "from": "x",
-                "to": "apply"
+                "from": "double",
+                "to": "eight"
               }
             ],
             "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
-              "compose": "function",
-              "f": "hof",
-              "g": "hof",
-              "x": "value"
+              "add1": "function",
+              "double": "function",
+              "three": "value",
+              "four": "value",
+              "eight": "value"
             },
             "tooltips": {
-              "compose": "Composition creates a new function h = g ∘ f.",
-              "f": "f transforms a value from a to b.",
-              "g": "g transforms the intermediate b to c."
+              "add1": "Add 1 to the input: 3 becomes 4.",
+              "double": "Double the intermediate value: 4 becomes 8.",
+              "four": "The intermediate result from add1."
             }
           }
         }
@@ -150,46 +130,42 @@
       "activityDefs": [
         {
           "kind": "activityDef",
-          "name": "CompositionFlow",
+          "name": "ConcreteComposition",
           "actions": [
             {
               "kind": "action",
-              "id": "compose",
-              "type": "Compose",
+              "id": "add1",
+              "type": "Add1",
               "role": "function",
-              "tooltip": "Composition creates a new function h = g ∘ f."
+              "tooltip": "Add 1 to the input: 3 becomes 4."
             },
             {
               "kind": "action",
-              "id": "apply",
-              "type": "Apply"
+              "id": "double",
+              "type": "Double",
+              "role": "function",
+              "tooltip": "Double the intermediate value: 4 becomes 8."
             }
           ],
           "objects": [
             {
               "kind": "object",
-              "id": "f",
-              "type": "f :: a ⟶ b",
-              "role": "hof",
-              "tooltip": "f transforms a value from a to b."
-            },
-            {
-              "kind": "object",
-              "id": "g",
-              "type": "g :: b ⟶ c",
-              "role": "hof",
-              "tooltip": "g transforms the intermediate b to c."
-            },
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "a",
+              "id": "three",
+              "type": "3",
               "role": "value"
             },
             {
               "kind": "object",
-              "id": "h",
-              "type": "h = g ∘ f :: a ⟶ c"
+              "id": "four",
+              "type": "4",
+              "role": "value",
+              "tooltip": "The intermediate result from add1."
+            },
+            {
+              "kind": "object",
+              "id": "eight",
+              "type": "8",
+              "role": "value"
             }
           ],
           "decisions": [],
@@ -197,43 +173,39 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "compose"
+              "from": "three",
+              "to": "add1"
             },
             {
               "kind": "flow",
-              "from": "g",
-              "to": "compose"
+              "from": "add1",
+              "to": "four"
             },
             {
               "kind": "flow",
-              "from": "compose",
-              "to": "h"
+              "from": "four",
+              "to": "double"
             },
             {
               "kind": "flow",
-              "from": "h",
-              "to": "apply"
-            },
-            {
-              "kind": "flow",
-              "from": "x",
-              "to": "apply"
+              "from": "double",
+              "to": "eight"
             }
           ],
           "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {
-            "compose": "function",
-            "f": "hof",
-            "g": "hof",
-            "x": "value"
+            "add1": "function",
+            "double": "function",
+            "three": "value",
+            "four": "value",
+            "eight": "value"
           },
           "tooltips": {
-            "compose": "Composition creates a new function h = g ∘ f.",
-            "f": "f transforms a value from a to b.",
-            "g": "g transforms the intermediate b to c."
+            "add1": "Add 1 to the input: 3 becomes 4.",
+            "double": "Double the intermediate value: 4 becomes 8.",
+            "four": "The intermediate result from add1."
           }
         }
       ],
@@ -242,27 +214,28 @@
           "id": "diagram",
           "packageName": "Composition",
           "viewType": "FpActivityView",
-          "expose": "CompositionFlow",
+          "expose": "ConcreteComposition",
           "rendering": "fpActivityDiagram",
-          "title": " Function composition applies f then g "
+          "title": " Applying add1 then double to 3 gives 8 "
         }
       ]
     }
   ],
   "diagram": {
     "diagType": "activity",
-    "title": " Function composition applies f then g ",
-    "render": "CompositionFlow",
+    "title": " Applying add1 then double to 3 gives 8 ",
+    "render": "ConcreteComposition",
     "shows": {
-      "compose": "function",
-      "f": "hof",
-      "g": "hof",
-      "x": "value"
+      "add1": "function",
+      "double": "function",
+      "three": "value",
+      "four": "value",
+      "eight": "value"
     },
     "tooltips": {
-      "compose": "Composition creates a new function h = g ∘ f.",
-      "f": "f transforms a value from a to b.",
-      "g": "g transforms the intermediate b to c."
+      "add1": "Add 1 to the input: 3 becomes 4.",
+      "double": "Double the intermediate value: 4 becomes 8.",
+      "four": "The intermediate result from add1."
     }
   }
 }

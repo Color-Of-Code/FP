@@ -14,7 +14,11 @@
 
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { GNode, GEdge } from "./types.ts";
-import { nodeDims, EDGE_GAP, NODE_VGAP, PIN_SZ } from "./types.ts";
+import {
+  nodeDims, PIN_SZ,
+  EDGE_EDGE, EDGE_LABEL, EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS,
+  NODE_NODE, NODE_NODE_BETWEEN_LAYERS,
+} from "./types.ts";
 import { indexBy, requireAt, sortBy, times } from "./lib/fp.ts";
 
 // ── Public types ──────────────────────────────────────────────────────────
@@ -197,6 +201,40 @@ interface ElkGraphResult {
   };
   /** Map from ELK edge id (`e0`, `e1`, …) back to the original `edges[]` index. */
   elkEdgeIdToOrig: Map<string, number>;
+}
+
+/** ELK options for the root graph, in alphabetical order. */
+export function buildRootLayoutOptions(
+  direction: string,
+  useLanes: boolean,
+): Record<string, string> {
+  const base: Record<string, string> = {
+    "elk.algorithm":                                     "layered",
+    "elk.direction":                                     direction,
+    "elk.edgeLabels.inline":                             "false",
+    "elk.edgeLabels.placement":                          "CENTER",
+    "elk.edgeRouting":                                   "ORTHOGONAL",
+    "elk.layered.crossingMinimization.semiInteractive":  "true",
+    "elk.layered.edgeLabels.sideSelection":              "ALWAYS_DOWN",
+    "elk.layered.mergeEdges":                            "true",
+    "elk.layered.nodePlacement.strategy":                "NETWORK_SIMPLEX",
+    "elk.layered.spacing.edgeNodeBetweenLayers":         String(EDGE_NODE_BETWEEN_LAYERS),
+    "elk.layered.spacing.nodeNodeBetweenLayers":         String(NODE_NODE_BETWEEN_LAYERS),
+    "elk.padding":                                       "[top=12,left=30,bottom=12,right=30]",
+    "elk.spacing.edgeEdge":                              String(EDGE_EDGE),
+    "elk.spacing.edgeLabel":                             String(EDGE_LABEL),
+    "elk.spacing.edgeNode":                              String(EDGE_NODE),
+    "elk.spacing.nodeNode":                              String(NODE_NODE),
+  };
+  return useLanes
+    ? {
+        ...base,
+        "elk.edgeLabels.inline":                     "true",
+        "elk.layered.mergeEdges":                    "false",
+        "elk.layered.nodePlacement.strategy":        "INTERACTIVE",
+        "elk.layered.spacing.nodeNodeBetweenLayers": String(Math.max(34, Math.floor(NODE_NODE_BETWEEN_LAYERS * 0.6))),
+      }
+    : base;
 }
 
 /**
@@ -409,32 +447,7 @@ export function buildElkGraph(
   });
 
   // ── Layout options ─────────────────────────────────────────────────────
-  const baseLayoutOptions: Record<string, string> = {
-    "elk.algorithm":                                     "layered",
-    "elk.direction":                                     ctx.direction,
-    "elk.edgeRouting":                                   "ORTHOGONAL",
-    "elk.layered.spacing.nodeNodeBetweenLayers":         String(EDGE_GAP),
-    "elk.spacing.nodeNode":                              String(NODE_VGAP),
-    "elk.spacing.edgeNode":                              "8",
-    "elk.spacing.edgeEdge":                              "10",
-    "elk.spacing.edgeLabel":                             "4",
-    "elk.edgeLabels.inline":                             "false",
-    "elk.edgeLabels.placement":                          "CENTER",
-    "elk.layered.edgeLabels.sideSelection":              "ALWAYS_DOWN",
-    "elk.padding":                                       "[top=12,left=30,bottom=12,right=30]",
-    "elk.layered.nodePlacement.strategy":                "NETWORK_SIMPLEX",
-    "elk.layered.crossingMinimization.semiInteractive":  "true",
-    "elk.layered.mergeEdges":                            "true",
-  };
-  const rootLayoutOptions: Record<string, string> = useLanes
-    ? {
-        ...baseLayoutOptions,
-        "elk.layered.spacing.nodeNodeBetweenLayers": String(Math.max(34, Math.floor(EDGE_GAP * 0.6))),
-        "elk.layered.nodePlacement.strategy":        "INTERACTIVE",
-        "elk.layered.mergeEdges":                    "false",
-        "elk.edgeLabels.inline":                     "true",
-      }
-    : baseLayoutOptions;
+  const rootLayoutOptions = buildRootLayoutOptions(ctx.direction, useLanes);
 
   // ── Anchor lane rows ──────────────────────────────────────────────────
   const anchoredChildren = useLanes
