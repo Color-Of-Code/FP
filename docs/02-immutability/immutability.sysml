@@ -2,20 +2,21 @@ package Immutability {
     private import FpDiagram::*;
 
     part def SharedLists {
-        #FpNodePresentation { role = "value"; tooltip = "The original list starts at its first cell."; }
-        part xs : "xs";
-        #FpNodePresentation { role = "value"; tooltip = "The new list starts at its new head."; }
-        part ys : "ys";
-        #FpNodePresentation { role = "type"; tooltip = "The new head stores 0."; }
-        part zero : "0";
-        #FpNodePresentation { role = "type"; tooltip = "The unchanged tail is grouped here; both lists share it."; }
-        part tail : "[1, 2, 3]";
+        #FpNodePresentation { role = "value"; laneId = "original"; laneLabel = "Original list"; laneOrder = "0"; laneMemberOrder = "2"; }
+        part xs : "List";
+        #FpNodePresentation { role = "value"; laneId = "prepend"; laneLabel = "After prepending 0"; laneOrder = "1"; laneMemberOrder = "0"; }
+        part ys : "List";
+        #FpNodePresentation { role = "value"; laneId = "prepend"; laneLabel = "After prepending 0"; laneOrder = "1"; laneMemberOrder = "1"; }
+        part head : "0";
+        #FpNodePresentation { role = "value"; tooltip = "The whole original list and the tail of the new list are the same cells."; laneId = "prepend"; laneLabel = "After prepending 0"; laneOrder = "1"; laneMemberOrder = "2"; }
+        part shared : "[1, 2, 3]";
 
-        connection connect xs to tail : "head";
-        connection connect ys to zero : "head";
-        connection connect zero to tail : "shared tail";
+        connection connect xs to shared : "head";
+        connection connect ys to head;
+        connection connect head to shared : "tail";
     }
 
+    #FpViewPresentation { alignLaneColumns = "true"; }
     view diagram : FpIbdView {
         doc /* Prepending reuses the original list tail */
         expose SharedLists;

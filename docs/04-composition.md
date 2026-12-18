@@ -33,23 +33,30 @@ g ∘ f :: A ⟶ C
 ```
 
 The output type of `f` must match the input type of `g`. The intermediate value of type `B` is
-passed from `f` to `g`; it is not returned by the composed function. In named helpers below,
-`compose(g, f)` uses the same order as `g ∘ f`.
+passed from `f` to `g`; it is not separately exposed by the composed function. If `g = id`, the
+final result is precisely `f(x)`. In named helpers below, `compose(g, f)` uses the same order as
+`g ∘ f`.
 
-![(∘) :: (b ⟶ c) ⟶ (a ⟶ b) ⟶ (a ⟶ c) — inside compose: f runs first, its result b feeds g; b never leaves the block](04-composition/composition-ibd.svg)
+![(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g](04-composition/composition-ibd.svg)
 
 The frame shows the composed function's public interface: it receives `x` and returns `c`. The
 functions `f` and `g` are supplied when the composition is built; the intermediate `b` stays inside
 the calculation.
 
-Composition lets us build a reusable function instead of writing a separate wrapper for each
-sequence. For example, `double ∘ add1` names the same calculation as `x => double(add1(x))`.
+Build a reusable function first, then call it:
+
+```text
+h = compose(double, add1)  -- build h
+h(3) = 8                   -- run h
+```
+
+This names the same calculation as `double ∘ add1`.
 
 ## Composition laws
 
 The laws connect composition to the equational reasoning in
-[Chapter 3](./03-equational-reasoning.md). Assume the functions are pure, their input and output
-types line up, and equality means they return the same result for every input.
+[Chapter 3](./03-equational-reasoning.md). Assume the functions are pure and total, their input and
+output types line up, and equality means they return the same result for every input.
 
 ### Identity
 
@@ -86,9 +93,10 @@ For any `x :: A`, both sides reduce to the same nested call:
 = (h ∘ (g ∘ f))(x)
 ```
 
-With `add1`, `double`, and `square x = x * x`, both groupings applied to `3` produce `64`:
+With `add1`, `double`, and `square x = x * x`, both groupings applied to `3` produce `64`. The
+brackets mark the two functions composed first, not a change to the order in which they run:
 
-![Function composition is associative: both groupings give 64](04-composition/composition-motivation.svg)
+![Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64](04-composition/composition-motivation.svg)
 
 Composition is associative, but not commutative: grouping may change, while the order of the
 functions must stay the same.
@@ -245,3 +253,14 @@ changes: `double` runs first.
 
 Chapter 5, [Higher-Order Functions](./05-higher-order-functions.md), explores functions that take
 other functions as inputs—the capability that lets composition accept `f` and `g`.
+
+## Going further
+
+A text pipeline composes in the same order: trim whitespace first, then format the result.
+
+```text
+trim("  hello  ") = "hello"
+format("hello") = "[hello]"
+h = compose(format, trim)
+h("  hello  ") = "[hello]"
+```

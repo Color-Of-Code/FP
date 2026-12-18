@@ -125,8 +125,8 @@
     </g>
     <g class="action-node">
       <title>Hidden effect: writes to a log during execution. Not visible in the type.</title>
-      <rect x="388" y="150" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="448" y="172" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">hiddenWriteLog</text>
+      <rect x="388" y="150" width="132" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="454" y="172" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">hiddenWriteLog</text>
     </g>
     <g class="object-node">
       <title>x : Int — the only input the caller sees.</title>

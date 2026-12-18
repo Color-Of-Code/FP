@@ -98,7 +98,7 @@
       <text x="187.5" y="113" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">∀ a</text>
     </g>
     <g class="edge">
-      <path d="M146.0,119.0 L164.0,119.0 Q170.0,119.0 170.0,125.0 L170.0,176.0 Q170.0,182.0 176.0,182.0 L372.5,182.0 Q373.0,182.0 373.0,182.5 L373.0,182.5 Q373.0,183.0 373.5,183.0 L394.0,183.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,119.0 L164.0,119.0 Q170.0,119.0 170.0,125.0 L170.0,176.0 Q170.0,182.0 176.0,182.0 L359.5,182.0 A3.5,3.5 0 0,1 366.5,182.0 L372.5,182.0 Q373.0,182.0 373.0,182.5 L373.0,182.5 Q373.0,183.0 373.5,183.0 L394.0,183.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
       <text x="271.5" y="176" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">∀ a</text>
     </g>
     <g class="edge">
@@ -109,10 +109,19 @@
       <path d="M339.0,119.0 L385.0,119.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge hof-edge">
-      <path d="M339.0,210.0 L357.0,210.0 Q363.0,210.0 363.0,204.0 L363.0,143.0 Q363.0,137.0 369.0,137.0 L385.0,137.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <mask id="wire-underpass-4" maskUnits="userSpaceOnUse" x="321" y="119" width="94" height="109">
+        <rect x="321" y="119" width="94" height="109" fill="white"/>
+        <rect x="360.5" y="176" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M339.0,210.0 L357.0,210.0 Q363.0,210.0 363.0,204.0 L363.0,143.0 Q363.0,137.0 369.0,137.0 L385.0,137.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)" mask="url(#wire-underpass-4)"/>
     </g>
     <g class="edge">
-      <path d="M525.0,128.0 L910.0,128.0 Q911.0,128.0 911.0,129.0 L911.0,129.0 Q911.0,130.0 912.0,130.0 L923.0,130.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <mask id="wire-underpass-5" maskUnits="userSpaceOnUse" x="507" y="110" width="446" height="38">
+        <rect x="507" y="110" width="446" height="38" fill="white"/>
+        <rect x="633" y="125.5" width="5" height="5" fill="black"/>
+        <rect x="643" y="125.5" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M525.0,128.0 L721.5,128.0 A3.5,3.5 0 0,1 728.5,128.0 L910.0,128.0 Q911.0,128.0 911.0,129.0 L911.0,129.0 Q911.0,130.0 912.0,130.0 L923.0,130.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump" mask="url(#wire-underpass-5)"/>
     </g>
     <g class="edge">
       <path d="M516.0,183.0 L543.0,183.0 Q549.0,183.0 549.0,177.0 L549.0,177.0 Q549.0,171.0 555.0,171.0 L561.0,171.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -121,37 +130,51 @@
       <path d="M339.0,210.0 L543.0,210.0 Q549.0,210.0 549.0,204.0 L549.0,195.0 Q549.0,189.0 555.0,189.0 L561.0,189.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
     </g>
     <g class="edge">
-      <path d="M701.0,180.0 L729.0,180.0 Q735.0,180.0 735.0,174.0 L735.0,163.0 Q735.0,157.0 741.0,157.0 L756.0,157.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M701.0,180.0 L721.5,180.0 A3.5,3.5 0 0,1 728.5,180.0 L729.0,180.0 Q735.0,180.0 735.0,174.0 L735.0,163.0 Q735.0,157.0 741.0,157.0 L756.0,157.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
     </g>
     <g class="edge">
-      <path d="M516.0,71.0 L747.0,71.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <mask id="wire-underpass-9" maskUnits="userSpaceOnUse" x="498" y="53" width="279" height="36">
+        <rect x="498" y="53" width="279" height="36" fill="white"/>
+        <rect x="643" y="68.5" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M516.0,71.0 L747.0,71.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" mask="url(#wire-underpass-9)"/>
     </g>
     <g class="edge hof-edge">
-      <path d="M339.0,210.0 L719.0,210.0 Q725.0,210.0 725.0,204.0 L725.0,95.0 Q725.0,89.0 731.0,89.0 L747.0,89.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <mask id="wire-underpass-10" maskUnits="userSpaceOnUse" x="321" y="71" width="456" height="157">
+        <rect x="321" y="71" width="456" height="157" fill="white"/>
+        <rect x="722.5" y="122" width="5" height="5" fill="black"/>
+        <rect x="722.5" y="174" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M339.0,210.0 L719.0,210.0 Q725.0,210.0 725.0,204.0 L725.0,95.0 Q725.0,89.0 731.0,89.0 L747.0,89.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)" mask="url(#wire-underpass-10)"/>
     </g>
     <g class="edge">
       <path d="M887.0,80.0 L910.0,80.0 Q911.0,80.0 911.0,79.0 L911.0,79.0 Q911.0,78.0 912.0,78.0 L923.0,78.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M1045.0,130.0 L1091.0,130.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M1045.0,130.0 L1075.5,130.0 A3.5,3.5 0 0,1 1082.5,130.0 L1091.0,130.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
     </g>
     <g class="edge">
-      <path d="M878.0,157.0 L1064.5,157.0 Q1069.0,157.0 1069.0,152.5 L1069.0,152.5 Q1069.0,148.0 1073.5,148.0 L1091.0,148.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M878.0,157.0 L1064.5,157.0 Q1069.0,157.0 1069.0,152.5 L1069.0,152.5 Q1069.0,148.0 1073.5,148.0 L1075.5,148.0 A3.5,3.5 0 0,1 1082.5,148.0 L1091.0,148.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
     </g>
     <g class="edge">
-      <path d="M1045.0,78.0 L1073.0,78.0 Q1079.0,78.0 1079.0,84.0 L1079.0,160.0 Q1079.0,166.0 1085.0,166.0 L1091.0,166.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <mask id="wire-underpass-14" maskUnits="userSpaceOnUse" x="1027" y="60" width="94" height="124">
+        <rect x="1027" y="60" width="94" height="124" fill="white"/>
+        <rect x="1076.5" y="124" width="5" height="5" fill="black"/>
+        <rect x="1076.5" y="142" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M1045.0,78.0 L1073.0,78.0 Q1079.0,78.0 1079.0,84.0 L1079.0,160.0 Q1079.0,166.0 1085.0,166.0 L1091.0,166.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" mask="url(#wire-underpass-14)"/>
     </g>
     <g class="edge">
       <path d="M1231.0,148.0 L1235.0,148.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M461.0,106.0 L461.0,102.0 Q461.0,98.0 465.0,98.0 L626.0,98.0 Q632.0,98.0 632.0,104.0 L632.0,146.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M461.0,106.0 L461.0,102.0 Q461.0,98.0 465.0,98.0 L626.0,98.0 Q632.0,98.0 632.0,104.0 L632.0,124.5 A3.5,3.5 0 0,1 632.0,131.5 L632.0,146.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" class="wire-jump" stroke-dasharray="6,4"/>
     </g>
     <g class="edge">
-      <path d="M642.0,158.0 L642.0,46.0 Q642.0,40.0 648.0,40.0 L815.0,40.0 Q818.0,40.0 818.0,43.0 L818.0,46.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M642.0,158.0 L642.0,131.5 A3.5,3.5 0 0,0 642.0,124.5 L642.0,74.5 A3.5,3.5 0 0,0 642.0,67.5 L642.0,46.0 Q642.0,40.0 648.0,40.0 L815.0,40.0 Q818.0,40.0 818.0,43.0 L818.0,46.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" class="wire-jump" stroke-dasharray="6,4"/>
     </g>
     <g class="edge">
-      <path d="M828.0,58.0 L828.0,54.0 Q828.0,50.0 832.0,50.0 L1161.0,50.0 Q1167.0,50.0 1167.0,56.0 L1167.0,114.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M828.0,58.0 L828.0,54.0 Q828.0,50.0 832.0,50.0 L1161.0,50.0 Q1167.0,50.0 1167.0,56.0 L1167.0,108.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
     </g>
     <g class="action-node">
       <title>f(a1) — sub-list of b values for the first element (0 or more results)</title>
@@ -206,7 +229,7 @@
     </g>
     <g class="action-node">
       <title>Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b.</title>
-      <rect x="1107" y="126" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <rect x="1107" y="120" width="120" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
       <text class="action-label" x="1167" y="148" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">flatten</text>
       <g class="pin pin-in">
         <rect x="1103" y="126" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>

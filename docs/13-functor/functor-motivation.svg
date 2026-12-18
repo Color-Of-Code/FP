@@ -98,16 +98,16 @@
     </g>
     <g class="action-node">
       <title>The same mapping logic is duplicated for each container.</title>
-      <rect x="70" y="88" width="258" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="199" y="110" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">listMap : map_list :: List a ⟶ List b</text>
+      <rect x="70" y="30" width="258" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="199" y="52" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">listMap : map_list :: List a ⟶ List b</text>
+    </g>
+    <g class="object-node">
+      <rect x="70" y="94" width="315.2" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="227.6" y="113" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">maybeMap : map_maybe :: Maybe a ⟶ Maybe b</text>
     </g>
     <g class="object-node">
       <rect x="70" y="152" width="315.2" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="227.6" y="171" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">maybeMap : map_maybe :: Maybe a ⟶ Maybe b</text>
-    </g>
-    <g class="object-node">
-      <rect x="70" y="30" width="286.40000000000003" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="213.20000000000002" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">treeMap : map_tree :: Tree a ⟶ Tree b</text>
+      <text x="227.6" y="171" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">treeMap : map_tree :: Tree a ⟶ Tree b</text>
     </g>
     <g class="object-node hof">
       <title>One plain function is reused inside every functor.</title>

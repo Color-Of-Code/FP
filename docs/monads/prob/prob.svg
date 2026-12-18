@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064.8 188" width="1064.8" height="188" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070.8 188" width="1070.8" height="188" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title">uniform assigns weights and probability sums matching outcomes</title>
   <desc id="diagram-description">Functional programming diagram: uniform assigns weights and probability sums matching outcomes</desc>
   <style>:root {
@@ -85,9 +85,9 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="532.4" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">uniform assigns weights and probability sums matching outcomes</text>
+  <text x="535.4" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">uniform assigns weights and probability sums matching outcomes</text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="1064.8" height="160" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1070.8" height="160" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-activity">
       <path d="M0,0 L152.4,0 L152.4,12 L142.4,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="76.2" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«activity» Probability</text>
@@ -109,11 +109,11 @@
       <text x="643.8" y="116" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">Outcome ⟶ Bool</text>
     </g>
     <g class="edge">
-      <path d="M852.8,79.0 L906.8,79.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="885.8" y="73" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">Double</text>
+      <path d="M858.8,79.0 L912.8,79.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="891.8" y="73" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">Double</text>
     </g>
     <g class="edge">
-      <path d="M306.0,48.0 L306.0,43.5 Q306.0,39.0 310.5,39.0 L785.8,39.0 Q788.8,39.0 788.8,42.0 L788.8,45.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M306.0,48.0 L306.0,39.0 Q306.0,33.0 312.0,33.0 L788.8,33.0 Q791.8,33.0 791.8,36.0 L791.8,39.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
     </g>
     <g class="action-node">
       <title>Assign equal weight 1/n to every possible outcome.</title>
@@ -130,8 +130,8 @@
     </g>
     <g class="action-node">
       <title>Sum the weights of outcomes for which the predicate is true.</title>
-      <rect x="728.8" y="57" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="788.8" y="79" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">probability</text>
+      <rect x="728.8" y="51" width="126" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="791.8" y="79" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">probability</text>
       <g class="pin pin-in">
         <rect x="724.8" y="66" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         <text x="734.8" y="70" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">dist</text>
@@ -141,8 +141,8 @@
         <text x="734.8" y="88" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">pred</text>
       </g>
       <g class="pin pin-out">
-        <rect x="844.8" y="75" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="842.8" y="79" text-anchor="end" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">p</text>
+        <rect x="850.8" y="75" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="848.8" y="79" text-anchor="end" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">p</text>
       </g>
     </g>
     <g class="object-node">
@@ -163,8 +163,8 @@
     </g>
     <g class="object-node">
       <title>The total probability of Heads; for a fair two-outcome list this is 0.5.</title>
-      <rect x="918.8" y="60" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="973.8" y="79" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Double</text>
+      <rect x="924.8" y="60" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="979.8" y="79" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Double</text>
     </g>
   </g>
 </svg>

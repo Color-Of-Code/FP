@@ -1,12 +1,7 @@
 package CurryingPartialMap {
     private import FpDiagram::*;
 
-    action def Curry {
-        in function : "(Int, Int) ⟶ Int";
-        out _ : "Int ⟶ (Int ⟶ Int)";
-    }
     action def ApplyFirst {
-        in function : "Int ⟶ (Int ⟶ Int)";
         in value : Int;
         out _ : "Int ⟶ Int";
     }
@@ -22,36 +17,29 @@ package CurryingPartialMap {
     }
 
     action def CurryingPartialMap {
-        #FpNodePresentation { role = "hof"; tooltip = "The original function takes two arguments."; }
-        item addPair : "addPair((a, b)) = a + b";
-        #FpNodePresentation { role = "function"; tooltip = "Currying changes the call shape; no value is supplied yet."; }
-        action curry : Curry;
-        #FpNodePresentation { role = "hof"; tooltip = "This function can take any a and b."; }
-        item curriedAdd : "a ↦ (b ↦ a + b)";
-        #FpNodePresentation { role = "value"; }
+        #FpNodePresentation { role = "value"; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "0"; }
         item five : "5";
-        #FpNodePresentation { role = "function"; tooltip = "Applying the first argument returns a function for the second."; }
-        action applyFirst : ApplyFirst;
-        #FpNodePresentation { role = "hof"; tooltip = "The first argument is fixed at 5; b is still supplied on each call."; }
-        item add5 : "b ↦ 5 + b";
-        #FpNodePresentation { role = "value"; }
+        #FpNodePresentation { role = "function"; tooltip = "Call curriedAdd with 5 to return add5."; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "1"; }
+        action curriedAdd : ApplyFirst;
+        #FpNodePresentation { role = "hof"; tooltip = "The returned function keeps 5 and waits for its input."; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "2"; }
+        item add5 : "add5: b ↦ 5 + b";
+
+        #FpNodePresentation { role = "value"; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "0"; }
         item three : "3";
-        #FpNodePresentation { role = "function"; tooltip = "Call add5 with 3."; }
+        #FpNodePresentation { role = "function"; tooltip = "Call add5 with 3."; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "2"; }
         action apply : Apply;
-        #FpNodePresentation { role = "value"; }
+        #FpNodePresentation { role = "value"; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "3"; }
         item eight : "8";
-        #FpNodePresentation { role = "value"; }
+
+        #FpNodePresentation { role = "value"; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "0"; }
         item numbers : "[1, 2, 3]";
-        #FpNodePresentation { role = "function"; tooltip = "map applies add5 to each list element."; }
+        #FpNodePresentation { role = "function"; tooltip = "map applies add5 to each list element."; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "2"; }
         action map : Map;
-        #FpNodePresentation { role = "value"; tooltip = "Each element is increased by 5; the list order is unchanged."; }
+        #FpNodePresentation { role = "value"; tooltip = "Each element is increased by 5; the list order is unchanged."; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "3"; }
         item results : "[6, 7, 8]";
 
-        flow from addPair to curry;
-        flow from curry to curriedAdd;
-        flow from curriedAdd to applyFirst;
-        flow from five to applyFirst;
-        flow from applyFirst to add5;
+        flow from five to curriedAdd : "first argument";
+        flow from curriedAdd to add5 : "returns";
         flow from add5 to apply;
         flow from three to apply;
         flow from apply to eight;
@@ -60,8 +48,9 @@ package CurryingPartialMap {
         flow from map to results;
     }
 
+    #FpViewPresentation { alignLaneColumns = "true"; }
     view diagram : FpActivityView {
-        doc /*Currying addPair, fixing 5, and mapping add5*/
+        doc /*Build add5 once, then call it or map it*/
         expose CurryingPartialMap;
         render fpActivityDiagram;
     }

@@ -131,14 +131,14 @@
       <text x="186.5" y="53" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">f skipped</text>
     </g>
     <g class="edge">
-      <path d="M258.0,194.0 L258.0,115.0 Q258.0,109.0 264.0,109.0 L581.0,109.0 Q587.0,109.0 587.0,115.0 L587.0,127.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M258.0,188.0 L258.0,115.0 Q258.0,109.0 264.0,109.0 L581.0,109.0 Q587.0,109.0 587.0,115.0 L587.0,127.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
     </g>
     <g class="edge">
       <path d="M597.0,139.0 L597.0,105.0 Q597.0,99.0 603.0,99.0 L888.0,99.0 Q894.0,99.0 894.0,105.0 L894.0,173.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
     </g>
     <g class="action-node">
       <title>Run pa(input): on success produces (a, rest); on failure produces Nothing</title>
-      <rect x="198" y="194" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <rect x="198" y="188" width="120" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
       <text class="action-label" x="258" y="216" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">run_pa</text>
       <g class="pin pin-in">
         <rect x="194" y="203" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>

@@ -18,10 +18,11 @@ double (double 3)
 In each line, `=` means “has the same value as.” The first line is an expression; each next line is
 equal to it, and the final line is the answer.
 
-![Equal steps: double (double 3) = 12](03-equational-reasoning/equational-reasoning.svg)
+![Replacing the inner double 3 with 3 + 3 leaves the outer call unchanged](03-equational-reasoning/equational-reasoning.svg)
 
-This calculation evaluates one input. Equational reasoning also works in the other direction: an
-equal expression may be rewritten to suit the problem at hand.
+Square brackets in the diagram mark the subexpression being rewritten. This calculation evaluates
+one input. Equational reasoning also works in the other direction: an equal expression may be
+rewritten to suit the problem at hand.
 
 ## From one result to a general property
 
@@ -60,7 +61,29 @@ total  = first + second   -- 3
 The two calls have different results, so neither occurrence has one fixed value that can replace
 every call. The diagram shows the changing counter and returned values:
 
-![tick() + tick() threads the counter and adds both results](03-equational-reasoning/equational-reasoning-motivation.svg)
+![tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3](03-equational-reasoning/equational-reasoning-motivation.svg)
+
+The same transition can pass its state explicitly as an ordinary value:
+
+```text
+tick(c) = (c + 1, c + 1)  -- (nextState, value)
+tick(0) = (1, 1)
+tick(1) = (2, 2)
+```
+
+Calling this pure function twice threads the returned state into the next call; the values to add
+are still `1` and `2`.
+
+Hidden state also shows why the rewrite `tick() + tick()` to `let t = tick() in t + t` is unsafe.
+Starting each run with `counter = 0`:
+
+```text
+tick() + tick()             = (sum 3, counter 2)
+let t = tick() in t + t     = (sum 2, counter 1)
+```
+
+The first expression calls `tick` twice; the second calls it once and reuses that result. Their sums
+and final counters differ, so the two expressions do not have the same observable behaviour.
 
 Equational reasoning is not permission to reorder any code. An expression that can perform I/O,
 change state, throw an exception, or fail to terminate may be observable in ways a pure calculation
@@ -183,3 +206,17 @@ whether the general property above still holds for `x = 2` and `y = 5`.
 
 Chapter 4, [Composition](./04-composition.md), asks how to combine functions into a single
 calculation without writing each intermediate call by hand.
+
+## Going further
+
+For `sumSquares x y = x * x + y * y`, follow the calculation for `3` and `4`:
+
+```text
+sumSquares 3 4
+= 3 * 3 + 4 * 4
+= 9 + 16
+= 25
+```
+
+For checking a property across many generated inputs, see
+[Chapter 12: Property-Based Testing](./12-property-based-testing.md).

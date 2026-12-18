@@ -1,42 +1,41 @@
 package CompositionLaws {
     private import FpDiagram::*;
 
-    action def ApplyGrouping {
-        in function : "Int ⟶ Int";
-        in value : Int;
-        out _ : Int;
-    }
-
     action def Associativity {
-        #FpNodePresentation { role = "hof"; tooltip = "For add1 x = x + 1, double x = x * 2, and square x = x * x."; }
-        item leftExpression : "((square ∘ double) ∘ add1) : Int ⟶ Int";
-        #FpNodePresentation { role = "hof"; tooltip = "The same input function values, grouped differently."; }
-        item rightExpression : "(square ∘ (double ∘ add1)) : Int ⟶ Int";
-        #FpNodePresentation { role = "value"; }
-        item input : "3";
-        #FpNodePresentation { role = "function"; tooltip = "Applying the left grouping to 3 gives 64."; }
-        action left : ApplyGrouping;
-        #FpNodePresentation { role = "value"; tooltip = "Both groupings produce the same result."; }
-        item leftResult : "64";
-        #FpNodePresentation { role = "function"; tooltip = "Applying the right grouping to the same input also gives 64."; }
-        action right : ApplyGrouping;
-        #FpNodePresentation { role = "value"; tooltip = "Both groupings produce the same result."; }
-        item rightResult : "64";
-        #FpNodePresentation { role = "function"; tooltip = "The outputs of both expressions are equal."; }
+        #FpNodePresentation { role = "value"; laneId = "left"; laneLabel = "(square ∘ double) ∘ add1"; laneOrder = "0"; laneMemberOrder = "0"; }
+        item leftInput : "3";
+        #FpNodePresentation { role = "value"; laneId = "left"; laneLabel = "(square ∘ double) ∘ add1"; laneOrder = "0"; laneMemberOrder = "1"; }
+        item leftFour : "4";
+        #FpNodePresentation { role = "value"; laneId = "left"; laneLabel = "(square ∘ double) ∘ add1"; laneOrder = "0"; laneMemberOrder = "2"; }
+        item leftEight : "8";
+        #FpNodePresentation { role = "value"; laneId = "left"; laneLabel = "(square ∘ double) ∘ add1"; laneOrder = "0"; laneMemberOrder = "3"; }
+        item leftSixtyFour : "64";
+
+        #FpNodePresentation { role = "function"; tooltip = "The results of the two groupings are equal."; laneId = "equality"; laneLabel = "Equality"; laneOrder = "1"; laneMemberOrder = "3"; }
         item equal : "=";
 
-        flow from leftExpression to left;
-        flow from input to left;
-        flow from left to leftResult;
-        flow from rightExpression to right;
-        flow from input to right;
-        flow from right to rightResult;
-        flow from leftResult to equal;
-        flow from rightResult to equal;
+        #FpNodePresentation { role = "value"; laneId = "right"; laneLabel = "square ∘ (double ∘ add1)"; laneOrder = "2"; laneMemberOrder = "0"; }
+        item rightInput : "3";
+        #FpNodePresentation { role = "value"; laneId = "right"; laneLabel = "square ∘ (double ∘ add1)"; laneOrder = "2"; laneMemberOrder = "1"; }
+        item rightFour : "4";
+        #FpNodePresentation { role = "value"; laneId = "right"; laneLabel = "square ∘ (double ∘ add1)"; laneOrder = "2"; laneMemberOrder = "2"; }
+        item rightEight : "8";
+        #FpNodePresentation { role = "value"; laneId = "right"; laneLabel = "square ∘ (double ∘ add1)"; laneOrder = "2"; laneMemberOrder = "3"; }
+        item rightSixtyFour : "64";
+
+        flow from leftInput to leftFour : "add1";
+        flow from leftFour to leftEight : "[double";
+        flow from leftEight to leftSixtyFour : "square]";
+        flow from rightInput to rightFour : "[add1";
+        flow from rightFour to rightEight : "double]";
+        flow from rightEight to rightSixtyFour : "square";
+        flow from leftSixtyFour to equal;
+        flow from rightSixtyFour to equal;
     }
 
+    #FpViewPresentation { alignLaneColumns = "true"; }
     view diagram : FpActivityView {
-        doc /* Function composition is associative: both groupings give 64 */
+        doc /* Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64 */
         expose Associativity;
         render fpActivityDiagram;
     }

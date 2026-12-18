@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 702 295" width="702" height="295" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 295" width="730" height="295" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title"> Semigroup associativity and monoid identity laws </title>
   <desc id="diagram-description">Functional programming diagram:  Semigroup associativity and monoid identity laws </desc>
   <style>:root {
@@ -85,9 +85,9 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="351" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> Semigroup associativity and monoid identity laws </text>
+  <text x="365" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)"> Semigroup associativity and monoid identity laws </text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="702" height="267" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="730" height="267" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-activity">
       <path d="M0,0 L109,0 L109,12 L99,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="54.5" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«activity» Laws</text>
@@ -99,10 +99,14 @@
       <path d="M146.0,178.0 L164.0,178.0 Q170.0,178.0 170.0,172.0 L170.0,157.0 Q170.0,151.0 176.0,151.0 L182.0,151.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M322.0,142.0 L350.0,142.0 Q356.0,142.0 356.0,148.0 L356.0,185.0 Q356.0,191.0 362.0,191.0 L368.0,191.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <mask id="wire-underpass-2" maskUnits="userSpaceOnUse" x="324" y="124" width="94" height="103">
+        <rect x="324" y="124" width="94" height="103" fill="white"/>
+        <rect x="363.5" y="194" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M342.0,142.0 L360.0,142.0 Q366.0,142.0 366.0,148.0 L366.0,203.0 Q366.0,209.0 372.0,209.0 L388.0,209.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" mask="url(#wire-underpass-2)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,230.0 L340.0,230.0 Q346.0,230.0 346.0,224.0 L346.0,215.0 Q346.0,209.0 352.0,209.0 L368.0,209.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,230.0 L364.5,230.0 Q366.0,230.0 366.0,228.5 L366.0,228.5 Q366.0,227.0 367.5,227.0 L388.0,227.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
       <path d="M146.0,178.0 L164.0,178.0 Q170.0,178.0 170.0,184.0 L170.0,185.0 Q170.0,191.0 176.0,191.0 L182.0,191.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -111,32 +115,32 @@
       <path d="M146.0,230.0 L164.0,230.0 Q170.0,230.0 170.0,224.0 L170.0,215.0 Q170.0,209.0 176.0,209.0 L182.0,209.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,111.0 L340.0,111.0 Q346.0,111.0 346.0,117.0 L346.0,127.0 Q346.0,133.0 352.0,133.0 L368.0,133.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,111.0 L370.0,111.0 Q376.0,111.0 376.0,117.0 L376.0,133.0 Q376.0,139.0 382.0,139.0 L388.0,139.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M322.0,200.0 L340.0,200.0 Q346.0,200.0 346.0,194.0 L346.0,157.0 Q346.0,151.0 352.0,151.0 L368.0,151.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M342.0,200.0 L362.5,200.0 A3.5,3.5 0 0,1 369.5,200.0 L370.0,200.0 Q376.0,200.0 376.0,194.0 L376.0,163.0 Q376.0,157.0 382.0,157.0 L388.0,157.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
     </g>
     <g class="edge">
-      <path d="M508.0,200.0 L526.0,200.0 Q532.0,200.0 532.0,194.0 L532.0,169.0 Q532.0,163.0 538.0,163.0 L544.0,163.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M536.0,218.0 L554.0,218.0 Q560.0,218.0 560.0,212.0 L560.0,169.0 Q560.0,163.0 566.0,163.0 L572.0,163.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M508.0,142.0 L526.0,142.0 Q532.0,142.0 532.0,148.0 L532.0,157.0 Q532.0,163.0 538.0,163.0 L544.0,163.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M536.0,148.0 L554.0,148.0 Q560.0,148.0 560.0,154.0 L560.0,157.0 Q560.0,163.0 566.0,163.0 L572.0,163.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,59.0 L164.0,59.0 Q170.0,59.0 170.0,65.0 L170.0,66.0 Q170.0,72.0 176.0,72.0 L182.0,72.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,59.0 L166.5,59.0 Q170.0,59.0 170.0,62.5 L170.0,62.5 Q170.0,66.0 173.5,66.0 L182.0,66.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,111.0 L164.0,111.0 Q170.0,111.0 170.0,105.0 L170.0,96.0 Q170.0,90.0 176.0,90.0 L182.0,90.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,111.0 L164.0,111.0 Q170.0,111.0 170.0,105.0 L170.0,90.0 Q170.0,84.0 176.0,84.0 L182.0,84.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M322.0,81.0 L340.0,81.0 Q346.0,81.0 346.0,87.0 L346.0,105.0 Q346.0,111.0 352.0,111.0 L544.0,111.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M342.0,75.0 L370.0,75.0 Q376.0,75.0 376.0,81.0 L376.0,105.0 Q376.0,111.0 382.0,111.0 L572.0,111.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,111.0 L544.0,111.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M146.0,111.0 L572.0,111.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="action-node">
-      <rect x="198" y="120" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="258" y="142" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">xy</text>
+      <rect x="198" y="120" width="140" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="268" y="142" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">xy</text>
       <g class="pin pin-in">
         <rect x="194" y="129" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         <text x="204" y="133" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
@@ -146,27 +150,27 @@
         <text x="204" y="151" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
       </g>
       <g class="pin pin-out">
-        <rect x="314" y="138" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="334" y="138" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
-      <rect x="384" y="178" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="444" y="200" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">leftAssoc</text>
+      <rect x="404" y="190" width="128" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="468" y="218" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">leftAssoc</text>
       <g class="pin pin-in">
-        <rect x="380" y="187" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="390" y="191" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
+        <rect x="400" y="205" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="410" y="209" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
       </g>
       <g class="pin pin-in">
-        <rect x="380" y="205" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="390" y="209" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
+        <rect x="400" y="223" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="410" y="227" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
       </g>
       <g class="pin pin-out">
-        <rect x="500" y="196" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="528" y="214" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
-      <rect x="198" y="178" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="258" y="200" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">yz</text>
+      <rect x="198" y="178" width="140" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="268" y="200" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">yz</text>
       <g class="pin pin-in">
         <rect x="194" y="187" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
         <text x="204" y="191" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
@@ -176,37 +180,37 @@
         <text x="204" y="209" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
       </g>
       <g class="pin pin-out">
-        <rect x="314" y="196" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="334" y="196" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
-      <rect x="384" y="120" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="444" y="142" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">rightAssoc</text>
+      <rect x="404" y="120" width="128" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="468" y="148" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">rightAssoc</text>
       <g class="pin pin-in">
-        <rect x="380" y="129" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="390" y="133" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
+        <rect x="400" y="135" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="410" y="139" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
       </g>
       <g class="pin pin-in">
-        <rect x="380" y="147" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="390" y="151" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
+        <rect x="400" y="153" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="410" y="157" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
       </g>
       <g class="pin pin-out">
-        <rect x="500" y="138" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="528" y="144" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
-      <rect x="198" y="59" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="258" y="81" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">leftIdentity</text>
+      <rect x="198" y="47" width="140" height="56" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="268" y="75" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">leftIdentity</text>
       <g class="pin pin-in">
-        <rect x="194" y="68" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="204" y="72" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
+        <rect x="194" y="62" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="204" y="66" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">left</text>
       </g>
       <g class="pin pin-in">
-        <rect x="194" y="86" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        <text x="204" y="90" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
+        <rect x="194" y="80" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <text x="204" y="84" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">right</text>
       </g>
       <g class="pin pin-out">
-        <rect x="314" y="77" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="334" y="71" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="object-node">
@@ -227,13 +231,13 @@
     </g>
     <g class="object-node">
       <title>Both associations produce the same result.</title>
-      <rect x="556" y="144" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="611" y="163" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">=</text>
+      <rect x="584" y="144" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="639" y="163" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">=</text>
     </g>
     <g class="object-node">
       <title>Combining with mempty leaves x unchanged.</title>
-      <rect x="556" y="92" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="611" y="111" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">=</text>
+      <rect x="584" y="92" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="639" y="111" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">=</text>
     </g>
   </g>
 </svg>

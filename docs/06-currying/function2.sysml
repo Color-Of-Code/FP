@@ -1,5 +1,5 @@
 // SysML v2 — partial application as an internal block diagram
-// add5 = add 5   — fixes a = 5 inside the closure; only b stays open
+// add5(b) = add(5, b)   — fixes a = 5 inside the closure; only b stays open
 //
 // Reading guide:
 //   • the «block» frame is the new function value add5 : Int ⟶ Int
@@ -12,28 +12,28 @@ package Function2PartialApplication {
     private import FpDiagram::*;
 
     part def add5 {
-        #FpNodePresentation { tooltip = "b : Int — actual parameter, supplied on every call: add5 3"; }
+        #FpNodePresentation { tooltip = "b : Int — actual parameter, supplied on every call: add5(3)"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "0"; }
         port in  b      : Int;
-        #FpNodePresentation { tooltip = "result : Int — what each call returns: add5 3 = 8"; }
+        #FpNodePresentation { tooltip = "result : Int — what each call returns: add5(3) = 8"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "2"; }
         port out result : Int;
 
-        #FpNodePresentation { role = "value"; tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again"; }
+        #FpNodePresentation { role = "value"; tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again"; laneId = "captured"; laneLabel = "Captured argument"; laneOrder = "0"; laneMemberOrder = "1"; }
         part a : "Int = 5";
-        #FpNodePresentation { role = "function"; tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged"; }
+        #FpNodePresentation { role = "function"; tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "1"; }
         part add : "(Int, Int) => Int" {
-            port in  a : Int;
             port in  b : Int;
+            port in  a : Int;
             port out _ : Int;
         }
 
-        connection connect a     to add.a : "fixed";
-        connection connect b     to add.b : "actual";
+        connection connect b     to add.b;
+        connection connect a     to add.a;
         connection connect add._ to result;
     }
 
-    #FpViewPresentation { name = "partial application"; }
+    #FpViewPresentation { name = "partial application"; alignLaneColumns = "true"; }
     view diagram : FpIbdView {
-        doc /*Partial application: add5 = add 5 fixes a = 5 inside; only b remains an input port*/
+        doc /*Partial application: add5(b) = add(5, b)*/
         expose add5;
         render fpIbdDiagram;
     }

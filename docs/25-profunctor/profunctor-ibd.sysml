@@ -14,31 +14,33 @@ package ProfunctorSignature {
     private import FpDiagram::*;
 
     part def adapted {
+        #FpNodePresentation { laneId = "applications"; laneLabel = "Run the adapted function"; laneOrder = "1"; laneMemberOrder = "0"; }
         #FpNodePresentation { tooltip = "x : A' — actual parameter, supplied on every call of the adapted function"; }
         port in  x      : "A'";
+        #FpNodePresentation { laneId = "applications"; laneLabel = "Run the adapted function"; laneOrder = "1"; laneMemberOrder = "4"; }
         #FpNodePresentation { tooltip = "result : B' — what each call returns: g (h (f x))"; }
         port out result : "B'";
 
-        #FpNodePresentation { role = "hof"; tooltip = "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied"; }
+        #FpNodePresentation { role = "hof"; tooltip = "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied"; laneId = "captured"; laneLabel = "Captured functions"; laneOrder = "0"; laneMemberOrder = "1"; }
         part f : "A' ⟶ A — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged"; }
+        #FpNodePresentation { role = "hof"; tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged"; laneId = "captured"; laneLabel = "Captured functions"; laneOrder = "0"; laneMemberOrder = "2"; }
         part h : "A ⟶ B — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type"; }
+        #FpNodePresentation { role = "hof"; tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type"; laneId = "captured"; laneLabel = "Captured functions"; laneOrder = "0"; laneMemberOrder = "3"; }
         part g : "B ⟶ B' — captured";
 
-        #FpNodePresentation { role = "function"; tooltip = "Pre-map: turn the new input A' into the A that h expects."; }
+        #FpNodePresentation { role = "function"; tooltip = "Pre-map: turn the new input A' into the A that h expects."; laneId = "applications"; laneLabel = "Run the adapted function"; laneOrder = "1"; laneMemberOrder = "1"; }
         part pre : "f x" {
             port in  f : "A' ⟶ A";
             port in  a : "A'";
             port out _ : "A";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The original function, running on the adapted input."; }
+        #FpNodePresentation { role = "function"; tooltip = "The original function, running on the adapted input."; laneId = "applications"; laneLabel = "Run the adapted function"; laneOrder = "1"; laneMemberOrder = "2"; }
         part run : "h a" {
             port in  h : "A ⟶ B";
             port in  a : "A";
             port out _ : "B";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Post-map: turn h's B into the new output type B'."; }
+        #FpNodePresentation { role = "function"; tooltip = "Post-map: turn h's B into the new output type B'."; laneId = "applications"; laneLabel = "Run the adapted function"; laneOrder = "1"; laneMemberOrder = "3"; }
         part post : "g b" {
             port in  g : "B ⟶ B'";
             port in  b : "B";
@@ -54,7 +56,7 @@ package ProfunctorSignature {
         connection connect post._  to result;
     }
 
-    #FpViewPresentation { name = "dimap"; }
+    #FpViewPresentation { name = "dimap"; alignLaneColumns = "true"; }
     view diagram : FpIbdView {
         doc /*dimap :: (A' ⟶ A) ⟶ (B ⟶ B') ⟶ P A B ⟶ P A' B' — inside dimap (for functions): f adapts the input, h runs, g adapts the output*/
         expose adapted;

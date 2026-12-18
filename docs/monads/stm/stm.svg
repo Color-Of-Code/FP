@@ -93,7 +93,7 @@
       <text x="88.60000000000001" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«block» TransactionContext</text>
     </g>
     <g class="edge">
-      <path d="M183.6,101.0 L202.1,101.0 Q207.6,101.0 207.6,106.5 L207.6,106.5 Q207.6,112.0 213.1,112.0 L225.6,112.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M183.6,101.0 L202.1,101.0 Q207.6,101.0 207.6,106.5 L207.6,106.5 Q207.6,112.0 213.1,112.0 L219.6,112.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
       <path d="M183.6,101.0 L201.6,101.0 Q207.6,101.0 207.6,95.0 L207.6,65.0 Q207.6,59.0 213.6,59.0 L219.6,59.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -102,7 +102,7 @@
       <path d="M183.6,49.0 L219.6,49.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M363.6,112.0 L387.6,112.0 Q393.6,112.0 393.6,106.0 L393.6,60.0 Q393.6,54.0 399.6,54.0 L405.6,54.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <path d="M369.6,112.0 L387.6,112.0 Q393.6,112.0 393.6,106.0 L393.6,60.0 Q393.6,54.0 399.6,54.0 L405.6,54.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
       <path d="M369.6,54.0 L405.6,54.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -120,13 +120,13 @@
     </g>
     <g class="action-node">
       <title>readTVar :: TVar a ⟶ STM a — read the cell value inside a transaction.</title>
-      <rect x="237.60000000000002" y="90" width="126" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <rect x="231.60000000000002" y="90" width="138" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
       <text class="action-label" x="300.6" y="112" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">read : ReadTVar</text>
     </g>
     <g class="object-node">
       <title>A value to be written tentatively inside the transaction.</title>
-      <rect x="73.60000000000002" y="30" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="128.60000000000002" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">newValue : a</text>
+      <rect x="70" y="30" width="113.60000000000001" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="126.80000000000001" y="49" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">newValue : a</text>
     </g>
     <g class="action-node">
       <title>writeTVar :: TVar a ⟶ a ⟶ STM () — record a tentative write.</title>

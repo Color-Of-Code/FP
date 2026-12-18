@@ -48,7 +48,7 @@ They can differ: `isEven :: Integer ⟶ Bool`.
 
 Now restrict `double` to three inputs:
 
-![double: domain {0, 1, 2} ⟶ codomain {0, 1, 2, 3, 4}](01-function/function.svg)
+![double: image versus codomain](01-function/function.svg)
 
 The **image** is the set of outputs actually reached: `{0, 2, 4}`. The codomain also includes `1`
 and `3`.
@@ -184,7 +184,8 @@ func main() {
 
 ## Check your understanding
 
-Predict `tickets (double 3)`. Which call gives you `6`, and which gives you `12`?
+What is the type of `tickets`, and what is the type of `tickets 4`? Then predict the value of
+`tickets (double 4)`. Keep the function value distinct from the result of calling it.
 
 Both calls produce a result without changing the input. What happens when the input is a guest list
 that other code still uses? [2. Immutability](./02-immutability.md) explores how to keep the

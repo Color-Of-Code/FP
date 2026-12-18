@@ -45,6 +45,13 @@ map square [1, 2, 3] = [1, 4, 9]
 
 ![mapping square over 1, 2, 3 yields 1, 4, 9](05-higher-order-functions/map-example.svg)
 
+The function can also change the element type:
+
+```text
+isEven n = n mod 2 == 0
+map isEven [1, 2, 3] = [False, True, False]
+```
+
 Its general type is `map :: (a ⟶ b) ⟶ [a] ⟶ [b]`: it takes a function from `a` to `b`, then a list
 of `a`, and returns a list of `b`.
 
@@ -52,10 +59,12 @@ In many languages, `map` is specifically the list operation. Haskell's `fmap` ge
 other types that support it; the more general abstraction is introduced in
 [Functor](./13-functor.md).
 
-![map :: (a ⟶ b) ⟶ Container a ⟶ Container b — inside map: f is applied to each element; the shape bypasses f and is refilled with the results](05-higher-order-functions/map-ibd.svg)
+![map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved](05-higher-order-functions/map-ibd.svg)
 
-Inside `map`, the elements go through `f`, while the list's shape—its length and order—is kept
-separately and used to assemble the output.
+This is a conceptual model for list `map`, not a required split-and-refill implementation. It shows
+that each element goes through `f` while the list's length and order stay the same. Other
+abstractions that support mapping need not be implemented by literally separating and rebuilding a
+list-like shape.
 
 `filter` also takes a function, but uses it to select elements instead of transforming them:
 
@@ -67,7 +76,7 @@ filter even [1, 2, 3, 4]  = [2, 4]
 `map` returns one result per input. `filter` returns only the inputs for which its predicate returns
 `true`.
 
-![map transforms each element while filter selects matching elements](05-higher-order-functions/higher-order-functions-motivation.svg)
+![Map transforms; filter selects](05-higher-order-functions/higher-order-functions-motivation.svg)
 
 ## Return a function
 
@@ -80,11 +89,13 @@ add5 = adder 5    -- add5 is \x -> x + 5
 add5 3 = 8
 ```
 
+Read `\x -> x + n` as “given `x`, return `x` plus `n`.”
+
 The returned function retains `n = 5` after `adder` has finished. This is a **closure**: a function
 together with the surrounding value it uses. The later call supplies `x = 3`; `x` is not the
 captured value.
 
-![adder 5 returns x ↦ x + 5, which gives 8 for input 3](05-higher-order-functions/higher-order-functions.svg)
+![adder 5 returns add5: x ↦ x + 5, which gives 8 for input 3](05-higher-order-functions/higher-order-functions.svg)
 
 ![adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function](05-higher-order-functions/adder-ibd.svg)
 
@@ -304,3 +315,38 @@ function passed to `map` from `double` to `square`. What stays the same, and wha
 
 Chapter 6, [Currying and Partial Application](./06-currying.md), explains how a multi-argument
 function can be applied one argument at a time to produce functions such as `add5`.
+
+## Going further
+
+`flip` reverses the order of a two-argument function's inputs. With subtraction, the difference is
+visible:
+
+```text
+flip f b a = f a b
+(-) 5 10 = -5
+flip (-) 5 10 = 5
+```
+
+`const` returns its first argument and does not use the second:
+
+```text
+const x _ = x
+const 5 "ignored" = 5
+```
+
+The input-to-output diagram leaves the `y` input disconnected to show that it is discarded:
+
+![const :: a ⟶ b ⟶ a — returns x and does not use y](05-higher-order-functions/const-ibd.svg)
+
+Finally, `sum` adds every number in a list. Mapping `square` first and then summing gives a
+sum-of-squares function:
+
+```text
+square x = x * x
+sumSquares xs = sum (map square xs)
+sumSquares = sum ∘ map square
+sumSquares [3, 4] = 25
+```
+
+The point-free form composes the same steps without naming `xs`. For how applying one argument
+builds a reusable function, see [Chapter 6](./06-currying.md).

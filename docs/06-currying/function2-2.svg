@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 827 182" width="827" height="182" role="img" aria-labelledby="diagram-title diagram-description">
-  <title id="diagram-title">Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</title>
-  <desc id="diagram-description">Functional programming diagram: Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c) — one input port per call, no value fixed yet</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 865.2 312" width="865.2" height="312" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2</title>
+  <desc id="diagram-description">Functional programming diagram: Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2</desc>
   <style>:root {
   color-scheme: light;
   --fp-canvas: #ffffff;
@@ -85,73 +85,120 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="413.5" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">Currying: (a,b) =&gt; c ⟹ a ⟶ (b ⟶ c)</text>
-  <text x="413.5" y="35" text-anchor="middle" font-size="11" font-weight="normal" font-family="sans-serif" fill="var(--fp-secondary-text)">one input port per call, no value fixed yet</text>
-  <g transform="translate(0,44) scale(1)">
-    <g transform="translate(49,0)">
-      <rect x="0" y="0" width="702" height="138" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
-      <g class="diagram-frame-tab tab-block">
-        <path d="M0,0 L127.60000000000001,0 L127.60000000000001,12 L117.60000000000001,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
-        <text x="63.800000000000004" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«block» curriedAdd</text>
+  <text x="432.6" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">Currying changes (a, b) ⟶ c into a ⟶ (b ⟶ c); call 1 returns a b ⟶ c function for call 2</text>
+  <g transform="translate(0,28) scale(1)">
+    <rect x="0" y="0" width="865.2" height="284" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <g class="diagram-frame-tab tab-activity">
+      <path d="M0,0 L133.8,0 L133.8,12 L123.80000000000001,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
+      <text x="66.9" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«activity» Currying</text>
+    </g>
+    <g class="swimlane lane-build">
+      <rect x="6" y="28" width="853.2" height="84" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="28" width="853.2" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <text x="16" y="38" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Curry the function</text>
+    </g>
+    <g class="swimlane lane-first">
+      <rect x="6" y="112" width="853.2" height="84" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="112" width="853.2" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <text x="16" y="122" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Call 1</text>
+    </g>
+    <g class="swimlane lane-second">
+      <rect x="6" y="196" width="853.2" height="82" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="196" width="853.2" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <text x="16" y="206" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Call 2</text>
+    </g>
+    <g class="edge hof-edge">
+      <path d="M156.8,76.0 L176.8,76.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+    </g>
+    <g class="edge">
+      <path d="M316.8,76.0 L336.8,76.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+    </g>
+    <g class="edge hof-edge">
+      <path d="M438.0,95.0 L438.0,122.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+    </g>
+    <g class="edge">
+      <path d="M151.4,160.0 L362.0,160.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+    </g>
+    <g class="edge">
+      <path d="M502.0,160.0 L556.2,160.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+    </g>
+    <g class="edge hof-edge">
+      <path d="M623.2,179.0 L623.2,206.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+    </g>
+    <g class="edge">
+      <path d="M151.4,244.0 L547.2,244.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+    </g>
+    <g class="edge">
+      <path d="M687.2,244.0 L707.2,244.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+    </g>
+    <g class="action-node">
+      <title>Currying changes the call shape; it supplies no values.</title>
+      <rect x="192.8" y="54" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="252.8" y="76" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">curry</text>
+      <g class="pin pin-in">
+        <rect x="188.8" y="72" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="edge">
-        <path d="M4.0,52.0 L142.0,52.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="79" y="46" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">1st call</text>
+      <g class="pin pin-out">
+        <rect x="308.8" y="72" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="edge">
-        <path d="M312.0,52.0 L468.0,52.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="396" y="46" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">closure (captures a)</text>
+    </g>
+    <g class="action-node">
+      <title>Call the curried function with a.</title>
+      <rect x="378" y="138" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="438" y="160" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">applyFirst</text>
+      <g class="pin pin-in">
+        <rect x="434" y="134" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="edge">
-        <path d="M4.0,88.0 L450.0,88.0 Q456.0,88.0 456.0,82.0 L456.0,76.0 Q456.0,70.0 462.0,70.0 L468.0,70.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-        <text x="230" y="82" text-anchor="middle" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">2nd call</text>
+      <g class="pin pin-in">
+        <rect x="374" y="156" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="edge">
-        <path d="M608.0,61.0 L686.0,61.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <g class="pin pin-out">
+        <rect x="494" y="156" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="action-node">
-        <title>Stage 1 : Int ⟶ (Int ⟶ Int) — takes a and returns a closure that remembers it</title>
-        <rect x="158" y="30" width="150" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-        <text class="action-label" x="233" y="52" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">call1 : a ⟶ (b ⟶ c)</text>
-        <g class="pin pin-in">
-          <rect x="154" y="48" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="164" y="52" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">a</text>
-        </g>
-        <g class="pin pin-out">
-          <rect x="304" y="48" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        </g>
+    </g>
+    <g class="action-node">
+      <title>Call the returned function with b.</title>
+      <rect x="563.2" y="222" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="623.2" y="244" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">applySecond</text>
+      <g class="pin pin-in">
+        <rect x="619.2" y="218" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="action-node">
-        <title>Stage 2 : Int ⟶ Int — the returned closure (add5 when a = 5); takes b and computes a + b</title>
-        <rect x="484" y="39" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-        <text class="action-label" x="544" y="61" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">call2 : b ⟶ c</text>
-        <g class="pin pin-in">
-          <rect x="480" y="48" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="490" y="52" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">fn</text>
-        </g>
-        <g class="pin pin-in">
-          <rect x="480" y="66" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-          <text x="490" y="70" text-anchor="start" dominant-baseline="middle" font-size="8" font-family="sans-serif" fill="var(--fp-pin-label)">b</text>
-        </g>
-        <g class="pin pin-out">
-          <rect x="600" y="57" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
-        </g>
+      <g class="pin pin-in">
+        <rect x="559.2" y="240" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="port port-left">
-        <title>a : Int — actual parameter of the first call: curriedAdd 5</title>
-        <rect x="-4" y="48" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1.5"/>
-        <text x="-7" y="46" font-size="9" font-family="sans-serif" text-anchor="end" fill="var(--fp-port-label)">a : Int</text>
+      <g class="pin pin-out">
+        <rect x="679.2" y="240" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
-      <g class="port port-left">
-        <title>b : Int — actual parameter of the second call: (curriedAdd 5) 3</title>
-        <rect x="-4" y="84" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1.5"/>
-        <text x="-7" y="82" font-size="9" font-family="sans-serif" text-anchor="end" fill="var(--fp-port-label)">b : Int</text>
-      </g>
-      <g class="port port-right">
-        <title>result : Int — available only after both calls</title>
-        <rect x="698" y="57" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1.5"/>
-        <text x="709" y="55" font-size="9" font-family="sans-serif" text-anchor="start" fill="var(--fp-port-label)">result : Int</text>
-      </g>
+    </g>
+    <g class="object-node hof">
+      <title>One argument: the input is a pair.</title>
+      <rect x="36.00000000000001" y="57" width="120.8" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="96.4" y="69" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="96.4" y="83" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">f : (a, b) ⟶ c</text>
+    </g>
+    <g class="object-node hof">
+      <title>The curried function takes a first, then returns a function for b.</title>
+      <rect x="348.8" y="57" width="178.4" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="438" y="69" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="438" y="83" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">curry(f) : a ⟶ (b ⟶ c)</text>
+    </g>
+    <g class="object-node">
+      <rect x="41.400000000000006" y="141" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="96.4" y="160" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">a</text>
+    </g>
+    <g class="object-node hof">
+      <title>The first call returns this function for the second call.</title>
+      <rect x="568.2" y="141" width="110" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="623.2" y="153" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="623.2" y="167" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">b ⟶ c</text>
+    </g>
+    <g class="object-node">
+      <rect x="41.400000000000006" y="225" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="96.4" y="244" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">b</text>
+    </g>
+    <g class="object-node">
+      <rect x="719.2" y="225" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="774.2" y="244" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">c</text>
     </g>
   </g>
 </svg>

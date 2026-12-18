@@ -103,7 +103,11 @@
       <path d="M322.0,122.0 L326.0,122.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M146.0,61.0 L484.0,61.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <mask id="wire-underpass-3" maskUnits="userSpaceOnUse" x="128" y="43" width="386" height="36">
+        <rect x="128" y="43" width="386" height="36" fill="white"/>
+        <rect x="259" y="58.5" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M146.0,61.0 L484.0,61.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" mask="url(#wire-underpass-3)"/>
     </g>
     <g class="edge">
       <path d="M448.0,122.0 L466.0,122.0 Q472.0,122.0 472.0,116.0 L472.0,85.0 Q472.0,79.0 478.0,79.0 L484.0,79.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -112,7 +116,7 @@
       <path d="M624.0,70.0 L628.0,70.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge">
-      <path d="M258.0,100.0 L258.0,36.0 Q258.0,30.0 264.0,30.0 L557.0,30.0 Q560.0,30.0 560.0,33.0 L560.0,36.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" stroke-dasharray="6,4"/>
+      <path d="M258.0,100.0 L258.0,64.5 A3.5,3.5 0 0,0 258.0,57.5 L258.0,36.0 Q258.0,30.0 264.0,30.0 L557.0,30.0 Q560.0,30.0 560.0,33.0 L560.0,36.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowOpen)" class="wire-jump" stroke-dasharray="6,4"/>
     </g>
     <g class="action-node">
       <title>Build inner continuation k2 = \\a -&gt; f(a)(k)\nThis closure captures both f and k.\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k.</title>

@@ -13,6 +13,14 @@ package FoldActivity {
         out bOut : B;
     }
 
+    // Same inputs as ApplyStep, with the element pin placed left of the accumulator.
+    action def ApplyLastStep {
+        in  a    : a;
+        in  b    : b;
+        in  f    : "b ⟶ a ⟶ b";
+        out bOut : B;
+    }
+
     // ── main activity ──────────────────────────────────────────────────────
     action def FoldProcess {
         // HOF input: the combiner function — flows in as a data token
@@ -35,7 +43,7 @@ package FoldActivity {
         #FpNodePresentation { role = "function"; tooltip = "Apply f to b1 and a2 → b2"; }
         action step2 : ApplyStep;
         #FpNodePresentation { role = "function"; tooltip = "Apply f to b2 and a3 → b3 (final result)"; }
-        action step3 : ApplyStep;
+        action step3 : ApplyLastStep;
 
         // intermediate and final accumulator values
         #FpNodePresentation { role = "value"; }
@@ -57,8 +65,8 @@ package FoldActivity {
         flow from step2 to b2;
 
         flow from f  to step3;
-        flow from b2 to step3;
         flow from a3 to step3;
+        flow from b2 to step3;
         flow from step3 to b3;
 
         // control flow: steps execute sequentially

@@ -25,7 +25,7 @@ older = { user | age = 31 }
 -- a and b still observe age 30; older has age 31
 ```
 
-![Mutation and immutable update preserve different versions](02-immutability/immutability-motivation.svg)
+![Who still sees age 30?](02-immutability/immutability-motivation.svg)
 
 The diagram compares the same starting value. With mutation, both aliases see the changed user. With
 an immutable update, both aliases still refer to the original and the new version is separate.
@@ -46,21 +46,27 @@ Conversely, an implementation of a pure calculation may use a private mutable bu
 mutation cannot be observed and the result depends only on the inputs. Immutability does not make
 purity automatic or prove it.
 
-Likewise, `const`, `freeze`, a frozen dataclass, or a record update may only protect the outer
-value. For example, JavaScript's `Object.freeze` is shallow:
+These protections apply at different levels. JavaScript `const` prevents rebinding a name; it does
+not freeze the object. `Object.freeze` prevents changing an object's own properties, but is shallow.
+Object spread copies the outer object and keeps references to nested values:
 
 ```js
-const user = Object.freeze({
+const user = {
   name: "Alice",
   address: { city: "Berlin" },
-});
+};
+const frozen = Object.freeze(user);
+const copy = { ...frozen, name: "Bob" };
 
-user.address.city = "Paris"; // The nested object was not frozen.
+copy.address.city = "Paris";
+console.log(user.name, copy.name, user.address.city); // Alice Bob Paris
 ```
 
-The outer object is frozen, but its `address` object is still mutable. The same issue arises when a
-frozen record or copied object contains a mutable list, map, or object. Safe sharing requires the
-shared parts to be immutable too, or to be protected by some other discipline.
+The frozen object's own `name` remains `"Alice"`, while the copied object's `name` is `"Bob"`. Both
+objects still share the same mutable `address`, so the change to its city is visible through `user`.
+The same issue arises when a frozen record or copied object contains a mutable list, map, or object.
+Safe sharing requires the shared parts to be immutable too, or to be protected by another
+discipline.
 
 ## Persistent data structures
 
@@ -70,12 +76,11 @@ singly-linked list makes one new node and reuses the old list as its tail:
 
 ![Prepending reuses the original list tail](02-immutability/immutability.svg)
 
-The diagram groups the unchanged cells `[1, 2, 3]` into one tail node: `xs` starts there, while `ys`
-starts at the new `0` node and then points to the same tail. That prepend takes O(1) time and space
-for this list representation. An update in a persistent balanced tree typically copies the path to
-the changed node, which takes O(log n) new nodes. These costs depend on the data structure and
-operation; immutability does not make every update cheap. For example, copying an ordinary array to
-change one item may take O(n).
+The grouped cells `[1, 2, 3]` are the whole original list `xs`. They are also the tail of `ys`,
+whose new head contains `0`. That prepend takes O(1) time and space for this list representation. An
+update in a persistent balanced tree typically copies the path to the changed node, which takes
+O(log n) new nodes. These costs depend on the data structure and operation; immutability does not
+make every update cheap. For example, copying an ordinary array to change one item may take O(n).
 
 Keeping an old version lets you inspect or restore it, but it is not free: retained versions use
 memory, even when they share most of their structure. Versions that are no longer reachable can be
@@ -247,9 +252,33 @@ underlying data.
 
 ## Try it
 
-Predict the result if the new age changes from 31 to 32. The original still has age 30; the new
-value has age 32. What if the update also changes a nested address? The answer depends on whether
-that nested value was copied or shared and whether it is itself mutable.
+Suppose two parts of a program share a mutable address whose city is `"Berlin"`. If one changes it
+to `"Paris"`, what does the other part observe? Would copying only the outer user object change your
+answer?
 
 Chapter 3, [Equational Reasoning](./03-equational-reasoning.md), builds on purity and the absence of
 hidden mutation to explain when replacing an expression with its value preserves behaviour.
+
+## Going further
+
+Prepending to an immutable singly linked list creates one cell and reuses the old list as its tail:
+
+```hs
+main :: IO ()
+main = do
+    let xs = [1, 2, 3]
+        ys = 0 : xs
+    print xs -- [1,2,3]
+    print ys -- [0,1,2,3]
+```
+
+By contrast, adding a value to the front of an array-like list by copying its elements costs O(n):
+
+```python
+xs = [1, 2, 3]
+ys = [0, *xs]
+print(xs, ys)  # [1, 2, 3] [0, 1, 2, 3]
+```
+
+The list implementation determines the cost: the Haskell cons operation is O(1), while constructing
+the Python list copies the existing elements.
