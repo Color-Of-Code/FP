@@ -90,39 +90,32 @@ function compactLowerLanes(
       return new Map([...acc, [tgt.id, Math.max(acc.get(tgt.id) ?? 0, src.w)]]);
     }, new Map());
 
-    // Compaction must apply patches as it goes (each member depends on the
-    // previously-clamped predecessor), so we fold across patched node arrays.
-    const compacted = lanes.slice(1).reduce<GNode[]>((accNodes, lane) => {
+    const patches = new Map<string, NodePatch>();
+    lanes.slice(1).forEach(lane => {
       const members = lane.members
-        .map(id => indexNodes(accNodes).get(id))
-        // eslint-disable-next-line functional/prefer-tacit -- type-guard annotation requires wrapper
-        .filter((node): node is GNode => Boolean(node));
-      return members.slice(1).reduce((innerNodes, cur, i) => {
-        const inner = indexNodes(innerNodes);
-        const prev  = inner.get(requireAt(members, i).id)!;
-        const edge  = edges.find(e => e.from === prev.id && e.to === cur.id);
+        .flatMap(id => nix.get(id) ?? []);
+      members.reduce<GNode | undefined>((prev, node) => {
+        const patchedX = patches.get(node.id)?.x;
+        const cur = patchedX === undefined ? node : { ...node, x: patchedX };
+        if (!prev) return cur;
+        const edge = edges.find(e => e.from === prev.id && e.to === cur.id);
         const labelSpan = edge && !isNoteAttachment(edge) && edge.label
           ? Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 24
           : 40;
         const nodeDistance = prev.w / 2 + cur.w / 2 + labelSpan;
-        const hofDistance  = (incomingHofWidth.get(prev.id) ?? 0) / 2
+        const hofDistance = (incomingHofWidth.get(prev.id) ?? 0) / 2
           + (incomingHofWidth.get(cur.id) ?? 0) / 2
           + 24;
         const desiredX = prev.x + Math.max(nodeDistance, hofDistance);
-        const currentX = inner.get(cur.id)!.x;
-        return currentX > desiredX
-          ? applyPatches(innerNodes, new Map([[cur.id, { x: desiredX }]]))
-          : innerNodes;
-      }, accNodes);
-    }, [...nodes]);
-
-    // Diff compacted vs original to produce the patch map for this pass.
-    return new Map(
-      compacted.flatMap(c => {
-        const orig = nix.get(c.id);
-        return orig && orig.x !== c.x ? [[c.id, { x: c.x }] as const] : [];
-      }),
-    );
+        if (cur.x > desiredX) {
+          // eslint-disable-next-line functional/immutable-data -- local accumulator avoids copying the patch map per member
+          patches.set(cur.id, { x: desiredX });
+          return { ...cur, x: desiredX };
+        }
+        return cur;
+      }, undefined);
+    });
+    return patches;
   };
 }
 

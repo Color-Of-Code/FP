@@ -405,6 +405,32 @@ describe("adjustLanePositions", () => {
     expect(result.find(n => n.id === "b")!.y).toBe(94); // 80 + 14
   });
 
+  it("compacts each lower-lane member relative to its adjusted predecessor", () => {
+    const nodes = [
+      makeNode({ id: "a", x: 50 }),
+      makeNode({ id: "b", x: 300 }),
+      makeNode({ id: "c", x: 550 }),
+    ];
+    const edges = [makeEdge({ from: "a", to: "b" }), makeEdge({ from: "b", to: "c" })];
+    const ctx = buildContext(nodes, edges, "LR", [
+      { id: "top", members: [] },
+      { id: "bottom", members: ["a", "b", "c"] },
+    ]);
+
+    expect(adjustLanePositions(nodes, edges, ctx).map(n => n.x)).toEqual([50, 150, 250]);
+  });
+
+  it("does not move a lower-lane member right to meet the spacing limit", () => {
+    const nodes = [makeNode({ id: "a", x: 50 }), makeNode({ id: "b", x: 125 })];
+    const edges = [makeEdge({ from: "a", to: "b" })];
+    const ctx = buildContext(nodes, edges, "LR", [
+      { id: "top", members: [] },
+      { id: "bottom", members: ["a", "b"] },
+    ]);
+
+    expect(adjustLanePositions(nodes, edges, ctx).map(n => n.x)).toEqual([50, 125]);
+  });
+
   it("aligns cross-lane object to single target action x", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 50, y: 30, w: 40, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 150, y: 80, w: 60, h: 30 });

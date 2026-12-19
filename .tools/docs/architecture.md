@@ -150,6 +150,8 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   input order and draw nothing.
 - [placement.ts](../sysml/layout/placement.ts) tries pin reordering and equal column widths.
   [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
+  Lower-lane compaction measures each gap from the adjusted predecessor, accounting for edge labels
+  and incoming higher-order function widths without moving members to the right.
   [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
 - Action nodes expose real ELK ports for input/output pins (`portConstraints: FIXED_ORDER`, side
   derived from the diagram's rank direction). Edges that connect a known pin reference the port id
