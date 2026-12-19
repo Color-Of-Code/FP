@@ -1,14 +1,13 @@
-import { indexBy, requireAt } from "../lib/fp.ts";
+import { indexBy } from "../lib/fp.ts";
 import { nodeDims, type GNode, type GEdge } from "../types.ts";
 import { buildContext, type LayoutContext } from "./context.ts";
 import {
   attachNotes, ensureArrowApproach, snapDecisionMergeEdges,
   straightenHorizontalInputs, straightenLaneEdges,
 } from "./edge-paths.ts";
-import { extractEdgePaths } from "./elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes } from "./lanes.ts";
 import { optimizePlacement } from "./placement.ts";
-import type { LaneSpec, LayoutResult } from "./types.ts";
+import type { LaneSpec, LayoutResult, RoutedEdge } from "./types.ts";
 
 export { straightenHorizontalInputs } from "./edge-paths.ts";
 export type { LaneSpec } from "./types.ts";
@@ -39,18 +38,16 @@ function prepareGraph(
 }
 
 function routeEdges(
-  positioned: PositionedGraph,
-  edges: readonly GEdge[],
+  routedEdges: readonly RoutedEdge[],
   context: LayoutContext,
-) {
-  const rawPaths = extractEdgePaths(positioned.result, positioned.elkEdgeIdToOrig, edges.length);
-  const lanePaths = context.useLanes
-    ? straightenLaneEdges(edges, rawPaths, context)
-    : rawPaths;
-  const { snappedPaths } = snapDecisionMergeEdges(edges, lanePaths, context);
+): RoutedEdge[] {
+  const laneEdges = context.useLanes
+    ? straightenLaneEdges(routedEdges, context)
+    : routedEdges;
+  const snappedEdges = snapDecisionMergeEdges(laneEdges, context);
 
-  return attachNotes(edges, snappedPaths, context).map((path, index) =>
-    requireAt(edges, index).isNoteAttachment ? path : ensureArrowApproach(path));
+  return attachNotes(snappedEdges, context).map(wire =>
+    wire.edge.isNoteAttachment ? wire : { ...wire, path: ensureArrowApproach(wire.path) });
 }
 
 function finalizeLayout(
@@ -68,20 +65,20 @@ function finalizeLayout(
   const { totalW, totalH, laneGeoms } = computeCanvasAndLanes(
     adjustedNodes,
     adjustedContext,
-    positioned.result.width ?? 200,
-    positioned.result.height ?? 100,
+    positioned.width ?? 200,
+    positioned.height ?? 100,
   );
   const layout: LayoutResult = {
     width: totalW,
     height: totalH,
     nodes: adjustedNodes,
-    edgePaths: routeEdges(positioned, edges, adjustedContext),
+    routedEdges: routeEdges(positioned.routedEdges, adjustedContext),
     lanes: laneGeoms,
   };
 
   return positioned.parallelActions.size === 0
     ? layout
-    : straightenHorizontalInputs(layout, edges, positioned.parallelActions);
+    : straightenHorizontalInputs(layout, positioned.parallelActions);
 }
 
 /** Run ELK layered placement and orthogonal routing without mutating the inputs. */
@@ -92,7 +89,7 @@ export async function layoutGraph(
   lanes: readonly LaneSpec[] = [],
 ): Promise<LayoutResult> {
   if (nodes.length === 0) {
-    return { width: 200, height: 100, nodes: [], edgePaths: edges.map(() => []), lanes: [] };
+    return { width: 200, height: 100, nodes: [], routedEdges: edges.map(edge => ({ edge, path: [] })), lanes: [] };
   }
 
   const prepared = prepareGraph(nodes, edges, rankdir, lanes);

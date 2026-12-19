@@ -135,8 +135,11 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - [coordinates.ts](../sysml/layout/coordinates.ts) translates final layout geometry into the diagram
   frame.
 - [elk.ts](../sysml/layout/elk.ts) builds the ELK graph and translates back to node positions, pin
-  positions, and edge paths. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is the
-  only engine.
+  positions, and routed edges. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is
+  the only engine.
+- Each `RoutedEdge` keeps the graph edge and its polyline together through route adjustments,
+  coordinate shifts, crossing detection, and rendering. Skipped edges retain an empty polyline in
+  input order and draw nothing.
 - [placement.ts](../sysml/layout/placement.ts) tries pin reordering and equal column widths.
   [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
   [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.

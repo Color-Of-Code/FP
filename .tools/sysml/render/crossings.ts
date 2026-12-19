@@ -1,5 +1,5 @@
 import { type GEdge, ARROW_DEPTH, CORNER_RADIUS } from "../types.ts";
-import type { EdgePolyline } from "../layout/types.ts";
+import type { RoutedEdge } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { JUMP_RADIUS, UNDERPASS_HALF_GAP, cornersOf, shortenEnd } from "./wires.ts";
 
@@ -15,10 +15,9 @@ export interface WireCrossing {
 
 const isDashed = (edge: GEdge): boolean => Boolean(edge.isNoteAttachment) || !edge.isObjectFlow;
 
-export function wireCrossings(edges: readonly GEdge[], paths: readonly EdgePolyline[]): WireCrossing[] {
-  const runs = paths.flatMap((pts, wire) => {
-    const edge = requireAt(edges, wire);
-    const points = edge.isNoteAttachment ? pts : shortenEnd(pts, ARROW_DEPTH);
+export function wireCrossings(wires: readonly RoutedEdge[]): WireCrossing[] {
+  const runs = wires.flatMap(({ edge, path }, wire) => {
+    const points = edge.isNoteAttachment ? path : shortenEnd(path, ARROW_DEPTH);
     const corners = cornersOf(points, edge.isNoteAttachment ? 0 : CORNER_RADIUS);
     return points.slice(1).map((end, segment) => {
       const a = corners[segment]?.after ?? requireAt(points, segment);

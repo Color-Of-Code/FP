@@ -1,5 +1,5 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
-import { times } from "../lib/fp.ts";
+import { indexBy } from "../lib/fp.ts";
 import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -7,7 +7,7 @@ import {
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
-import type { EdgePolyline } from "./types.ts";
+import type { RoutedEdge } from "./types.ts";
 
 interface ElkPort {
   id: string;
@@ -74,6 +74,8 @@ const clockwiseRank = ({ side, index, total }: PinSlot): number =>
 const portIdOf = (nodeId: string, side: "in" | "out", pin: string): string =>
   `${nodeId}__${side}__${pin}`;
 
+const elkEdgeId = (index: number): string => `e${index}`;
+
 const controlPortIdOf = (nodeId: string, edgeIndex: number): string =>
   `${nodeId}__ctl${edgeIndex}`;
 
@@ -100,8 +102,6 @@ interface ElkGraphResult {
     children: ElkNode[];
     edges: ElkEdgeIn[];
   };
-  /** Map from ELK edge id (`e0`, `e1`, …) back to the original `edges[]` index. */
-  elkEdgeIdToOrig: Map<string, number>;
   /** The input nodes with the side of every action pin resolved. */
   nodes: GNode[];
 }
@@ -363,8 +363,6 @@ function buildElkGraph(
     .map((e, i) => ({ e, i, src: nodeIndex.get(e.from), tgt: nodeIndex.get(e.to) }))
     .filter(({ src, tgt }) => src != null && tgt != null);
 
-  const elkEdgeIdToOrig = new Map(edgeEntries.map(({ i }) => [`e${i}`, i] as const));
-
   const elkEdges: ElkEdgeIn[] = edgeEntries.map(({ e, i, src, tgt }) => {
     const sourceId =
       edgeSrcPort.get(i) ??
@@ -383,7 +381,7 @@ function buildElkGraph(
           : tgt!.id);
 
     return {
-      id: `e${i}`, sources: [sourceId], targets: [targetId],
+      id: elkEdgeId(i), sources: [sourceId], targets: [targetId],
       ...(e.label && e.label.length > 0
         ? { labels: [{
             text: e.label,
@@ -404,7 +402,6 @@ function buildElkGraph(
 
   return {
     graph: { id: "root", layoutOptions: rootLayoutOptions, children: anchoredChildren, edges: elkEdges },
-    elkEdgeIdToOrig,
     nodes: patchedNodes,
   };
 }
@@ -443,27 +440,23 @@ function applyElkPositions(
   });
 }
 
-/** Extract routed polylines from ELK's edge sections. */
-export function extractEdgePaths(
+/** Match ELK sections to input edges, keeping edges without sections in input order. */
+export function extractRoutedEdges(
   elkResult: ElkResult,
-  elkEdgeIdToOrig: ReadonlyMap<string, number>,
-  edgeCount: number,
-): EdgePolyline[] {
-  const edgeMap = new Map(
-    (elkResult.edges ?? []).flatMap(re => {
-      const origIdx = elkEdgeIdToOrig.get(re.id);
-      if (origIdx === undefined) return [];
-      const sec = re.sections?.[0];
-      if (!sec) return [];
-      const pts: [number, number][] = [
-        [sec.startPoint.x, sec.startPoint.y],
-        ...(sec.bendPoints ?? []).map(p => [p.x, p.y] as [number, number]),
-        [sec.endPoint.x, sec.endPoint.y],
-      ];
-      return [[origIdx, pts] as const];
-    }),
-  );
-  return times(edgeCount, i => edgeMap.get(i) ?? []);
+  edges: readonly GEdge[],
+): RoutedEdge[] {
+  const byId = indexBy(elkResult.edges ?? [], edge => edge.id);
+  return edges.map((edge, index) => {
+    const section = byId.get(elkEdgeId(index))?.sections?.[0];
+    return {
+      edge,
+      path: section ? [
+        [section.startPoint.x, section.startPoint.y],
+        ...(section.bendPoints ?? []).map(({ x, y }) => [x, y] as const),
+        [section.endPoint.x, section.endPoint.y],
+      ] : [],
+    };
+  });
 }
 
 // elkjs is CommonJS with ESM-style typings; under NodeNext the default import is
@@ -473,7 +466,12 @@ const elk = new ElkBundle.default();
 export async function runElk(
   nodes: readonly GNode[], edges: readonly GEdge[], ctx: LayoutContext, widths?: ReadonlyMap<string, number>,
 ) {
-  const { graph, elkEdgeIdToOrig, nodes: resolvedNodes } = buildElkGraph(nodes, edges, ctx, widths);
+  const { graph, nodes: resolvedNodes } = buildElkGraph(nodes, edges, ctx, widths);
   const result = (await elk.layout(graph as never)) as ElkResult;
-  return { result, elkEdgeIdToOrig, positioned: applyElkPositions(result, resolvedNodes, ctx) };
+  return {
+    width: result.width,
+    height: result.height,
+    positioned: applyElkPositions(result, resolvedNodes, ctx),
+    routedEdges: extractRoutedEdges(result, edges),
+  };
 }

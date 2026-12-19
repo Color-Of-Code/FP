@@ -11,6 +11,7 @@ import { buildContext } from "./layout/context.ts";
 import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
 import { layoutGraph } from "./layout/index.ts";
 import { adjustLanePositions } from "./layout/lanes.ts";
+import { requireAt } from "./lib/fp.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
 
 const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode => ({
@@ -44,9 +45,12 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
         pinBoxes: { in: { in: { x: -4, y: 18, side: "W" } }, out: {} },
       }),
     ],
-    edgePaths: [[[40, 65], [75, 65], [75, 50], [186, 50]]],
+    routedEdges: [{
+      edge: flow("source", "target", { dstPin: "in" }),
+      path: [[40, 65], [75, 65], [75, 50], [186, 50]],
+    }],
   };
-  expect(straightenHorizontalInputs(layout, [flow("source", "target", { dstPin: "in" })])).toBe(layout);
+  expect(straightenHorizontalInputs(layout)).toBe(layout);
 });
 
 describe("wires meet pins", () => {
@@ -68,16 +72,31 @@ describe("wires meet pins", () => {
     const { nodes, edges } = graph();
     const r = await layoutGraph(nodes, edges, "LR");
     const anchor = findPinAnchor(byId(r.nodes, "act"), "in", "y", "LR")!;
-    close(last(r.edgePaths[0]!)[0], anchor.x);
-    close(last(r.edgePaths[0]!)[1], anchor.y);
+    const end = last(requireAt(r.routedEdges, 0).path);
+    close(end[0], anchor.x);
+    close(end[1], anchor.y);
+  });
+
+  it("keeps an unrouted edge without shifting the routes of later edges", async () => {
+    const { nodes, edges } = graph();
+    const skipped = flow("missing", "act", { dstPin: "x" });
+    const inbound = requireAt(edges, 0);
+    const { nodes: placed, routedEdges } = await layoutGraph(nodes, [skipped, ...edges]);
+    expect(routedEdges.map(({ edge }) => edge)).toEqual([skipped, ...edges]);
+    expect(requireAt(routedEdges, 0).path).toEqual([]);
+    const { path } = requireAt(routedEdges, 1);
+    const anchor = findPinAnchor(byId(placed, inbound.to), "in", "y", "LR")!;
+    close(last(path)[0], anchor.x);
+    close(last(path)[1], anchor.y);
   });
 
   it("starts an output wire on the outer edge of its pin (LR)", async () => {
     const { nodes, edges } = graph();
     const r = await layoutGraph(nodes, edges, "LR");
     const anchor = findPinAnchor(byId(r.nodes, "act"), "out", "r", "LR")!;
-    close(first(r.edgePaths[1]!)[0], anchor.x);
-    close(first(r.edgePaths[1]!)[1], anchor.y);
+    const start = first(requireAt(r.routedEdges, 1).path);
+    close(start[0], anchor.x);
+    close(start[1], anchor.y);
   });
 
   it("records where layout placed every pin of an action", async () => {
@@ -116,9 +135,10 @@ describe("wires meet pins", () => {
     expect(act.pinBoxes!.in.y!.side).toBe("N");
     expect(act.pinBoxes!.out.r!.side).toBe("S");
     const anchor = findPinAnchor(act, "in", "y", "TB")!;
-    close(last(r.edgePaths[0]!)[0], anchor.x);
-    close(last(r.edgePaths[0]!)[1], anchor.y);
-    expect(last(r.edgePaths[0]!)[0]).toBe(r.edgePaths[0]![r.edgePaths[0]!.length - 2]![0]); // arrives vertically
+    const { path } = requireAt(r.routedEdges, 0);
+    close(last(path)[0], anchor.x);
+    close(last(path)[1], anchor.y);
+    expect(last(path)[0]).toBe(requireAt(path, path.length - 2)[0]); // arrives vertically
   });
 
   it("keeps same-named in and out pins apart", async () => {
@@ -152,7 +172,7 @@ describe("wires meet nodes without pins", () => {
     const nodes = [node("a", "object"), node("act", "action"), node("c", "object")];
     const r = await layoutGraph(nodes, [flow("a", "act"), flow("act", "c")], "LR");
     const act = byId(r.nodes, "act");
-    const end = last(r.edgePaths[0]!);
+    const end = last(requireAt(r.routedEdges, 0).path);
     close(end[0], act.x - act.w / 2);
     expect(Math.abs(end[1] - act.y)).toBeLessThan(act.h / 2 - 6);
   });
@@ -171,14 +191,15 @@ describe("control-flow wires", () => {
     const { nodes, edges } = twoActions();
     const r = await layoutGraph(nodes, edges, "LR");
     const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
-    close(first(r.edgePaths[0]!)[1], p.y - p.h / 2);
-    close(last(r.edgePaths[0]!)[1], q.y - q.h / 2);
+    const { path } = requireAt(r.routedEdges, 0);
+    close(first(path)[1], p.y - p.h / 2);
+    close(last(path)[1], q.y - q.h / 2);
   });
 
   it("gives the arrowhead a straight run into the target", async () => {
     const { nodes, edges } = twoActions();
     const r = await layoutGraph(nodes, edges, "LR");
-    expect(lastRun(r.edgePaths[0]!)).toBeGreaterThanOrEqual(ARROW_DEPTH);
+    expect(lastRun(requireAt(r.routedEdges, 0).path)).toBeGreaterThanOrEqual(ARROW_DEPTH);
   });
 });
 
@@ -190,12 +211,13 @@ describe("decision and merge nodes", () => {
     const edges = [flow("src", "d"), flow("d", "l", { isObjectFlow: false }), flow("d", "r", { isObjectFlow: false })];
     const res = await layoutGraph(nodes, edges, "LR");
     const d = byId(res.nodes, "d");
-    [1, 2].forEach(i => {
-      close(first(res.edgePaths[i]!)[0], d.x + d.w / 2);
-      close(first(res.edgePaths[i]!)[1], d.y);
+    res.routedEdges.slice(1).forEach(({ path }) => {
+      close(first(path)[0], d.x + d.w / 2);
+      close(first(path)[1], d.y);
     });
-    close(last(res.edgePaths[0]!)[0], d.x - d.w / 2);
-    close(last(res.edgePaths[0]!)[1], d.y);
+    const end = last(requireAt(res.routedEdges, 0).path);
+    close(end[0], d.x - d.w / 2);
+    close(end[1], d.y);
   });
 });
 
@@ -228,9 +250,10 @@ describe("note attachments", () => {
   const setup = (noteX: number, noteY: number, pins: Partial<GNode> = {}) => {
     const target = node("t", "action", { x: 200, y: 100, w: 120, h: 44, ...pins });
     const note = node("n", "note", { x: noteX, y: noteY, w: 100, h: 40 });
-    const edges = [flow("n", "t", { isObjectFlow: false, isNoteAttachment: true })];
-    const ctx = buildContext([note, target], edges, "LR", []);
-    return { target, note, run: () => attachNotes(edges, [[[0, 0], [1, 1]]], ctx)[0]! };
+    const edge = flow("n", "t", { isObjectFlow: false, isNoteAttachment: true });
+    const ctx = buildContext([note, target], [edge], "LR", []);
+    const run = () => requireAt(attachNotes([{ edge, path: [[0, 0], [1, 1]] }], ctx), 0).path;
+    return { target, note, run };
   };
 
   // ELK ended these dashed lines in the target's top-left corner.
@@ -274,9 +297,10 @@ describe("lanes", () => {
   it("ends each cross-lane wire on its own pin, arriving from above", async () => {
     const r = await layoutGraph(nodes, edges, "LR", lanes);
     const bind = byId(r.nodes, "bind");
-    ["m", "f"].forEach((pin, i) => {
+    expect(r.routedEdges.map(({ edge }) => edge.dstPin)).toEqual(["m", "f"]);
+    r.routedEdges.forEach(({ edge, path }) => {
+      const pin = edge.dstPin!;
       const anchor = findPinAnchor(bind, "in", pin, "LR")!;
-      const path = r.edgePaths[i]!;
       close(last(path)[0], anchor.x);
       close(last(path)[1], anchor.y);
       expect(path[path.length - 2]![0]).toBeCloseTo(anchor.x); // final run is vertical
@@ -322,11 +346,11 @@ describe("lanes", () => {
       flow("h", "bind", { dstPin: "f", isHof: true }),
       flow("bind", result.id, { srcPin: "_" }),
     ];
-    const { nodes: out, edgePaths } = await layoutGraph(inputs, connections, "LR", defaultLanes);
+    const { nodes: out, routedEdges } = await layoutGraph(inputs, connections, "LR", defaultLanes);
     const hof = byId(out, "h"), output = byId(out, result.id);
     expect(output.x).toBeGreaterThan(hof.x + hof.w / 2 + output.w / 2);
     close(output.y, hof.y);
-    const wire = edgePaths[1]!;
+    const { path: wire } = requireAt(routedEdges, 1);
     expect(wire).toHaveLength(2);
     close(first(wire)[0], last(wire)[0]);
   });
@@ -366,10 +390,10 @@ describe("lanes", () => {
       flow("arg", "apply", { dstPin: "arg" }),
       flow("apply", "result", { srcPin: "_" }),
     ];
-    const { edgePaths, lanes, nodes: placed } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
-    edgePaths.slice(1).forEach(wire => {
-      expect(wire).toHaveLength(2);
-      close(first(wire)[1], last(wire)[1]);
+    const { routedEdges, lanes, nodes: placed } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
+    routedEdges.slice(1).forEach(({ path }) => {
+      expect(path).toHaveLength(2);
+      close(first(path)[1], last(path)[1]);
     });
     columnLanes.forEach((lane, i) => {
       const top = Math.min(...lane.members.map(id => {

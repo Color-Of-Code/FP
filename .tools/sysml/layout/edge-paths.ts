@@ -3,10 +3,10 @@ import { findPinAnchor } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, PIN_PIN, PIN_SZ,
-  type GEdge, type GNode, type Side,
+  type GNode, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
-import type { EdgePolyline, LayoutResult } from "./types.ts";
+import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
 
 const LANE_WIRE_CLEARANCE = 8;
 const boxOf = (n: GNode): Box => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 });
@@ -16,23 +16,22 @@ const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
 
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
 export function straightenHorizontalInputs(
-  layout: LayoutResult, edges: readonly GEdge[], parallelActions?: ReadonlySet<string>,
+  layout: LayoutResult, parallelActions?: ReadonlySet<string>,
 ): LayoutResult {
   // Straightening one feed can free the pin slot another feed needs, so repeat until stable.
-  const next = straightenHorizontalInputsOnce(layout, edges, parallelActions);
-  return next === layout ? layout : straightenHorizontalInputs(next, edges, parallelActions);
+  const next = straightenHorizontalInputsOnce(layout, parallelActions);
+  return next === layout ? layout : straightenHorizontalInputs(next, parallelActions);
 }
 
 function straightenHorizontalInputsOnce(
-  layout: LayoutResult, edges: readonly GEdge[], parallelActions?: ReadonlySet<string>,
+  layout: LayoutResult, parallelActions?: ReadonlySet<string>,
 ): LayoutResult {
-  return edges.reduce((result, edge, i) => {
-    const path = result.edgePaths[i];
+  return layout.routedEdges.reduce((result, { edge, path }, i) => {
     const target = result.nodes.find(n => n.id === edge.to);
     const pins = target?.pinBoxes;
     const input = edge.dstPin;
     const inputPin = input === undefined ? undefined : pins?.in[input];
-    if (!edge.isObjectFlow || edge.isNoteAttachment || !path || path.length < 3
+    if (!edge.isObjectFlow || edge.isNoteAttachment || path.length < 3
       || (parallelActions && !parallelActions.has(edge.to))
       || !target || !pins || inputPin?.side !== "W" || !pinsFaceLeftToRight(pins)) return result;
 
@@ -74,11 +73,12 @@ function straightenHorizontalInputsOnce(
     const changedRun: EdgePolyline = [[parallelActions ? nextX : sx, sy], [tx, sy]];
     const boxes = result.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
     if (!pathClearsBoxes(changedRun, boxes, 2)) return result;
-    const otherWires = result.edgePaths.flatMap((wire, j) => j === i ? [] : wire.slice(1).map(([x, y], k) => {
-      const [px, py] = requireAt(wire, k);
-      return { x0: Math.min(x, px), x1: Math.max(x, px), y0: Math.min(y, py), y1: Math.max(y, py) };
-    }));
-    if (!pathClearsBoxes(changedRun, otherWires, 2)) return result;
+    const otherWireBoxes = result.routedEdges.flatMap(({ path: otherPath }, j) =>
+      j === i ? [] : otherPath.slice(1).map(([x, y], k) => {
+        const [px, py] = requireAt(otherPath, k);
+        return { x0: Math.min(x, px), x1: Math.max(x, px), y0: Math.min(y, py), y1: Math.max(y, py) };
+      }));
+    if (!pathClearsBoxes(changedRun, otherWireBoxes, 2)) return result;
 
     const box = boxOf(moved);
     const oldBox = boxOf(target);
@@ -89,15 +89,13 @@ function straightenHorizontalInputsOnce(
         const other = boxOf(n);
         return box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1 && other.y0 < box.y1;
       })
-      || result.edgePaths.some((wire, j) => {
-        const other = requireAt(edges, j);
-        return other.from !== target.id && other.to !== target.id && !pathClearsBoxes(wire, [box], 2);
-      }))) return result;
+      || result.routedEdges.some(({ edge: other, path: otherPath }) =>
+        other.from !== target.id && other.to !== target.id && !pathClearsBoxes(otherPath, [box], 2)))) return result;
 
     return {
       ...result,
       nodes: result.nodes.map(n => n.id === target.id ? moved : n),
-      edgePaths: result.edgePaths.map((wire, j) => i === j ? straight : wire),
+      routedEdges: result.routedEdges.map((wire, j) => i === j ? { ...wire, path: straight } : wire),
     };
   }, layout);
 }
@@ -127,15 +125,15 @@ export function ensureArrowApproach(pts: EdgePolyline, minLength: number = ARROW
  * note and its target, so it touches both borders away from the corners.
  */
 export function attachNotes(
-  edges: readonly GEdge[],
-  edgePaths: readonly EdgePolyline[],
+  wires: readonly RoutedEdge[],
   ctx: LayoutContext,
-): EdgePolyline[] {
-  return edgePaths.map((path, i) => {
-    const e = requireAt(edges, i);
-    const note = ctx.nodeIndex.get(e.from);
-    const target = ctx.nodeIndex.get(e.to);
-    if (!e.isNoteAttachment || !note || !target) return path;
+): RoutedEdge[] {
+  return wires.map(wire => {
+    const { edge } = wire;
+    if (!edge.isNoteAttachment) return wire;
+    const note = ctx.nodeIndex.get(edge.from);
+    const target = ctx.nodeIndex.get(edge.to);
+    if (!note || !target) return wire;
     // A note whose centre lies above or below its target attaches on the free
     // top / bottom side, as does one that would otherwise land on a pin side.
     const pinSides = new Set([
@@ -152,7 +150,7 @@ export function attachNotes(
     });
     const from = portOn(note, toward);
     const to = portOn(target, [-toward[0], -toward[1]]);
-    return routeBetween(from, to, 0);
+    return { ...wire, path: routeBetween(from, to, 0) };
   });
 }
 
@@ -194,71 +192,47 @@ function attachPorts(
  * Only called when `ctx.useLanes` is true.
  */
 export function straightenLaneEdges(
-  edges: readonly GEdge[],
-  edgePaths: readonly EdgePolyline[],
+  wires: readonly RoutedEdge[],
   ctx: LayoutContext,
-): EdgePolyline[] {
-  const { rankdir } = ctx;
-  const nix = new Map(ctx.nodeIndex);
-  const obstacles = [...nix.values()].filter(isBlock);
+): RoutedEdge[] {
+  const { rankdir, nodeIndex } = ctx;
+  const obstacles = [...nodeIndex.values()].filter(isBlock);
 
-  return edgePaths.map((path, i) => {
-    const e = requireAt(edges, i);
-    const src = nix.get(e.from);
-    const tgt = nix.get(e.to);
-    if (!src || !tgt || path.length < 2) return path;
-    if (!e.isObjectFlow || !isBlock(src) || !isBlock(tgt)) return path;
+  return wires.map(wire => {
+    const { edge, path } = wire;
+    if (!edge.isObjectFlow || path.length < 2) return wire;
+    const src = nodeIndex.get(edge.from);
+    const tgt = nodeIndex.get(edge.to);
+    if (!src || !tgt || !isBlock(src) || !isBlock(tgt)) return wire;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);
-    const targets = attachPorts(tgt, "in", e.dstPin, [src.x, src.y], rankdir);
-    const sources = attachPorts(src, "out", e.srcPin, targets[0]!, rankdir);
+    const targets = attachPorts(tgt, "in", edge.dstPin, [src.x, src.y], rankdir);
+    const sources = attachPorts(src, "out", edge.srcPin, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));
     const clearRoute = options.reduce<Point[] | undefined>(
       (found, [s, t]) => found ?? findClearRoute(s, t, others, LANE_WIRE_CLEARANCE),
       undefined,
     );
-    return (clearRoute ?? routeBetween(sources[0]!, targets[0]!));
+    return { ...wire, path: clearRoute ?? routeBetween(sources[0]!, targets[0]!) };
   });
 }
 
-/**
- * Snap decision→merge polylines onto a single shared rail.
- * Returns new edges (with `labelNearSource = true` set) and new edgePaths.
- */
+/** Snap decision→merge polylines onto a single shared rail. */
 export function snapDecisionMergeEdges(
-  edges: readonly GEdge[],
-  edgePaths: readonly EdgePolyline[],
+  wires: readonly RoutedEdge[],
   ctx: LayoutContext,
-): { snappedEdges: GEdge[]; snappedPaths: EdgePolyline[] } {
+): RoutedEdge[] {
   const { nodeIndex, rankdir } = ctx;
-  const decisionMergeEdges = new Set(edges.flatMap((e, i) => {
-    const src = nodeIndex.get(e.from);
-    const tgt = nodeIndex.get(e.to);
-    return src?.kind === "decision" && tgt?.kind === "merge" ? [i] : [];
-  }));
-
-  const snappedEdges = edges.map((e, i) => {
-    if (!decisionMergeEdges.has(i)) return e;
-    const path = requireAt(edgePaths, i);
-    if (path.length < 2) return e;
-    return { ...e, labelNearSource: true };
+  return wires.map(wire => {
+    const { edge, path } = wire;
+    if (path.length < 2 || nodeIndex.get(edge.from)?.kind !== "decision"
+      || nodeIndex.get(edge.to)?.kind !== "merge") return wire;
+    const start = requireAt(path, 0);
+    const end = requireAt(path, path.length - 1);
+    const [sx, sy] = start, [tx, ty] = end;
+    const straight = rankdir === "LR" ? sx === tx : sy === ty;
+    const bend: Point = rankdir === "LR" ? [sx, ty] : [tx, sy];
+    return { ...wire, path: straight ? [start, end] : [start, bend, end] };
   });
-
-  const snappedPaths = edgePaths.map((path, i) => {
-    if (!decisionMergeEdges.has(i)) return path;
-    if (path.length < 2) return path;
-    const [sx, sy] = requireAt(path, 0);
-    const [tx, ty] = requireAt(path, path.length - 1);
-    if (rankdir === "LR") {
-      return sx === tx
-        ? ([[sx, sy], [tx, ty]] as EdgePolyline)
-        : ([[sx, sy], [sx, ty], [tx, ty]] as EdgePolyline);
-    }
-    return sy === ty
-      ? ([[sx, sy], [tx, ty]] as EdgePolyline)
-      : ([[sx, sy], [tx, sy], [tx, ty]] as EdgePolyline);
-  });
-
-  return { snappedEdges, snappedPaths };
 }

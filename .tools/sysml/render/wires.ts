@@ -7,7 +7,7 @@
  */
 
 import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme } from "../types.ts";
-import type { EdgePolyline } from "../layout/types.ts";
+import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
@@ -166,8 +166,7 @@ function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]):
  * (and an optional label) that follows the ELK-routed geometry.
  */
 export function renderGEdge(
-  e: GEdge,
-  pts: EdgePolyline,
+  { edge: e, path: pts }: RoutedEdge,
   labelObstacles: readonly GNode[] = [],
   jumps: readonly WireCrossing[] = [],
   underpasses: readonly WireCrossing[] = [],

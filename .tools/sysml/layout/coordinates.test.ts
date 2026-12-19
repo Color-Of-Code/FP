@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shiftCoordinates } from "./coordinates.ts";
 import type { GNode } from "../types.ts";
-import type { LaneGeom } from "./types.ts";
+import type { LaneGeom, RoutedEdge } from "./types.ts";
 import { requireAt } from "../lib/fp.ts";
 
 describe("shiftCoordinates", () => {
@@ -16,10 +16,14 @@ describe("shiftCoordinates", () => {
     expect(requireAt(nodes, 0).y).toBe(20);
   });
 
-  it("returns shifted edge polylines", () => {
-    const paths: [number, number][][] = [[[0, 0], [10, 20]]];
-    const { shiftedPaths } = shiftCoordinates([], paths, [], 3, 4);
-    expect(shiftedPaths).toEqual([[[3, 4], [13, 24]]]);
+  it("shifts the route without changing its edge metadata or the original coordinates", () => {
+    const wire: RoutedEdge = {
+      edge: { from: "a", to: "b", isObjectFlow: true, isHof: false, dstPin: "x" },
+      path: [[0, 0], [10, 20]],
+    };
+    const { shiftedEdges } = shiftCoordinates([], [wire], [], 3, 4);
+    expect(shiftedEdges).toEqual([{ edge: wire.edge, path: [[3, 4], [13, 24]] }]);
+    expect(wire.path).toEqual([[0, 0], [10, 20]]);
   });
 
   it("returns shifted lane geometries", () => {
@@ -31,8 +35,8 @@ describe("shiftCoordinates", () => {
   });
 
   it("handles empty inputs", () => {
-    const { shiftedPaths, shiftedLanes } = shiftCoordinates([], [], [], 5, 5);
-    expect(shiftedPaths).toEqual([]);
+    const { shiftedEdges, shiftedLanes } = shiftCoordinates([], [], [], 5, 5);
+    expect(shiftedEdges).toEqual([]);
     expect(shiftedLanes).toEqual([]);
   });
 });

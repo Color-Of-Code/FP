@@ -20,13 +20,13 @@ export async function renderActivity(
   actionDefs: Map<string, ActionDef>,
 ): Promise<RenderPlan> {
   const { nodes, edges, lanes } = buildActivityGraph(actDef, diagram, actionDefs);
-  const { width: innerW, height: innerH, nodes: positioned, edgePaths, lanes: laneGeoms } =
+  const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes: laneGeoms } =
     await layoutGraph(nodes, edges, diagram.direction ?? "LR", lanes);
 
   const dx = FRAME_PAD;
   const dy = FRAME_PAD + FRAME_TAB_H;
-  const { shiftedNodes, shiftedPaths, shiftedLanes } =
-    shiftCoordinates(positioned, edgePaths, laneGeoms, dx, dy);
+  const { shiftedNodes, shiftedEdges, shiftedLanes } =
+    shiftCoordinates(positioned, routedEdges, laneGeoms, dx, dy);
 
   const width = innerW + 2 * FRAME_PAD;
   const height = innerH + 2 * FRAME_PAD + FRAME_TAB_H;
@@ -36,7 +36,7 @@ export async function renderActivity(
     height,
     draw: () => [
       diagramFrame("activity", diagram.name ?? actDef.name, width, height),
-      diagramElements(shiftedNodes, edges, shiftedPaths, shiftedLanes),
+      diagramElements(shiftedNodes, shiftedEdges, shiftedLanes),
     ],
   };
 }

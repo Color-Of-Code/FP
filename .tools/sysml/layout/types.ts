@@ -1,7 +1,12 @@
-import type { GNode } from "../types.ts";
+import type { GEdge, GNode } from "../types.ts";
 
 /** A routed polyline with start and end points, or empty when the edge was skipped. */
 export type EdgePolyline = readonly (readonly [number, number])[];
+
+export interface RoutedEdge {
+  readonly edge: GEdge;
+  readonly path: EdgePolyline;
+}
 
 /** Definition of a swimlane for the layout engine. */
 export interface LaneSpec {
@@ -27,8 +32,8 @@ export interface LayoutResult {
   height: number;
   /** Positioned nodes with updated x/y centre coordinates. */
   nodes:    GNode[];
-  /** Polyline geometry per edge, in input order. Empty array for skipped edges. */
-  edgePaths: EdgePolyline[];
+  /** Edges in input order, including skipped edges with empty paths. */
+  routedEdges: RoutedEdge[];
   /** Geometry for each lane band, in lane-declaration order. Empty when no lanes. */
   lanes:    LaneGeom[];
 }

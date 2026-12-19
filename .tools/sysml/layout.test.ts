@@ -3,9 +3,9 @@ import type { GNode, GEdge } from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
-import { buildRootLayoutOptions, extractEdgePaths, parallelComponents } from "./layout/elk.ts";
+import { buildRootLayoutOptions, extractRoutedEdges, parallelComponents } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes } from "./layout/lanes.ts";
-import type { LaneSpec } from "./layout/types.ts";
+import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -124,33 +124,44 @@ describe("buildContext", () => {
   });
 });
 
-// ── extractEdgePaths ────────────────────────────────────────────────────────
+// ── extractRoutedEdges ──────────────────────────────────────────────────────
 
-describe("extractEdgePaths", () => {
-  it("extracts polylines from ELK edge sections", () => {
-    const elkResult = {
-      edges: [{
-        id: "e1",
-        sections: [{
-          startPoint: { x: 0, y: 0 },
-          endPoint: { x: 100, y: 50 },
-          bendPoints: [{ x: 50, y: 0 }, { x: 50, y: 50 }],
-        }],
-      }],
-    };
-    const idMap = new Map([["e1", 1]]);
-    const paths = extractEdgePaths(elkResult, idMap, 3);
-    expect(paths).toHaveLength(3);
-    expect(paths[0]).toEqual([]);
-    expect(paths[1]).toEqual([[0, 0], [50, 0], [50, 50], [100, 50]]);
-    expect(paths[2]).toEqual([]);
+describe("extractRoutedEdges", () => {
+  it("pairs reordered ELK routes with their input edges, even for shared endpoints", () => {
+    const first = makeEdge({ from: "a", to: "b", label: "first" });
+    const skipped = makeEdge({ from: "a", to: "missing" });
+    const last = makeEdge({ from: "a", to: "b", label: "last" });
+    const routed = extractRoutedEdges({
+      edges: [
+        {
+          id: "e2",
+          sections: [{
+            startPoint: { x: 0, y: 0 },
+            endPoint: { x: 100, y: 50 },
+            bendPoints: [{ x: 0, y: 50 }],
+          }],
+        },
+        {
+          id: "e0",
+          sections: [{
+            startPoint: { x: 0, y: 0 },
+            endPoint: { x: 100, y: 50 },
+            bendPoints: [{ x: 100, y: 0 }],
+          }],
+        },
+      ],
+    }, [first, skipped, last]);
+
+    expect(routed).toEqual([
+      { edge: first, path: [[0, 0], [100, 0], [100, 50]] },
+      { edge: skipped, path: [] },
+      { edge: last, path: [[0, 0], [0, 50], [100, 50]] },
+    ]);
   });
 
-  it("handles missing sections gracefully", () => {
-    const elkResult = { edges: [{ id: "e0" }] };
-    const idMap = new Map([["e0", 0]]);
-    const paths = extractEdgePaths(elkResult, idMap, 1);
-    expect(paths[0]).toEqual([]);
+  it("keeps an edge without any sections but gives it an empty path", () => {
+    const edge = makeEdge({ from: "a", to: "b" });
+    expect(extractRoutedEdges({ edges: [{ id: "e0" }] }, [edge])).toEqual([{ edge, path: [] }]);
   });
 });
 
@@ -160,42 +171,33 @@ describe("snapDecisionMergeEdges", () => {
   it("rewrites decision→merge edge to L-shape in LR mode", () => {
     const decision = makeNode({ id: "d", kind: "decision", x: 100, y: 50 });
     const merge = makeNode({ id: "m", kind: "merge", x: 200, y: 100 });
-    const edges: GEdge[] = [makeEdge({ from: "d", to: "m" })];
-    const ctx = buildContext([decision, merge], edges, "LR", []);
-
-    const edgePaths: (readonly (readonly [number, number])[])[] = [
-      [[100, 50], [120, 60], [180, 90], [200, 100]],
-    ];
-    const { snappedEdges, snappedPaths } = snapDecisionMergeEdges(edges, edgePaths, ctx);
+    const edge = makeEdge({ from: "d", to: "m" });
+    const ctx = buildContext([decision, merge], [edge], "LR", []);
+    const path: EdgePolyline = [[100, 50], [120, 60], [180, 90], [200, 100]];
 
     // Should be rewritten to: drop to ty, then run to tx
-    expect(snappedPaths[0]).toEqual([[100, 50], [100, 100], [200, 100]]);
-    expect(requireAt(snappedEdges, 0).labelNearSource).toBe(true);
+    expect(snapDecisionMergeEdges([{ edge, path }], ctx)).toEqual([
+      { edge, path: [[100, 50], [100, 100], [200, 100]] },
+    ]);
   });
 
   it("rewrites to straight line when x matches in LR mode", () => {
     const decision = makeNode({ id: "d", kind: "decision", x: 100, y: 50 });
     const merge = makeNode({ id: "m", kind: "merge", x: 100, y: 100 });
-    const edges: GEdge[] = [makeEdge({ from: "d", to: "m" })];
-    const ctx = buildContext([decision, merge], edges, "LR", []);
-
-    const edgePaths: (readonly (readonly [number, number])[])[] = [
-      [[100, 50], [100, 100]],
-    ];
-    const { snappedPaths } = snapDecisionMergeEdges(edges, edgePaths, ctx);
-    expect(snappedPaths[0]).toEqual([[100, 50], [100, 100]]);
+    const edge = makeEdge({ from: "d", to: "m" });
+    const ctx = buildContext([decision, merge], [edge], "LR", []);
+    const path: EdgePolyline = [[100, 50], [100, 100]];
+    expect(snapDecisionMergeEdges([{ edge, path }], ctx)).toEqual([{ edge, path }]);
   });
 
   it("does not touch non-decision→merge edges", () => {
     const a = makeNode({ id: "a" });
     const b = makeNode({ id: "b" });
-    const edges: GEdge[] = [makeEdge({ from: "a", to: "b" })];
-    const ctx = buildContext([a, b], edges, "LR", []);
+    const edge = makeEdge({ from: "a", to: "b" });
+    const ctx = buildContext([a, b], [edge], "LR", []);
 
-    const original: [number, number][] = [[0, 0], [50, 25], [100, 50]];
-    const edgePaths: (readonly (readonly [number, number])[])[] = [original];
-    const { snappedPaths } = snapDecisionMergeEdges(edges, edgePaths, ctx);
-    expect(snappedPaths[0]).toBe(original);
+    const original = { edge, path: [[0, 0], [50, 25], [100, 50]] as const };
+    expect(snapDecisionMergeEdges([original], ctx)[0]).toBe(original);
   });
 });
 
@@ -253,15 +255,16 @@ describe("computeCanvasAndLanes", () => {
 describe("straightenLaneEdges", () => {
   const lanesOf = (...members: string[][]): LaneSpec[] =>
     members.map((m, i) => ({ id: `L${i}`, members: m }));
+  const straighten = (edge: GEdge, path: EdgePolyline, ctx: ReturnType<typeof buildContext>) =>
+    requireAt(straightenLaneEdges([{ edge, path }], ctx), 0).path;
 
   it("redraws a same-lane edge between the facing sides as a straight line when they are level", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 50, w: 40, h: 20 });
-    const edges: GEdge[] = [makeEdge({ from: "a", to: "b", isObjectFlow: true })];
-    const ctx = buildContext([a, b], edges, "LR", lanesOf(["a", "b"]));
+    const edge = makeEdge({ from: "a", to: "b", isObjectFlow: true });
+    const ctx = buildContext([a, b], [edge], "LR", lanesOf(["a", "b"]));
 
-    const stale: (readonly (readonly [number, number])[])[] = [[[70, 50], [70, 30], [130, 30], [130, 50]]];
-    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[70, 50], [130, 50]]);
+    expect(straighten(edge, [[70, 50], [70, 30], [130, 30], [130, 50]], ctx)).toEqual([[70, 50], [130, 50]]);
   });
 
   // The ELK route is stale once lane passes have moved the nodes, so a
@@ -269,21 +272,19 @@ describe("straightenLaneEdges", () => {
   it("redraws a same-lane edge at different heights as a Z between the facing sides", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 80, w: 40, h: 20 });
-    const edges: GEdge[] = [makeEdge({ from: "a", to: "b", isObjectFlow: true })];
-    const ctx = buildContext([a, b], edges, "LR", lanesOf(["a", "b"]));
+    const edge = makeEdge({ from: "a", to: "b", isObjectFlow: true });
+    const ctx = buildContext([a, b], [edge], "LR", lanesOf(["a", "b"]));
 
-    const stale: (readonly (readonly [number, number])[])[] = [[[70, 50], [130, 80]]];
-    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[70, 50], [100, 50], [100, 80], [130, 80]]);
+    expect(straighten(edge, [[70, 50], [130, 80]], ctx)).toEqual([[70, 50], [100, 50], [100, 80], [130, 80]]);
   });
 
   it("drops a cross-lane object→action wire vertically onto the middle of the action's top", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30 });
-    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true })];
-    const ctx = buildContext([obj, act], edges, "LR", lanesOf(["obj"], ["act"]));
+    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true });
+    const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));
 
-    const stale: (readonly (readonly [number, number])[])[] = [[[100, 40], [80, 50], [80, 60], [100, 65]]];
-    expect(straightenLaneEdges(edges, stale, ctx)[0]).toEqual([[100, 40], [100, 65]]);
+    expect(straighten(edge, [[100, 40], [80, 50], [80, 60], [100, 65]], ctx)).toEqual([[100, 40], [100, 65]]);
   });
 
   it("ends a cross-lane wire on the pin's outer edge, not on the node centre", () => {
@@ -292,23 +293,22 @@ describe("straightenLaneEdges", () => {
       id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30, inPins: ["a", "b"],
       pinBoxes: { in: { a: { side: "N", x: 14, y: -4 }, b: { side: "N", x: 38, y: -4 } }, out: {} },
     });
-    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true, dstPin: "b" })];
-    const ctx = buildContext([obj, act], edges, "LR", lanesOf(["obj"], ["act"]));
+    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true, dstPin: "b" });
+    const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));
 
-    const [path] = straightenLaneEdges(edges, [[[0, 0], [1, 1]]], ctx);
-    expect(path![path!.length - 1]).toEqual([100 - 30 + 38 + 4, 80 - 15 - 4]);
+    expect(straighten(edge, [[0, 0], [1, 1]], ctx).at(-1)).toEqual([100 - 30 + 38 + 4, 80 - 15 - 4]);
   });
 
   it("routes a wire around a node that stands between its ends", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const blocker = makeNode({ id: "blk", kind: "object", x: 100, y: 80, w: 60, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 100, y: 140, w: 60, h: 30 });
-    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true })];
-    const ctx = buildContext([obj, blocker, act], edges, "LR", lanesOf(["obj", "blk"], ["act"]));
+    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true });
+    const ctx = buildContext([obj, blocker, act], [edge], "LR", lanesOf(["obj", "blk"], ["act"]));
 
-    const [path] = straightenLaneEdges(edges, [[[0, 0], [1, 1]]], ctx);
-    const insideBlocker = path!.slice(1).some((q, i) => {
-      const p = path![i]!;
+    const path = straighten(edge, [[0, 0], [1, 1]], ctx);
+    const insideBlocker = path.slice(1).some((q, i) => {
+      const p = requireAt(path, i);
       return Math.max(p[0], q[0]) > 70 && Math.min(p[0], q[0]) < 130 && Math.max(p[1], q[1]) > 70 && Math.min(p[1], q[1]) < 90;
     });
     expect(insideBlocker).toBe(false);

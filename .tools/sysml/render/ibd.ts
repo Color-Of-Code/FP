@@ -81,14 +81,14 @@ export async function renderIbd(
   partDef: PartDef,
   diagram: DiagramMeta,
 ): Promise<RenderPlan> {
-  const { nodes, edges: pinnedEdges, lanes: laneSpecs, inPorts, outPorts } = buildIbdGraph(partDef, diagram);
+  const { nodes, edges, lanes: laneSpecs, inPorts, outPorts } = buildIbdGraph(partDef, diagram);
 
   // ── Layout ─────────────────────────────────────────────────────────────
-  const layout = await layoutGraph(nodes, pinnedEdges, "LR", laneSpecs);
-  const { width: innerW, height: innerH, nodes: positioned, edgePaths, lanes } =
-    laneSpecs.length === 0 ? straightenHorizontalInputs(layout, pinnedEdges) : layout;
-  const { shiftedNodes, shiftedPaths, shiftedLanes } =
-    shiftCoordinates(positioned, edgePaths, lanes, MARGIN_X, MARGIN_Y);
+  const layout = await layoutGraph(nodes, edges, "LR", laneSpecs);
+  const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes } =
+    laneSpecs.length === 0 ? straightenHorizontalInputs(layout) : layout;
+  const { shiftedNodes, shiftedEdges, shiftedLanes } =
+    shiftCoordinates(positioned, routedEdges, lanes, MARGIN_X, MARGIN_Y);
 
   const frameW = innerW + 2 * MARGIN_X;
   const frameH = innerH + 2 * MARGIN_Y;
@@ -97,16 +97,17 @@ export async function renderIbd(
 
   // Snap boundary-port nodes onto the frame and stretch their edges to it.
   const portY = new Map(shiftedNodes.filter(n => n.boundaryPort).map(n => [n.id, n.y]));
-  const snappedPaths = pinnedEdges.map((e, i) =>
-    (shiftedPaths[i] ?? []).map((p, j, pts) => {
-      if (j === 0 && portY.has(e.from)) return [PIN_SZ / 2, p[1]] as const;
-      if (j === pts.length - 1 && portY.has(e.to)) return [frameW - PIN_SZ / 2, p[1]] as const;
+  const snappedEdges = shiftedEdges.map(({ edge, path }) => ({
+    edge,
+    path: path.map((p, j) => {
+      if (j === 0 && portY.has(edge.from)) return [PIN_SZ / 2, p[1]] as const;
+      if (j === path.length - 1 && portY.has(edge.to)) return [frameW - PIN_SZ / 2, p[1]] as const;
       return p;
-    }));
+    }),
+  }));
   const edgeYOf = (id: string, end: "first" | "last"): number | undefined => {
-    const i = pinnedEdges.findIndex(e => (end === "first" ? e.from : e.to) === id);
-    const pts = snappedPaths[i];
-    return (end === "first" ? pts?.[0] : pts?.at(-1))?.[1];
+    const wire = snappedEdges.find(({ edge }) => (end === "first" ? edge.from : edge.to) === id);
+    return (end === "first" ? wire?.path[0] : wire?.path.at(-1))?.[1];
   };
   const portCenter = (p: PortUsage, idx: number, all: readonly PortUsage[]): number => {
     const id = boundaryPortNodeId(p.id);
@@ -122,11 +123,10 @@ export async function renderIbd(
       const block = [
         diagramFrame("block", partDef.name, frameW, frameH),
         diagramElements(
-        shiftedNodes.filter(n => !n.boundaryPort),
-        pinnedEdges,
-        snappedPaths,
-        shiftedLanes,
-        true,
+          shiftedNodes.filter(n => !n.boundaryPort),
+          snappedEdges,
+          shiftedLanes,
+          true,
         ),
         inPorts.map((p, i) => portSquare(p, "left", 0, portCenter(p, i, inPorts))),
         outPorts.map((p, i) => portSquare(p, "right", frameW, portCenter(p, i, outPorts))),

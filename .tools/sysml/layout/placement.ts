@@ -3,7 +3,8 @@ import { defaultPinSide } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 import { isBlock, PIN_SZ, type GEdge, type GNode } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
-import { extractEdgePaths, runElk } from "./elk.ts";
+import { runElk } from "./elk.ts";
+import type { RoutedEdge } from "./types.ts";
 
 function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[]) {
   const byId = indexBy(nodes, n => n.id);
@@ -95,9 +96,8 @@ function inputOrders(nodes: readonly GNode[], edges: readonly GEdge[], rankdir: 
   }));
 }
 
-function countRouteCrossings(layout: Awaited<ReturnType<typeof runElk>>, edgeCount: number): number {
-  const paths = extractEdgePaths(layout.result, layout.elkEdgeIdToOrig, edgeCount);
-  const segments = paths.flatMap((path, wire) => path.slice(1).map((b, i) => ({
+function countRouteCrossings(edges: readonly RoutedEdge[]): number {
+  const segments = edges.flatMap(({ path }, wire) => path.slice(1).map((b, i) => ({
     wire, a: requireAt(path, i), b,
   })));
   const vertical = segments.filter(({ a, b }) => a[0] === b[0] && a[1] !== b[1]);
@@ -131,7 +131,7 @@ export async function optimizePlacement(
     [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const)]);
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
   const aligned = columns.size > 0 ? await runElk(widened, edges, ctx, widths) : undefined;
-  const keepColumns = aligned !== undefined && (aligned.result.width ?? 0) <= (unaligned.result.width ?? 0) + 0.5;
+  const keepColumns = aligned !== undefined && (aligned.width ?? 0) <= (unaligned.width ?? 0) + 0.5;
   const baseline = keepColumns ? aligned : unaligned;
   const sizedForInputs = keepColumns ? widened : orderedNodes;
   const sizes = keepColumns ? widths : parallelWidths;
@@ -141,7 +141,7 @@ export async function optimizePlacement(
     ? await runElk(sizedForInputs.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })), edges, ctx, sizes)
     : undefined;
   const chosen = candidate
-    && countRouteCrossings(candidate, edges.length) < countRouteCrossings(baseline, edges.length)
+    && countRouteCrossings(candidate.routedEdges) < countRouteCrossings(baseline.routedEdges)
     ? candidate : baseline;
   return { ...chosen, parallelActions: new Set(byId.keys()) };
 }
