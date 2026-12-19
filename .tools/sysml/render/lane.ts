@@ -10,7 +10,7 @@
 
 import { COL } from "../types.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
-import type { LaneGeom } from "../layout.ts";
+import type { LaneGeom } from "../layout/types.ts";
 
 export const LANE_LABEL_H = 18;
 

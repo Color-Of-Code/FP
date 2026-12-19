@@ -9,7 +9,7 @@ import { appendGNode } from "./nodes.ts";
 import { appendGEdge, wireCrossings } from "./edges.ts";
 import { appendLaneBand, LANE_LABEL_H } from "./lane.ts";
 import type { GNode, GEdge } from "../types.ts";
-import type { EdgePolyline, LaneGeom } from "../layout.ts";
+import type { EdgePolyline, LaneGeom } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 import type { SvgParent } from "../lib/svg.ts";
 

@@ -1,17 +1,11 @@
 import { describe, it, expect } from "vitest";
 import type { GNode, GEdge } from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
-import {
-  buildContext,
-  buildRootLayoutOptions,
-  computeCanvasAndLanes,
-  extractEdgePaths,
-  straightenLaneEdges,
-  snapDecisionMergeEdges,
-  adjustLanePositions,
-  parallelComponents,
-  type LaneSpec,
-} from "./layout.ts";
+import { buildContext } from "./layout/context.ts";
+import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
+import { buildRootLayoutOptions, extractEdgePaths, parallelComponents } from "./layout/elk.ts";
+import { adjustLanePositions, computeCanvasAndLanes } from "./layout/lanes.ts";
+import type { LaneSpec } from "./layout/types.ts";
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 

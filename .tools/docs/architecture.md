@@ -28,7 +28,7 @@ choices, see [decisions/](decisions/README.md).
      │  GNode[] + GEdge[]
      ▼
 ┌──────────────────────────────┐
-│ Layout + orthogonal routing  │  layout.ts
+│ Layout + orthogonal routing  │  layout/index.ts
 │ elkjs                        │
 └──────────────────────────────┘
      │  positioned nodes + edge polylines
@@ -60,7 +60,7 @@ choices, see [decisions/](decisions/README.md).
 | `sysml/parser.ts`             | Langium-services bootstrap + adapter to the repo AST     |
 | `sysml/types/`                | Repo-internal AST types (kind-discriminated unions)      |
 | `sysml/cli.ts`                | CLI wrapper used by Makefile rules                       |
-| `sysml/layout.ts`             | ELK layered layout + orthogonal edge routing             |
+| `sysml/layout/`               | ELK layered layout + orthogonal edge routing             |
 | `sysml/render/`               | Per-diagram renderers + shared edge/arrow/frame helpers  |
 | `sysml/lib/svg.ts`            | jsdom + d3 + xmlbuilder2 plumbing                        |
 | `sysml/parser.test.ts`        | AST snapshot tests for all SysML sources                 |
@@ -111,8 +111,15 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 
 ### Layout
 
-- [layout.ts](../sysml/layout.ts) drives ELK with `algorithm: layered` and
-  `edgeRouting: ORTHOGONAL`. ELK is the only engine.
+- [layout/index.ts](../sysml/layout/index.ts) orchestrates placement and routing. The shared
+  [context](../sysml/layout/context.ts) indexes the graph and lane membership, and
+  [types.ts](../sysml/layout/types.ts) defines the layout inputs and results.
+- [elk.ts](../sysml/layout/elk.ts) builds the ELK graph and translates back to node positions, pin
+  positions, and edge paths. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is the
+  only engine.
+- [placement.ts](../sysml/layout/placement.ts) tries pin reordering and equal column widths.
+  [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
+  [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
 - Action nodes expose real ELK ports for input/output pins (`portConstraints: FIXED_ORDER`, side
   derived from the diagram's rank direction). Edges that connect a known pin reference the port id
   in `sources` / `targets`; other edges connect to node centres.

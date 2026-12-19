@@ -7,7 +7,7 @@
  */
 
 import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, EDGE_LABEL, PIN_SZ, theme } from "../types.ts";
-import type { EdgePolyline } from "../layout.ts";
+import type { EdgePolyline } from "../layout/types.ts";
 import { maxBy, requireAt, times } from "../lib/fp.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
 

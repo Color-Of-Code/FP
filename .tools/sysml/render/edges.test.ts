@@ -9,7 +9,7 @@ import {
 import { requireAt } from "../lib/fp.ts";
 import { createSvgRoot } from "../lib/svg.ts";
 import { appendDiagramElements } from "./diagram.ts";
-import type { EdgePolyline } from "../layout.ts";
+import type { EdgePolyline } from "../layout/types.ts";
 
 // ── shortenEnd ─────────────────────────────────────────────────────────────
 

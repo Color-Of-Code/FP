@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { shiftCoordinates, buildNoteNode } from "./build-graph.ts";
 import { pinPosition } from "./nodes.ts";
 import type { GNode } from "../types.ts";
-import type { LaneGeom } from "../layout.ts";
+import type { LaneGeom } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 
 // ── shiftCoordinates ──────────────────────────────────────────────────────

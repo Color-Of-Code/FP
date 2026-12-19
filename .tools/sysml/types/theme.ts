@@ -24,6 +24,8 @@ export const theme = {
     // Layout parameters (ELK)
     edgeEdge:                10,   // ELK spacing.edgeEdge
     edgeLabel:               4,    // ELK spacing.edgeLabel
+    edgeLabelCharW:          5,
+    edgeLabelPad:            4,
     edgeNode:                8,    // ELK spacing.edgeNode
     edgeNodeBetweenLayers:   24,   // ELK layered.spacing.edgeNodeBetweenLayers: clearance for wires running between layers
     nodeNode:                14,   // ELK spacing.nodeNode
@@ -201,6 +203,8 @@ export const CORNER_RADIUS = theme.dims.cornerRadius;
 export const ARROW_APPROACH = theme.dims.arrowDepth + theme.dims.cornerRadius;
 export const EDGE_EDGE                  = theme.dims.edgeEdge;
 export const EDGE_LABEL                 = theme.dims.edgeLabel;
+export const EDGE_LABEL_CHAR_W          = theme.dims.edgeLabelCharW;
+export const EDGE_LABEL_PAD             = theme.dims.edgeLabelPad;
 export const EDGE_NODE                  = theme.dims.edgeNode;
 export const EDGE_NODE_BETWEEN_LAYERS   = theme.dims.edgeNodeBetweenLayers;
 export const NODE_NODE                  = theme.dims.nodeNode;

@@ -152,8 +152,9 @@ the generated SVG beside its source and embed it with alt text matching the view
 - **ELK + lanes layout**: anchoring lane-row y-coordinates only works with
   `elk.layered.nodePlacement.strategy = INTERACTIVE`. Mixing lane anchors with `mergeEdges = true`
   causes straight horizontal chain edges to detour up through the inter-row routing channel; keep
-  `mergeEdges = false` and post-process same-lane horizontal edges into pure straight segments
-  (already implemented in `.tools/sysml/layout.ts`).
+  `mergeEdges = false` and post-process same-lane horizontal edges into pure straight segments (see
+  [ELK configuration](.tools/sysml/layout/elk.ts) and
+  [edge-path adjustments](.tools/sysml/layout/edge-paths.ts)).
 - **HOF column alignment**: do not try to use `elk.layered.layering.layerChoiceConstraint` to pin
   HOFs above their binds — it conflicts with the topological layering and produces compressed
   columns. Instead, post-layout shift each cross-lane HOF object's `x` to match its target action's

@@ -77,8 +77,9 @@ Related: [0005](0005-diagram-registry.md).
 
 Landed as a single rewrite touching:
 
-- [sysml/layout.ts](../../sysml/layout.ts) — single `layoutGraph(nodes, edges, rankdir)` returning
-  `{ width, height, edgePaths }`. Builds ELK children with action-node ports
+- [sysml/layout/index.ts](../../sysml/layout/index.ts) — entry point
+  `layoutGraph(nodes, edges, rankdir)` returning layout geometry. Its
+  [ELK adapter](../../sysml/layout/elk.ts) builds children with action-node ports
   (`portConstraints: FIXED_ORDER`, side derived from `rankdir`, port id =
   `<nodeId>__<in|out>__<pinName>`) and ELK edges that reference those port ids when an endpoint is
   an action with a known pin.

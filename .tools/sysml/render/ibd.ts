@@ -11,7 +11,7 @@ import {
   type PartDef, type DiagramMeta, type GNode, type GEdge, type PortUsage,
   PIN_SZ, COL, nodeDims,
 } from "../types.ts";
-import { layoutGraph, straightenHorizontalInputs, type LaneSpec } from "../layout.ts";
+import { layoutGraph, straightenHorizontalInputs, type LaneSpec } from "../layout/index.ts";
 import { appendDiagramFrame } from "./frame.ts";
 import { assignActionPins } from "./pin.ts";
 import { buildNodeMap, buildNotes, shiftCoordinates } from "./build-graph.ts";

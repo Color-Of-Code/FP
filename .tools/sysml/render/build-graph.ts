@@ -7,7 +7,7 @@
 
 import type { GNode, GEdge } from "../types.ts";
 import { nodeDims } from "../types.ts";
-import type { EdgePolyline, LaneGeom } from "../layout.ts";
+import type { EdgePolyline, LaneGeom } from "../layout/types.ts";
 import { indexBy, bothInMap, pipe, A, O } from "../lib/fp.ts";
 
 // ── Node-map builder (used by every renderer) ─────────────────────────────

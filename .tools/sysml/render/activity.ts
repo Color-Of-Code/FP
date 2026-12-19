@@ -13,7 +13,7 @@ import {
   FRAME_PAD, FRAME_TAB_H,
   nodeDims,
 } from "../types.ts";
-import { layoutGraph, type LaneSpec } from "../layout.ts";
+import { layoutGraph, type LaneSpec } from "../layout/index.ts";
 import { appendDiagramFrame } from "./frame.ts";
 import { assignActionPins } from "./pin.ts";
 import { buildNodeMap, buildNotes, filterEdges, shiftCoordinates } from "./build-graph.ts";

@@ -7,7 +7,11 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode, nodeDims } from "./types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
-import { adjustLanePositions, ensureArrowApproach, layoutGraph, attachNotes, buildContext, straightenHorizontalInputs, type EdgePolyline, type LaneSpec, type LayoutResult } from "./layout.ts";
+import { buildContext } from "./layout/context.ts";
+import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
+import { layoutGraph } from "./layout/index.ts";
+import { adjustLanePositions } from "./layout/lanes.ts";
+import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
 
 const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode => ({
   id, label: id, kind, isHof: false,
