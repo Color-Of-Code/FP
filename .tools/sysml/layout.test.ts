@@ -5,7 +5,9 @@ import type {
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
-import { buildRootLayoutOptions, extractRoutedEdges, parallelComponents } from "./layout/elk.ts";
+import {
+  applyElkPositions, buildRootLayoutOptions, extractRoutedEdges, parallelComponents,
+} from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
 
@@ -178,6 +180,53 @@ describe("extractRoutedEdges", () => {
       id: "root",
       edges: [{ id: "e0", sources: ["a"], targets: ["b"] }],
     }, [edge])).toEqual([{ edge, path: [] }]);
+  });
+
+  it("rejects non-finite coordinates in an ELK route", () => {
+    const edge = makeEdge({ from: "a", to: "b" });
+    expect(() => extractRoutedEdges({
+      id: "root",
+      edges: [{
+        id: "e0",
+        sources: ["a"],
+        targets: ["b"],
+        sections: [{
+          id: "e0s0",
+          startPoint: { x: Number.NaN, y: 0 },
+          endPoint: { x: 10, y: 10 },
+        }],
+      }],
+    }, [edge])).toThrow('ELK result has invalid route point for edge "e0"');
+  });
+});
+
+describe("applyElkPositions", () => {
+  it("rejects nodes without ELK coordinates", () => {
+    const node = makeNode({ id: "a" });
+    const ctx = buildContext([node], [], "LR", []);
+    expect(() => applyElkPositions({ id: "root", children: [{ id: "a" }] }, [node], ctx))
+      .toThrow('ELK result has invalid position for node "a"');
+  });
+
+  it("rejects missing ports for declared action pins", () => {
+    const node = makeNode({ id: "a", inPins: ["input"] });
+    const ctx = buildContext([node], [], "LR", []);
+    expect(() => applyElkPositions({ id: "root", children: [{ id: "a", x: 0, y: 0 }] }, [node], ctx))
+      .toThrow('ELK result is missing pin port "in:input" on node "a"');
+  });
+
+  it("rejects non-finite coordinates for action pin ports", () => {
+    const node = makeNode({ id: "a", inPins: ["input"] });
+    const ctx = buildContext([node], [], "LR", []);
+    expect(() => applyElkPositions({
+      id: "root",
+      children: [{
+        id: "a",
+        x: 0,
+        y: 0,
+        ports: [{ id: "a__in__input", x: Number.NaN, y: 0 }],
+      }],
+    }, [node], ctx)).toThrow('ELK result has invalid position for pin port "in:input" on node "a"');
   });
 });
 

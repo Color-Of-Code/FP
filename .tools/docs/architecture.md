@@ -143,6 +143,8 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - [elk.ts](../sysml/layout/elk.ts) contains the ELK-specific graph and response handling, using the
   library's API types, then translates results to a `PlacementCandidate` of domain nodes and routed
   edges. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is the only engine.
+- The adapter rejects missing nodes or action-pin ports and non-finite geometry; an edge with no
+  route section remains a skipped edge with an empty path.
 - Each `RoutedEdge` keeps the graph edge and its polyline together through route adjustments,
   coordinate shifts, crossing detection, and rendering. Skipped edges retain an empty polyline in
   input order and draw nothing.

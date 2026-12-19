@@ -1,5 +1,5 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
-import type { ElkExtendedEdge, ElkNode, ElkPort } from "elkjs";
+import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
 import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
@@ -357,7 +357,13 @@ function buildElkGraph(
 }
 
 /** Return nodes with ELK-computed centre coordinates applied. */
-function applyElkPositions(
+function hasCoordinates<T extends { x?: number; y?: number }>(
+  value: T,
+): value is T & { x: number; y: number } {
+  return Number.isFinite(value.x) && Number.isFinite(value.y);
+}
+
+export function applyElkPositions(
   elkResult: ElkNode,
   nodes: readonly GNode[],
   ctx: LayoutContext,
@@ -365,25 +371,29 @@ function applyElkPositions(
   const childMap = new Map((elkResult.children ?? []).map(c => [c.id, c]));
   return nodes.map(n => {
     const c = childMap.get(n.id);
-    if (!c) return n;
+    if (!c) throw new Error(`ELK result is missing node "${n.id}"`);
+    if (!hasCoordinates(c)) throw new Error(`ELK result has invalid position for node "${n.id}"`);
     const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
     const slots = (["in", "out"] as const).flatMap(direction =>
       nodePinSlots(n, direction, ctx.rankdir).map(slot => ({ ...slot, direction })));
     const boxesOf = (direction: "in" | "out") =>
       Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
         const port = placed.get(portIdOf(n.id, direction, pin));
-        if (!port) return [];
+        if (!port) throw new Error(`ELK result is missing pin port "${direction}:${pin}" on node "${n.id}"`);
+        if (!hasCoordinates(port)) {
+          throw new Error(`ELK result has invalid position for pin port "${direction}:${pin}" on node "${n.id}"`);
+        }
         // Grid rows route again after placement. Keep solitary side pins on the row
         // baseline even if ELK offsets them to leave room for a perpendicular pin.
         const centre = ctx.laneColumnOf.has(n.id) && (side === "W" || side === "E")
           && slots.filter(slot => slot.side === side).length === 1;
-        return [[pin, { side, x: port.x ?? 0, y: centre ? (n.h - PIN_SZ) / 2 : port.y ?? 0 }]];
+        return [[pin, { side, x: port.x, y: centre ? (n.h - PIN_SZ) / 2 : port.y }]];
       }));
     return {
       ...n,
-      x: (c.x ?? 0) + n.w / 2,
-      y: (c.y ?? 0) + n.h / 2,
-      ...(n.kind === "action" && (c.ports?.length ?? 0) > 0
+      x: c.x + n.w / 2,
+      y: c.y + n.h / 2,
+      ...(n.kind === "action" && (slots.length > 0 || (c.ports?.length ?? 0) > 0)
         ? { pinBoxes: { in: boxesOf("in"), out: boxesOf("out") } }
         : {}),
     };
@@ -397,13 +407,20 @@ export function extractRoutedEdges(
 ): RoutedEdge[] {
   const byId = indexBy(elkResult.edges ?? [], edge => edge.id);
   return edges.map((edge, index) => {
-    const section = byId.get(elkEdgeId(index))?.sections?.[0];
+    const elkEdge = byId.get(elkEdgeId(index));
+    const section = elkEdge?.sections?.[0];
+    const pointOf = ({ x, y }: ElkPoint): readonly [number, number] => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        throw new Error(`ELK result has invalid route point for edge "${elkEdge?.id}"`);
+      }
+      return [x, y];
+    };
     return {
       edge,
       path: section ? [
-        [section.startPoint.x, section.startPoint.y],
-        ...(section.bendPoints ?? []).map(({ x, y }) => [x, y] as const),
-        [section.endPoint.x, section.endPoint.y],
+        pointOf(section.startPoint),
+        ...(section.bendPoints ?? []).map(pointOf),
+        pointOf(section.endPoint),
       ] : [],
     };
   });
