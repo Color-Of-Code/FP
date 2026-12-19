@@ -8,6 +8,12 @@ import type { GNode, GEdge } from "../types.ts";
 import { nodeDims } from "../types.ts";
 import { indexBy, bothInMap, pipe, A, O } from "../lib/fp.ts";
 
+/** Recompute a node's canonical width and height from its kind and labels. */
+export const withNodeDimensions = (node: GNode): GNode => {
+  const [w, h] = nodeDims(node);
+  return { ...node, w, h };
+};
+
 // ── Node-map builder (used by every renderer) ─────────────────────────────
 
 /** Build an id→node lookup map from a flat node list. */
@@ -42,8 +48,7 @@ export function buildNoteNode(
     inPins: [], outPins: [],
     noteLines: lines,
   };
-  const [w, h] = nodeDims(base);
-  const node: GNode = { ...base, w, h };
+  const node = withNodeDimensions(base);
   const edge: GEdge | null = note.target
     ? {
         kind: "noteAttachment",

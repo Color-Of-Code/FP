@@ -7,11 +7,11 @@
 
 import {
   type PartDef, type DiagramMeta, type GNode, type GEdge, type PortUsage,
-  PIN_SZ, nodeDims,
+  PIN_SZ,
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildNodeMap, buildNotes } from "./graph.ts";
+import { buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
 
 interface Endpoint {
   node: string;
@@ -57,8 +57,7 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
       inPins: p.ports.filter(q => q.direction !== "out").map(q => q.id),
       outPins: p.ports.filter(q => q.direction === "out").map(q => q.id),
     };
-    const [w, h] = nodeDims(base);
-    return { ...base, w, h };
+    return withNodeDimensions(base);
   });
   const portNodes: GNode[] = partDef.ports.map(p => ({
     id: boundaryPortNodeId(p.id), label: "", kind: "object", isHof: false,

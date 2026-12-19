@@ -7,11 +7,10 @@
 import {
   type ActivityDef, type ActionDef, type DiagramMeta, type GNode, type GEdge,
   ACTION_W, ACTION_H, DECISION_SZ,
-  nodeDims,
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildNodeMap, buildNotes, filterEdges } from "./graph.ts";
+import { buildNodeMap, buildNotes, filterEdges, withNodeDimensions } from "./graph.ts";
 import { pipe, A } from "../lib/fp.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
@@ -43,8 +42,7 @@ const buildObjectNode = (diagram: DiagramMeta) =>
       x: 0, y: 0, w: 0, h: 0,
       inPins: [], outPins: [],
     };
-    const [w, h] = nodeDims(role);
-    return { ...role, w, h };
+    return withNodeDimensions(role);
   };
 
 const buildDiamondNode = (kind: "decision" | "merge", diagram: DiagramMeta) =>
