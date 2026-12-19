@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    include: ["sysml/**/*.test.ts", "check-lang-order.test.ts"],
+    include: ["sysml/**/*.test.ts", "check-lang-order.test.ts", "check-diagrams.test.ts"],
     // Allow native ESM .ts imports without a build step.
     pool: "threads",
     coverage: {

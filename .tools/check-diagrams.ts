@@ -58,39 +58,64 @@ function nodeCount(model: ReturnType<typeof parse>): number | undefined {
   return definition ? definition.parts.length + definition.notes.length : undefined;
 }
 
-function checkSysmlSource(repoRoot: string, source: string): string[] {
+type SourceParse =
+  | { kind: "parsed"; title: string | undefined }
+  | { kind: "failed"; message: string };
+
+interface SourceAnalysis {
+  source: string;
+  svg: string;
+  errors: string[];
+  parse: SourceParse;
+}
+
+function analyzeSysmlSource(
+  repoRoot: string,
+  source: string,
+  parseSource: typeof parse,
+): SourceAnalysis {
   const relativeSource = path.relative(repoRoot, source);
   const svg = source.replace(/\.sysml$/, ".svg");
   const missingSvg = fs.existsSync(svg) ? [] : [`${relativeSource}: missing sibling SVG`];
 
   try {
-    const model = parse(fs.readFileSync(source, "utf8"));
+    const model = parseSource(fs.readFileSync(source, "utf8"));
+    const title = model.diagram.title?.trim();
     const views = model.packages.flatMap((pkg) => pkg.views);
     if (views.length !== 1) {
-      return [
-        ...missingSvg,
-        `${relativeSource}: expected exactly one view, found ${views.length}`,
-      ];
+      return {
+        source,
+        svg,
+        errors: [...missingSvg, `${relativeSource}: expected exactly one view, found ${views.length}`],
+        parse: { kind: "parsed", title },
+      };
     }
 
     const count = nodeCount(model);
-    return [
-      ...missingSvg,
-      ...(!model.diagram.title?.trim()
-        ? [`${relativeSource}: view documentation must provide a title`]
-        : []),
-      ...(count === undefined
-        ? [`${relativeSource}: exposed definition was not found`]
-        : count > NODE_BUDGET
-          ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
+    return {
+      source,
+      svg,
+      errors: [
+        ...missingSvg,
+        ...(!title
+          ? [`${relativeSource}: view documentation must provide a title`]
           : []),
-    ];
+        ...(count === undefined
+          ? [`${relativeSource}: exposed definition was not found`]
+          : count > NODE_BUDGET
+            ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
+            : []),
+      ],
+      parse: { kind: "parsed", title },
+    };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return [
-      ...missingSvg,
-      `${relativeSource}: failed to parse SysML source: ${message}`,
-    ];
+    return {
+      source,
+      svg,
+      errors: [...missingSvg, `${relativeSource}: failed to parse SysML source: ${message}`],
+      parse: { kind: "failed", message },
+    };
   }
 }
 
@@ -98,7 +123,7 @@ function checkMarkdownImage(
   repoRoot: string,
   markdown: string,
   image: MarkdownImage,
-  sourceBySvg: Map<string, string>,
+  sourceBySvg: ReadonlyMap<string, SourceAnalysis>,
 ): { errors: string[]; referencedSvg?: string } {
   const relativeMarkdown = path.relative(repoRoot, markdown);
   const imagePath = path.resolve(path.dirname(markdown), image.href);
@@ -120,70 +145,76 @@ function checkMarkdownImage(
     };
   }
 
-  const source = sourceBySvg.get(imagePath)!;
-  try {
-    const title = parse(fs.readFileSync(source, "utf8")).diagram.title?.trim();
+  const analysis = sourceBySvg.get(imagePath)!;
+  if (analysis.parse.kind === "failed") {
     return {
-      errors: [
-        ...emptyAlt,
-        ...(title && image.alt.trim() !== title
-          ? [
-              `${location}: alt text must match view documentation in ${path.relative(repoRoot, source)}`,
-            ]
-          : []),
-      ],
-      referencedSvg: imagePath,
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      errors: [...emptyAlt, `${location}: failed to parse source: ${message}`],
+      errors: [...emptyAlt, `${location}: failed to parse source: ${analysis.parse.message}`],
       referencedSvg: imagePath,
     };
   }
+
+  const { title } = analysis.parse;
+  return {
+    errors: [
+      ...emptyAlt,
+      ...(title && image.alt.trim() !== title
+        ? [
+            `${location}: alt text must match view documentation in ${path.relative(repoRoot, analysis.source)}`,
+          ]
+        : []),
+    ],
+    referencedSvg: imagePath,
+  };
 }
 
-const repoRoot = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
-const docsRoot = path.join(repoRoot, "docs");
-const sysmlFiles = findFiles(docsRoot, [".sysml"]);
-const svgFiles = findFiles(docsRoot, [".svg"]);
-const markdownFiles = findFiles(docsRoot, [".md"]);
-const sourceBySvg = new Map(
-  sysmlFiles.map((source) => [source.replace(/\.sysml$/, ".svg"), source]),
-);
-const sourceErrors = sysmlFiles.flatMap((source) => checkSysmlSource(repoRoot, source));
-const markdownResults = markdownFiles.flatMap((markdown) => {
-  const contents = fs.readFileSync(markdown, "utf8");
-  return parseImages(contents).map((image) =>
-    checkMarkdownImage(repoRoot, markdown, image, sourceBySvg),
-  );
-});
-const referencedSvgs = new Set(
-  markdownResults.flatMap((result) => (result.referencedSvg ? [result.referencedSvg] : [])),
-);
-const svgErrors = svgFiles.flatMap((svg) => {
-  const relativeSvg = path.relative(repoRoot, svg);
-  return [
-    ...(!sourceBySvg.has(svg) ? [`${relativeSvg}: orphan SVG has no source`] : []),
-    ...(!referencedSvgs.has(svg)
-      ? [`${relativeSvg}: orphan SVG is not embedded in Markdown`]
-      : []),
-  ];
-});
-const errors = [
-  ...sourceErrors,
-  ...markdownResults.flatMap((result) => result.errors),
-  ...svgErrors,
-];
-
-if (errors.length > 0) {
-  console.error(`Diagram lint failed with ${errors.length} error(s):`);
-  errors.forEach((error) => {
-    console.error(`  ${error}`);
+export function checkDiagrams(repoRoot: string, parseSource: typeof parse = parse): string[] {
+  const docsRoot = path.join(repoRoot, "docs");
+  const sysmlFiles = findFiles(docsRoot, [".sysml"]);
+  const svgFiles = findFiles(docsRoot, [".svg"]);
+  const markdownFiles = findFiles(docsRoot, [".md"]);
+  const analyses = sysmlFiles.map((source) => analyzeSysmlSource(repoRoot, source, parseSource));
+  const sourceBySvg = new Map(analyses.map((analysis) => [analysis.svg, analysis]));
+  const markdownResults = markdownFiles.flatMap((markdown) => {
+    const contents = fs.readFileSync(markdown, "utf8");
+    return parseImages(contents).map((image) =>
+      checkMarkdownImage(repoRoot, markdown, image, sourceBySvg),
+    );
   });
-  process.exitCode = 1;
-} else {
-  console.log(
-    `Diagram lint passed: ${sysmlFiles.length} SysML sources, ${svgFiles.length} SVGs, node budget ${NODE_BUDGET}.`,
+  const referencedSvgs = new Set(
+    markdownResults.flatMap((result) => (result.referencedSvg ? [result.referencedSvg] : [])),
   );
+  const svgErrors = svgFiles.flatMap((svg) => {
+    const relativeSvg = path.relative(repoRoot, svg);
+    return [
+      ...(!sourceBySvg.has(svg) ? [`${relativeSvg}: orphan SVG has no source`] : []),
+      ...(!referencedSvgs.has(svg)
+        ? [`${relativeSvg}: orphan SVG is not embedded in Markdown`]
+        : []),
+    ];
+  });
+  return [
+    ...analyses.flatMap((analysis) => analysis.errors),
+    ...markdownResults.flatMap((result) => result.errors),
+    ...svgErrors,
+  ];
+}
+
+const isCli = process.argv[1]?.endsWith("check-diagrams.ts") ?? false;
+if (isCli) {
+  const repoRoot = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
+  const errors = checkDiagrams(repoRoot);
+  const sysmlFiles = findFiles(path.join(repoRoot, "docs"), [".sysml"]);
+  const svgFiles = findFiles(path.join(repoRoot, "docs"), [".svg"]);
+
+  if (errors.length > 0) {
+    console.error(`Diagram lint failed with ${errors.length} error(s):`);
+    errors.forEach((error) => {
+      console.error(`  ${error}`);
+    });
+    process.exitCode = 1;
+  } else {
+    console.log(
+      `Diagram lint passed: ${sysmlFiles.length} SysML sources, ${svgFiles.length} SVGs, node budget ${NODE_BUDGET}.`,
+    );
+  }
 }
