@@ -141,7 +141,10 @@ describe("extractRoutedEdges", () => {
       edges: [
         {
           id: "e2",
+          sources: ["a"],
+          targets: ["b"],
           sections: [{
+            id: "e2s0",
             startPoint: { x: 0, y: 0 },
             endPoint: { x: 100, y: 50 },
             bendPoints: [{ x: 0, y: 50 }],
@@ -149,13 +152,17 @@ describe("extractRoutedEdges", () => {
         },
         {
           id: "e0",
+          sources: ["a"],
+          targets: ["b"],
           sections: [{
+            id: "e0s0",
             startPoint: { x: 0, y: 0 },
             endPoint: { x: 100, y: 50 },
             bendPoints: [{ x: 100, y: 0 }],
           }],
         },
       ],
+      id: "root",
     }, [first, skipped, last]);
 
     expect(routed).toEqual([
@@ -167,7 +174,10 @@ describe("extractRoutedEdges", () => {
 
   it("keeps an edge without any sections but gives it an empty path", () => {
     const edge = makeEdge({ from: "a", to: "b" });
-    expect(extractRoutedEdges({ edges: [{ id: "e0" }] }, [edge])).toEqual([{ edge, path: [] }]);
+    expect(extractRoutedEdges({
+      id: "root",
+      edges: [{ id: "e0", sources: ["a"], targets: ["b"] }],
+    }, [edge])).toEqual([{ edge, path: [] }]);
   });
 });
 

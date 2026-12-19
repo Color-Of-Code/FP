@@ -1,4 +1,5 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
+import type { ElkExtendedEdge, ElkNode, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
 import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
@@ -7,53 +8,7 @@ import {
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
-import type { RoutedEdge } from "./types.ts";
-
-interface ElkPort {
-  id: string;
-  width?: number;
-  height?: number;
-  layoutOptions?: Record<string, string>;
-  x?: number; y?: number;
-}
-
-interface ElkNode {
-  id: string;
-  width?: number; height?: number;
-  ports?: ElkPort[];
-  layoutOptions?: Record<string, string>;
-  x?: number; y?: number;
-  children?: ElkNode[];
-  labels?: { text: string; width?: number; height?: number; layoutOptions?: Record<string, string> }[];
-}
-
-interface ElkPoint { x: number; y: number; }
-interface ElkEdgeSection {
-  startPoint: ElkPoint;
-  endPoint: ElkPoint;
-  bendPoints?: ElkPoint[];
-}
-interface ElkEdgeOut {
-  id: string;
-  sections?: ElkEdgeSection[];
-}
-interface ElkResult {
-  width?: number;
-  height?: number;
-  children?: (ElkNode & { x?: number; y?: number; ports?: (ElkPort & { x?: number; y?: number })[]; children?: ElkNode[] })[];
-  edges?: ElkEdgeOut[];
-}
-interface ElkLabelIn {
-  text: string;
-  width: number;
-  height: number;
-}
-interface ElkEdgeIn {
-  id: string;
-  sources: string[];
-  targets: string[];
-  labels?: ElkLabelIn[];
-}
+import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
 const ELK_SIDE: Readonly<Record<Side, string>> = { N: "NORTH", S: "SOUTH", E: "EAST", W: "WEST" };
 const EDGE_LABEL_H = 14;
@@ -95,13 +50,8 @@ function isInitialSource(n: GNode, ctx: LayoutContext): boolean {
     !n.isHof && ctx.hasOutgoing.has(n.id) && !ctx.hasIncoming.has(n.id);
 }
 
-interface ElkGraphResult {
-  graph: {
-    id: string;
-    layoutOptions: Record<string, string>;
-    children: ElkNode[];
-    edges: ElkEdgeIn[];
-  };
+interface ElkGraphInput {
+  graph: ElkNode;
   /** The input nodes with the side of every action pin resolved. */
   nodes: GNode[];
 }
@@ -176,7 +126,7 @@ function buildElkGraph(
   edges: readonly GEdge[],
   ctx: LayoutContext,
   minWidths: ReadonlyMap<string, number> = new Map(),
-): ElkGraphResult {
+): ElkGraphInput {
   const { nodeIndex, mergeIds, inSide, outSide, altSide, leafRankdir, useLanes } = ctx;
 
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
@@ -363,7 +313,7 @@ function buildElkGraph(
     .map((e, i) => ({ e, i, src: nodeIndex.get(e.from), tgt: nodeIndex.get(e.to) }))
     .filter(({ src, tgt }) => src != null && tgt != null);
 
-  const elkEdges: ElkEdgeIn[] = edgeEntries.map(({ e, i, src, tgt }) => {
+  const elkEdges: ElkExtendedEdge[] = edgeEntries.map(({ e, i, src, tgt }) => {
     const sourceId =
       edgeSrcPort.get(i) ??
       objectSrcPort.get(i) ??
@@ -408,7 +358,7 @@ function buildElkGraph(
 
 /** Return nodes with ELK-computed centre coordinates applied. */
 function applyElkPositions(
-  elkResult: ElkResult,
+  elkResult: ElkNode,
   nodes: readonly GNode[],
   ctx: LayoutContext,
 ): GNode[] {
@@ -442,7 +392,7 @@ function applyElkPositions(
 
 /** Match ELK sections to input edges, keeping edges without sections in input order. */
 export function extractRoutedEdges(
-  elkResult: ElkResult,
+  elkResult: ElkNode,
   edges: readonly GEdge[],
 ): RoutedEdge[] {
   const byId = indexBy(elkResult.edges ?? [], edge => edge.id);
@@ -465,9 +415,9 @@ const elk = new ElkBundle.default();
 
 export async function runElk(
   nodes: readonly GNode[], edges: readonly GEdge[], ctx: LayoutContext, widths?: ReadonlyMap<string, number>,
-) {
+): Promise<PlacementCandidate> {
   const { graph, nodes: resolvedNodes } = buildElkGraph(nodes, edges, ctx, widths);
-  const result = (await elk.layout(graph as never)) as ElkResult;
+  const result = await elk.layout(graph);
   return {
     width: result.width,
     height: result.height,

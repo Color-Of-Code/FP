@@ -8,6 +8,14 @@ export interface RoutedEdge {
   readonly path: EdgePolyline;
 }
 
+/** A placement attempt translated back from ELK into domain graph data. */
+export interface PlacementCandidate {
+  width?: number;
+  height?: number;
+  positioned: GNode[];
+  routedEdges: RoutedEdge[];
+}
+
 /** Definition of a swimlane for the layout engine. */
 export interface LaneSpec {
   id:      string;
