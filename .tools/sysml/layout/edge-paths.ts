@@ -10,6 +10,9 @@ import type { EdgePolyline, LayoutResult } from "./types.ts";
 
 const LANE_WIRE_CLEARANCE = 8;
 const boxOf = (n: GNode): Box => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 });
+const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
+  Object.values(pins.in).every(pin => pin.side === "W")
+  && Object.values(pins.out).every(pin => pin.side === "E");
 
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
 export function straightenHorizontalInputs(
@@ -28,11 +31,10 @@ function straightenHorizontalInputsOnce(
     const target = result.nodes.find(n => n.id === edge.to);
     const pins = target?.pinBoxes;
     const input = edge.dstPin;
+    const inputPin = input === undefined ? undefined : pins?.in[input];
     if (!edge.isObjectFlow || edge.isNoteAttachment || !path || path.length < 3
       || (parallelActions && !parallelActions.has(edge.to))
-      || !target || !pins || input === undefined || pins.in[input]?.side !== "W"
-      || Object.values(pins.in).some(pin => pin.side !== "W")
-      || Object.values(pins.out).some(pin => pin.side !== "E")) return result;
+      || !target || !pins || inputPin?.side !== "W" || !pinsFaceLeftToRight(pins)) return result;
 
     // Keep an existing fan-out intact and remove only the final dogleg.
     const start = parallelActions && path.length >= 4 ? path.length - 4 : 0;
@@ -46,7 +48,7 @@ function straightenHorizontalInputsOnce(
 
     const pitch = PIN_SZ + PIN_PIN;
     const pinY = sy - (target.y - target.h / 2) - PIN_SZ / 2;
-    const oldY = pins.in[input].y;
+    const oldY = inputPin.y;
     if (Object.entries(pins.in).some(([id, pin]) => id !== input
       && (pin.y < oldY ? pinY - pin.y < pitch : pin.y - pinY < pitch))) return result;
 
@@ -80,7 +82,8 @@ function straightenHorizontalInputsOnce(
 
     const box = boxOf(moved);
     const oldBox = boxOf(target);
-    if ((box.y0 < oldBox.y0 || box.y1 > oldBox.y1) && (box.y0 < 0 || box.y1 > result.height
+    const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
+    if (growsVertically && (box.y0 < 0 || box.y1 > result.height
       || result.nodes.some(n => {
         if (n.id === target.id) return false;
         const other = boxOf(n);
@@ -204,8 +207,7 @@ export function straightenLaneEdges(
     const src = nix.get(e.from);
     const tgt = nix.get(e.to);
     if (!src || !tgt || path.length < 2) return path;
-    const rebuildable = isBlock;
-    if (!e.isObjectFlow || !rebuildable(src) || !rebuildable(tgt)) return path;
+    if (!e.isObjectFlow || !isBlock(src) || !isBlock(tgt)) return path;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);
@@ -230,21 +232,21 @@ export function snapDecisionMergeEdges(
   ctx: LayoutContext,
 ): { snappedEdges: GEdge[]; snappedPaths: EdgePolyline[] } {
   const { nodeIndex, rankdir } = ctx;
-
-  const snappedEdges = edges.map((e, i) => {
+  const decisionMergeEdges = new Set(edges.flatMap((e, i) => {
     const src = nodeIndex.get(e.from);
     const tgt = nodeIndex.get(e.to);
-    if (!src || !tgt || src.kind !== "decision" || tgt.kind !== "merge") return e;
+    return src?.kind === "decision" && tgt?.kind === "merge" ? [i] : [];
+  }));
+
+  const snappedEdges = edges.map((e, i) => {
+    if (!decisionMergeEdges.has(i)) return e;
     const path = requireAt(edgePaths, i);
     if (path.length < 2) return e;
     return { ...e, labelNearSource: true };
   });
 
   const snappedPaths = edgePaths.map((path, i) => {
-    const e = requireAt(edges, i);
-    const src = nodeIndex.get(e.from);
-    const tgt = nodeIndex.get(e.to);
-    if (!src || !tgt || src.kind !== "decision" || tgt.kind !== "merge") return path;
+    if (!decisionMergeEdges.has(i)) return path;
     if (path.length < 2) return path;
     const [sx, sy] = requireAt(path, 0);
     const [tx, ty] = requireAt(path, path.length - 1);
