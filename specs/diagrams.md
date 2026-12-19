@@ -319,7 +319,7 @@ back into a single output. Both render as yellow diamonds.
 #### Visual notation (SysML v2 compliant)
 
 The renderer uses SysML-inspired shapes with a shared light/dark palette from
-[`.tools/sysml/types/theme.ts`](../.tools/sysml/types/theme.ts). Do not add literal colors to
+[`.tools/sysml/theme/theme.ts`](../.tools/sysml/theme/theme.ts). Do not add literal colors to
 renderer code; semantic tokens keep diagrams consistent and allow contrast to be tested.
 
 | Element          | Shape                              | Theme tokens                               | When to use                                                |

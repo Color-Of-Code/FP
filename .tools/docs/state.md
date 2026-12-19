@@ -71,7 +71,7 @@ fixtures but is ignored at render time.
   discussion chapters belong there. See [AGENTS.md](../../AGENTS.md). No tooling change required,
   but the list must be reviewed when chapters are renamed.
 - **Latent activity nodes** — `initial` / `final` are typed in
-  [sysml/types/graph.ts](../sysml/types/graph.ts) but the activity renderer doesn't emit them.
+  [sysml/model/graph.ts](../sysml/model/graph.ts) but the activity renderer doesn't emit them.
   Either implement or remove.
 - **IBD frame ports** — drawn decoratively; not first-class graph nodes, so edges cannot connect to
   them. Tracked alongside the routing redesign.

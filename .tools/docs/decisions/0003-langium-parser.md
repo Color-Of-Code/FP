@@ -25,7 +25,7 @@ Alternatives considered:
 - `langium-cli` generates `sysml/generated/{ast,grammar,module}.ts` plus
   `sysml/sysml.tmLanguage.json`.
 - [sysml/parser.ts](../../sysml/parser.ts) bootstraps Langium services and adapts the generated AST
-  into the existing repo AST shape (kind-discriminated unions in `sysml/types/`). The renderer is
+  into the existing repo AST shape (kind-discriminated unions in `sysml/model/`). The renderer is
   unchanged.
 - A custom `SysmlValueConverter extends DefaultValueConverter` overrides `runConverter` for the
   `STRING` rule to keep the previous escape semantics (`\"` → `"`; `\n` etc. left literal). This was

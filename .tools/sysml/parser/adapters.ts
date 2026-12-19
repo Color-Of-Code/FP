@@ -1,6 +1,6 @@
 /**
  * AST adapters — transform Langium-generated AST nodes into the
- * renderer-facing types defined in `../types/ast.ts`.
+ * renderer-facing types defined in `../model/ast.ts`.
  */
 
 import * as G from "../generated/ast.ts";

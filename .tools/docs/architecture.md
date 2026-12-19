@@ -17,13 +17,19 @@ choices, see [decisions/](decisions/README.md).
      ▼
 ┌──────────────────────────────┐
 │ Adapter: parser.ts           │  custom SysmlValueConverter
-│ → repo AST (types/ast.ts)    │  partitions members into
+│ → repo AST (model/ast.ts)    │  partitions members into
 └──────────────────────────────┘  parts/ports/connections/...
      │  Model (kind-discriminated)
      ▼
 ┌──────────────────────────────┐
 │ Diagram renderer registry    │  render/index.ts
 │ ibd | activity               │
+└──────────────────────────────┘
+     │
+     ▼
+┌──────────────────────────────┐
+│ Graph construction           │  build/{activity,ibd}.ts
+│ nodes + edges + lanes        │
 └──────────────────────────────┘
      │  GNode[] + GEdge[]
      ▼
@@ -35,7 +41,7 @@ choices, see [decisions/](decisions/README.md).
      ▼
 ┌──────────────────────────────┐
 │ SVG synthesis                │  d3 selections + jsdom,
-│ render/{nodes,edges,…}.ts    │  serialised by xmlbuilder2
+│ render/{nodes,wires,…}.ts    │  serialised by xmlbuilder2
 └──────────────────────────────┘
      │
      ▼
@@ -58,7 +64,10 @@ choices, see [decisions/](decisions/README.md).
 | `sysml/generated/`            | langium-cli output: `ast.ts`, `grammar.ts`, `module.ts`  |
 | `sysml/sysml.tmLanguage.json` | TextMate grammar (also generated)                        |
 | `sysml/parser.ts`             | Langium-services bootstrap + adapter to the repo AST     |
-| `sysml/types/`                | Repo-internal AST types (kind-discriminated unions)      |
+| `sysml/model/`                | Repo AST and graph contracts                             |
+| `sysml/theme/`                | Shared dimensions, palette, and SVG defaults             |
+| `sysml/types.ts`              | Barrel re-exporting model and theme modules              |
+| `sysml/build/`                | AST-to-graph builders and pin assignment                 |
 | `sysml/cli.ts`                | CLI wrapper used by Makefile rules                       |
 | `sysml/layout/`               | ELK layered layout + orthogonal edge routing             |
 | `sysml/render/`               | Per-diagram renderers + shared edge/arrow/frame helpers  |
@@ -162,7 +171,7 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   selections for shape construction.
 - The final output is serialised by **xmlbuilder2** to keep formatting deterministic. See
   [decisions/0004-xmlbuilder2-serialization.md](decisions/0004-xmlbuilder2-serialization.md).
-- Visual constants (sizes, colours) live in `sysml/render/theme.ts`. Adding a new visual token is a
+- Visual constants (sizes, colours) live in `sysml/theme/theme.ts`. Adding a new visual token is a
   single-file change.
 
 ## Tests

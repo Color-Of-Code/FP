@@ -21,7 +21,7 @@ of churn that wrecks snapshot tests.
 
 - Output is deterministic across Node / jsdom versions (snapshot-safe).
 - Visual constants (sizes, colours, fonts) are _not_ in the serialiser; they live in
-  [sysml/render/theme.ts](../../sysml/render/theme.ts), see [0005](0005-diagram-registry.md).
+  [sysml/theme/theme.ts](../../sysml/theme/theme.ts), see [0005](0005-diagram-registry.md).
 - Adding new attributes is a single d3 `.attr()` call; no need to think about serialisation rules.
 - xmlbuilder2 is one extra runtime dep but it's small and pure JS.
 

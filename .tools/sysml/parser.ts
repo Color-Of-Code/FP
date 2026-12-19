@@ -4,7 +4,7 @@
  * The Langium-generated parser produces its own AST shape (see
  * `generated/ast.ts`).  This module wraps Langium's services and adapts the
  * generated AST to the renderer-facing `Model` type defined in
- * `./types/ast.ts`, so existing callers and the SVG snapshots stay stable.
+ * `./model/ast.ts`, so existing callers and the SVG snapshots stay stable.
  *
  * Public API:
  *   parse(src: string): Model

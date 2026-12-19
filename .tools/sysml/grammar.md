@@ -35,10 +35,11 @@ structure use the supported SysML v2 textual subset.
 
 ## Rendering theme
 
-The renderer's semantic tokens and light/dark palette live in [`types/theme.ts`](types/theme.ts).
+The renderer's semantic tokens and light/dark palette live in [`theme/theme.ts`](theme/theme.ts).
 SVGs keep a transparent canvas and switch CSS variables with `prefers-color-scheme`; they include a
-semantic title and description. Do not hard-code renderer colors. `theme.test.ts` checks text
-contrast of at least 4.5:1 and graphical contrast of at least 3:1 in both schemes.
+semantic title and description. Do not hard-code renderer colors.
+[`theme.test.ts`](theme/theme.test.ts) checks text contrast of at least 4.5:1 and graphical contrast
+of at least 3:1 in both schemes.
 
 ## Example
 

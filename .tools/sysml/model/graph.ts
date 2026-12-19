@@ -9,7 +9,7 @@ import {
   INIT_R, FINAL_R,
   DECISION_SZ,
   PIN_SZ, PIN_PIN,
-} from "./theme.ts";
+} from "../theme/theme.ts";
 import { maxBy } from "../lib/fp.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────

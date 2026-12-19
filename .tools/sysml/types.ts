@@ -3,11 +3,11 @@
  * sub-modules.
  *
  * Sub-modules:
- *   types/ast.ts       — SysML v2 parser AST types
- *   types/graph.ts     — GNode, GEdge, nodeDims
- *   types/theme.ts     — shared dimensions, light/dark palette, and SVG defaults
+ *   model/ast.ts       — SysML v2 parser AST types
+ *   model/graph.ts     — GNode, GEdge, nodeDims
+ *   theme/theme.ts     — shared dimensions, light/dark palette, and SVG defaults
  */
 
-export * from "./types/ast.ts";
-export * from "./types/graph.ts";
-export * from "./types/theme.ts";
+export * from "./model/ast.ts";
+export * from "./model/graph.ts";
+export * from "./theme/theme.ts";

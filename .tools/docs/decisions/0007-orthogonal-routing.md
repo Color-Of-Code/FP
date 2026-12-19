@@ -94,7 +94,7 @@ Landed as a single rewrite touching:
   [sysml/render/activity.ts](../../sysml/render/activity.ts) and
   [sysml/render/ibd.ts](../../sysml/render/ibd.ts) — await `layoutGraph` and shift node coords and
   edge polylines by the frame padding.
-- [sysml/types/graph.ts](../../sysml/types/graph.ts) — `GEdge` gained `srcPin?` / `dstPin?`; removed
+- [sysml/model/graph.ts](../../sysml/model/graph.ts) — `GEdge` gained `srcPin?` / `dstPin?`; removed
   `isSeparator`, `isSouthExit`, `minlen`, and the `"separator"` node kind.
 - Theme: removed `BRANCH_SEP_H`; updated layout-spacing comments to reference ELK.
 - Dropped `@dagrejs/dagre` from `dependencies`.

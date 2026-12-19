@@ -26,7 +26,7 @@ the rendered endpoints before diagnosing a layout defect.
 
 ## Renderer work
 
-- Use [shared theme dimensions](../../../.tools/sysml/types/theme.ts). Budget centre text, side
+- Use [shared theme dimensions](../../../.tools/sysml/theme/theme.ts). Budget centre text, side
   captions, pins, and padding separately. Grow multi-pin or multiline nodes selectively. Reserve
   external channels above and below for labels and bypasses; taller boxes alone consume space.
 - Use the same final port coordinates for drawing and routing. Leave a straight final segment long

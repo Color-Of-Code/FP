@@ -15,8 +15,8 @@ colours) inlined wherever they were used.
   `Record<DiagramType, DiagramRenderer>` registry. A renderer is a small object exposing
   `plan(model, diag) → Plan`. Adding a new kind = one new module + one entry in the registry.
 - All visual constants (sizes, paddings, palette, font sizes) live in
-  [sysml/render/theme.ts](../../sysml/render/theme.ts). Renderers and edge helpers import from
-  there; nothing visual is inline.
+  [sysml/theme/theme.ts](../../sysml/theme/theme.ts). Renderers and edge helpers import from there;
+  nothing visual is inline.
 - Shared render helpers (`render/nodes.ts`, `render/wires.ts`, `render/crossings.ts`,
   `render/arrows.ts`, `render/frame.ts`, `render/title.ts`) are kind-agnostic.
 - `build/activity.ts` and `build/ibd.ts` convert ASTs into graph models; `build/graph.ts` and

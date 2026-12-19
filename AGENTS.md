@@ -102,7 +102,7 @@ the generated SVG beside its source and embed it with alt text matching the view
    budget and source/output/embed consistency.
 
 2. **Use the shared theme.** Do not hard-code colors in renderers; use tokens from
-   `.tools/sysml/types/theme.ts`. SVG canvases stay transparent, and the theme provides light and
+   `.tools/sysml/theme/theme.ts`. SVG canvases stay transparent, and the theme provides light and
    dark values using `prefers-color-scheme`. Keep text contrast at or above 4.5:1 and graphic
    contrast at or above 3:1 in both schemes.
 
