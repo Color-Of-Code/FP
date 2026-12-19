@@ -7,8 +7,9 @@ import * as G from "../generated/ast.ts";
 import { fromPairs, groupBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
   ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta, DiagramType,
-  DecisionNode, FlowUsage, LaneBlock, MergeNode, NoteUsage, ObjectNode, PackageDecl,
-  PartDef, PartUsage, PortDef, PortUsage, Role, ViewUsage,
+  DecisionNode, FlowUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage, ObjectNode,
+  PackageDecl, PartDef, PartUsage, PortDef, PortUsage, PresentationMaps, PresentedNode, Role,
+  ViewUsage,
 } from "../types.ts";
 
 const stripQuotes = (value: string | undefined): string =>
@@ -28,15 +29,6 @@ interface PortLikeNode {
   type?: string;
   direction?: G.Direction;
   metadata?: G.NodeMetadata[];
-}
-
-interface NodePresentation {
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
 const ROLE_NAMES: readonly Role[] = [
@@ -173,17 +165,14 @@ function pairsFor<N extends { id: string }, V>(
   });
 }
 
-function presentationMaps(nodes: readonly { id: string; role?: Role; tooltip?: string }[]): {
-  shows: Record<string, Role>;
-  tooltips: Record<string, string>;
-} {
+function presentationMaps(nodes: readonly PresentedNode[]): PresentationMaps {
   return {
     shows: fromPairs(pairsFor(nodes, node => node.role)),
     tooltips: fromPairs(pairsFor(nodes, node => node.tooltip)),
   };
 }
 
-function adaptLanes(nodes: readonly (NodePresentation & { id: string })[]): LaneBlock[] {
+function adaptLanes(nodes: readonly PresentedNode[]): LaneBlock[] {
   const laneEntries = nodes.flatMap(node =>
     node.laneId && node.laneLabel
       ? [{

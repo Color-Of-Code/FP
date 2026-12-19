@@ -10,6 +10,33 @@
 export type Role       = "hof" | "type" | "value" | "function" | "initial" | "final" | "decision" | "merge" | "note";
 export type DiagramType = "ibd" | "activity";
 
+/** Presentation metadata read from `#FpNodePresentation`. */
+export interface NodePresentation {
+  role?: Role;
+  tooltip?: string;
+  laneId?: string;
+  laneLabel?: string;
+  laneOrder?: number;
+  laneMemberOrder?: number;
+}
+
+/** A diagram element that has an identifier and presentation metadata. */
+export interface PresentedNode extends NodePresentation {
+  id: string;
+}
+
+/** Lookup tables from node id to presentation role and tooltip. */
+export interface PresentationMaps {
+  shows: Record<string, Role>;
+  tooltips: Record<string, string>;
+}
+
+/** Source and target ids of a connection, flow, or succession. */
+export interface Endpoints {
+  from: string;
+  to: string;
+}
+
 // ── IBD AST ────────────────────────────────────────────────────────────────
 
 export interface PortDef {
@@ -17,42 +44,26 @@ export interface PortDef {
   name: string;
 }
 
-export interface PortUsage {
+export interface PortUsage extends PresentedNode {
   kind: "port";
-  id: string;
   type: string;
   direction?: "in" | "out" | "inout";
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
-export interface PartUsage {
+export interface PartUsage extends PresentedNode {
   kind: "part";
-  id: string;
   type: string;
   ports: PortUsage[];
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
-export interface ConnectionUsage {
+export interface ConnectionUsage extends Endpoints {
   kind: "connection";
   id?: string;
-  from: string;
-  to: string;
   via?: string;
   label?: string;
 }
 
-export interface PartDef {
+export interface PartDef extends PresentationMaps {
   kind: "partDef";
   name: string;
   parts: PartUsage[];
@@ -60,8 +71,6 @@ export interface PartDef {
   connections: ConnectionUsage[];
   notes: NoteUsage[];
   lanes?: LaneBlock[];
-  shows: Record<string, Role>;
-  tooltips: Record<string, string>;
 }
 
 // ── Activity AST ───────────────────────────────────────────────────────────
@@ -73,65 +82,32 @@ export interface ActionDef {
   activity?: ActivityDef;
 }
 
-export interface ActionUsage {
+export interface ActionUsage extends PresentedNode {
   kind: "action";
-  id: string;
   type: string;
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
-export interface ObjectNode {
+export interface ObjectNode extends PresentedNode {
   kind: "object";
-  id: string;
   type?: string;
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
-export interface DecisionNode {
-  kind: "decision";
-  id: string;
+/** Decision and merge nodes differ only by `kind`. */
+export interface ControlNode<K extends "decision" | "merge"> extends PresentedNode {
+  kind: K;
   label?: string;
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
-export interface MergeNode {
-  kind: "merge";
-  id: string;
-  label?: string;
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
-}
+export type DecisionNode = ControlNode<"decision">;
+export type MergeNode = ControlNode<"merge">;
 
-export interface FlowUsage {
+export interface FlowUsage extends Endpoints {
   kind: "flow";
-  from: string;
-  to: string;
   label?: string;
 }
 
-export interface SuccessionUsage {
+export interface SuccessionUsage extends Endpoints {
   kind: "succession";
-  from: string;
-  to: string;
 }
 
 /**
@@ -139,17 +115,10 @@ export interface SuccessionUsage {
  * Renders as a yellow corner-folded rectangle with a dashed line to the
  * target node.  `text` may contain `\n` for line breaks.
  */
-export interface NoteUsage {
+export interface NoteUsage extends PresentedNode {
   kind:   "note";
-  id:     string;
   target: string;   // id of the node this note is anchored to
   text:   string;
-  role?: Role;
-  tooltip?: string;
-  laneId?: string;
-  laneLabel?: string;
-  laneOrder?: number;
-  laneMemberOrder?: number;
 }
 
 /**
@@ -167,7 +136,7 @@ export interface LaneBlock {
   memberOrders?: number[];
 }
 
-export interface ActivityDef {
+export interface ActivityDef extends PresentationMaps {
   kind: "activityDef";
   name: string;
   actions: ActionUsage[];
@@ -178,8 +147,6 @@ export interface ActivityDef {
   successions: SuccessionUsage[];
   notes: NoteUsage[];
   lanes: LaneBlock[];
-  shows: Record<string, Role>;
-  tooltips: Record<string, string>;
 }
 
 // ── Package / Model ────────────────────────────────────────────────────────
@@ -205,7 +172,7 @@ export interface ViewUsage {
   alignLaneColumns?: boolean;
 }
 
-export interface DiagramMeta {
+export interface DiagramMeta extends PresentationMaps {
   diagType: DiagramType;
   title?: string;
   /** Short operation name for the activity-frame tab label (e.g. "traverse") */
@@ -213,8 +180,6 @@ export interface DiagramMeta {
   /** Layout direction: "LR" (default, left→right) or "TB" (top→bottom) */
   direction?: "LR" | "TB";
   alignLaneColumns?: boolean;
-  shows: Record<string, Role>;
-  tooltips: Record<string, string>;
   render?: string;
 }
 
