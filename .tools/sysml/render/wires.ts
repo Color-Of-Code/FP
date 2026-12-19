@@ -98,6 +98,46 @@ export function cornersOf(pts: EdgePolyline, radius: number) {
 
 // ── Edge renderer ──────────────────────────────────────────────────────────
 
+interface WireStyle {
+  groupClass: string;
+  stroke: string;
+  strokeWidth: number;
+  markerEnd?: string;
+  dashArray?: string;
+}
+
+const objectFlow: WireStyle = {
+  groupClass: "edge",
+  stroke: COL.edgeStroke,
+  strokeWidth: 1.5,
+  markerEnd: "url(#arrowFilled)",
+};
+
+const hofFlow: WireStyle = {
+  ...objectFlow,
+  groupClass: "edge hof-edge",
+  stroke: COL.hofEdge,
+  markerEnd: "url(#arrowHof)",
+};
+
+const controlFlow = {
+  markerEnd: "url(#arrowOpen)",
+  dashArray: theme.dashes.controlFlow,
+};
+
+const noteAttachment: WireStyle = {
+  groupClass: "edge note-attachment",
+  stroke: COL.secondaryText,
+  strokeWidth: 1,
+  dashArray: theme.dashes.noteAttachment,
+};
+
+function wireStyle(edge: GEdge): WireStyle {
+  if (edge.isNoteAttachment) return noteAttachment;
+  const base = edge.isHof ? hofFlow : objectFlow;
+  return edge.isObjectFlow ? base : { ...base, ...controlFlow };
+}
+
 function appendUnderpassMask(group: SvgParent, pts: EdgePolyline, underpasses: readonly WireCrossing[]): string | undefined {
   if (underpasses.length === 0) return undefined;
   const maskId = `wire-underpass-${requireAt(underpasses, 0).under}`;
@@ -136,54 +176,28 @@ export function appendGEdge(
 ): void {
   if (pts.length < 2) return; // routing skipped (e.g. unknown endpoints)
 
-  // Note attachments are simpler: dashed, no arrowhead, straight from the
-  // edge of the source node to the edge of the target.  No pin trimming.
-  if (e.isNoteAttachment) {
-    const group = appendGroup(parent, { class: "edge note-attachment" });
-    appendElement(group, "path", {
-      d: jumps.length > 0 ? roundedPolylineToD(pts, 0, jumps) : polylineToD(pts),
-      fill: "none",
-      stroke: COL.secondaryText,
-      "stroke-width": 1,
-      "stroke-dasharray": theme.dashes.noteAttachment,
-      "stroke-linejoin": "round",
-      "stroke-linecap": "round",
-      class: jumps.length > 0 ? "wire-jump" : undefined,
-      mask: appendUnderpassMask(group, pts, underpasses),
-    });
-    return;
-  }
-
-  // Pin-targeted paths in this renderer already end on the pin's *outer*
-  // boundary (either directly from ELK's fixed-side port or from the
-  // post-processed lane routes).  Because the marker places its back edge at
-  // the path endpoint (`refX=0`), we must always pull the endpoint back by
-  // the full marker depth so the visual tip lands exactly on that boundary.
-  const endTrim   = ARROW_DEPTH;
-  const trimmed   = shortenEnd(pts, endTrim);
-  const edgeCol   = e.isHof ? COL.hofEdge : COL.edgeStroke;
-  const markerRef = !e.isObjectFlow ? "url(#arrowOpen)"
-    : e.isHof ? "url(#arrowHof)"
-    : "url(#arrowFilled)";
-
-  const group = appendGroup(parent, {
-    class: e.isHof ? "edge hof-edge" : "edge",
-  });
-
-  const path = appendElement(group, "path", {
-    d: roundedPolylineToD(trimmed, CORNER_RADIUS, jumps),
+  const style = wireStyle(e);
+  // Note attachments have no arrowhead, so they keep their original endpoints.
+  const d = e.isNoteAttachment
+    ? (jumps.length > 0 ? roundedPolylineToD(pts, 0, jumps) : polylineToD(pts))
+    : roundedPolylineToD(shortenEnd(pts, ARROW_DEPTH), CORNER_RADIUS, jumps);
+  const group = appendGroup(parent, { class: style.groupClass });
+  appendElement(group, "path", {
+    d,
     fill: "none",
-    stroke: edgeCol,
-    "stroke-width": 1.5,
+    stroke: style.stroke,
+    "stroke-width": style.strokeWidth,
+    ...(e.isNoteAttachment && { "stroke-dasharray": style.dashArray }),
     "stroke-linejoin": "round",
     "stroke-linecap": "round",
-    "marker-end": markerRef,
+    "marker-end": style.markerEnd,
     class: jumps.length > 0 ? "wire-jump" : undefined,
     mask: appendUnderpassMask(group, pts, underpasses),
+    // Keep the existing attribute order for deterministic SVG output.
+    ...(!e.isNoteAttachment && { "stroke-dasharray": style.dashArray }),
   });
-  if (!e.isObjectFlow) path.attr("stroke-dasharray", theme.dashes.controlFlow);
 
-  if (e.label) {
+  if (!e.isNoteAttachment && e.label) {
     const position = positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers);
     appendText(group, e.label, {
       ...position,

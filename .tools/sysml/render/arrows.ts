@@ -9,11 +9,36 @@
 import { COL } from "../types.ts";
 import { appendElement, joinElements, setAttrs, type SvgParent } from "../lib/svg.ts";
 
+interface ArrowMarker {
+  id: string;
+  path: string;
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+}
+
+const FILLED_ARROW_PATH = "M0,1.5 L10,5 L0,8.5 L2.5,5 Z";
+const OPEN_ARROW_PATH = "M0,1.5 L10,5 L0,8.5";
+
+const filledArrow = (id: string, fill: string): ArrowMarker => ({
+  id,
+  path: FILLED_ARROW_PATH,
+  fill,
+});
+
+const openArrow = (id: string, stroke: string): ArrowMarker => ({
+  id,
+  path: OPEN_ARROW_PATH,
+  fill: "none",
+  stroke,
+  strokeWidth: 1.25,
+});
+
 const MARKERS = [
-  { id: "arrowFilled", path: "M0,1.5 L10,5 L0,8.5 L2.5,5 Z", fill: COL.edgeStroke, stroke: undefined,        strokeWidth: undefined },
-  { id: "arrowOpen",   path: "M0,1.5 L10,5 L0,8.5",         fill: "none",          stroke: COL.edgeStroke, strokeWidth: 1.25 },
-  { id: "arrowHof",    path: "M0,1.5 L10,5 L0,8.5 L2.5,5 Z", fill: COL.hofEdge,     stroke: undefined,        strokeWidth: undefined },
-] as const;
+  filledArrow("arrowFilled", COL.edgeStroke),
+  openArrow("arrowOpen", COL.edgeStroke),
+  filledArrow("arrowHof", COL.hofEdge),
+];
 
 /** Append the shared marker definitions to the root SVG document. */
 export function appendArrowDefs(svg: SvgParent): void {

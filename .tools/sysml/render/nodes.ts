@@ -28,6 +28,14 @@ import {
 
 export { pinPosition } from "../layout/pin-geometry.ts";
 
+const centeredLabel = (fontSize: number, fill: string) => ({
+  "text-anchor": "middle",
+  "font-size": fontSize,
+  "font-family": "sans-serif",
+  "dominant-baseline": "middle",
+  fill,
+});
+
 // ── Action node ────────────────────────────────────────────────────────────
 
 function appendActionNode(parent: SvgParent, n: GNode): void {
@@ -53,11 +61,7 @@ function appendActionNode(parent: SvgParent, n: GNode): void {
       class: "action-label",
       x: n.x,
       y: n.y + (i - (nameLines.length - 1) / 2) * LH,
-      "text-anchor": "middle",
-      "font-size": 11,
-      "font-family": "sans-serif",
-      "dominant-baseline": "middle",
-      fill: COL.labelFill,
+      ...centeredLabel(11, COL.labelFill),
     });
     textEl.text(line);
   });
@@ -128,26 +132,12 @@ function appendObjectNode(parent: SvgParent, n: GNode): void {
       "dominant-baseline": "middle",
       fill: COL.hofStroke,
     });
-    appendText(group, n.label, {
-      x: n.x,
-      y: n.y + 7,
-      "text-anchor": "middle",
-      "font-size": 11,
-      "font-family": "sans-serif",
-      "dominant-baseline": "middle",
-      fill: COL.labelFill,
-    });
-    return;
   }
 
   appendText(group, n.label, {
     x: n.x,
-    y: n.y,
-    "text-anchor": "middle",
-    "font-size": 11,
-    "font-family": "sans-serif",
-    "dominant-baseline": "middle",
-    fill: COL.labelFill,
+    y: n.isHof ? n.y + 7 : n.y,
+    ...centeredLabel(11, COL.labelFill),
   });
 }
 
@@ -193,11 +183,7 @@ function appendDiamondNode(parent: SvgParent, n: GNode): void {
     appendText(group, n.label, {
       x: n.x,
       y: n.y,
-      "text-anchor": "middle",
-      "font-size": 9,
-      "font-family": "sans-serif",
-      "dominant-baseline": "middle",
-      fill: COL.decisionLabel,
+      ...centeredLabel(9, COL.decisionLabel),
     });
   }
 }
@@ -259,11 +245,7 @@ function appendNoteNode(parent: SvgParent, n: GNode): void {
     appendText(group, line, {
       x: n.x,
       y: startY + i * LH,
-      "text-anchor": "middle",
-      "font-size": 10,
-      "font-family": "sans-serif",
-      "dominant-baseline": "middle",
-      fill: COL.noteLabel,
+      ...centeredLabel(10, COL.noteLabel),
     });
   });
 }

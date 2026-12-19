@@ -169,6 +169,10 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 
 - [lib/svg.ts](../sysml/lib/svg.ts) creates a jsdom-backed `<svg>` document and exposes d3-style
   selections for shape construction.
+- [render/wires.ts](../sysml/render/wires.ts) selects named style presets for object flows, HOF
+  flows, control flows, and note attachments. Path geometry remains separate from style selection.
+- [render/nodes.ts](../sysml/render/nodes.ts) shares centered label attributes while keeping
+  coordinates, font size, and color explicit at each call site.
 - The final output is serialised by **xmlbuilder2** to keep formatting deterministic. See
   [decisions/0004-xmlbuilder2-serialization.md](decisions/0004-xmlbuilder2-serialization.md).
 - Visual constants (sizes, colours) live in `sysml/theme/theme.ts`. Adding a new visual token is a

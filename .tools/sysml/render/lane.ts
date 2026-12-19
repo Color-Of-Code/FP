@@ -18,40 +18,32 @@ export const LANE_LABEL_H = 18;
 export function appendLaneBand(parent: SvgParent, lane: LaneGeom): void {
   if (lane.w <= 0 || lane.h <= 0) return;
   const g = appendGroup(parent, { class: `swimlane lane-${lane.id}` });
-  // Background body
-  appendElement(g, "rect", {
-    x: lane.x,
-    y: lane.y,
-    width: lane.w,
-    height: lane.h,
-    fill: COL.laneFill,
-    stroke: COL.laneStroke,
-    "stroke-width": 1,
-    rx: 4,
-    ry: 4,
-  });
-  if (lane.label) {
-    // Header strip flush with the top edge of the lane.
+  const appendPanel = (height: number, fill: string): void => {
     appendElement(g, "rect", {
       x: lane.x,
       y: lane.y,
       width: lane.w,
-      height: LANE_LABEL_H,
-      fill: COL.laneHeader,
+      height,
+      fill,
       stroke: COL.laneStroke,
       "stroke-width": 1,
       rx: 4,
       ry: 4,
     });
-    appendText(g, lane.label, {
-      x: lane.x + 10,
-      y: lane.y + LANE_LABEL_H / 2 + 1,
-      "text-anchor": "start",
-      "font-size": 10,
-      "font-weight": "bold",
-      "font-family": "sans-serif",
-      "dominant-baseline": "middle",
-      fill: COL.labelFill,
-    });
-  }
+  };
+
+  appendPanel(lane.h, COL.laneFill);
+  if (!lane.label) return;
+
+  appendPanel(LANE_LABEL_H, COL.laneHeader);
+  appendText(g, lane.label, {
+    x: lane.x + 10,
+    y: lane.y + LANE_LABEL_H / 2 + 1,
+    "text-anchor": "start",
+    "font-size": 10,
+    "font-weight": "bold",
+    "font-family": "sans-serif",
+    "dominant-baseline": "middle",
+    fill: COL.labelFill,
+  });
 }
