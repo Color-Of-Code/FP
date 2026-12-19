@@ -123,6 +123,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - The pipeline flows from parsing to graph construction, layout, and SVG rendering.
 - [build/activity.ts](../sysml/build/activity.ts) and [build/ibd.ts](../sysml/build/ibd.ts) convert
   diagram ASTs into layout-ready nodes, edges, and lane specifications.
+- [model/graph.ts](../sysml/model/graph.ts) models object flows, control flows, and note attachments
+  as a discriminated `GEdge` union; flow-specific pins and HOF metadata are only available on
+  object-flow edges.
 - [build/graph.ts](../sysml/build/graph.ts) provides shared graph and note helpers;
   [build/pins.ts](../sysml/build/pins.ts) assigns action-edge endpoints to named pins.
 - The renderers handle layout orchestration and diagram-specific SVG framing and drawing.

@@ -14,7 +14,7 @@
  * kept and reserved before the matching passes.
  */
 
-import type { GEdge, GNode } from "../types.ts";
+import { isObjectFlow, type GEdge, type GNode, type ObjectFlowEdge } from "../types.ts";
 import { forEach, groupBy } from "../lib/fp.ts";
 
 /**
@@ -26,7 +26,7 @@ export function assignActionPins(
   edges: readonly GEdge[],
   nodeMap: ReadonlyMap<string, GNode>,
 ): GEdge[] {
-  const objectFlows = edges.filter(e => e.isObjectFlow);
+  const objectFlows = edges.filter(isObjectFlow);
 
   // Group edges by the action endpoint that needs a pin.
   const outByAction = groupBy(
@@ -39,8 +39,8 @@ export function assignActionPins(
   );
 
   // Collect pin assignments as a Map<edge, { srcPin?, dstPin? }>
-  const assignments = new Map<GEdge, { srcPin?: string; dstPin?: string }>();
-  const assign = (e: GEdge, side: "in" | "out", pin: string): void => {
+  const assignments = new Map<ObjectFlowEdge, { srcPin?: string; dstPin?: string }>();
+  const assign = (e: ObjectFlowEdge, side: "in" | "out", pin: string): void => {
     const existing = assignments.get(e) ?? {};
     // eslint-disable-next-line functional/immutable-data -- local accumulator for pure return
     assignments.set(e, side === "in" ? { ...existing, dstPin: pin } : { ...existing, srcPin: pin });
@@ -54,6 +54,7 @@ export function assignActionPins(
   });
 
   return edges.map(e => {
+    if (!isObjectFlow(e)) return e;
     const patch = assignments.get(e);
     return patch ? { ...e, ...patch } : e;
   });
@@ -64,7 +65,7 @@ export function assignActionPins(
  * Returns the chosen pin name or undefined.
  */
 export function chooseSharedPin(
-  e: GEdge, side: "in" | "out",
+  e: ObjectFlowEdge, side: "in" | "out",
   pins: readonly string[], used: ReadonlySet<string>,
   nodeMap: ReadonlyMap<string, GNode>,
 ): string | undefined {
@@ -82,7 +83,7 @@ export function chooseSharedPin(
  * Returns the chosen pin name or undefined.
  */
 export function chooseObjectIdPin(
-  e: GEdge, side: "in" | "out",
+  e: ObjectFlowEdge, side: "in" | "out",
   pins: readonly string[], used: ReadonlySet<string>,
   nodeMap: ReadonlyMap<string, GNode>,
 ): string | undefined {
@@ -96,17 +97,17 @@ export function chooseObjectIdPin(
 
 function matchSide(
   nodeId: string,
-  es: readonly GEdge[],
+  es: readonly ObjectFlowEdge[],
   nodeMap: ReadonlyMap<string, GNode>,
   side: "in" | "out",
-  assign: (e: GEdge, side: "in" | "out", pin: string) => void,
+  assign: (e: ObjectFlowEdge, side: "in" | "out", pin: string) => void,
 ): void {
   const node = nodeMap.get(nodeId);
   if (node?.kind !== "action") return;
   const pins = side === "in" ? node.inPins : node.outPins;
   if (pins.length === 0) return;
 
-  const presetOf = (e: GEdge): string | undefined => side === "in" ? e.dstPin : e.srcPin;
+  const presetOf = (e: ObjectFlowEdge): string | undefined => side === "in" ? e.dstPin : e.srcPin;
   const preset = new Set(es.flatMap(e => {
     const p = presetOf(e);
     return p === undefined ? [] : [p];
@@ -114,7 +115,7 @@ function matchSide(
   const open = es.filter(e => presetOf(e) === undefined);
 
   // First pass: match by shared pin or object-id, tracking used pins.
-  const { used, unmatched } = open.reduce<{ used: ReadonlySet<string>; unmatched: readonly GEdge[] }>(
+  const { used, unmatched } = open.reduce<{ used: ReadonlySet<string>; unmatched: readonly ObjectFlowEdge[] }>(
     (acc, e) => {
       const chosen = chooseSharedPin(e, side, pins, acc.used, nodeMap)
                   ?? chooseObjectIdPin(e, side, pins, acc.used, nodeMap);
@@ -124,7 +125,7 @@ function matchSide(
       }
       return { used: acc.used, unmatched: [...acc.unmatched, e] };
     },
-    { used: preset, unmatched: [] as readonly GEdge[] },
+    { used: preset, unmatched: [] as readonly ObjectFlowEdge[] },
   );
 
   // Second pass: distribute leftovers in declaration order.

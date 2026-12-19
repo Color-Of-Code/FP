@@ -33,8 +33,7 @@ describe("buildNoteNode", () => {
     expect(edge).not.toBeNull();
     expect(edge!.from).toBe("n3");
     expect(edge!.to).toBe("t1");
-    expect(edge!.isNoteAttachment).toBe(true);
-    expect(edge!.isObjectFlow).toBe(false);
+    expect(edge!.kind).toBe("noteAttachment");
   });
 
   it("attaches tooltip from tooltips map", () => {

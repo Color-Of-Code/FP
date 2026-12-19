@@ -18,7 +18,7 @@ describe("shiftCoordinates", () => {
 
   it("shifts the route without changing its edge metadata or the original coordinates", () => {
     const wire: RoutedEdge = {
-      edge: { from: "a", to: "b", isObjectFlow: true, isHof: false, dstPin: "x" },
+      edge: { kind: "objectFlow", from: "a", to: "b", isHof: false, dstPin: "x" },
       path: [[0, 0], [10, 20]],
     };
     const { shiftedEdges } = shiftCoordinates([], [wire], [], 3, 4);

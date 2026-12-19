@@ -5,7 +5,10 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode, nodeDims } from "./types.ts";
+import {
+  ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type ControlFlowEdge, type GEdge, type GNode,
+  type NoteAttachmentEdge, type ObjectFlowEdge, nodeDims,
+} from "./types.ts";
 import { findPinAnchor } from "./layout/pin-geometry.ts";
 import { buildContext } from "./layout/context.ts";
 import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
@@ -19,9 +22,19 @@ const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNod
   x: 0, y: 0, w: 0, h: 0, inPins: [], outPins: [],
   ...extra,
 });
-const flow = (from: string, to: string, extra: Partial<GEdge> = {}): GEdge => ({
-  from, to, label: undefined, isHof: false, isObjectFlow: true, ...extra,
+const flow = (from: string, to: string, extra: Partial<ObjectFlowEdge> = {}): ObjectFlowEdge => ({
+  kind: "objectFlow", from, to, isHof: false, ...extra,
 });
+const control = (from: string, to: string, extra: Partial<ControlFlowEdge> = {}): ControlFlowEdge => ({
+  kind: "controlFlow", from, to, ...extra,
+});
+const noteAttachment = (from: string, to: string): NoteAttachmentEdge => ({
+  kind: "noteAttachment", from, to,
+});
+const objectFlowOf = (edge: GEdge): ObjectFlowEdge => {
+  if (edge.kind !== "objectFlow") throw new Error("expected an object-flow edge");
+  return edge;
+};
 
 const first = (p: EdgePolyline) => p[0]!;
 const last = (p: EdgePolyline) => p[p.length - 1]!;
@@ -184,7 +197,7 @@ describe("control-flow wires", () => {
       node("p", "action", { inPins: ["i"], outPins: ["o"] }),
       node("q", "action", { inPins: ["i"], outPins: ["o"] }),
     ],
-    edges: [flow("p", "q", { isObjectFlow: false })],
+    edges: [control("p", "q")],
   });
 
   it("leaves and enters on the top border, away from the pins", async () => {
@@ -208,7 +221,7 @@ describe("decision and merge nodes", () => {
     const nodes = [
       node("src", "object"), node("d", "decision"), node("l", "object"), node("r", "object"),
     ];
-    const edges = [flow("src", "d"), flow("d", "l", { isObjectFlow: false }), flow("d", "r", { isObjectFlow: false })];
+    const edges = [flow("src", "d"), control("d", "l"), control("d", "r")];
     const res = await layoutGraph(nodes, edges, "LR");
     const d = byId(res.nodes, "d");
     res.routedEdges.slice(1).forEach(({ path }) => {
@@ -250,7 +263,7 @@ describe("note attachments", () => {
   const setup = (noteX: number, noteY: number, pins: Partial<GNode> = {}) => {
     const target = node("t", "action", { x: 200, y: 100, w: 120, h: 44, ...pins });
     const note = node("n", "note", { x: noteX, y: noteY, w: 100, h: 40 });
-    const edge = flow("n", "t", { isObjectFlow: false, isNoteAttachment: true });
+    const edge = noteAttachment("n", "t");
     const ctx = buildContext([note, target], [edge], "LR", []);
     const run = () => requireAt(attachNotes([{ edge, path: [[0, 0], [1, 1]] }], ctx), 0).path;
     return { target, note, run };
@@ -297,9 +310,9 @@ describe("lanes", () => {
   it("ends each cross-lane wire on its own pin, arriving from above", async () => {
     const r = await layoutGraph(nodes, edges, "LR", lanes);
     const bind = byId(r.nodes, "bind");
-    expect(r.routedEdges.map(({ edge }) => edge.dstPin)).toEqual(["m", "f"]);
+    expect(r.routedEdges.map(({ edge }) => objectFlowOf(edge).dstPin)).toEqual(["m", "f"]);
     r.routedEdges.forEach(({ edge, path }) => {
-      const pin = edge.dstPin!;
+      const pin = objectFlowOf(edge).dstPin!;
       const anchor = findPinAnchor(bind, "in", pin, "LR")!;
       close(last(path)[0], anchor.x);
       close(last(path)[1], anchor.y);

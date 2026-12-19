@@ -46,12 +46,9 @@ export function buildNoteNode(
   const node: GNode = { ...base, w, h };
   const edge: GEdge | null = note.target
     ? {
+        kind: "noteAttachment",
         from: note.id,
         to: note.target,
-        label: undefined,
-        isHof: false,
-        isObjectFlow: false,
-        isNoteAttachment: true,
       }
     : null;
   return { node, edge };

@@ -1,5 +1,5 @@
 import { indexBy } from "../lib/fp.ts";
-import type { GEdge, GNode } from "../types.ts";
+import { isNoteAttachment, type GEdge, type GNode } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
 
 /** Pre-computed lookup tables shared across layout phases. */
@@ -32,7 +32,7 @@ export function buildContext(
 ): LayoutContext {
   const nodeIndex = indexBy(nodes, n => n.id);
   const mergeIds = new Set(nodes.filter(n => n.kind === "merge").map(n => n.id));
-  const nonNoteEdges = edges.filter(e => !e.isNoteAttachment);
+  const nonNoteEdges = edges.filter(e => !isNoteAttachment(e));
   const hasOutgoing = new Set(nonNoteEdges.map(e => e.from));
   const hasIncoming = new Set(nonNoteEdges.map(e => e.to));
   const useLanes = lanes.length > 0;

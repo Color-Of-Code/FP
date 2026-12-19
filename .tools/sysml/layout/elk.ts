@@ -2,7 +2,7 @@ import ElkBundle from "elkjs/lib/elk.bundled.js";
 import { indexBy } from "../lib/fp.ts";
 import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
-  isControlFlow, isControlNode, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
+  isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
@@ -188,7 +188,7 @@ function buildElkGraph(
 
   const crossLane: CrossLaneState = useLanes
     ? edges.reduce<CrossLaneState>((acc, e, idx) => {
-        if (!e.isObjectFlow || !e.dstPin) return acc;
+        if (!isObjectFlow(e) || !e.dstPin) return acc;
         const src = nodeIndex.get(e.from);
         const tgt = nodeIndex.get(e.to);
         if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return acc;
@@ -367,14 +367,14 @@ function buildElkGraph(
     const sourceId =
       edgeSrcPort.get(i) ??
       objectSrcPort.get(i) ??
-      (src!.kind === "action" && e.isObjectFlow && e.srcPin
+      (src!.kind === "action" && isObjectFlow(e) && e.srcPin
         ? portIdOf(src!.id, "out", e.srcPin)
         : src!.kind === "action" && isControlFlow(e)
           ? controlPortIdOf(src!.id, i)
           : src!.id);
     const targetId =
       edgeTgtPort.get(i) ??
-      (tgt!.kind === "action" && e.isObjectFlow && e.dstPin
+      (tgt!.kind === "action" && isObjectFlow(e) && e.dstPin
         ? portIdOf(tgt!.id, "in", e.dstPin)
         : tgt!.kind === "action" && isControlFlow(e)
           ? controlPortIdOf(tgt!.id, i)
@@ -382,7 +382,7 @@ function buildElkGraph(
 
     return {
       id: elkEdgeId(i), sources: [sourceId], targets: [targetId],
-      ...(e.label && e.label.length > 0
+      ...(!isNoteAttachment(e) && e.label && e.label.length > 0
         ? { labels: [{
             text: e.label,
             width:  Math.ceil(e.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,

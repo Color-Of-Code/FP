@@ -2,7 +2,7 @@ import { requireAt } from "../lib/fp.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, PIN_PIN, PIN_SZ,
+  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
   type GNode, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
@@ -29,11 +29,12 @@ function straightenHorizontalInputsOnce(
   return layout.routedEdges.reduce((result, { edge, path }, i) => {
     const target = result.nodes.find(n => n.id === edge.to);
     const pins = target?.pinBoxes;
-    const input = edge.dstPin;
-    const inputPin = input === undefined ? undefined : pins?.in[input];
-    if (!edge.isObjectFlow || edge.isNoteAttachment || path.length < 3
+    if (!isObjectFlow(edge) || path.length < 3
       || (parallelActions && !parallelActions.has(edge.to))
-      || !target || !pins || inputPin?.side !== "W" || !pinsFaceLeftToRight(pins)) return result;
+      || !target || !pins || !pinsFaceLeftToRight(pins)) return result;
+    const input = edge.dstPin;
+    const inputPin = input === undefined ? undefined : pins.in[input];
+    if (inputPin?.side !== "W") return result;
 
     // Keep an existing fan-out intact and remove only the final dogleg.
     const start = parallelActions && path.length >= 4 ? path.length - 4 : 0;
@@ -130,7 +131,7 @@ export function attachNotes(
 ): RoutedEdge[] {
   return wires.map(wire => {
     const { edge } = wire;
-    if (!edge.isNoteAttachment) return wire;
+    if (!isNoteAttachment(edge)) return wire;
     const note = ctx.nodeIndex.get(edge.from);
     const target = ctx.nodeIndex.get(edge.to);
     if (!note || !target) return wire;
@@ -200,7 +201,7 @@ export function straightenLaneEdges(
 
   return wires.map(wire => {
     const { edge, path } = wire;
-    if (!edge.isObjectFlow || path.length < 2) return wire;
+    if (!isObjectFlow(edge) || path.length < 2) return wire;
     const src = nodeIndex.get(edge.from);
     const tgt = nodeIndex.get(edge.to);
     if (!src || !tgt || !isBlock(src) || !isBlock(tgt)) return wire;

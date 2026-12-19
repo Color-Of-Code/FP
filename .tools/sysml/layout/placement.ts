@@ -1,7 +1,7 @@
 import { indexBy, requireAt, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
-import { isBlock, PIN_SZ, type GEdge, type GNode } from "../types.ts";
+import { isBlock, isObjectFlow, PIN_SZ, type GEdge, type GNode } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { RoutedEdge } from "./types.ts";
@@ -13,7 +13,7 @@ function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[]) 
     if (node.kind !== "action" || node.inPins.length === 0) return [];
     const incoming = edges.filter(e => e.to === node.id);
     const inputs = node.inPins.flatMap(pin => {
-      const feeds = incoming.filter(e => e.isObjectFlow && e.dstPin === pin);
+      const feeds = incoming.filter(e => isObjectFlow(e) && e.dstPin === pin);
       const feed = feeds[0];
       const source = feed && byId.get(feed.from);
       return feeds.length === 1 && source?.kind === "object" && !targets.has(source.id)
@@ -52,7 +52,7 @@ function outputOrders(nodes: readonly GNode[], edges: readonly GEdge[]): Readonl
     if (node.outPins.length < 2) return [];
     const outputs = node.outPins.flatMap(pin => {
       if (node.pinBoxes?.out[pin]?.side !== "E") return [];
-      const feeds = edges.filter(e => e.isObjectFlow && e.from === node.id && e.srcPin === pin);
+      const feeds = edges.filter(isObjectFlow).filter(e => e.from === node.id && e.srcPin === pin);
       const feed = feeds[0];
       const target = feed && byId.get(feed.to);
       const input = feed?.dstPin === undefined ? undefined : target?.pinBoxes?.in[feed.dstPin];
@@ -75,7 +75,7 @@ function inputOrders(nodes: readonly GNode[], edges: readonly GEdge[], rankdir: 
   const outputSide = defaultPinSide("out", rankdir);
   return new Map(nodes.flatMap(node => {
     if (node.inPins.length < 2) return [];
-    const incoming = edges.filter(edge => edge.isObjectFlow && edge.to === node.id);
+    const incoming = edges.filter(isObjectFlow).filter(edge => edge.to === node.id);
     if (incoming.length !== node.inPins.length) return [];
     const sources = node.inPins.flatMap(pin => {
       const feeds = incoming.filter(edge => edge.dstPin === pin);

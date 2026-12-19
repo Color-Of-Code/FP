@@ -80,7 +80,7 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
     const srcRole = diagram.shows[src.node] ?? "type";
     const isHof = (connection.via?.toLowerCase().includes("hof") ?? false) || srcRole === "hof";
     return {
-      from: nodeIdOf(src), to: nodeIdOf(dst), label: connection.label, isHof, isObjectFlow: true,
+      kind: "objectFlow", from: nodeIdOf(src), to: nodeIdOf(dst), label: connection.label, isHof,
       ...(src.pin === undefined ? {} : { srcPin: src.pin }),
       ...(dst.pin === undefined ? {} : { dstPin: dst.pin }),
     };

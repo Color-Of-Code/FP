@@ -1,6 +1,6 @@
 import { requireAt, sortBy } from "../lib/fp.ts";
 import {
-  ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, NODE_NODE,
+  ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment, isObjectFlow, NODE_NODE,
   type GEdge, type GNode,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
@@ -49,7 +49,7 @@ function alignCrossLaneObjects(
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     const objectTargets = edges
-      .filter(e => e.isObjectFlow)
+      .filter(isObjectFlow)
       .reduce<ReadonlyMap<string, readonly string[]>>((acc, e) => {
         const src = nix.get(e.from);
         const tgt = nix.get(e.to);
@@ -101,7 +101,7 @@ function compactLowerLanes(
         const inner = indexNodes(innerNodes);
         const prev  = inner.get(requireAt(members, i).id)!;
         const edge  = edges.find(e => e.from === prev.id && e.to === cur.id);
-        const labelSpan = edge?.label
+        const labelSpan = edge && !isNoteAttachment(edge) && edge.label
           ? Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 24
           : 40;
         const nodeDistance = prev.w / 2 + cur.w / 2 + labelSpan;
@@ -156,7 +156,7 @@ function pullTerminalSinks(
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     return edges.reduce<ReadonlyMap<string, NodePatch>>((acc, e) => {
-      if (!e.isObjectFlow || e.isHof) return acc;
+      if (!isObjectFlow(e) || e.isHof) return acc;
       const src = nix.get(e.from);
       const tgt = nix.get(e.to);
       if (!src || !tgt || src.kind !== "action" || tgt.kind !== "object") return acc;
@@ -185,7 +185,9 @@ function alignLaneColumns(
       const width = requireAt(widths, i);
       if (i === 0) return [30 + width / 2];
       const previous = requireAt(columns, i - 1);
-      const gap = Math.max(LANE_COLUMN_GAP, ...edges.flatMap(({ from, to, label }) => {
+      const gap = Math.max(LANE_COLUMN_GAP, ...edges.flatMap(edge => {
+        if (isNoteAttachment(edge)) return [];
+        const { from, to, label } = edge;
         const a = laneColumnOf.get(from), b = laneColumnOf.get(to);
         const crossesGap = (a === previous && b === column) || (b === previous && a === column);
         return crossesGap && label ? [Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12] : [];

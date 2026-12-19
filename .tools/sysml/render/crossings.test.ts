@@ -6,11 +6,11 @@ import { wireCrossings } from "./crossings.ts";
 
 describe("wire crossings", () => {
   const horizontal: RoutedEdge = {
-    edge: { from: "a", to: "b", isObjectFlow: true, isHof: false },
+    edge: { kind: "objectFlow", from: "a", to: "b", isHof: false },
     path: [[0, 30], [60, 30]],
   };
   const vertical: RoutedEdge = {
-    edge: { from: "c", to: "d", isObjectFlow: true, isHof: false },
+    edge: { kind: "objectFlow", from: "c", to: "d", isHof: false },
     path: [[30, 0], [30, 60]],
   };
   const wires = [horizontal, vertical];
@@ -26,7 +26,10 @@ describe("wire crossings", () => {
     const root = createSvgRoot(60, 60);
     renderSvgTree(root.svg, diagramElements(
       [],
-      wires.map(({ edge, path }, i) => ({ edge: { ...edge, isObjectFlow: i !== dashed }, path })),
+      wires.map(({ edge, path }, i) => ({
+        edge: i === dashed ? { kind: "controlFlow", from: edge.from, to: edge.to } : edge,
+        path,
+      })),
       [],
     ));
     const rendered = [...root.serialize().matchAll(/<path\b[^>]+>/g)].map(path => path[0]);

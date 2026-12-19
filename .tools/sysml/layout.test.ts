@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import type { GNode, GEdge } from "./types.ts";
+import type {
+  ControlFlowEdge, GNode, GEdge, NoteAttachmentEdge, ObjectFlowEdge,
+} from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
@@ -20,12 +22,16 @@ function makeNode(overrides: Partial<GNode> & { id: string }): GNode {
   };
 }
 
-function makeEdge(overrides: Partial<GEdge> & { from: string; to: string }): GEdge {
-  return {
-    isObjectFlow: false,
-    isHof: false,
-    ...overrides,
-  };
+function makeEdge(overrides: Partial<ControlFlowEdge> & { from: string; to: string }): ControlFlowEdge {
+  return { kind: "controlFlow", ...overrides };
+}
+
+function makeObjectEdge(overrides: Partial<ObjectFlowEdge> & { from: string; to: string }): ObjectFlowEdge {
+  return { kind: "objectFlow", isHof: false, ...overrides };
+}
+
+function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
+  return { kind: "noteAttachment", from, to };
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
@@ -85,7 +91,7 @@ describe("buildContext", () => {
   it("computes hasOutgoing and hasIncoming (ignoring note attachments)", () => {
     const edges: GEdge[] = [
       makeEdge({ from: "a", to: "b" }),
-      makeEdge({ from: "c", to: "d", isNoteAttachment: true }),
+      makeNoteAttachmentEdge("c", "d"),
     ];
     const ctx = buildContext([], edges, "LR", []);
     expect(ctx.hasOutgoing.has("a")).toBe(true);
@@ -261,7 +267,7 @@ describe("straightenLaneEdges", () => {
   it("redraws a same-lane edge between the facing sides as a straight line when they are level", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 50, w: 40, h: 20 });
-    const edge = makeEdge({ from: "a", to: "b", isObjectFlow: true });
+    const edge = makeObjectEdge({ from: "a", to: "b" });
     const ctx = buildContext([a, b], [edge], "LR", lanesOf(["a", "b"]));
 
     expect(straighten(edge, [[70, 50], [70, 30], [130, 30], [130, 50]], ctx)).toEqual([[70, 50], [130, 50]]);
@@ -272,7 +278,7 @@ describe("straightenLaneEdges", () => {
   it("redraws a same-lane edge at different heights as a Z between the facing sides", () => {
     const a = makeNode({ id: "a", kind: "action", x: 50, y: 50, w: 40, h: 20 });
     const b = makeNode({ id: "b", kind: "action", x: 150, y: 80, w: 40, h: 20 });
-    const edge = makeEdge({ from: "a", to: "b", isObjectFlow: true });
+    const edge = makeObjectEdge({ from: "a", to: "b" });
     const ctx = buildContext([a, b], [edge], "LR", lanesOf(["a", "b"]));
 
     expect(straighten(edge, [[70, 50], [130, 80]], ctx)).toEqual([[70, 50], [100, 50], [100, 80], [130, 80]]);
@@ -281,7 +287,7 @@ describe("straightenLaneEdges", () => {
   it("drops a cross-lane object→action wire vertically onto the middle of the action's top", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30 });
-    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true });
+    const edge = makeObjectEdge({ from: "obj", to: "act" });
     const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));
 
     expect(straighten(edge, [[100, 40], [80, 50], [80, 60], [100, 65]], ctx)).toEqual([[100, 40], [100, 65]]);
@@ -293,7 +299,7 @@ describe("straightenLaneEdges", () => {
       id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30, inPins: ["a", "b"],
       pinBoxes: { in: { a: { side: "N", x: 14, y: -4 }, b: { side: "N", x: 38, y: -4 } }, out: {} },
     });
-    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true, dstPin: "b" });
+    const edge = makeObjectEdge({ from: "obj", to: "act", dstPin: "b" });
     const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));
 
     expect(straighten(edge, [[0, 0], [1, 1]], ctx).at(-1)).toEqual([100 - 30 + 38 + 4, 80 - 15 - 4]);
@@ -303,7 +309,7 @@ describe("straightenLaneEdges", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const blocker = makeNode({ id: "blk", kind: "object", x: 100, y: 80, w: 60, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 100, y: 140, w: 60, h: 30 });
-    const edge = makeEdge({ from: "obj", to: "act", isObjectFlow: true });
+    const edge = makeObjectEdge({ from: "obj", to: "act" });
     const ctx = buildContext([obj, blocker, act], [edge], "LR", lanesOf(["obj", "blk"], ["act"]));
 
     const path = straighten(edge, [[0, 0], [1, 1]], ctx);
@@ -343,7 +349,7 @@ describe("adjustLanePositions", () => {
   it("aligns cross-lane object to single target action x", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 50, y: 30, w: 40, h: 20 });
     const act = makeNode({ id: "act", kind: "action", x: 150, y: 80, w: 60, h: 30 });
-    const edges: GEdge[] = [makeEdge({ from: "obj", to: "act", isObjectFlow: true })];
+    const edges: GEdge[] = [makeObjectEdge({ from: "obj", to: "act" })];
     const lanes: LaneSpec[] = [
       { id: "top", members: ["obj"] },
       { id: "bot", members: ["act"] },

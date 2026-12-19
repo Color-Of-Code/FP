@@ -6,7 +6,9 @@
  * target node or pin square.
  */
 
-import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme } from "../types.ts";
+import {
+  isNoteAttachment, isObjectFlow, type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme,
+} from "../types.ts";
 import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
@@ -133,9 +135,9 @@ const noteAttachment: WireStyle = {
 };
 
 function wireStyle(edge: GEdge): WireStyle {
-  if (edge.isNoteAttachment) return noteAttachment;
-  const base = edge.isHof ? hofFlow : objectFlow;
-  return edge.isObjectFlow ? base : { ...base, ...controlFlow };
+  if (isNoteAttachment(edge)) return noteAttachment;
+  if (!isObjectFlow(edge)) return { ...objectFlow, ...controlFlow };
+  return edge.isHof ? hofFlow : objectFlow;
 }
 
 function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]): SvgChild {
@@ -176,19 +178,19 @@ export function renderGEdge(
 
   const style = wireStyle(e);
   // Note attachments have no arrowhead, so they keep their original endpoints.
-  const d = e.isNoteAttachment
+  const d = isNoteAttachment(e)
     ? (jumps.length > 0 ? roundedPolylineToD(pts, 0, jumps) : polylineToD(pts))
     : roundedPolylineToD(shortenEnd(pts, ARROW_DEPTH), CORNER_RADIUS, jumps);
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;
-  const dashAttrs = e.isNoteAttachment
+  const dashAttrs = isNoteAttachment(e)
     ? { "stroke-dasharray": style.dashArray }
     : {};
-  const labelDashAttrs = !e.isNoteAttachment
+  const labelDashAttrs = !isNoteAttachment(e)
     ? { "stroke-dasharray": style.dashArray }
     : {};
-  const label = !e.isNoteAttachment && e.label
+  const label = !isNoteAttachment(e) && e.label
     ? svgText(e.label, {
         ...positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers),
         "dominant-baseline": "middle",

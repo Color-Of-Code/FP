@@ -1,4 +1,4 @@
-import { type GEdge, ARROW_DEPTH, CORNER_RADIUS } from "../types.ts";
+import { isControlFlow, isNoteAttachment, type GEdge, ARROW_DEPTH, CORNER_RADIUS } from "../types.ts";
 import type { RoutedEdge } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { JUMP_RADIUS, UNDERPASS_HALF_GAP, cornersOf, shortenEnd } from "./wires.ts";
@@ -13,12 +13,12 @@ export interface WireCrossing {
   bulge: 1 | -1;
 }
 
-const isDashed = (edge: GEdge): boolean => Boolean(edge.isNoteAttachment) || !edge.isObjectFlow;
+const isDashed = (edge: GEdge): boolean => isNoteAttachment(edge) || isControlFlow(edge);
 
 export function wireCrossings(wires: readonly RoutedEdge[]): WireCrossing[] {
   const runs = wires.flatMap(({ edge, path }, wire) => {
-    const points = edge.isNoteAttachment ? path : shortenEnd(path, ARROW_DEPTH);
-    const corners = cornersOf(points, edge.isNoteAttachment ? 0 : CORNER_RADIUS);
+    const points = isNoteAttachment(edge) ? path : shortenEnd(path, ARROW_DEPTH);
+    const corners = cornersOf(points, isNoteAttachment(edge) ? 0 : CORNER_RADIUS);
     return points.slice(1).map((end, segment) => {
       const a = corners[segment]?.after ?? requireAt(points, segment);
       const b = corners[segment + 1]?.before ?? end;

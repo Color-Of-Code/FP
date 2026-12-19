@@ -71,26 +71,39 @@ export interface GNode {
 
 // ── Graph edge ─────────────────────────────────────────────────────────────
 
-export interface GEdge {
+interface GEdgeBase {
   from:         string;
   to:           string;
+}
+
+interface LabelledEdge extends GEdgeBase {
   label?:       string;
-  isObjectFlow: boolean;
-  isHof:        boolean;
+  /**
+   * Place this edge's label on its first segment (typically near the source)
+   * rather than at the longest-segment midpoint. Used for alt-exit edges.
+   */
+  labelNearSource?: boolean;
+}
+
+export interface ObjectFlowEdge extends LabelledEdge {
+  kind: "objectFlow";
+  isHof: boolean;
   /** Output-pin id on `from` (only meaningful when `from` is an action node). */
   srcPin?:      string;
   /** Input-pin id on `to` (only meaningful when `to` is an action node). */
   dstPin?:      string;
-  /** Note attachment: dashed, undirected, no arrowhead, lighter weight in layout. */
-  isNoteAttachment?: boolean;
-  /**
-   * Place this edge's label on its first segment (typically near the source)
-   * rather than at the longest-segment midpoint.  Used for alt-exit edges
-   * (e.g. decision → merge) where labels in the middle of the rail clutter
-   * the routing.
-   */
-  labelNearSource?: boolean;
 }
+
+export interface ControlFlowEdge extends LabelledEdge {
+  kind: "controlFlow";
+}
+
+/** Dashed, undirected, no arrowhead, and lighter weight in layout. */
+export interface NoteAttachmentEdge extends GEdgeBase {
+  kind: "noteAttachment";
+}
+
+export type GEdge = ObjectFlowEdge | ControlFlowEdge | NoteAttachmentEdge;
 
 export const isBlock = (node: GNode): boolean =>
   node.kind === "action" || node.kind === "object";
@@ -98,11 +111,17 @@ export const isBlock = (node: GNode): boolean =>
 export const isControlNode = (node: GNode): boolean =>
   node.kind === "decision" || node.kind === "merge";
 
-export const isControlFlow = (edge: GEdge): boolean =>
-  !edge.isObjectFlow && !edge.isNoteAttachment;
+export const isObjectFlow = (edge: GEdge): edge is ObjectFlowEdge =>
+  edge.kind === "objectFlow";
+
+export const isControlFlow = (edge: GEdge): edge is ControlFlowEdge =>
+  edge.kind === "controlFlow";
+
+export const isNoteAttachment = (edge: GEdge): edge is NoteAttachmentEdge =>
+  edge.kind === "noteAttachment";
 
 export const isHofFlow = (edge: GEdge): boolean =>
-  edge.isObjectFlow && edge.isHof;
+  isObjectFlow(edge) && edge.isHof;
 
 // ── Node dimensions ────────────────────────────────────────────────────────
 

@@ -60,12 +60,13 @@ const buildDiamondNode = (kind: "decision" | "merge", diagram: DiagramMeta) =>
 
 const buildFlowEdge = (nodeMap: ReadonlyMap<string, GNode>) =>
   (f: ActivityDef["flows"][number]): GEdge => ({
+    kind: "objectFlow",
     from: f.from, to: f.to, label: f.label,
-    isHof: nodeMap.get(f.from)!.isHof, isObjectFlow: true,
+    isHof: nodeMap.get(f.from)!.isHof,
   });
 
 const buildSuccEdge = (s: ActivityDef["successions"][number]): GEdge => ({
-  from: s.from, to: s.to, label: undefined, isHof: false, isObjectFlow: false,
+  kind: "controlFlow", from: s.from, to: s.to,
 });
 
 export interface BuiltActivityGraph {

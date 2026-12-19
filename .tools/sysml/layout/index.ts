@@ -1,5 +1,5 @@
 import { indexBy } from "../lib/fp.ts";
-import { nodeDims, type GNode, type GEdge } from "../types.ts";
+import { isNoteAttachment, nodeDims, type GNode, type GEdge } from "../types.ts";
 import { buildContext, type LayoutContext } from "./context.ts";
 import {
   attachNotes, ensureArrowApproach, snapDecisionMergeEdges,
@@ -65,7 +65,7 @@ function routeEdges(
   const snappedEdges = snapDecisionMergeEdges(laneEdges, context);
 
   return attachNotes(snappedEdges, context).map(wire =>
-    wire.edge.isNoteAttachment ? wire : { ...wire, path: ensureArrowApproach(wire.path) });
+    isNoteAttachment(wire.edge) ? wire : { ...wire, path: ensureArrowApproach(wire.path) });
 }
 
 async function positionGraph(prepared: PreparedGraph): Promise<PositionedGraph> {
