@@ -46,35 +46,54 @@ export function matchLang(line: string): string | null {
   return match ?? null;
 }
 
-/** Check a single file's content for language section errors. Returns error messages. */
-export function checkFile(content: string, relPath: string): string[] {
+interface LanguageAnalysis {
+  found: string[];
+  counts: ReturnType<typeof countBy>;
+}
+
+function analyzeLanguages(content: string): LanguageAnalysis {
   const lines = content.split("\n");
   const found = lines.map(matchLang).filter((l): l is string => l !== null);
-  const counts = countBy(found, identity);
+  return { found, counts: countBy(found, identity) };
+}
 
-  // 1. Missing languages
-  const missing = REQUIRED.filter(lang => counts[lang] === undefined);
-  const missingErrors = missing.map(lang => `${relPath}: missing "### ${lang}" section`);
+function checkMissing(languages: LanguageAnalysis): string[] {
+  return REQUIRED
+    .filter(lang => languages.counts[lang] === undefined)
+    .map(lang => `missing "### ${lang}" section`);
+}
 
-  // 2. Duplicate languages
-  const duplicates = REQUIRED.filter(lang => (counts[lang] ?? 0) > 1);
-  const dupErrors = duplicates.map(lang =>
-    `${relPath}: "### ${lang}" appears ${counts[lang]} times (expected 1)`,
+function checkDuplicates(languages: LanguageAnalysis): string[] {
+  return REQUIRED
+    .filter(lang => (languages.counts[lang] ?? 0) > 1)
+    .map(lang =>
+      `"### ${lang}" appears ${languages.counts[lang]} times (expected 1)`,
   );
+}
 
-  // 3. Wrong order (only check if no missing/duplicate errors)
-  const orderErrors = (missing.length === 0 && duplicates.length === 0)
-    ? isOutOfOrder(found, REQUIRED)
-      ? [`${relPath}: wrong language order — got [${found.join(", ")}]` +
-         `, want [${REQUIRED.join(", ")}]`]
-      : []
-    : [];
+function checkOrder(languages: LanguageAnalysis): string[] {
+  const missingOrDuplicate = REQUIRED.some(lang =>
+    languages.counts[lang] === undefined || (languages.counts[lang] ?? 0) > 1);
+  if (missingOrDuplicate || !isOutOfOrder(languages.found, REQUIRED)) return [];
 
-  return [...missingErrors, ...dupErrors, ...orderErrors];
+  return [
+    `wrong language order — got [${languages.found.join(", ")}]` +
+      `, want [${REQUIRED.join(", ")}]`,
+  ];
 }
 
 function isOutOfOrder(found: readonly string[], required: readonly string[]): boolean {
   return found.some((language, index) => language !== required[index]);
+}
+
+/** Check a single file's content for language section errors. Returns error messages. */
+export function checkFile(content: string, relPath: string): string[] {
+  const languages = analyzeLanguages(content);
+  return [
+    ...checkMissing(languages),
+    ...checkDuplicates(languages),
+    ...checkOrder(languages),
+  ].map(error => `${relPath}: ${error}`);
 }
 
 /** Collect all .md files under the given directories (non-recursive). */

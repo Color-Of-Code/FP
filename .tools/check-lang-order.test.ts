@@ -61,6 +61,18 @@ describe("checkFile", () => {
     expect(errors[0]).toContain("wrong language order");
   });
 
+  it("does not report order when a language is missing", () => {
+    const reversedWithoutFSharp = [...REQUIRED]
+      .filter(language => language !== "F#")
+      .reverse()
+      .map(language => `### ${language}`)
+      .join("\n\n");
+    const errors = checkFile(reversedWithoutFSharp, "test.md");
+
+    expect(errors.some(error => error.includes("wrong language order"))).toBe(false);
+    expect(errors.some(error => error.includes('missing "### F#"'))).toBe(true);
+  });
+
   it("handles escaped heading characters", () => {
     const content = REQUIRED.map(l => {
       const escaped = l.replace(/#/g, "\\#").replace(/\+/g, "\\+");
