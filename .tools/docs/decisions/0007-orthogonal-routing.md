@@ -6,7 +6,7 @@
 ## Context
 
 Current routing uses dagre or elkjs for **node placement only**. Edge geometry is hand-rolled in
-[sysml/render/edges.ts](../../sysml/render/edges.ts): each edge becomes a single cubic Bézier with
+[sysml/render/wires.ts](../../sysml/render/wires.ts): each edge becomes a single cubic Bézier with
 manual endpoint clipping per node shape, plus a small custom indexer that snaps action-node edges to
 pin slots. Symptoms observed:
 
@@ -83,7 +83,7 @@ Landed as a single rewrite touching:
   (`portConstraints: FIXED_ORDER`, side derived from `rankdir`, port id =
   `<nodeId>__<in|out>__<pinName>`) and ELK edges that reference those port ids when an endpoint is
   an action with a known pin.
-- [sysml/render/edges.ts](../../sysml/render/edges.ts) — polyline emission from `edge.sections[0]`
+- [sysml/render/wires.ts](../../sysml/render/wires.ts) — polyline emission from `edge.sections[0]`
   with `stroke-linejoin/linecap: round`. Final segment shortened by `ARROW_DEPTH` so the marker tip
   lands exactly on the boundary. Label placed at the midpoint of the longest segment.
 - [sysml/render/pin.ts](../../sysml/render/pin.ts) — replaced slot-index logic with

@@ -17,8 +17,8 @@ colours) inlined wherever they were used.
 - All visual constants (sizes, paddings, palette, font sizes) live in
   [sysml/render/theme.ts](../../sysml/render/theme.ts). Renderers and edge helpers import from
   there; nothing visual is inline.
-- Shared per-shape helpers (`render/nodes.ts`, `render/edges.ts`, `render/arrows.ts`,
-  `render/frame.ts`, `render/title.ts`, `render/pin.ts`) are kind-agnostic.
+- Shared render helpers (`render/nodes.ts`, `render/wires.ts`, `render/crossings.ts`,
+  `render/arrows.ts`, `render/frame.ts`, `render/title.ts`, `render/pin.ts`) are kind-agnostic.
 
 ## Consequences
 

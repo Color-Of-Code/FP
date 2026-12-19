@@ -6,25 +6,17 @@
  * target node or pin square.
  */
 
-import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, EDGE_LABEL, PIN_SZ, theme } from "../types.ts";
+import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme } from "../types.ts";
 import type { EdgePolyline } from "../layout/types.ts";
-import { maxBy, requireAt, times } from "../lib/fp.ts";
+import { requireAt } from "../lib/fp.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
+import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
+import type { WireCrossing } from "./crossings.ts";
 
 type Point = EdgePolyline[number];
-const JUMP_RADIUS = 3.5;
-const UNDERPASS_HALF_GAP = 2.5;
+export const JUMP_RADIUS = 3.5;
+export const UNDERPASS_HALF_GAP = 2.5;
 const fmtPoint = ([x, y]: Point): string => `${x.toFixed(1)},${y.toFixed(1)}`;
-
-interface WireCrossing {
-  x: number;
-  y: number;
-  over: number;
-  under: number;
-  segment: number;
-  horizontal: boolean;
-  bulge: 1 | -1;
-}
 
 function jumpCommands(jumps: readonly WireCrossing[], segment: number, a: Point, b: Point): string {
   return jumps.filter(jump => jump.segment === segment).map(jump => {
@@ -97,121 +89,11 @@ export function roundedPolylineToD(pts: EdgePolyline, radius: number, jumps: rea
   return `M${fmtPoint(requireAt(pts, 0))}${runs.join("")}`;
 }
 
-function cornersOf(pts: EdgePolyline, radius: number) {
+export function cornersOf(pts: EdgePolyline, radius: number) {
   return pts.map((p, i) => {
     const prev = pts[i - 1], next = pts[i + 1];
     return radius > 0 && prev && next ? roundedCorner(prev, p, next, radius) : undefined;
   });
-}
-
-const isDashed = (edge: GEdge): boolean => Boolean(edge.isNoteAttachment) || !edge.isObjectFlow;
-
-export function wireCrossings(edges: readonly GEdge[], paths: readonly EdgePolyline[]): WireCrossing[] {
-  const runs = paths.flatMap((pts, wire) => {
-    const edge = requireAt(edges, wire);
-    const points = edge.isNoteAttachment ? pts : shortenEnd(pts, ARROW_DEPTH);
-    const corners = cornersOf(points, edge.isNoteAttachment ? 0 : CORNER_RADIUS);
-    return points.slice(1).map((end, segment) => {
-      const a = corners[segment]?.after ?? requireAt(points, segment);
-      const b = corners[segment + 1]?.before ?? end;
-      return { wire, segment, a, b, dashed: isDashed(edge) };
-    });
-  });
-  const between = (value: number, a: number, b: number, inset: number) =>
-    value > Math.min(a, b) + inset && value < Math.max(a, b) - inset;
-  const horizontal = runs.filter(({ a, b }) => a[1] === b[1]);
-  const vertical = runs.filter(({ a, b }) => a[0] === b[0]);
-  const crosses = horizontal.flatMap(h => vertical.flatMap(v => {
-    const x = v.a[0], y = h.a[1];
-    if (h.wire === v.wire || !between(x, h.a[0], h.b[0], 0) || !between(y, v.a[1], v.b[1], 0)) return [];
-    const candidate = (horizontal: boolean): WireCrossing | undefined => {
-      const over = horizontal ? h : v, under = horizontal ? v : h;
-      const axis = horizontal ? 0 : 1, across = horizontal ? 1 : 0;
-      const alongValue = horizontal ? x : y, acrossValue = horizontal ? y : x;
-      if (!between(alongValue, over.a[axis], over.b[axis], JUMP_RADIUS)) return undefined;
-      // Prefer up for a horizontal hop and right for a vertical one.
-      const directions = horizontal ? [-1, 1] as const : [1, -1] as const;
-      const bulge = directions.find(sign => between(acrossValue + sign * JUMP_RADIUS,
-        under.a[across], under.b[across], UNDERPASS_HALF_GAP));
-      return bulge === undefined ? undefined
-        : { x, y, over: over.wire, under: under.wire, segment: over.segment, horizontal, bulge };
-    };
-    const crossing = h.dashed === v.dashed
-      ? candidate(true) ?? candidate(false)
-      : candidate(h.dashed);
-    return crossing ? [crossing] : [];
-  }));
-  return crosses.filter((cross, i) => crosses.every((other, j) =>
-    i === j || Math.hypot(cross.x - other.x, cross.y - other.y) > 2 * JUMP_RADIUS));
-}
-
-/** Put the label above a horizontal run or beside a vertical one. */
-export function edgeLabelPosition(pts: EdgePolyline, nearSource: boolean) {
-  const segments = times(nearSource ? 1 : pts.length - 1, i => {
-    const [ax, ay] = requireAt(pts, i);
-    const [bx, by] = requireAt(pts, i + 1);
-    return { dx: bx - ax, len: Math.hypot(bx - ax, by - ay), x: (ax + bx) / 2, y: (ay + by) / 2 };
-  });
-  const best = maxBy(segments, s => s.len) ?? requireAt(segments, 0);
-  return Math.abs(best.dx) < 0.5
-    ? { x: best.x + 4, y: best.y, "text-anchor": "start" }
-    : { x: best.x, y: best.y - 6, "text-anchor": "middle" };
-}
-
-function clearHorizontalLabelX(
-  pts: EdgePolyline, label: string, nodes: readonly GNode[], x: number, y: number,
-): number {
-  const [ax, ay] = requireAt(pts, 0);
-  const [bx, by] = requireAt(pts, 1);
-  if (pts.length !== 2 || ay !== by) return x;
-
-  const halfWidth = label.length * 2.5;
-  const left = Math.min(ax, bx);
-  const right = Math.max(ax, bx);
-  const obstacles = nodes.flatMap(n =>
-    Math.abs(n.y - y) < n.h / 2 + 5 + EDGE_LABEL
-      ? [{ left: n.x - n.w / 2 - PIN_SZ / 2, right: n.x + n.w / 2 + PIN_SZ / 2 }]
-      : [],
-  ).toSorted((a, b) => a.left - b.left);
-  if (!obstacles.some(box => box.left < x + halfWidth + EDGE_LABEL
-    && box.right > x - halfWidth - EDGE_LABEL)) return x;
-
-  const { best } = [...obstacles, { left: right, right }].reduce<{ start: number; best: number }>(
-    ({ start, best }, box) => {
-      const end = Math.min(box.left, right);
-      const center = (start + end) / 2;
-      return {
-        start: Math.max(start, box.right),
-        best: end - start >= 2 * (halfWidth + EDGE_LABEL) && Math.abs(center - x) < Math.abs(best - x)
-          ? center : best,
-      };
-    }, { start: left, best: Infinity });
-  return Number.isFinite(best) ? best : x;
-}
-
-interface LabelBlocker { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }
-
-/** Move a label beside a vertical run into the longest stretch of that run clear of lane headers. */
-export function clearVerticalLabelY(
-  pts: EdgePolyline, label: string, blockers: readonly LabelBlocker[], x: number, y: number,
-): number {
-  const wireX = x - 4;
-  const textRight = x + label.length * 5;
-  const halfHeight = EDGE_LABEL;
-  const run = pts.slice(1).map((b, i) => [requireAt(pts, i), b] as const).find(([a, b]) =>
-    a[0] === wireX && b[0] === wireX && Math.min(a[1], b[1]) <= y && y <= Math.max(a[1], b[1]));
-  if (!run) return y;
-  const [top, bottom] = [Math.min(run[0][1], run[1][1]), Math.max(run[0][1], run[1][1])];
-  const bands = blockers.filter(b => b.x0 < textRight && wireX < b.x1 && b.y0 < bottom && top < b.y1)
-    .toSorted((a, b) => a.y0 - b.y0);
-  if (!bands.some(b => b.y0 < y + halfHeight && y - halfHeight < b.y1)) return y;
-
-  const { gaps, start } = bands.reduce<{ gaps: [number, number][]; start: number }>(
-    ({ gaps, start }, b) => ({ gaps: [...gaps, [start, Math.max(start, b.y0)]], start: Math.max(start, b.y1) }),
-    { gaps: [], start: top });
-  const spans: readonly (readonly [number, number])[] = [...gaps, [start, bottom]];
-  const widest = maxBy(spans, ([from, to]) => to - from);
-  return widest && widest[1] - widest[0] >= 2 * halfHeight ? (widest[0] + widest[1]) / 2 : y;
 }
 
 // ── Edge renderer ──────────────────────────────────────────────────────────
@@ -302,12 +184,9 @@ export function appendGEdge(
   if (!e.isObjectFlow) path.attr("stroke-dasharray", theme.dashes.controlFlow);
 
   if (e.label) {
-    const position = edgeLabelPosition(pts, e.labelNearSource ?? false);
+    const position = positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers);
     appendText(group, e.label, {
       ...position,
-      x: clearHorizontalLabelX(pts, e.label, labelObstacles, position.x, position.y),
-      y: position["text-anchor"] === "start"
-        ? clearVerticalLabelY(pts, e.label, labelBlockers, position.x, position.y) : position.y,
       "dominant-baseline": "middle",
       "font-size": 9,
       "font-family": "sans-serif",

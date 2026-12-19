@@ -6,7 +6,8 @@
  */
 
 import { appendGNode } from "./nodes.ts";
-import { appendGEdge, wireCrossings } from "./edges.ts";
+import { wireCrossings } from "./crossings.ts";
+import { appendGEdge } from "./wires.ts";
 import { appendLaneBand, LANE_LABEL_H } from "./lane.ts";
 import type { GNode, GEdge } from "../types.ts";
 import type { EdgePolyline, LaneGeom } from "../layout/types.ts";
