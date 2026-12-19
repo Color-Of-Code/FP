@@ -123,25 +123,31 @@ export async function optimizePlacement(
     ...n, inPins: byId.get(n.id)?.inPins ?? n.inPins, outPins: outputs.get(n.id) ?? n.outPins,
   }));
   const parallelWidths = new Map(parallel.map(branch => [branch.id, branch.width] as const));
-  const unaligned = outputs.size > 0 || parallel.some(branch => branch.changed)
-    ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first;
-  // Equal column widths are worth it only when they do not make the diagram wider.
+  const unaligned = {
+    nodes: orderedNodes,
+    widths: parallelWidths,
+    result: outputs.size > 0 || parallel.some(branch => branch.changed)
+      ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first,
+  };
   const columns = rankdir === "LR" && !useLanes ? columnWidths(first.positioned) : new Map<string, number>();
   const widths = new Map([...parallelWidths, ...[...columns].map(([id, width]) =>
     [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const)]);
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
-  const aligned = columns.size > 0 ? await runElk(widened, edges, ctx, widths) : undefined;
-  const keepColumns = aligned !== undefined && (aligned.width ?? 0) <= (unaligned.width ?? 0) + 0.5;
-  const baseline = keepColumns ? aligned : unaligned;
-  const sizedForInputs = keepColumns ? widened : orderedNodes;
-  const sizes = keepColumns ? widths : parallelWidths;
-  const inputs = canOrderIbdPins || (rankdir === "TB" && !useLanes)
-    ? inputOrders(baseline.positioned, edges, rankdir) : new Map<string, string[]>();
-  const candidate = inputs.size > 0
-    ? await runElk(sizedForInputs.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })), edges, ctx, sizes)
+  const aligned = columns.size > 0
+    ? { nodes: widened, widths, result: await runElk(widened, edges, ctx, widths) }
     : undefined;
-  const chosen = candidate
-    && countRouteCrossings(candidate.routedEdges) < countRouteCrossings(baseline.routedEdges)
-    ? candidate : baseline;
+  const baseline = aligned && (aligned.result.width ?? 0) <= (unaligned.result.width ?? 0) + 0.5
+    ? aligned : unaligned;
+  const inputs = canOrderIbdPins || (rankdir === "TB" && !useLanes)
+    ? inputOrders(baseline.result.positioned, edges, rankdir) : new Map<string, string[]>();
+  const reordered = inputs.size > 0
+    ? await runElk(
+      baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })),
+      edges, ctx, baseline.widths,
+    )
+    : undefined;
+  const chosen = reordered
+    && countRouteCrossings(reordered.routedEdges) < countRouteCrossings(baseline.result.routedEdges)
+    ? reordered : baseline.result;
   return { ...chosen, parallelActions: new Set(byId.keys()) };
 }

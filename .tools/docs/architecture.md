@@ -148,7 +148,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - Each `RoutedEdge` keeps the graph edge and its polyline together through route adjustments,
   coordinate shifts, crossing detection, and rendering. Skipped edges retain an empty polyline in
   input order and draw nothing.
-- [placement.ts](../sysml/layout/placement.ts) tries pin reordering and equal column widths.
+- [placement.ts](../sysml/layout/placement.ts) accepts equal column widths when they add at most 0.5
+  units of width. It uses the selected placement's input nodes and width overrides for the pin-order
+  retry, and keeps that retry only if it strictly reduces crossings.
   [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
   Lower-lane compaction measures each gap from the adjusted predecessor, accounting for edge labels
   and incoming higher-order function widths without moving members to the right.
