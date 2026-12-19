@@ -14,10 +14,27 @@ export type { LaneSpec } from "./types.ts";
 
 interface PreparedGraph {
   nodes: GNode[];
+  edges: readonly GEdge[];
   context: LayoutContext;
 }
 
-type PositionedGraph = Awaited<ReturnType<typeof optimizePlacement>>;
+interface PositionedGraph {
+  width: number;
+  height: number;
+  nodes: GNode[];
+  routedEdges: RoutedEdge[];
+  context: LayoutContext;
+  parallelActions: ReadonlySet<string>;
+}
+
+interface RoutedGraph {
+  width: number;
+  height: number;
+  nodes: GNode[];
+  routedEdges: RoutedEdge[];
+  lanes: LayoutResult["lanes"];
+  parallelActions: ReadonlySet<string>;
+}
 
 function prepareGraph(
   nodes: readonly GNode[],
@@ -33,6 +50,7 @@ function prepareGraph(
 
   return {
     nodes: sizedNodes,
+    edges,
     context: buildContext(sizedNodes, edges, rankdir, lanes),
   };
 }
@@ -50,14 +68,24 @@ function routeEdges(
     wire.edge.isNoteAttachment ? wire : { ...wire, path: ensureArrowApproach(wire.path) });
 }
 
-function finalizeLayout(
-  positioned: PositionedGraph,
-  edges: readonly GEdge[],
-  context: LayoutContext,
-): LayoutResult {
+async function positionGraph(prepared: PreparedGraph): Promise<PositionedGraph> {
+  const placement = await optimizePlacement(prepared.nodes, prepared.edges, prepared.context);
+  return {
+    width: placement.width ?? 200,
+    height: placement.height ?? 100,
+    nodes: placement.positioned,
+    routedEdges: placement.routedEdges,
+    context: prepared.context,
+    parallelActions: placement.parallelActions,
+  };
+}
+
+function routeGraph(positioned: PositionedGraph): RoutedGraph {
+  const { context } = positioned;
+  const edges = positioned.routedEdges.map(wire => wire.edge);
   const adjustedNodes = context.useLanes
-    ? adjustLanePositions(positioned.positioned, edges, context)
-    : positioned.positioned;
+    ? adjustLanePositions(positioned.nodes, edges, context)
+    : positioned.nodes;
   const adjustedContext = {
     ...context,
     nodeIndex: indexBy(adjustedNodes, node => node.id),
@@ -65,20 +93,24 @@ function finalizeLayout(
   const { totalW, totalH, laneGeoms } = computeCanvasAndLanes(
     adjustedNodes,
     adjustedContext,
-    positioned.width ?? 200,
-    positioned.height ?? 100,
+    positioned.width,
+    positioned.height,
   );
-  const layout: LayoutResult = {
+  return {
     width: totalW,
     height: totalH,
     nodes: adjustedNodes,
     routedEdges: routeEdges(positioned.routedEdges, adjustedContext),
     lanes: laneGeoms,
+    parallelActions: positioned.parallelActions,
   };
+}
 
-  return positioned.parallelActions.size === 0
+function finalizeLayout(routed: RoutedGraph): LayoutResult {
+  const { parallelActions, ...layout } = routed;
+  return parallelActions.size === 0
     ? layout
-    : straightenHorizontalInputs(layout, positioned.parallelActions);
+    : straightenHorizontalInputs(layout, parallelActions);
 }
 
 /** Run ELK layered placement and orthogonal routing without mutating the inputs. */
@@ -93,6 +125,6 @@ export async function layoutGraph(
   }
 
   const prepared = prepareGraph(nodes, edges, rankdir, lanes);
-  const positioned = await optimizePlacement(prepared.nodes, edges, prepared.context);
-  return finalizeLayout(positioned, edges, prepared.context);
+  const positioned = await positionGraph(prepared);
+  return finalizeLayout(routeGraph(positioned));
 }

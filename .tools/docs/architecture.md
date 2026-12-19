@@ -132,6 +132,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - [layout/index.ts](../sysml/layout/index.ts) orchestrates placement and routing. The shared
   [context](../sysml/layout/context.ts) indexes the graph and lane membership, and
   [types.ts](../sysml/layout/types.ts) defines the layout inputs and results.
+- Layout moves through `PreparedGraph → PositionedGraph → RoutedGraph → LayoutResult`. Each stage
+  carries the data its next transformation needs: prepared nodes and context, positioned nodes and
+  routes, then the final geometry and routes.
 - [coordinates.ts](../sysml/layout/coordinates.ts) translates final layout geometry into the diagram
   frame.
 - [elk.ts](../sysml/layout/elk.ts) builds the ELK graph and translates back to node positions, pin
