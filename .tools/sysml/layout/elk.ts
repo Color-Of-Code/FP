@@ -1,6 +1,6 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import { times } from "../lib/fp.ts";
-import { defaultPinSide, nodePinSlots, type PinSlot } from "../pin-geometry.ts";
+import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
   nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,

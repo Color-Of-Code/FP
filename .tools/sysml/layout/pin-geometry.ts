@@ -4,7 +4,7 @@
  * wire ends exactly where its pin is drawn.
  */
 
-import { PIN_SZ, type GNode, type Side } from "./types.ts";
+import { PIN_SZ, type GNode, type Side } from "../types.ts";
 
 export type PinDirection = "in" | "out";
 

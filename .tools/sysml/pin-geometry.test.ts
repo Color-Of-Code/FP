@@ -8,7 +8,7 @@ import {
   pinPosition,
   pinRect,
   pinSlots,
-} from "./pin-geometry.ts";
+} from "./layout/pin-geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode => ({
   id: "n", label: "n", kind: "action", isHof: false,

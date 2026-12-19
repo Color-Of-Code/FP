@@ -1,6 +1,6 @@
 import { indexBy, requireAt, sortBy } from "../lib/fp.ts";
-import { defaultPinSide } from "../pin-geometry.ts";
-import { pathClearsBoxes } from "../routing.ts";
+import { defaultPinSide } from "./pin-geometry.ts";
+import { pathClearsBoxes } from "./routing.ts";
 import { PIN_SZ, type GEdge, type GNode } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { extractEdgePaths, runElk } from "./elk.ts";

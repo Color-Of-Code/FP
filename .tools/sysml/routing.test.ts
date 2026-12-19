@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH } from "./types.ts";
-import { findClearRoute, routeBetween, simplify, type Box, type Point, type Port } from "./routing.ts";
+import { findClearRoute, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
 
 const east = (x: number, y: number): Port => ({ point: [x, y], outward: [1, 0] });
 const west = (x: number, y: number): Port => ({ point: [x, y], outward: [-1, 0] });

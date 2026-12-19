@@ -15,7 +15,7 @@ import {
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL,
 } from "../types.ts";
-import { pinLabelAttrs, pinRect, type PinDirection } from "../pin-geometry.ts";
+import { pinLabelAttrs, pinRect, type PinDirection } from "../layout/pin-geometry.ts";
 import {
   appendElement,
   appendGroup,
@@ -26,7 +26,7 @@ import {
   type SvgParent,
 } from "../lib/svg.ts";
 
-export { pinPosition } from "../pin-geometry.ts";
+export { pinPosition } from "../layout/pin-geometry.ts";
 
 // ── Action node ────────────────────────────────────────────────────────────
 

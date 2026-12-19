@@ -5,7 +5,7 @@
  * so an arrowhead always points into the border it touches.
  */
 
-import { ARROW_APPROACH } from "./types.ts";
+import { ARROW_APPROACH } from "../types.ts";
 
 export type Point = readonly [number, number];
 export type Vec = readonly [number, number];

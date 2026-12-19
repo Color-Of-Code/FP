@@ -1,6 +1,6 @@
 import { requireAt } from "../lib/fp.ts";
-import { findPinAnchor } from "../pin-geometry.ts";
-import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "../routing.ts";
+import { findPinAnchor } from "./pin-geometry.ts";
+import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, PIN_PIN, PIN_SZ,
   type GEdge, type GNode, type Side,
