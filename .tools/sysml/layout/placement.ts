@@ -1,7 +1,7 @@
 import { indexBy, requireAt, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
-import { PIN_SZ, type GEdge, type GNode } from "../types.ts";
+import { isBlock, PIN_SZ, type GEdge, type GNode } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { extractEdgePaths, runElk } from "./elk.ts";
 
@@ -35,7 +35,7 @@ function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[]) 
 
 /** Give blocks of the same class that share a column the column's widest width. */
 function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
-  const blocks = nodes.filter(n => (n.kind === "action" || n.kind === "object") && !n.boundaryPort);
+  const blocks = nodes.filter(n => isBlock(n) && !n.boundaryPort);
   const classOf = (n: GNode) => `${n.kind}:${n.isHof}`;
   return new Map(blocks.flatMap(node => {
     const column = blocks.filter(other => classOf(other) === classOf(node)

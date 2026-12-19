@@ -2,7 +2,7 @@ import { requireAt } from "../lib/fp.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, PIN_PIN, PIN_SZ,
+  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, PIN_PIN, PIN_SZ,
   type GEdge, type GNode, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
@@ -197,14 +197,14 @@ export function straightenLaneEdges(
 ): EdgePolyline[] {
   const { rankdir } = ctx;
   const nix = new Map(ctx.nodeIndex);
-  const obstacles = [...nix.values()].filter(n => n.kind === "action" || n.kind === "object");
+  const obstacles = [...nix.values()].filter(isBlock);
 
   return edgePaths.map((path, i) => {
     const e = requireAt(edges, i);
     const src = nix.get(e.from);
     const tgt = nix.get(e.to);
     if (!src || !tgt || path.length < 2) return path;
-    const rebuildable = (n: GNode): boolean => n.kind === "action" || n.kind === "object";
+    const rebuildable = isBlock;
     if (!e.isObjectFlow || !rebuildable(src) || !rebuildable(tgt)) return path;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.

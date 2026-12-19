@@ -1,5 +1,8 @@
 import { requireAt, sortBy } from "../lib/fp.ts";
-import { ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, NODE_NODE, type GEdge, type GNode } from "../types.ts";
+import {
+  ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, NODE_NODE,
+  type GEdge, type GNode,
+} from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import type { LaneGeom } from "./types.ts";
 
@@ -77,7 +80,7 @@ function compactLowerLanes(
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     const incomingHofWidth = edges.reduce<ReadonlyMap<string, number>>((acc, e) => {
-      if (!e.isObjectFlow || !e.isHof) return acc;
+      if (!isHofFlow(e)) return acc;
       const src = nix.get(e.from);
       const tgt = nix.get(e.to);
       if (!src || !tgt) return acc;
@@ -132,7 +135,7 @@ function realignHofs(
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     return edges.reduce<ReadonlyMap<string, NodePatch>>((acc, e) => {
-      if (!e.isObjectFlow || !e.isHof) return acc;
+      if (!isHofFlow(e)) return acc;
       const src = nix.get(e.from);
       const tgt = nix.get(e.to);
       if (!src || !tgt) return acc;

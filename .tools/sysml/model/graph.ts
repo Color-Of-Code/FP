@@ -92,13 +92,25 @@ export interface GEdge {
   labelNearSource?: boolean;
 }
 
+export const isBlock = (node: GNode): boolean =>
+  node.kind === "action" || node.kind === "object";
+
+export const isControlNode = (node: GNode): boolean =>
+  node.kind === "decision" || node.kind === "merge";
+
+export const isControlFlow = (edge: GEdge): boolean =>
+  !edge.isObjectFlow && !edge.isNoteAttachment;
+
+export const isHofFlow = (edge: GEdge): boolean =>
+  edge.isObjectFlow && edge.isHof;
+
 // ── Node dimensions ────────────────────────────────────────────────────────
 
 /** Return the (width, height) of a node based on its kind and label. */
 export function nodeDims(n: GNode): [number, number] {
   if (n.kind === "initial")   return [INIT_R * 2,    INIT_R * 2];
   if (n.kind === "final")     return [FINAL_R * 2,   FINAL_R * 2];
-  if (n.kind === "decision" || n.kind === "merge") {
+  if (isControlNode(n)) {
     const w = n.label ? Math.max(DECISION_SZ, n.label.length * 6 + 16) : DECISION_SZ;
     return [w, DECISION_SZ];
   }

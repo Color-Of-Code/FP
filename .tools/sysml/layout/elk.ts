@@ -2,7 +2,7 @@ import ElkBundle from "elkjs/lib/elk.bundled.js";
 import { times } from "../lib/fp.ts";
 import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
 import {
-  nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
+  isControlFlow, isControlNode, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
@@ -92,9 +92,6 @@ function isInitialSource(n: GNode, ctx: LayoutContext): boolean {
   return (n.kind === "object" || n.kind === "initial") &&
     !n.isHof && ctx.hasOutgoing.has(n.id) && !ctx.hasIncoming.has(n.id);
 }
-
-/** A succession edge: control flow between nodes, not a value passing through a pin. */
-const isControlEdge = (e: GEdge): boolean => !e.isObjectFlow && !e.isNoteAttachment;
 
 interface ElkGraphResult {
   graph: {
@@ -243,7 +240,7 @@ function buildElkGraph(
     readonly edgeSrcPort: ReadonlyMap<number, string>;
     readonly edgeTgtPort: ReadonlyMap<number, string>;
   }
-  const decMergeNodes = patchedNodes.filter(n => n.kind === "decision" || n.kind === "merge");
+  const decMergeNodes = patchedNodes.filter(isControlNode);
   const portAssignments = decMergeNodes.reduce<PortAssignments>((acc, n) => {
     const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
     const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
@@ -271,7 +268,7 @@ function buildElkGraph(
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map((n): ElkNode => {
-    if (n.kind === "decision" || n.kind === "merge") {
+    if (isControlNode(n)) {
       const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
       const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
 
@@ -333,7 +330,7 @@ function buildElkGraph(
     // in TB layouts) after any pins there, so they never land on a pin.
     const controlSide: Side = ctx.rankdir === "TB" ? "E" : "N";
     const controlPorts = edges.flatMap((e, i) =>
-      isControlEdge(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
+      isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     return {
       id: n.id,
       width: n.w, height: n.h,
@@ -374,14 +371,14 @@ function buildElkGraph(
       objectSrcPort.get(i) ??
       (src!.kind === "action" && e.isObjectFlow && e.srcPin
         ? portIdOf(src!.id, "out", e.srcPin)
-        : src!.kind === "action" && isControlEdge(e)
+        : src!.kind === "action" && isControlFlow(e)
           ? controlPortIdOf(src!.id, i)
           : src!.id);
     const targetId =
       edgeTgtPort.get(i) ??
       (tgt!.kind === "action" && e.isObjectFlow && e.dstPin
         ? portIdOf(tgt!.id, "in", e.dstPin)
-        : tgt!.kind === "action" && isControlEdge(e)
+        : tgt!.kind === "action" && isControlFlow(e)
           ? controlPortIdOf(tgt!.id, i)
           : tgt!.id);
 
