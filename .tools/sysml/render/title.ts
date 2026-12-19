@@ -104,7 +104,7 @@ export function createSvgDocument(title: string, W: number, H: number): SvgDocum
       "text-anchor": "middle",
       "font-size":   line.primary ? TITLE_PRIMARY_PT : TITLE_SECONDARY_PT,
       "font-weight": line.primary ? "bold" : "normal",
-      "font-family": "sans-serif",
+      "font-family": theme.fontFamily,
       fill:          line.primary ? COL.labelFill : COL.secondaryText,
     });
     return y + lh + TITLE_LINE_GAP;

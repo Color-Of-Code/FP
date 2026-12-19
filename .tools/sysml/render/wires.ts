@@ -203,7 +203,7 @@ export function appendGEdge(
       ...position,
       "dominant-baseline": "middle",
       "font-size": 9,
-      "font-family": "sans-serif",
+      "font-family": theme.fontFamily,
       fill: COL.labelFill,
     });
   }

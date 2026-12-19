@@ -175,8 +175,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   coordinates, font size, and color explicit at each call site.
 - The final output is serialised by **xmlbuilder2** to keep formatting deterministic. See
   [decisions/0004-xmlbuilder2-serialization.md](decisions/0004-xmlbuilder2-serialization.md).
-- Visual constants (sizes, colours) live in `sysml/theme/theme.ts`. Adding a new visual token is a
-  single-file change.
+- Shared visual constants, including the SVG font family, live in
+  [theme/theme.ts](../sysml/theme/theme.ts). Font sizes, weights, and styles remain local to the
+  labels that use them.
 
 ## Tests
 

@@ -7,7 +7,7 @@
  * the only thing that changes is the stereotype keyword inside the tab.
  */
 
-import { FRAME_TAB_W, FRAME_TAB_H, COL } from "../types.ts";
+import { FRAME_TAB_W, FRAME_TAB_H, COL, theme } from "../types.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
 
 /**
@@ -51,7 +51,7 @@ export function appendDiagramFrame(
     y: th / 2 + 1,
     "text-anchor": "middle",
     "font-size": 10,
-    "font-family": "sans-serif",
+    "font-family": theme.fontFamily,
     "dominant-baseline": "middle",
     fill: COL.labelFill,
   });

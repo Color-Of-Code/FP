@@ -13,7 +13,7 @@ import {
   type GNode,
   ACTION_RX, PIN_SZ,
   INIT_R, FINAL_R, FINAL_R_INNER,
-  COL,
+  COL, theme,
 } from "../types.ts";
 import { pinLabelAttrs, pinRect, type PinDirection } from "../layout/pin-geometry.ts";
 import {
@@ -31,7 +31,7 @@ export { pinPosition } from "../layout/pin-geometry.ts";
 const centeredLabel = (fontSize: number, fill: string) => ({
   "text-anchor": "middle",
   "font-size": fontSize,
-  "font-family": "sans-serif",
+  "font-family": theme.fontFamily,
   "dominant-baseline": "middle",
   fill,
 });
@@ -87,7 +87,7 @@ function appendActionNode(parent: SvgParent, n: GNode): void {
     if (showLabel && pin !== "_") appendText(pinGroup, pin, {
       ...pinLabelAttrs(rect.side, rect.px, rect.py),
       "font-size": 8,
-      "font-family": "sans-serif",
+      "font-family": theme.fontFamily,
       fill: COL.pinLabel,
     });
   };
@@ -128,7 +128,7 @@ function appendObjectNode(parent: SvgParent, n: GNode): void {
       "text-anchor": "middle",
       "font-size": 9,
       "font-style": "italic",
-      "font-family": "sans-serif",
+      "font-family": theme.fontFamily,
       "dominant-baseline": "middle",
       fill: COL.hofStroke,
     });

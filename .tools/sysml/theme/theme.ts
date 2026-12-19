@@ -1,6 +1,7 @@
 /** Shared geometry, palette, and SVG presentation defaults. */
 
 export const theme = {
+  fontFamily: "sans-serif",
   dims: {
     // Action / Object node geometry
     actionW:        120,

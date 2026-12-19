@@ -8,7 +8,7 @@
  * draws the rectangle and its label without participating in flow.
  */
 
-import { COL } from "../types.ts";
+import { COL, theme } from "../types.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
 import type { LaneGeom } from "../layout/types.ts";
 
@@ -42,7 +42,7 @@ export function appendLaneBand(parent: SvgParent, lane: LaneGeom): void {
     "text-anchor": "start",
     "font-size": 10,
     "font-weight": "bold",
-    "font-family": "sans-serif",
+    "font-family": theme.fontFamily,
     "dominant-baseline": "middle",
     fill: COL.labelFill,
   });

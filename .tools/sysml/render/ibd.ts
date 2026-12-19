@@ -8,7 +8,7 @@
  */
 
 import {
-  type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL,
+  type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL, theme,
 } from "../types.ts";
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
@@ -54,7 +54,7 @@ function appendPortSquare(
     x: side === "left" ? cx - PIN_SZ / 2 - PORT_LABEL_GAP : cx + PIN_SZ / 2 + PORT_LABEL_GAP,
     y: cy - PIN_SZ / 2 - 2,
     "font-size": 9,
-    "font-family": "sans-serif",
+    "font-family": theme.fontFamily,
     "text-anchor": side === "left" ? "end" : "start",
     fill: COL.portLabel,
   });
