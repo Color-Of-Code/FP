@@ -9,8 +9,8 @@ import { type ActionDef, type ActivityDef, type DiagramMeta, FRAME_PAD, FRAME_TA
 import { buildActivityGraph } from "../build/activity.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
 import { layoutGraph } from "../layout/index.ts";
-import { appendDiagramFrame } from "./frame.ts";
-import { appendDiagramElements } from "./diagram.ts";
+import { diagramFrame } from "./frame.ts";
+import { diagramElements } from "./diagram.ts";
 import type { RenderPlan } from "./title.ts";
 
 /** Build the render plan for one activity diagram. */
@@ -34,9 +34,9 @@ export async function renderActivity(
   return {
     width,
     height,
-    draw(parent) {
-      appendDiagramFrame(parent, "activity", diagram.name ?? actDef.name, width, height);
-      appendDiagramElements(parent, shiftedNodes, edges, shiftedPaths, shiftedLanes);
-    },
+    draw: () => [
+      diagramFrame("activity", diagram.name ?? actDef.name, width, height),
+      diagramElements(shiftedNodes, edges, shiftedPaths, shiftedLanes),
+    ],
   };
 }

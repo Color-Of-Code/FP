@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { countBy, identity } from "./sysml/lib/fp.ts";
 
 // Languages in required order
 export const REQUIRED: readonly string[] = [
@@ -49,35 +50,31 @@ export function matchLang(line: string): string | null {
 export function checkFile(content: string, relPath: string): string[] {
   const lines = content.split("\n");
   const found = lines.map(matchLang).filter((l): l is string => l !== null);
-  const counts = found.reduce<ReadonlyMap<string, number>>(
-    (acc, lang) => new Map([...acc, [lang, (acc.get(lang) ?? 0) + 1]]),
-    new Map<string, number>(),
-  );
+  const counts = countBy(found, identity);
 
   // 1. Missing languages
-  const missing = REQUIRED.filter(lang => !counts.has(lang));
+  const missing = REQUIRED.filter(lang => counts[lang] === undefined);
   const missingErrors = missing.map(lang => `${relPath}: missing "### ${lang}" section`);
 
   // 2. Duplicate languages
-  const duplicates = REQUIRED.filter(lang => (counts.get(lang) ?? 0) > 1);
+  const duplicates = REQUIRED.filter(lang => (counts[lang] ?? 0) > 1);
   const dupErrors = duplicates.map(lang =>
-    `${relPath}: "### ${lang}" appears ${counts.get(lang)} times (expected 1)`,
+    `${relPath}: "### ${lang}" appears ${counts[lang]} times (expected 1)`,
   );
 
   // 3. Wrong order (only check if no missing/duplicate errors)
   const orderErrors = (missing.length === 0 && duplicates.length === 0)
-    ? (() => {
-        const presentInRequired = REQUIRED.filter(l => counts.has(l));
-        const presentInFound = found.filter(l => REQUIRED.includes(l));
-        const isOutOfOrder = presentInFound.some((l, i) => l !== presentInRequired[i]);
-        return isOutOfOrder
-          ? [`${relPath}: wrong language order — got [${presentInFound.join(", ")}]` +
-             `, want [${REQUIRED.join(", ")}]`]
-          : [];
-      })()
+    ? isOutOfOrder(found, REQUIRED)
+      ? [`${relPath}: wrong language order — got [${found.join(", ")}]` +
+         `, want [${REQUIRED.join(", ")}]`]
+      : []
     : [];
 
   return [...missingErrors, ...dupErrors, ...orderErrors];
+}
+
+function isOutOfOrder(found: readonly string[], required: readonly string[]): boolean {
+  return found.some((language, index) => language !== required[index]);
 }
 
 /** Collect all .md files under the given directories (non-recursive). */

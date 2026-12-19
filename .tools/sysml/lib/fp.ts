@@ -7,7 +7,7 @@
  */
 
 // ── Eager utilities (lodash-es) ───────────────────────────────────────────
-export { forEach, fromPairs, groupBy, isNil, keyBy, mapValues, maxBy, partition, sortBy, times } from "lodash-es";
+export { countBy, forEach, fromPairs, groupBy, isNil, keyBy, mapValues, maxBy, partition, sortBy, times } from "lodash-es";
 
 // ── Pipelines + ADTs (fp-ts) ──────────────────────────────────────────────
 export { pipe, flow, identity, constant } from "fp-ts/lib/function.js";

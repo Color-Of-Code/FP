@@ -13,9 +13,9 @@ import {
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
 import { boundaryPortNodeId, buildIbdGraph } from "../build/ibd.ts";
-import { appendDiagramFrame } from "./frame.ts";
-import { appendDiagramElements } from "./diagram.ts";
-import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
+import { diagramFrame } from "./frame.ts";
+import { diagramElements } from "./diagram.ts";
+import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import type { RenderPlan } from "./title.ts";
 
 // ── IBD port squares ───────────────────────────────────────────────────────
@@ -33,31 +33,32 @@ const labelRoom = (ports: readonly PortUsage[]): number =>
       + PIN_SZ / 2 + PORT_LABEL_GAP + 4;
 
 /** Append one boundary-port square straddling the block frame at (cx, cy). */
-function appendPortSquare(
-  parent: SvgParent,
+function portSquare(
   p: PortUsage,
   side: "left" | "right",
   cx: number,
   cy: number,
-): void {
-  const portGroup = appendGroup(parent, { class: `port port-${side}` }, p.tooltip);
-  appendElement(portGroup, "rect", {
-    x: cx - PIN_SZ / 2,
-    y: cy - PIN_SZ / 2,
-    width: PIN_SZ,
-    height: PIN_SZ,
-    fill: COL.pinFill,
-    stroke: COL.pinStroke,
-    "stroke-width": 1.5,
-  });
-  appendText(portGroup, portLabel(p), {
-    x: side === "left" ? cx - PIN_SZ / 2 - PORT_LABEL_GAP : cx + PIN_SZ / 2 + PORT_LABEL_GAP,
-    y: cy - PIN_SZ / 2 - 2,
-    "font-size": 9,
-    "font-family": theme.fontFamily,
-    "text-anchor": side === "left" ? "end" : "start",
-    fill: COL.portLabel,
-  });
+): SvgChild {
+  return svgGroup({ class: `port port-${side}` }, [
+    p.tooltip ? svgText(p.tooltip, {}, "title") : null,
+    svgElement("rect", {
+      x: cx - PIN_SZ / 2,
+      y: cy - PIN_SZ / 2,
+      width: PIN_SZ,
+      height: PIN_SZ,
+      fill: COL.pinFill,
+      stroke: COL.pinStroke,
+      "stroke-width": 1.5,
+    }),
+    svgText(portLabel(p), {
+      x: side === "left" ? cx - PIN_SZ / 2 - PORT_LABEL_GAP : cx + PIN_SZ / 2 + PORT_LABEL_GAP,
+      y: cy - PIN_SZ / 2 - 2,
+      "font-size": 9,
+      "font-family": theme.fontFamily,
+      "text-anchor": side === "left" ? "end" : "start",
+      fill: COL.portLabel,
+    }),
+  ]);
 }
 
 // ── IBD renderer ──────────────────────────────────────────────────────────
@@ -117,25 +118,22 @@ export async function renderIbd(
   return {
     width: leftRoom + frameW + rightRoom,
     height: frameH,
-    draw(parent) {
-      const block = leftRoom > 0
-        ? appendGroup(parent, { transform: `translate(${leftRoom},0)` })
-        : parent;
-      appendDiagramFrame(block, "block", partDef.name, frameW, frameH);
-      appendDiagramElements(
-        block,
+    draw: (): SvgChild => {
+      const block = [
+        diagramFrame("block", partDef.name, frameW, frameH),
+        diagramElements(
         shiftedNodes.filter(n => !n.boundaryPort),
         pinnedEdges,
         snappedPaths,
         shiftedLanes,
         true,
-      );
-      inPorts.forEach((p, i) => {
-        appendPortSquare(block, p, "left", 0, portCenter(p, i, inPorts));
-      });
-      outPorts.forEach((p, i) => {
-        appendPortSquare(block, p, "right", frameW, portCenter(p, i, outPorts));
-      });
+        ),
+        inPorts.map((p, i) => portSquare(p, "left", 0, portCenter(p, i, inPorts))),
+        outPorts.map((p, i) => portSquare(p, "right", frameW, portCenter(p, i, outPorts))),
+      ];
+      return leftRoom > 0
+        ? svgGroup({ transform: `translate(${leftRoom},0)` }, block)
+        : block;
     },
   };
 }

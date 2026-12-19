@@ -9,7 +9,7 @@
 import { type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme } from "../types.ts";
 import type { EdgePolyline } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
-import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
+import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
 import type { WireCrossing } from "./crossings.ts";
 
@@ -138,8 +138,8 @@ function wireStyle(edge: GEdge): WireStyle {
   return edge.isObjectFlow ? base : { ...base, ...controlFlow };
 }
 
-function appendUnderpassMask(group: SvgParent, pts: EdgePolyline, underpasses: readonly WireCrossing[]): string | undefined {
-  if (underpasses.length === 0) return undefined;
+function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]): SvgChild {
+  if (underpasses.length === 0) return null;
   const maskId = `wire-underpass-${requireAt(underpasses, 0).under}`;
   const margin = ARROW_DEPTH + JUMP_RADIUS + UNDERPASS_HALF_GAP;
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -148,63 +148,72 @@ function appendUnderpassMask(group: SvgParent, pts: EdgePolyline, underpasses: r
     width: Math.max(...xs) - Math.min(...xs) + 2 * margin,
     height: Math.max(...ys) - Math.min(...ys) + 2 * margin,
   };
-  const mask = appendElement(group, "mask", { id: maskId, maskUnits: "userSpaceOnUse", ...bounds });
-  appendElement(mask, "rect", { ...bounds, fill: "white" });
-  underpasses.forEach(({ x, y, horizontal, bulge }) => {
+  return svgElement("mask", { id: maskId, maskUnits: "userSpaceOnUse", ...bounds }, [
+    svgElement("rect", { ...bounds, fill: "white" }),
+    underpasses.map(({ x, y, horizontal, bulge }) => {
     const cx = horizontal ? x : x + bulge * JUMP_RADIUS;
     const cy = horizontal ? y + bulge * JUMP_RADIUS : y;
-    appendElement(mask, "rect", {
+      return svgElement("rect", {
       x: cx - UNDERPASS_HALF_GAP, y: cy - UNDERPASS_HALF_GAP,
       width: 2 * UNDERPASS_HALF_GAP, height: 2 * UNDERPASS_HALF_GAP, fill: "black",
     });
-  });
-  return `url(#${maskId})`;
+    }),
+  ]);
 }
 
 /**
- * Append one edge as an SVG `<g>` containing an orthogonal polyline
+ * Describe one edge as an SVG `<g>` containing an orthogonal polyline
  * (and an optional label) that follows the ELK-routed geometry.
  */
-export function appendGEdge(
-  parent: SvgParent,
+export function renderGEdge(
   e: GEdge,
   pts: EdgePolyline,
   labelObstacles: readonly GNode[] = [],
   jumps: readonly WireCrossing[] = [],
   underpasses: readonly WireCrossing[] = [],
   labelBlockers: readonly LabelBlocker[] = [],
-): void {
-  if (pts.length < 2) return; // routing skipped (e.g. unknown endpoints)
+): SvgChild {
+  if (pts.length < 2) return null;
 
   const style = wireStyle(e);
   // Note attachments have no arrowhead, so they keep their original endpoints.
   const d = e.isNoteAttachment
     ? (jumps.length > 0 ? roundedPolylineToD(pts, 0, jumps) : polylineToD(pts))
     : roundedPolylineToD(shortenEnd(pts, ARROW_DEPTH), CORNER_RADIUS, jumps);
-  const group = appendGroup(parent, { class: style.groupClass });
-  appendElement(group, "path", {
-    d,
-    fill: "none",
-    stroke: style.stroke,
-    "stroke-width": style.strokeWidth,
-    ...(e.isNoteAttachment && { "stroke-dasharray": style.dashArray }),
-    "stroke-linejoin": "round",
-    "stroke-linecap": "round",
-    "marker-end": style.markerEnd,
-    class: jumps.length > 0 ? "wire-jump" : undefined,
-    mask: appendUnderpassMask(group, pts, underpasses),
-    // Keep the existing attribute order for deterministic SVG output.
-    ...(!e.isNoteAttachment && { "stroke-dasharray": style.dashArray }),
-  });
+  const maskId = underpasses.length > 0
+    ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
+    : undefined;
+  const dashAttrs = e.isNoteAttachment
+    ? { "stroke-dasharray": style.dashArray }
+    : {};
+  const labelDashAttrs = !e.isNoteAttachment
+    ? { "stroke-dasharray": style.dashArray }
+    : {};
+  const label = !e.isNoteAttachment && e.label
+    ? svgText(e.label, {
+        ...positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers),
+        "dominant-baseline": "middle",
+        "font-size": 9,
+        "font-family": theme.fontFamily,
+        fill: COL.labelFill,
+      })
+    : null;
 
-  if (!e.isNoteAttachment && e.label) {
-    const position = positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers);
-    appendText(group, e.label, {
-      ...position,
-      "dominant-baseline": "middle",
-      "font-size": 9,
-      "font-family": theme.fontFamily,
-      fill: COL.labelFill,
-    });
-  }
+  return svgGroup({ class: style.groupClass }, [
+    underpassMask(pts, underpasses),
+    svgElement("path", {
+      d,
+      fill: "none",
+      stroke: style.stroke,
+      "stroke-width": style.strokeWidth,
+      ...dashAttrs,
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "marker-end": style.markerEnd,
+      class: jumps.length > 0 ? "wire-jump" : undefined,
+      mask: maskId,
+      ...labelDashAttrs,
+    }),
+    label,
+  ]);
 }

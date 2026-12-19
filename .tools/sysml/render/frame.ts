@@ -2,57 +2,70 @@
  * SysML diagram frame: outer rounded border + pentagon name tab.
  *
  * The tab is a rectangle with the bottom-right corner cut at 45° — the
- * standard SysML v2 frame label shape per ISO 19514.  Used identically
- * for activity frames, block (IBD) frames, and any future diagram kind;
- * the only thing that changes is the stereotype keyword inside the tab.
+ * standard SysML v2 frame label shape per ISO 19514. Used identically for
+ * activity and IBD frames.
  */
 
 import { FRAME_TAB_W, FRAME_TAB_H, COL, theme } from "../types.ts";
-import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
+import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 
-/**
- * Append a diagram frame border and stereotyped name tab for content of size
- * (W × H).  The tab text is `«stereotype» <name>` (e.g. `«activity» bind` or
- * `«block» Reader`).
- */
-export function appendDiagramFrame(
-  parent: SvgParent,
-  stereotype: string,
-  name: string,
-  W: number,
-  H: number,
-): void {
-  // Measure label width (font-size 10 sans-serif ≈ 6.2 px/char), cap at FRAME_TAB_W
-  const label = `«${stereotype}» ${name}`;
-  const tw    = Math.min(FRAME_TAB_W, label.length * 6.2 + 16);
-  const th    = FRAME_TAB_H;
-  // Rectangle with bottom-right corner cut: 5 points
-  const tabPath = `M0,0 L${tw},0 L${tw},${th - 10} L${tw - 10},${th} L0,${th} Z`;
+export interface TabGeometry {
+  width: number;
+  height: number;
+  path: string;
+}
 
-  appendElement(parent, "rect", {
+export function tabGeometry(label: string): TabGeometry {
+  const width = Math.min(FRAME_TAB_W, label.length * 6.2 + 16);
+  const height = FRAME_TAB_H;
+  const path = `M0,0 L${width},0 L${width},${height - 10} L${width - 10},${height} L0,${height} Z`;
+  return { width, height, path };
+}
+
+function frameBorder(width: number, height: number): SvgChild {
+  return svgElement("rect", {
     x: 0,
     y: 0,
-    width: W,
-    height: H,
+    width,
+    height,
     fill: COL.frameFill,
     stroke: COL.frameStroke,
     "stroke-width": 1.5,
   });
+}
 
-  const tab = appendGroup(parent, { class: `diagram-frame-tab tab-${stereotype}` });
-  appendElement(tab, "path", {
-    d: tabPath,
-    fill: COL.frameTabFill,
-    stroke: COL.frameStroke,
-    "stroke-width": 1,
-  });
-  appendText(tab, label, {
-    x: tw / 2,
-    y: th / 2 + 1,
-    "text-anchor": "middle",
-    "font-size": 10,
-    "font-family": theme.fontFamily,
-    "dominant-baseline": "middle",
-    fill: COL.labelFill,
-  });
+function frameTab(stereotype: string, tab: TabGeometry, label: string): SvgChild {
+  return svgGroup({ class: `diagram-frame-tab tab-${stereotype}` }, [
+    svgElement("path", {
+      d: tab.path,
+      fill: COL.frameTabFill,
+      stroke: COL.frameStroke,
+      "stroke-width": 1,
+    }),
+    svgText(label, {
+      x: tab.width / 2,
+      y: tab.height / 2 + 1,
+      "text-anchor": "middle",
+      "font-size": 10,
+      "font-family": theme.fontFamily,
+      "dominant-baseline": "middle",
+      fill: COL.labelFill,
+    }),
+  ]);
+}
+
+/** Describe a frame border and stereotyped name tab for content of size (W × H). */
+export function diagramFrame(
+  stereotype: string,
+  name: string,
+  width: number,
+  height: number,
+): SvgChild {
+  const label = `«${stereotype}» ${name}`;
+  const tab = tabGeometry(label);
+
+  return [
+    frameBorder(width, height),
+    frameTab(stereotype, tab, label),
+  ];
 }

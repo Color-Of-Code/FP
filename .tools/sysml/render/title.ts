@@ -1,13 +1,7 @@
-/**
- * SVG document helpers backed by jsdom + d3.
- *
- * Renderers append into a real SVG DOM tree instead of concatenating XML
- * strings.  This keeps the layout code unchanged while moving drawing to a
- * higher-level, server-side DOM abstraction.
- */
+/** Build the document tree and title area shared by rendered diagrams. */
 
-import { appendElement, appendText, createSvgRoot, type SvgParent } from "../lib/svg.ts";
-import { appendArrowDefs } from "./arrows.ts";
+import { createSvgRoot, renderSvgTree, svgGroup, svgText, type SvgChild, type SvgElement } from "../lib/svg.ts";
+import { arrowDefs } from "./arrows.ts";
 import { COL, theme, themeCss } from "../types.ts";
 
 // Title typography
@@ -26,12 +20,10 @@ const CHAR_W_SECONDARY = 5.9;
 export interface RenderPlan {
   width: number;
   height: number;
-  draw(parent: SvgParent): void;
+  draw(): SvgChild;
 }
 
 export interface SvgDocument {
-  svg: SvgParent;
-  content: SvgParent;
   serialize(): string;
 }
 
@@ -71,7 +63,12 @@ function totalTitleHeight(lines: TitleLine[]): number {
 }
 
 /** Create a standalone SVG document shell and translated diagram content group. */
-export function createSvgDocument(title: string, W: number, H: number): SvgDocument {
+export function createSvgDocument(
+  title: string,
+  W: number,
+  H: number,
+  content: SvgChild = [],
+): SvgDocument {
   const lines     = splitTitle(title);
   const titleH    = totalTitleHeight(lines);
   const titleNeed = Math.max(0, ...lines.map(lineWidth));
@@ -79,26 +76,16 @@ export function createSvgDocument(title: string, W: number, H: number): SvgDocum
   const contentScale = W > 0 ? canvasW / W : 1;
   const totalH    = Math.ceil(H * contentScale) + titleH;
 
-  const root = createSvgRoot(canvasW, totalH);
-  const svg  = root.svg;
+  const root = createSvgRoot(canvasW, totalH, {
+    role: theme.a11y.role,
+    "aria-labelledby": `${theme.a11y.titleId} ${theme.a11y.descriptionId}`,
+  });
 
-  svg.attr("role", theme.a11y.role)
-    .attr("aria-labelledby", `${theme.a11y.titleId} ${theme.a11y.descriptionId}`);
-  appendText(svg, title, { id: theme.a11y.titleId }, "title");
-  appendText(
-    svg,
-    `${theme.a11y.descriptionPrefix}${title}`,
-    { id: theme.a11y.descriptionId },
-    "desc",
-  );
-  appendText(svg, themeCss, {}, "style");
-  appendArrowDefs(svg);
-
-  // Render each title line in its own <text> element, vertically stacked.
-  lines.reduce((y, line) => {
+  const titleElements = lines.map((line, i) => {
+    const y = lines.slice(0, i).reduce((sum, previous) => sum + lineHeight(previous) + TITLE_LINE_GAP, TITLE_PAD_TOP);
     const lh = lineHeight(line);
     const baselineY = y + Math.round(lh * 0.78);
-    appendText(svg, line.text, {
+    return svgText(line.text, {
       x: canvasW / 2,
       y: baselineY,
       "text-anchor": "middle",
@@ -107,21 +94,21 @@ export function createSvgDocument(title: string, W: number, H: number): SvgDocum
       "font-family": theme.fontFamily,
       fill:          line.primary ? COL.labelFill : COL.secondaryText,
     });
-    return y + lh + TITLE_LINE_GAP;
-  }, TITLE_PAD_TOP);
-
-  const content   = appendElement(svg, "g", {
-    transform: `translate(0,${titleH}) scale(${contentScale})`,
   });
+  const tree = [
+    svgText(title, { id: theme.a11y.titleId }, "title"),
+    svgText(`${theme.a11y.descriptionPrefix}${title}`, { id: theme.a11y.descriptionId }, "desc"),
+    svgText(themeCss, {}, "style"),
+    arrowDefs(),
+    titleElements,
+    svgGroup({ transform: `translate(0,${titleH}) scale(${contentScale})` }, [content]),
+  ];
+  renderSvgTree(root.svg, tree);
 
-  return {
-    svg,
-    content,
-    serialize: () => root.serialize(),
-  };
+  return root;
 }
 
-/** Append a simple status message inside the diagram content area. */
-export function appendStatusMessage(parent: SvgParent, message: string): void {
-  appendText(parent, message, { x: 20, y: 40, fill: COL.errorText });
+/** Describe a simple status message inside the diagram content area. */
+export function statusMessage(message: string): SvgElement {
+  return svgText(message, { x: 20, y: 40, fill: COL.errorText });
 }

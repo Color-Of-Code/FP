@@ -10,7 +10,7 @@
 import type { DiagramMeta, DiagramType, Model } from "../types.ts";
 import { renderActivity } from "./activity.ts";
 import { renderIbd } from "./ibd.ts";
-import { appendStatusMessage, createSvgDocument, type RenderPlan } from "./title.ts";
+import { createSvgDocument, statusMessage, type RenderPlan } from "./title.ts";
 
 interface DiagramRenderer {
   /** Build a render plan for the given model + diagram metadata. */
@@ -59,14 +59,10 @@ export async function modelToSvg(model: Model, baseName: string): Promise<string
   const title    = diag.title ?? baseName;
   const renderer = renderers[diag.diagType];
   const plan     = await renderer.plan(model, diag);
-
-  if (!plan) {
-    const doc = createSvgDocument(title, 400, 100);
-    appendStatusMessage(doc.content, renderer.notFoundMessage);
-    return doc.serialize();
-  }
-
-  const doc = createSvgDocument(title, plan.width, plan.height);
-  plan.draw(doc.content);
-  return doc.serialize();
+  return createSvgDocument(
+    title,
+    plan?.width ?? 400,
+    plan?.height ?? 100,
+    plan?.draw() ?? statusMessage(renderer.notFoundMessage),
+  ).serialize();
 }

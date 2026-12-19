@@ -7,7 +7,8 @@
  */
 
 import { COL } from "../types.ts";
-import { appendElement, joinElements, setAttrs, type SvgParent } from "../lib/svg.ts";
+import { svgElement } from "../lib/svg.ts";
+import type { SvgElement } from "../lib/svg.ts";
 
 interface ArrowMarker {
   id: string;
@@ -40,25 +41,20 @@ const MARKERS = [
   filledArrow("arrowHof", COL.hofEdge),
 ];
 
-/** Append the shared marker definitions to the root SVG document. */
-export function appendArrowDefs(svg: SvgParent): void {
-  const defs = appendElement(svg, "defs");
-
-  joinElements(defs, "marker", "marker", MARKERS, (marker, def) => {
-    setAttrs(marker, {
-      id: def.id,
-      viewBox: "0 0 10 10",
-      refX: 0,
-      refY: 5,
-      markerWidth: 8,
-      markerHeight: 8,
-      orient: "auto-start-reverse",
-    });
-    appendElement(marker, "path", {
-      d: def.path,
-      fill: def.fill,
-      stroke: def.stroke,
-      "stroke-width": def.strokeWidth,
-    });
-  });
+/** Describe the shared arrowhead marker definitions. */
+export function arrowDefs(): SvgElement {
+  return svgElement("defs", {}, MARKERS.map(marker => svgElement("marker", {
+    id: marker.id,
+    viewBox: "0 0 10 10",
+    refX: 0,
+    refY: 5,
+    markerWidth: 8,
+    markerHeight: 8,
+    orient: "auto-start-reverse",
+  }, [svgElement("path", {
+    d: marker.path,
+    fill: marker.fill,
+    stroke: marker.stroke,
+    "stroke-width": marker.strokeWidth,
+  })])));
 }

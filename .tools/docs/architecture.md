@@ -167,8 +167,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 
 ### SVG synthesis
 
-- [lib/svg.ts](../sysml/lib/svg.ts) creates a jsdom-backed `<svg>` document and exposes d3-style
-  selections for shape construction.
+- [lib/svg.ts](../sysml/lib/svg.ts) defines a typed SVG tree API. Renderers return nested element
+  descriptions; this module materializes them into a jsdom-backed document at the serialization
+  boundary.
 - [render/wires.ts](../sysml/render/wires.ts) selects named style presets for object flows, HOF
   flows, control flows, and note attachments. Path geometry remains separate from style selection.
 - [render/nodes.ts](../sysml/render/nodes.ts) shares centered label attributes while keeping

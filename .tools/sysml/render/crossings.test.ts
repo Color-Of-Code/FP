@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createSvgRoot } from "../lib/svg.ts";
+import { createSvgRoot, renderSvgTree } from "../lib/svg.ts";
 import type { EdgePolyline } from "../layout/types.ts";
-import { appendDiagramElements } from "./diagram.ts";
+import { diagramElements } from "./diagram.ts";
 import { wireCrossings } from "./crossings.ts";
 
 describe("wire crossings", () => {
@@ -20,7 +20,12 @@ describe("wire crossings", () => {
     { dashed: 1, arc: "A3.5,3.5 0 0,1 30.0,33.5" },
   ])("draws the jump in dashed wire $dashed, not in the solid wire", ({ dashed, arc }) => {
     const root = createSvgRoot(60, 60);
-    appendDiagramElements(root.svg, [], edges.map((e, i) => ({ ...e, isObjectFlow: i !== dashed })), paths, []);
+    renderSvgTree(root.svg, diagramElements(
+      [],
+      edges.map((e, i) => ({ ...e, isObjectFlow: i !== dashed })),
+      paths,
+      [],
+    ));
     const rendered = [...root.serialize().matchAll(/<path\b[^>]+>/g)].map(path => path[0]);
     expect(rendered).toHaveLength(2);
     expect(rendered[dashed]).toContain(arc);
