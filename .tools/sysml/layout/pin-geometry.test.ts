@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PIN_SZ, type GNode } from "./types.ts";
+import { PIN_SZ, type GNode } from "../types.ts";
 import {
   defaultPinSide,
   findPinAnchor,
@@ -8,7 +8,7 @@ import {
   pinPosition,
   pinRect,
   pinSlots,
-} from "./layout/pin-geometry.ts";
+} from "./pin-geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode => ({
   id: "n", label: "n", kind: "action", isHof: false,
@@ -109,5 +109,44 @@ describe("findPinAnchor", () => {
     expect(findPinAnchor(n, "in", "n")).toEqual({ x: 100, y: 66, outward: [0, -1] });
     expect(findPinAnchor(n, "out", "e")).toEqual({ x: 144, y: 100, outward: [1, 0] });
     expect(findPinAnchor(n, "out", "s")).toEqual({ x: 100, y: 134, outward: [0, 1] });
+  });
+});
+
+describe("pinPosition", () => {
+  const box = { x: 100, y: 100, w: 80, h: 60 };
+
+  it("places a W pin on the left edge", () => {
+    const { px, py } = pinPosition("W", 0, 1, box);
+    expect(px).toBe(100 - 80 / 2 - 4);
+    expect(py).toBe(100 - 60 / 2 + (60 / 2) * 1 - 4);
+  });
+
+  it("places an E pin on the right edge", () => {
+    const { px } = pinPosition("E", 0, 1, box);
+    expect(px).toBe(100 + 80 / 2 - 4);
+  });
+
+  it("places a N pin on the top edge", () => {
+    const { py } = pinPosition("N", 0, 1, box);
+    expect(py).toBe(100 - 60 / 2 - 4);
+  });
+
+  it("places a S pin on the bottom edge", () => {
+    const { py } = pinPosition("S", 0, 1, box);
+    expect(py).toBe(100 + 60 / 2 - 4);
+  });
+
+  it("distributes two W pins evenly", () => {
+    const p0 = pinPosition("W", 0, 2, box);
+    const p1 = pinPosition("W", 1, 2, box);
+    expect(p0.py).toBeLessThan(p1.py);
+    expect(p0.px).toBe(p1.px);
+  });
+
+  it("returns label attrs with correct text-anchor for each side", () => {
+    expect(pinPosition("W", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
+    expect(pinPosition("E", 0, 1, box).labelAttrs["text-anchor"]).toBe("end");
+    expect(pinPosition("N", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
+    expect(pinPosition("S", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
   });
 });

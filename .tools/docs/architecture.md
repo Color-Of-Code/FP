@@ -109,11 +109,22 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - Each renderer returns a `Plan` consumed by the SVG synthesis layer. See
   [decisions/0005-diagram-registry.md](decisions/0005-diagram-registry.md).
 
+### Graph construction
+
+- The pipeline flows from parsing to graph construction, layout, and SVG rendering.
+- [build/activity.ts](../sysml/build/activity.ts) and [build/ibd.ts](../sysml/build/ibd.ts) convert
+  diagram ASTs into layout-ready nodes, edges, and lane specifications.
+- [build/graph.ts](../sysml/build/graph.ts) provides shared graph and note helpers;
+  [build/pins.ts](../sysml/build/pins.ts) assigns action-edge endpoints to named pins.
+- The renderers handle layout orchestration and diagram-specific SVG framing and drawing.
+
 ### Layout
 
 - [layout/index.ts](../sysml/layout/index.ts) orchestrates placement and routing. The shared
   [context](../sysml/layout/context.ts) indexes the graph and lane membership, and
   [types.ts](../sysml/layout/types.ts) defines the layout inputs and results.
+- [coordinates.ts](../sysml/layout/coordinates.ts) translates final layout geometry into the diagram
+  frame.
 - [elk.ts](../sysml/layout/elk.ts) builds the ELK graph and translates back to node positions, pin
   positions, and edge paths. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is the
   only engine.

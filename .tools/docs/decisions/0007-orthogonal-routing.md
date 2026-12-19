@@ -86,12 +86,14 @@ Landed as a single rewrite touching:
 - [sysml/render/wires.ts](../../sysml/render/wires.ts) — polyline emission from `edge.sections[0]`
   with `stroke-linejoin/linecap: round`. Final segment shortened by `ARROW_DEPTH` so the marker tip
   lands exactly on the boundary. Label placed at the midpoint of the longest segment.
-- [sysml/render/pin.ts](../../sysml/render/pin.ts) — replaced slot-index logic with
+- [sysml/build/pins.ts](../../sysml/build/pins.ts) — replaced slot-index logic with
   `assignActionPins(edges, nodeMap)` which sets `e.srcPin` / `e.dstPin` to **pin names** matched by
   shared name, then by object id, then by declaration order.
-- [sysml/render/activity.ts](../../sysml/render/activity.ts) and
-  [sysml/render/ibd.ts](../../sysml/render/ibd.ts) — call `assignActionPins` then await
-  `layoutGraph`; shift node coords and edge polylines by the frame padding.
+- [sysml/build/activity.ts](../../sysml/build/activity.ts) and
+  [sysml/build/ibd.ts](../../sysml/build/ibd.ts) — build graph data and assign action pins.
+  [sysml/render/activity.ts](../../sysml/render/activity.ts) and
+  [sysml/render/ibd.ts](../../sysml/render/ibd.ts) — await `layoutGraph` and shift node coords and
+  edge polylines by the frame padding.
 - [sysml/types/graph.ts](../../sysml/types/graph.ts) — `GEdge` gained `srcPin?` / `dstPin?`; removed
   `isSeparator`, `isSouthExit`, `minlen`, and the `"separator"` node kind.
 - Theme: removed `BRANCH_SEP_H`; updated layout-spacing comments to reference ELK.

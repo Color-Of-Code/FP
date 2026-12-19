@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { assignActionPins, chooseSharedPin, chooseObjectIdPin } from "./pin.ts";
+import { assignActionPins, chooseSharedPin, chooseObjectIdPin } from "./pins.ts";
 import type { GEdge, GNode } from "../types.ts";
 import { requireAt } from "../lib/fp.ts";
 

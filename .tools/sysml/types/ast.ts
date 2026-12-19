@@ -1,8 +1,8 @@
 /**
  * SysML v2 subset parser AST types.
  *
- * These are the structures produced by the parser and consumed by the
- * renderers.  No rendering or layout code belongs here.
+ * These are the structures produced by the parser and consumed by graph
+ * builders. No rendering or layout code belongs here.
  */
 
 // ── Shared ─────────────────────────────────────────────────────────────────

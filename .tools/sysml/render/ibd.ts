@@ -1,5 +1,5 @@
 /**
- * Internal Block Diagram (IBD) builder.
+ * Internal Block Diagram renderer.
  *
  * Converts a PartDef + DiagramMeta into an SVG inner fragment showing parts
  * as nodes connected by flows, wrapped in a «block» boundary with port squares
@@ -8,13 +8,12 @@
  */
 
 import {
-  type PartDef, type DiagramMeta, type GNode, type GEdge, type PortUsage,
-  PIN_SZ, COL, nodeDims,
+  type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL,
 } from "../types.ts";
-import { layoutGraph, straightenHorizontalInputs, type LaneSpec } from "../layout/index.ts";
+import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
+import { shiftCoordinates } from "../layout/coordinates.ts";
+import { boundaryPortNodeId, buildIbdGraph } from "../build/ibd.ts";
 import { appendDiagramFrame } from "./frame.ts";
-import { assignActionPins } from "./pin.ts";
-import { buildNodeMap, buildNotes, shiftCoordinates } from "./build-graph.ts";
 import { appendDiagramElements } from "./diagram.ts";
 import { appendElement, appendGroup, appendText, type SvgParent } from "../lib/svg.ts";
 import type { RenderPlan } from "./title.ts";
@@ -61,26 +60,6 @@ function appendPortSquare(
   });
 }
 
-// ── Connection endpoints ──────────────────────────────────────────────────
-
-interface Endpoint { node: string; pin?: string }
-
-/**
- * Resolve a connection end: `part.port` targets a typed port of a part,
- * a bare boundary-port or part id targets the node itself.
- */
-function resolveEndpoint(path: string, partDef: PartDef): Endpoint {
-  const [head = path, pin] = path.split(".");
-  if (pin === undefined) return { node: head };
-  const part = partDef.parts.find(p => p.id === head);
-  if (!part?.ports.some(q => q.id === pin)) {
-    throw new Error(`IBD ${partDef.name}: unknown port '${path}'`);
-  }
-  return { node: head, pin };
-}
-
-const BOUNDARY_PREFIX = "port:";
-
 // ── IBD renderer ──────────────────────────────────────────────────────────
 
 /** Outer margin between the block frame and the ELK-laid graph.  The
@@ -101,61 +80,9 @@ export async function renderIbd(
   partDef: PartDef,
   diagram: DiagramMeta,
 ): Promise<RenderPlan> {
-  const inPorts  = partDef.ports.filter(p => p.direction === "in" || p.direction === "inout");
-  const outPorts = partDef.ports.filter(p => p.direction === "out");
-  const boundaryIds = new Set(partDef.ports.map(p => p.id));
-
-  // ── Nodes ──────────────────────────────────────────────────────────────
-  const partNodes: GNode[] = partDef.parts.map(p => {
-    const role = diagram.shows[p.id] ?? "type";
-    const hasPorts = p.ports.length > 0;
-    const base: GNode = {
-      id: p.id, label: `${p.id} : ${p.type}`, stereotype: undefined,
-      kind: role === "function" || hasPorts ? "action" : "object",
-      isHof: role === "hof",
-      tooltip: diagram.tooltips[p.id],
-      x: 0, y: 0, w: 0, h: 0,
-      inPins:  p.ports.filter(q => q.direction !== "out").map(q => q.id),
-      outPins: p.ports.filter(q => q.direction === "out").map(q => q.id),
-    };
-    const [w, h] = nodeDims(base);
-    return { ...base, w, h };
-  });
-  const portNodes: GNode[] = partDef.ports.map(p => ({
-    id: BOUNDARY_PREFIX + p.id, label: "", kind: "object", isHof: false,
-    boundaryPort: p.direction === "out" ? "out" : "in",
-    x: 0, y: 0, w: PIN_SZ, h: PIN_SZ,
-    inPins: [], outPins: [],
-  }));
-  const { noteNodes, noteEdgesOf } = buildNotes(partDef.notes, diagram.tooltips);
-
-  const nodes   = [...partNodes, ...portNodes, ...noteNodes];
-  const nodeMap = buildNodeMap(nodes);
-
-  // ── Edges ──────────────────────────────────────────────────────────────
-  const nodeIdOf = (ep: Endpoint): string =>
-    ep.pin === undefined && boundaryIds.has(ep.node) && !nodeMap.has(ep.node)
-      ? BOUNDARY_PREFIX + ep.node
-      : ep.node;
-  const connEdges: GEdge[] = partDef.connections.map(c => {
-    const src = resolveEndpoint(c.from, partDef);
-    const dst = resolveEndpoint(c.to, partDef);
-    const srcRole = diagram.shows[src.node] ?? "type";
-    const isHof   = (c.via?.toLowerCase().includes("hof") ?? false) || srcRole === "hof";
-    return {
-      from: nodeIdOf(src), to: nodeIdOf(dst), label: c.label, isHof, isObjectFlow: true,
-      ...(src.pin === undefined ? {} : { srcPin: src.pin }),
-      ...(dst.pin === undefined ? {} : { dstPin: dst.pin }),
-    };
-  });
-  const edges       = [...connEdges, ...noteEdgesOf(nodeMap)];
-  const pinnedEdges = assignActionPins(edges, nodeMap);
+  const { nodes, edges: pinnedEdges, lanes: laneSpecs, inPorts, outPorts } = buildIbdGraph(partDef, diagram);
 
   // ── Layout ─────────────────────────────────────────────────────────────
-  const laneSpecs: LaneSpec[] = (partDef.lanes ?? []).map(l => ({
-    id: l.id, label: l.label, members: l.members,
-    memberOrders: diagram.alignLaneColumns ? l.memberOrders ?? l.members.map((_, i) => i) : undefined,
-  }));
   const layout = await layoutGraph(nodes, pinnedEdges, "LR", laneSpecs);
   const { width: innerW, height: innerH, nodes: positioned, edgePaths, lanes } =
     laneSpecs.length === 0 ? straightenHorizontalInputs(layout, pinnedEdges) : layout;
@@ -181,7 +108,7 @@ export async function renderIbd(
     return (end === "first" ? pts?.[0] : pts?.at(-1))?.[1];
   };
   const portCenter = (p: PortUsage, idx: number, all: readonly PortUsage[]): number => {
-    const id = BOUNDARY_PREFIX + p.id;
+    const id = boundaryPortNodeId(p.id);
     return edgeYOf(id, p.direction === "out" ? "last" : "first")
       ?? portY.get(id)
       ?? frameH * (idx + 1) / (all.length + 1);
