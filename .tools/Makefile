@@ -16,7 +16,7 @@ SYSML_SVGS  := $(SYSML_FILES:.sysml=.svg)
 # Generator tooling: any change here invalidates every SysML SVG.
 # Two wildcard patterns cover the whole tree (root + one subdir level).
 # Pure make built-in — no shell-out — so it's effectively free.
-SYSML_TOOL_SRCS := $(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts)
+SYSML_TOOL_SRCS := $(filter-out %.test.ts $(REPO_ROOT)/.tools/sysml/test-utils/%.ts,$(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts))
 
 .PHONY: all svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
 
