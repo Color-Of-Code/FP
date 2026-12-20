@@ -183,5 +183,19 @@ describe("SysML → AST snapshots", () => {
         { kind: "lane", id: "plain", label: "Plain values", members: ["f", "map"] },
       ]);
     });
+
+    describe("malformed input diagnostics", () => {
+      it("preserves lexer locations and messages", () => {
+        expect(() => parse("package Example {\n  @\n}")).toThrow(
+          "Lexer error at 2:3: unexpected character: ->@<- at offset: 20, skipped 1 characters.",
+        );
+      });
+
+      it("preserves unexpected parser tokens", () => {
+        expect(() => parse("package Example {\n  nonsense\n}")).toThrow(
+          "Parse error: Expecting token of type '}' but found `nonsense`. (token 'nonsense')",
+        );
+      });
+    });
   });
 });

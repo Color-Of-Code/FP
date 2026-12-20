@@ -42,8 +42,7 @@ class SysmlValueConverter extends DefaultValueConverter {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Langium service container types are deeply nested generics
-function createSysmlServices(): { Sysml: { parser: { LangiumParser: any } } } {
+function createSysmlParser() {
   const shared = inject(
     createDefaultSharedCoreModule(EmptyFileSystem),
     SysmlGeneratedSharedModule,
@@ -54,11 +53,10 @@ function createSysmlServices(): { Sysml: { parser: { LangiumParser: any } } } {
     { parser: { ValueConverter: () => new SysmlValueConverter() } },
   );
   shared.ServiceRegistry.register(Sysml);
-  return { Sysml: Sysml };
+  return Sysml.parser.LangiumParser;
 }
 
-const { Sysml } = createSysmlServices();
-const langiumParser = Sysml.parser.LangiumParser;
+const langiumParser = createSysmlParser();
 
 // ── Public API ──────────────────────────────────────────────────────────────
 
@@ -67,11 +65,7 @@ const langiumParser = Sysml.parser.LangiumParser;
  * Throws on lexer or parser errors.
  */
 export function parse(src: string): Model {
-  const result = (langiumParser).parse(src) as {
-    value: G.Model;
-    lexerErrors: { line?: number; column?: number; message: string }[];
-    parserErrors: { message: string; token?: { image: string } }[];
-  };
+  const result = langiumParser.parse<G.Model>(src);
   if (result.lexerErrors.length > 0) {
     const e = result.lexerErrors.at(0);
     if (!e) throw new Error("Lexer reported errors without an error detail");
@@ -80,7 +74,7 @@ export function parse(src: string): Model {
   if (result.parserErrors.length > 0) {
     const e = result.parserErrors.at(0);
     if (!e) throw new Error("Parser reported errors without an error detail");
-    throw new Error(`Parse error: ${e.message} (token '${e.token?.image ?? "<eof>"}')`);
+    throw new Error(`Parse error: ${e.message} (token '${e.token.image}')`);
   }
   const m = result.value;
   const packages = m.packages.map(adaptPackage);
