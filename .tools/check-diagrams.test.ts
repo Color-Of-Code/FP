@@ -335,6 +335,19 @@ package Example {
     );
   });
 
+  it("reports empty alt text independently of a missing SVG", () => {
+    withRepo(
+      sourceWithTitle("Expected title"),
+      "![](./example/missing.svg)\n![Expected title](./example/diagram.svg)\n",
+      (repoRoot) => {
+        expect(checkDiagrams(repoRoot)).toEqual([
+          "docs/page.md:1: SVG image alt text must not be empty",
+          "docs/page.md:1: referenced SVG does not exist: ./example/missing.svg",
+        ]);
+      },
+    );
+  });
+
   it("ignores fenced SVG examples and reports the real image's original line", () => {
     const markdown = [
       "~~~markdown",

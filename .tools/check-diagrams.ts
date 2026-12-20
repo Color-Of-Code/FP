@@ -5,7 +5,7 @@ import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
-import { E, pipe } from "./sysml/lib/fp.ts";
+import { E, lookup, pipe } from "./sysml/lib/fp.ts";
 import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
@@ -182,54 +182,106 @@ function analyzeSysmlSource(
   return { source, svg, errors: [...missingSvg, ...errors], sourceStatus };
 }
 
+interface ImageContext {
+  location: string;
+  imagePath: string;
+  relativeImage: string;
+}
+
+interface ResolvedImage {
+  imagePath: string;
+  analysis: SourceAnalysis;
+}
+
+function imageContext(
+  repoRoot: string,
+  markdown: string,
+  image: MarkdownImage,
+): ImageContext {
+  const relativeMarkdown = path.relative(repoRoot, markdown);
+  const imagePath = path.resolve(path.dirname(markdown), image.fileHref);
+  const relativeImage = path.relative(repoRoot, imagePath);
+  return {
+    location: `${relativeMarkdown}:${image.line}`,
+    imagePath,
+    relativeImage,
+  };
+}
+
+function resolveImage(
+  context: ImageContext,
+  image: MarkdownImage,
+  sourceBySvg: ReadonlyMap<string, SourceAnalysis>,
+): E.Either<string, ResolvedImage> {
+  if (!fs.existsSync(context.imagePath)) {
+    return E.left(`${context.location}: referenced SVG does not exist: ${image.href}`);
+  }
+  return pipe(
+    lookup(sourceBySvg)(context.imagePath),
+    E.fromOption(() =>
+      `${context.location}: SVG has no sibling .sysml source: ${context.relativeImage}`),
+    E.map((analysis) => ({ imagePath: context.imagePath, analysis })),
+  );
+}
+
+function checkAlt(
+  repoRoot: string,
+  context: ImageContext,
+  image: MarkdownImage,
+  resolved: E.Either<string, ResolvedImage>,
+): string[] {
+  const titleErrors = pipe(
+    resolved,
+    E.match(
+      () => [],
+      ({ analysis }) => {
+        if (analysis.sourceStatus.kind === "failed") return [];
+        const { title } = analysis.sourceStatus;
+        return title && image.alt.trim() !== title
+          ? [
+              `${context.location}: alt text must match view documentation in ${path.relative(repoRoot, analysis.source)}`,
+            ]
+          : [];
+      },
+    ),
+  );
+  return [
+    ...(!image.alt.trim()
+      ? [`${context.location}: SVG image alt text must not be empty`]
+      : []),
+    ...titleErrors,
+  ];
+}
+
 function checkMarkdownImage(
   repoRoot: string,
   markdown: string,
   image: MarkdownImage,
   sourceBySvg: ReadonlyMap<string, SourceAnalysis>,
 ): { errors: string[]; referencedSvg?: string } {
-  const relativeMarkdown = path.relative(repoRoot, markdown);
-  const imagePath = path.resolve(path.dirname(markdown), image.fileHref);
-  const relativeImage = path.relative(repoRoot, imagePath);
-  const location = `${relativeMarkdown}:${image.line}`;
-  const emptyAlt = image.alt.trim() ? [] : [`${location}: SVG image alt text must not be empty`];
-
-  if (!fs.existsSync(imagePath)) {
-    return {
-      errors: [...emptyAlt, `${location}: referenced SVG does not exist: ${image.href}`],
-    };
-  }
-  if (!sourceBySvg.has(imagePath)) {
-    return {
-      errors: [
-        ...emptyAlt,
-        `${location}: SVG has no sibling .sysml source: ${relativeImage}`,
-      ],
-    };
-  }
-
-  const analysis = sourceBySvg.get(imagePath)!;
-  if (analysis.sourceStatus.kind === "failed") {
-    return {
-      errors: [
-        ...emptyAlt,
-        `${location}: failed to ${analysis.sourceStatus.stage} source: ${analysis.sourceStatus.message}`,
-      ],
-      referencedSvg: imagePath,
-    };
-  }
-
-  const { title } = analysis.sourceStatus;
-  return {
-    errors: [
-      ...emptyAlt,
-      ...(title && image.alt.trim() !== title
+  const context = imageContext(repoRoot, markdown, image);
+  const resolved = resolveImage(context, image, sourceBySvg);
+  const resolutionErrors = pipe(
+    resolved,
+    E.match(
+      (error) => [error],
+      ({ analysis }) => analysis.sourceStatus.kind === "failed"
         ? [
-            `${location}: alt text must match view documentation in ${path.relative(repoRoot, analysis.source)}`,
+            `${context.location}: failed to ${analysis.sourceStatus.stage} source: ${analysis.sourceStatus.message}`,
           ]
-        : []),
-    ],
-    referencedSvg: imagePath,
+        : [],
+    ),
+  );
+  const referencedSvg = pipe(
+    resolved,
+    E.match(
+      () => undefined,
+      ({ imagePath }) => imagePath,
+    ),
+  );
+  return {
+    errors: [...checkAlt(repoRoot, context, image, resolved), ...resolutionErrors],
+    ...(referencedSvg === undefined ? {} : { referencedSvg }),
   };
 }
 
