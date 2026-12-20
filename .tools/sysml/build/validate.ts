@@ -1,4 +1,11 @@
 import type { ActivityDef, Endpoints, PartDef } from "../model/ast.ts";
+import { E } from "../lib/fp.ts";
+import {
+  ambiguousActionTypeMessage,
+  resolveActionType,
+  type AmbiguousActionType,
+  type ActionResolutionContext,
+} from "../model/resolve.ts";
 
 function duplicateIds(nodes: readonly { id: string }[], scope: string): string[] {
   const ids = nodes.map(node => node.id);
@@ -18,7 +25,10 @@ function endpointErrors(
   );
 }
 
-export function graphErrors(def: ActivityDef | PartDef): string[] {
+export function graphErrors(
+  def: ActivityDef | PartDef,
+  actionResolution?: ActionResolutionContext,
+): string[] {
   const nodes = def.kind === "activityDef"
     ? [...def.actions, ...def.objects, ...def.decisions, ...def.merges, ...def.notes]
     : [...def.parts, ...def.ports, ...def.notes];
@@ -31,7 +41,17 @@ export function graphErrors(def: ActivityDef | PartDef): string[] {
   );
   const errors = [...duplicateIds(nodes, "graph nodes"), ...noteErrors];
   if (def.kind === "activityDef") {
-    return [...errors, ...endpointErrors([...def.flows, ...def.successions], missingNode)];
+    const actionErrors = actionResolution
+      ? def.actions.flatMap(action => E.match(
+          (problem: AmbiguousActionType) => [ambiguousActionTypeMessage(problem)],
+          () => [],
+        )(resolveActionType(actionResolution, action.id, action.type)))
+      : [];
+    return [
+      ...errors,
+      ...endpointErrors([...def.flows, ...def.successions], missingNode),
+      ...actionErrors,
+    ];
   }
   return [
     ...errors,

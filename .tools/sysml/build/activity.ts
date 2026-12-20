@@ -8,7 +8,10 @@ import {
   type ActivityDef, type DiagramMeta, type GNode, type GEdge, type PackageDecl,
   ACTION_W, ACTION_H, DECISION_SZ,
 } from "../types.ts";
-import { resolveActionDef } from "../model/resolve.ts";
+import {
+  ambiguousActionTypeMessage,
+  resolveActionType,
+} from "../model/resolve.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
 import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
@@ -22,16 +25,13 @@ const buildActionNode = (
   diagram: DiagramMeta,
   hideInPinLabels: boolean,
 ) => (a: ActivityDef["actions"][number]): GNode => {
-  const resolution = resolveActionDef(packages, localPackageName, a.type);
-  if (resolution.kind === "ambiguous") {
-    const candidates = resolution.matches
-      .map(({ packageName, definition }) => `${packageName}::${definition.name}`)
-      .join(", ");
-    throw new Error(
-      `Ambiguous action type '${a.type}' for action '${a.id}' in package '${localPackageName}'; candidates: ${candidates}`,
-    );
+  const resolution = resolveActionType({ packages, localPackageName }, a.id, a.type);
+  if (resolution._tag === "Left") {
+    throw new Error(ambiguousActionTypeMessage(resolution.left));
   }
-  const actionDef = resolution.kind === "resolved" ? resolution.match.definition : undefined;
+  const actionDef = resolution.right.kind === "resolved"
+    ? resolution.right.match.definition
+    : undefined;
   const pinIds  = (dir: "in" | "out") =>
     actionDef ? actionDef.pins.filter(p => p.direction === dir).map(p => p.id) : [];
   return {

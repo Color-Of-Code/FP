@@ -184,6 +184,33 @@ package Example {
     });
   });
 
+  it("reports all ambiguous action types in the exposed definition", () => {
+    const source = `
+package Alpha {
+    action def Shared {}
+}
+package Beta {
+    action def Shared {}
+}
+package Example {
+    action def Calculation {
+        action first : Shared;
+        action second : Shared;
+    }
+    view diagram : FpActivityView {
+        doc /* Expected title */
+        expose Calculation;
+        render fpActivityDiagram;
+    }
+}`;
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'first' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
+        "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'second' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
+      ]);
+    });
+  });
+
   it("parses each source once for multiple image references", () => {
     withRepo(
       sourceWithTitle("Expected title"),

@@ -8,6 +8,7 @@ import { graphErrors } from "./sysml/build/validate.ts";
 import { E, lookup, pipe } from "./sysml/lib/fp.ts";
 import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
+import type { ActionResolutionContext } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
 
 const NODE_BUDGET = 20;
@@ -109,18 +110,28 @@ function checkTitle(title: string | undefined): string[] {
 interface DefinitionCheck {
   definition: ActivityDef | PartDef | undefined;
   errors: string[];
+  actionResolution?: ActionResolutionContext;
 }
 
 function checkDefinition(model: Model): DefinitionCheck {
-  const definition = resolveDiagram(model.packages).match?.definition;
-  if (definition) return { definition, errors: [] };
+  const match = resolveDiagram(model.packages).match;
+  if (!match) {
+    return {
+      definition: undefined,
+      errors: [
+        model.diagram.render === undefined
+          ? "no definition available to render"
+          : `exposed definition '${model.diagram.render}' was not found`,
+      ],
+    };
+  }
+  const definition = match.definition;
   return {
     definition,
-    errors: [
-      model.diagram.render === undefined
-        ? "no definition available to render"
-        : `exposed definition '${model.diagram.render}' was not found`,
-    ],
+    errors: [],
+    ...(definition.kind === "activityDef"
+      ? { actionResolution: { packages: model.packages, localPackageName: match.pkg.name } }
+      : {}),
   };
 }
 
@@ -141,9 +152,9 @@ function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnos
     };
   }
 
-  const { definition, errors: definitionErrors } = checkDefinition(model);
+  const { definition, errors: definitionErrors, actionResolution } = checkDefinition(model);
   const definitionRules = definition
-    ? [...checkNodeBudget(definition), ...graphErrors(definition)]
+    ? [...checkNodeBudget(definition), ...graphErrors(definition, actionResolution)]
     : [];
   const errors = [
     ...checkTitle(title),

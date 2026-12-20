@@ -1,4 +1,5 @@
 import type { ActionDef, DiagramType, PackageDecl, ViewUsage } from "./ast.ts";
+import { E } from "../lib/fp.ts";
 
 interface ActionDefMatch {
   packageName: string;
@@ -9,7 +10,21 @@ export type ActionDefResolution =
   | { kind: "untyped" }
   | { kind: "missing" }
   | { kind: "resolved"; match: ActionDefMatch }
-  | { kind: "ambiguous"; matches: readonly ActionDefMatch[] };
+  | { kind: "ambiguous"; actionType: string; matches: readonly ActionDefMatch[] };
+
+export interface AmbiguousActionType {
+  actionId: string;
+  actionType: string;
+  localPackageName: string;
+  matches: readonly ActionDefMatch[];
+}
+
+export type SuccessfulActionDefResolution = Exclude<ActionDefResolution, { kind: "ambiguous" }>;
+
+export interface ActionResolutionContext {
+  packages: readonly PackageDecl[];
+  localPackageName: string;
+}
 
 const VIEW_CONFIGURATIONS: Record<string, { type: DiagramType; rendering: string }> = {
   FpActivityView: { type: "activity", rendering: "fpActivityDiagram" },
@@ -62,10 +77,43 @@ export function resolveActionDef(
   );
 
   if (matches.length === 0) return { kind: "missing" };
-  if (matches.length > 1) return { kind: "ambiguous", matches };
+  if (matches.length > 1) return { kind: "ambiguous", actionType: target, matches };
   const match = matches[0];
   if (!match) return { kind: "missing" };
   return { kind: "resolved", match };
+}
+
+export function interpretActionDefResolution(
+  resolution: ActionDefResolution,
+  actionId: string,
+  localPackageName: string,
+): E.Either<AmbiguousActionType, SuccessfulActionDefResolution> {
+  if (resolution.kind !== "ambiguous") return E.right(resolution);
+  return E.left({
+    actionId,
+    actionType: resolution.actionType,
+    localPackageName,
+    matches: resolution.matches,
+  });
+}
+
+export function resolveActionType(
+  context: ActionResolutionContext,
+  actionId: string,
+  actionType: string | undefined,
+): E.Either<AmbiguousActionType, SuccessfulActionDefResolution> {
+  return interpretActionDefResolution(
+    resolveActionDef(context.packages, context.localPackageName, actionType),
+    actionId,
+    context.localPackageName,
+  );
+}
+
+export function ambiguousActionTypeMessage(problem: AmbiguousActionType): string {
+  const candidates = problem.matches
+    .map(({ packageName, definition }) => `${packageName}::${definition.name}`)
+    .join(", ");
+  return `Ambiguous action type '${problem.actionType}' for action '${problem.actionId}' in package '${problem.localPackageName}'; candidates: ${candidates}`;
 }
 
 /** Resolve the first view's target; only an absent target permits default selection. */

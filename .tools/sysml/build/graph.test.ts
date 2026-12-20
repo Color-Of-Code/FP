@@ -11,6 +11,7 @@ import type {
 import { buildActivityGraph } from "./activity.ts";
 import { buildIbdGraph } from "./ibd.ts";
 import { buildNoteNode } from "./graph.ts";
+import { graphErrors } from "./validate.ts";
 
 const lane = (memberOrders?: number[]): LaneBlock => ({
   kind: "lane",
@@ -207,6 +208,40 @@ describe("activity action type resolution", () => {
     expect(() => build([local, beta, alpha])).toThrow(
       "Ambiguous action type 'Shared' for action 'useShared' in package 'Local'; candidates: Alpha::Shared, Beta::Shared",
     );
+  });
+
+  it("reports every ambiguous action in lint and shares candidate ordering with rendering", () => {
+    const alpha = pkg("Alpha", [actionDef("Shared")]);
+    const beta = pkg("Beta", [actionDef("Shared")]);
+    const packages = [local, alpha, beta];
+    const ambiguous = activity([
+      { kind: "action", id: "first", type: "Shared" },
+      { kind: "action", id: "second", type: "Shared" },
+    ]);
+    const expected = [
+      "Ambiguous action type 'Shared' for action 'first' in package 'Local'; candidates: Alpha::Shared, Beta::Shared",
+      "Ambiguous action type 'Shared' for action 'second' in package 'Local'; candidates: Alpha::Shared, Beta::Shared",
+    ];
+
+    expect(graphErrors(ambiguous, { packages, localPackageName: "Local" })).toEqual(expected);
+    expect(graphErrors(ambiguous, {
+      packages: [local, beta, alpha],
+      localPackageName: "Local",
+    })).toEqual(expected);
+    expect(() => buildActivityGraph(ambiguous, diagram("activity", false), packages, "Local"))
+      .toThrow(expected[0]);
+  });
+
+  it("does not report missing or intentionally untyped action definitions", () => {
+    const uses = activity([
+      { kind: "action", id: "missing", type: "Missing" },
+      { kind: "action", id: "untyped" },
+    ]);
+
+    expect(graphErrors(uses, {
+      packages: [local],
+      localPackageName: "Local",
+    })).toEqual([]);
   });
 });
 
