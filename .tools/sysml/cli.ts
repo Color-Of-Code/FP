@@ -9,10 +9,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { parse } from "./parser.ts";
-import { modelToSvg } from "./render/index.ts";
 
 async function generate(inFile: string, outFile: string): Promise<void> {
+  const [{ parse }, { modelToSvg }] = await Promise.all([
+    import("./parser.ts"),
+    import("./render/index.ts"),
+  ]);
   const src = fs.readFileSync(inFile, "utf8");
   const model = parse(src);
   const baseName = path.basename(inFile, ".sysml");
@@ -21,9 +23,10 @@ async function generate(inFile: string, outFile: string): Promise<void> {
   console.log(`  generated ${outFile}`);
 }
 
-async function generateBatch(
+export async function generateBatch(
   pairs: readonly (readonly [string, string])[],
   tools: readonly string[],
+  generateFile: typeof generate = generate,
 ): Promise<void> {
   const toolsMtime = Math.max(...tools.map(tool => fs.statSync(tool).mtimeMs));
   await pairs.reduce<Promise<void>>(
@@ -32,7 +35,7 @@ async function generateBatch(
         const sourceMtime = fs.statSync(inFile).mtimeMs;
         const outputMtime = fs.existsSync(outFile) ? fs.statSync(outFile).mtimeMs : -1;
         if (outputMtime >= Math.max(sourceMtime, toolsMtime)) return;
-        await generate(inFile, outFile);
+        await generateFile(inFile, outFile);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         throw new Error(`Failed to generate '${inFile}': ${message}`, { cause: error });
@@ -67,14 +70,17 @@ function batchArguments(args: string[]): {
 }
 
 const args = process.argv.slice(2);
-if (args[0] === "--batch") {
-  const { tools, pairs } = batchArguments(args);
-  await generateBatch(pairs, tools);
-} else {
-  const [inFile, outFile] = args;
-  if (!inFile || !outFile || args.length !== 2) {
-    console.error("Usage: sysml-to-svg <input.sysml> <output.svg>");
-    process.exit(1);
+const isCli = process.argv[1]?.endsWith("cli.ts") ?? false;
+if (isCli) {
+  if (args[0] === "--batch") {
+    const { tools, pairs } = batchArguments(args);
+    await generateBatch(pairs, tools);
+  } else {
+    const [inFile, outFile] = args;
+    if (!inFile || !outFile || args.length !== 2) {
+      console.error("Usage: sysml-to-svg <input.sysml> <output.svg>");
+      process.exit(1);
+    }
+    await generate(inFile, outFile);
   }
-  await generate(inFile, outFile);
 }

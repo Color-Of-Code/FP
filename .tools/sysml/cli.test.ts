@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { generateBatch } from "./cli.ts";
 
 const cliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
 const source = `
@@ -82,6 +83,41 @@ describe("SysML CLI", () => {
       expect(rebuilt.stdout).not.toContain(outputB);
       expect(readFileSync(outputA, "utf8")).toContain("<svg");
       expect(readFileSync(outputB, "utf8")).toBe("current B");
+
+      const noOp = runCli(
+        "--batch",
+        "--tools",
+        tools,
+        "--pairs",
+        sourceA,
+        outputA,
+        sourceB,
+        outputB,
+      );
+      expect(noOp.status).toBe(0);
+      expect(noOp.stdout).not.toContain("generated");
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("does not enter the renderer when every batch pair is current", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-current-"));
+    try {
+      const tools = path.join(directory, "tool.ts");
+      const input = path.join(directory, "current.sysml");
+      const output = path.join(directory, "current.svg");
+      writeFileSync(tools, "");
+      writeFileSync(input, source);
+      writeFileSync(output, "<svg />");
+      setMtime(tools, 1_000_000);
+      setMtime(input, 2_000_000);
+      setMtime(output, 3_000_000);
+      const generateFile = vi.fn(() => Promise.resolve());
+
+      await generateBatch([[input, output]], [tools], generateFile);
+
+      expect(generateFile).not.toHaveBeenCalled();
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
