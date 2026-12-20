@@ -102,6 +102,35 @@ const parseModel = (parseSource: typeof parse) =>
       (cause) => ({ stage: "parse", cause }),
     );
 
+function checkTitle(title: string | undefined): string[] {
+  return title ? [] : ["view documentation must provide a title"];
+}
+
+interface DefinitionCheck {
+  definition: ActivityDef | PartDef | undefined;
+  errors: string[];
+}
+
+function checkDefinition(model: Model): DefinitionCheck {
+  const definition = resolveDiagram(model.packages).match?.definition;
+  if (definition) return { definition, errors: [] };
+  return {
+    definition,
+    errors: [
+      model.diagram.render === undefined
+        ? "no definition available to render"
+        : `exposed definition '${model.diagram.render}' was not found`,
+    ],
+  };
+}
+
+function checkNodeBudget(definition: ActivityDef | PartDef): string[] {
+  const count = nodeCount(definition);
+  return count > NODE_BUDGET
+    ? [`${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
+    : [];
+}
+
 function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnostics {
   const title = model.diagram.title?.trim();
   const views = model.packages.flatMap((pkg) => pkg.views);
@@ -112,22 +141,17 @@ function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnos
     };
   }
 
-  const definition = resolveDiagram(model.packages).match?.definition;
-  const count = definition && nodeCount(definition);
+  const { definition, errors: definitionErrors } = checkDefinition(model);
+  const definitionRules = definition
+    ? [...checkNodeBudget(definition), ...graphErrors(definition)]
+    : [];
+  const errors = [
+    ...checkTitle(title),
+    ...definitionErrors,
+    ...definitionRules,
+  ].map((error) => `${relativeSource}: ${error}`);
   return {
-    errors: [
-      ...(!title
-        ? [`${relativeSource}: view documentation must provide a title`]
-        : []),
-      ...(count === undefined
-        ? [`${relativeSource}: ${model.diagram.render === undefined
-          ? "no definition available to render"
-          : `exposed definition '${model.diagram.render}' was not found`}`]
-        : count > NODE_BUDGET
-          ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
-          : []),
-      ...(definition ? graphErrors(definition).map(error => `${relativeSource}: ${error}`) : []),
-    ],
+    errors,
     sourceStatus: { kind: "parsed", title },
   };
 }

@@ -96,6 +96,21 @@ describe("checkDiagrams", () => {
     await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(errors.join("; "));
   });
 
+  it("reports independent title, node-budget and graph errors in rule order", () => {
+    const extraItems = Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n");
+    const source = sourceWithTitle()
+      .replace("item output : \"1\";", `item output : "1";\n        ${extraItems}`)
+      .replace("flow from input to output;", "flow from input to absent;");
+
+    withRepo(source, "![Diagram](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: view documentation must provide a title",
+        "docs/example/diagram.sysml: 21 rendered nodes exceeds the budget of 20",
+        "docs/example/diagram.sysml: flow 'input' -> 'absent': unknown node 'absent'",
+      ]);
+    });
+  });
+
   it("allows an unattached note", async () => {
     const source = sourceWithTitle("Expected title").replace(
       "flow from input to output;",
@@ -154,6 +169,17 @@ package Example {
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
         `docs/example/diagram.sysml: exposed definition '${target}' was not found`,
+      ]);
+    });
+  });
+
+  it("does not run graph checks when the exposed definition cannot be resolved", () => {
+    const source = sourceWithTitle("Expected title")
+      .replace("expose Calculation;", "expose Other::Calculation;")
+      .replace("flow from input to output;", "flow from input to absent;");
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: exposed definition 'Other::Calculation' was not found",
       ]);
     });
   });
