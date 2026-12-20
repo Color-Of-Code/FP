@@ -30,6 +30,10 @@ the local renderer:
 - `FpNodePresentation`: node role, tooltip, and explicit lane/member ordering.
 - `FpViewPresentation`: short diagram name and layout direction.
 
+Supplied view directions must be `LR` or `TB`, and supplied lane-order values must be finite
+numbers. Omitted values keep their existing defaults; zero and gaps in lane-member order are
+preserved.
+
 These are project-specific metadata/renderings; the model elements and `view` / `expose` / `render`
 structure use the supported SysML v2 textual subset.
 

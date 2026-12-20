@@ -44,17 +44,27 @@ function metadataField(metadata: readonly G.NodeMetadata[], key: string): string
   return optionalStrOrIdent(field?.value);
 }
 
+function finiteOrder(metadata: readonly G.NodeMetadata[], key: string): number | undefined {
+  const value = metadataField(metadata, key);
+  if (value === undefined) return undefined;
+  const order = Number(value);
+  if (value.trim() === "" || !Number.isFinite(order)) {
+    throw new Error(
+      `Invalid FpNodePresentation.${key} value ${JSON.stringify(value)}: expected a finite number.`,
+    );
+  }
+  return order;
+}
+
 function nodePresentation(metadata: readonly G.NodeMetadata[] = []): NodePresentation {
   const role = metadataField(metadata, "role");
-  const laneOrder = metadataField(metadata, "laneOrder");
-  const laneMemberOrder = metadataField(metadata, "laneMemberOrder");
   return {
     role: ROLE_NAMES.find(candidate => candidate === role),
     tooltip: metadataField(metadata, "tooltip"),
     laneId: metadataField(metadata, "laneId"),
     laneLabel: metadataField(metadata, "laneLabel"),
-    laneOrder: laneOrder ? Number(laneOrder) : undefined,
-    laneMemberOrder: laneMemberOrder ? Number(laneMemberOrder) : undefined,
+    laneOrder: finiteOrder(metadata, "laneOrder"),
+    laneMemberOrder: finiteOrder(metadata, "laneMemberOrder"),
   };
 }
 
@@ -261,6 +271,12 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
   );
   const doc = g.members.find(G.isDocumentation);
   const docMatch = doc?.text.match(/^doc\s*\/\*([\s\S]*)\*\/$/);
+  const direction = option("direction");
+  if (direction !== undefined && direction !== "LR" && direction !== "TB") {
+    throw new Error(
+      `Invalid FpViewPresentation.direction value ${JSON.stringify(direction)}: expected "LR" or "TB".`,
+    );
+  }
   return {
     id: g.id,
     packageName,
@@ -269,7 +285,7 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
     rendering: g.members.find(G.isRenderUsage)?.rendering,
     title: docMatch?.[1] ?? doc?.text,
     name: option("name"),
-    direction: option("direction") as "LR" | "TB" | undefined,
+    direction,
     ...(option("alignLaneColumns") === "true" ? { alignLaneColumns: true } : {}),
   };
 }

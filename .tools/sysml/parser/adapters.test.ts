@@ -54,6 +54,39 @@ describe("optionalStrOrIdent", () => {
 const stub = (type: string, props: Record<string, unknown> = {}): Record<string, unknown> =>
   ({ $type: type, ...props });
 
+const presentationMetadata = (
+  name: string,
+  fields: Record<string, string>,
+): Record<string, unknown> =>
+  stub("NodeMetadata", {
+    name,
+    fields: Object.entries(fields).map(([key, value]) => stub("MetadataField", { key, value })),
+  });
+
+function adaptActivityObjects(...fields: Record<string, string>[]) {
+  const items = fields.map((metadata, index) =>
+    stub("ItemUsage", {
+      id: `item-${index}`,
+      metadata: [presentationMetadata("FpNodePresentation", metadata)],
+    }),
+  );
+  const action = stub("ActionDef", { name: "Example", members: items });
+  const pkg = stub("Package", { name: "P", members: [action] });
+  return requireAt(adaptPackage(pkg as never).activityDefs, 0);
+}
+
+function adaptViewDirection(direction?: string): string | undefined {
+  const fields: Record<string, string> = direction === undefined ? {} : { direction };
+  const view = stub("ViewUsage", {
+    id: "diagram",
+    viewType: "FpActivityView",
+    members: [],
+    metadata: [presentationMetadata("FpViewPresentation", fields)],
+  });
+  const pkg = stub("Package", { name: "P", members: [view] });
+  return requireAt(adaptPackage(pkg as never).views, 0).direction;
+}
+
 describe("adaptPackage", () => {
   it("partitions empty members", () => {
     const pkg = stub("Package", { name: "P", members: [] });
@@ -193,6 +226,65 @@ describe("adaptPackage", () => {
     const pkg = stub("Package", { name: "P", members: [actDef] });
     const result = adaptPackage(pkg as never);
     expect(requireAt(requireAt(result.activityDefs, 0).objects, 0).type).toBeUndefined();
+  });
+
+  it("preserves absent order settings, zero, and explicit lane-member gaps", () => {
+    const defaults = requireAt(adaptActivityObjects({}).objects, 0);
+    expect(defaults.laneOrder).toBeUndefined();
+    expect(defaults.laneMemberOrder).toBeUndefined();
+
+    const activity = adaptActivityObjects(
+      {
+        laneId: '"captured"',
+        laneLabel: '"Captured"',
+        laneOrder: '"0"',
+        laneMemberOrder: '"0"',
+      },
+      {
+        laneId: '"captured"',
+        laneLabel: '"Captured"',
+        laneOrder: '"0"',
+        laneMemberOrder: '"2"',
+      },
+    );
+    expect(activity.lanes).toEqual([{
+      kind: "lane",
+      id: "captured",
+      label: "Captured",
+      members: ["item-0", "item-1"],
+      memberOrders: [0, 2],
+    }]);
+  });
+
+  it.each([
+    ["laneOrder", "not-a-number"],
+    ["laneOrder", "Infinity"],
+    ["laneMemberOrder", "NaN"],
+    ["laneMemberOrder", ""],
+  ])("rejects invalid %s value %j", (field, value) => {
+    expect(() => adaptActivityObjects({ [field]: JSON.stringify(value) })).toThrow(
+      `Invalid FpNodePresentation.${field} value ${JSON.stringify(value)}`,
+    );
+  });
+
+  it("rejects an invalid presentation direction with its field and value", () => {
+    const view = stub("ViewUsage", {
+      id: "diagram",
+      viewType: "FpActivityView",
+      members: [],
+      metadata: [presentationMetadata("FpViewPresentation", { direction: '"sideways"' })],
+    });
+    const pkg = stub("Package", { name: "P", members: [view] });
+
+    expect(() => adaptPackage(pkg as never)).toThrow(
+      'Invalid FpViewPresentation.direction value "sideways"',
+    );
+  });
+
+  it("preserves omitted and valid presentation directions", () => {
+    expect(adaptViewDirection()).toBeUndefined();
+    expect(adaptViewDirection('"LR"')).toBe("LR");
+    expect(adaptViewDirection('"TB"')).toBe("TB");
   });
 
   it("ConnectionUsage adapts via and label", () => {
