@@ -1,4 +1,4 @@
-import { createConnection, ProposedFeatures } from "vscode-languageserver/node.js";
+import { createConnection, ProposedFeatures } from "vscode-languageserver/node";
 import { inject } from "langium";
 import { NodeFileSystem } from "langium/node";
 import {
@@ -11,7 +11,7 @@ import {
 import {
   SysmlGeneratedModule,
   SysmlGeneratedSharedModule,
-} from "../../sysml/generated/module.js";
+} from "../../sysml/generated/module.ts";
 
 const connection = createConnection(ProposedFeatures.all);
 

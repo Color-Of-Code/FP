@@ -281,9 +281,9 @@ Workflow for a new `.sysml` file:
    chapters) the 9-language ordering check.
 4. Commit. Snapshot churn from a title or tab-name edit is expected and harmless.
 
-`make -C .tools sysml` is currently broken under Node 24 (the Langium-generated module imports
-`./generated/module.js` which the strip-types loader does not remap to `.ts`). The vitest pipeline
-is the canonical render path for now.
+`make -C .tools sysml` renders SVGs directly from TypeScript under Node 24. After grammar changes,
+`make -C .tools langium-gen` regenerates the parser with `.ts` imports for the CLI; the VS Code
+extension build rewrites these relative imports to `.js` when compiling the language server.
 
 ---
 

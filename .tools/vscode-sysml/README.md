@@ -50,8 +50,8 @@ The `.vsix` is just a zip of this folder; nothing is uploaded.
 Whenever you edit `.tools/sysml/sysml.langium`:
 
 ```sh
-make -C .tools langium-gen   # refresh sysml/generated/
-make -C .tools vscode-ext    # rebuild server with new grammar
+make -C .tools vscode-ext    # regenerate the parser and rebuild the server
 ```
 
-Then reload the VS Code window.
+The generated sources use `.ts` imports for the Node CLI. The extension compiler rewrites them to
+`.js` for the emitted server. Then reload the VS Code window.

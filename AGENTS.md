@@ -146,10 +146,6 @@ the generated SVG beside its source and embed it with alt text matching the view
 
 ## Lessons learned — do not repeat
 
-- **Generated Langium imports** (`.tools/sysml/generated/module.ts`): after running
-  `make -C .tools langium-gen`, the generated `import './ast.js'` / `import './grammar.js'` lines
-  must be patched to `.ts` because the SysML CLI runs via `node --experimental-strip-types`. See
-  `/memories/repo/sysml-cli-imports.md`.
 - **ELK + lanes layout**: anchoring lane-row y-coordinates only works with
   `elk.layered.nodePlacement.strategy = INTERACTIVE`. Mixing lane anchors with `mergeEdges = true`
   causes straight horizontal chain edges to detour up through the inter-row routing channel; keep
