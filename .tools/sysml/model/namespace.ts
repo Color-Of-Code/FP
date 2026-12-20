@@ -7,7 +7,7 @@
  * are visible only inside the importing package.
  */
 
-import { E } from "../lib/fp.ts";
+import { countBy, E } from "../lib/fp.ts";
 import { displayName, qualifiedSegments } from "./names.ts";
 
 export type MemberKind =
@@ -88,9 +88,13 @@ export const STANDARD_LIBRARY: readonly Namespace[] = [
   },
 ];
 
-const dedupe = (candidates: readonly Resolved[]): Resolved[] =>
-  candidates.filter((candidate, index) =>
-    candidates.findIndex(other => other.qualifiedName === candidate.qualifiedName) === index);
+const duplicateNames = (names: readonly string[]): string[] =>
+  Object.entries(countBy(names)).flatMap(([name, count]) => count > 1 ? [name] : []);
+
+interface ResolvedNamespace extends Namespace {
+  members: readonly Resolved[];
+  root: Resolved;
+}
 
 export interface Resolver {
   /** Resolve `reference` as seen from package `scope`, requiring one of `kinds`. */
@@ -100,18 +104,28 @@ export interface Resolver {
 }
 
 export function createResolver(namespaces: readonly Namespace[]): Resolver {
-  const roots = new Map(namespaces.map(namespace => [namespace.name, namespace]));
-  const ownMembers = (namespace: Namespace): Resolved[] => namespace.members.map(member => ({
-    ...member,
-    qualifiedName: `${namespace.name}::${member.name}`,
-  }));
-  const rootPackage = (name: string): Resolved[] =>
-    roots.has(name) ? [{ name, qualifiedName: name, kind: "package" }] : [];
+  const errors = [
+    ...duplicateNames(namespaces.map(namespace => namespace.name))
+      .map(name => `Duplicate package '${name}'.`),
+    ...namespaces.flatMap(namespace => duplicateNames(namespace.members.map(member => member.name))
+      .map(name => `Duplicate member '${displayName(name)}' in package '${namespace.name}'.`)),
+  ];
+  if (errors.length > 0) throw new Error([...new Set(errors)].join(" "));
 
-  const exported = (namespace: Namespace, visited: ReadonlySet<string>): Resolved[] => visited.has(namespace.name)
+  // Reuse one resolved object per declaration so a Set collapses only repeated import paths.
+  const roots = new Map<string, ResolvedNamespace>(namespaces.map(namespace => [namespace.name, {
+    ...namespace,
+    members: namespace.members.map(member => ({
+      ...member,
+      qualifiedName: `${namespace.name}::${member.name}`,
+    })),
+    root: { name: namespace.name, qualifiedName: namespace.name, kind: "package" },
+  }]));
+
+  const exported = (namespace: ResolvedNamespace, visited: ReadonlySet<string>): Resolved[] => visited.has(namespace.name)
     ? []
     : [
-        ...ownMembers(namespace),
+        ...namespace.members,
         ...namespace.imports
           .filter(({ visibility }) => visibility === "public")
           .flatMap(({ path }) => imported(path, new Set([...visited, namespace.name]))),
@@ -122,8 +136,8 @@ export function createResolver(namespaces: readonly Namespace[]): Resolver {
     const namespace = packageName === undefined ? undefined : roots.get(packageName);
     if (!namespace || nested.length > 0) return [];
     return memberName === undefined
-      ? rootPackage(namespace.name)
-      : dedupe(exported(namespace, visited).filter(member => member.name === memberName));
+      ? [namespace.root]
+      : [...new Set(exported(namespace, visited).filter(member => member.name === memberName))];
   };
 
   const imported = (path: string, visited: ReadonlySet<string>): Resolved[] => {
@@ -133,16 +147,18 @@ export function createResolver(namespaces: readonly Namespace[]): Resolver {
     return namespace ? exported(namespace, visited) : [];
   };
 
-  const candidates = (scope: Namespace | undefined, reference: string): Resolved[] => {
+  const candidates = (scope: ResolvedNamespace | undefined, reference: string): Resolved[] => {
     const segments = qualifiedSegments(reference);
     const [name] = segments;
     if (segments.length !== 1 || name === undefined) return qualified(segments, new Set());
-    const owned = scope ? ownMembers(scope).filter(member => member.name === name) : [];
+    const owned = scope?.members.filter(member => member.name === name) ?? [];
     if (owned.length > 0) return owned;
-    const fromImports = dedupe((scope?.imports ?? [])
+    const fromImports = [...new Set((scope?.imports ?? [])
       .flatMap(({ path }) => imported(path, new Set([scope?.name ?? ""])))
-      .filter(member => member.name === name));
-    return fromImports.length > 0 ? fromImports : rootPackage(name);
+      .filter(member => member.name === name))];
+    if (fromImports.length > 0) return fromImports;
+    const root = roots.get(name)?.root;
+    return root ? [root] : [];
   };
 
   return {

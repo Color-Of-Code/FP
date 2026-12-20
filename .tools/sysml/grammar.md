@@ -72,11 +72,13 @@ and their attribute types, and declared usage and feature types. A name resolves
    `public` import is re-exported to packages that import this one, and a `private` import is not.
 3. A package name, as the first segment of a qualified name such as `TypeLibrary::'evaluate value'`.
 
-A sibling package's members are not visible without an import or a qualified name. An unresolved
-name, an unresolved import, a name visible through two imports, and a name of the wrong kind (such
-as a part definition used as an action type) are parse errors. Besides the source packages and
-`FpDiagram`, only the names the project library needs from `ScalarValues`, `Views`, and
-`StandardViewDefinitions` are known; other standard-library names are unresolved.
+A sibling package's members are not visible without an import or a qualified name. A package cannot
+own two declarations with the same name, even if neither is referenced. Multiple import paths to the
+same declaration count as one match; distinct imported declarations with the same name are
+ambiguous. Unresolved names or imports and references of the wrong kind (such as a part definition
+used as an action type) are parse errors. Besides the source packages and `FpDiagram`, only the
+names the project library needs from `ScalarValues`, `Views`, and `StandardViewDefinitions` are
+known; other standard-library names are unresolved.
 
 ## Relationships
 

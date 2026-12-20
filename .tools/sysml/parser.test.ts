@@ -397,6 +397,15 @@ describe("SysML → AST snapshots", () => {
       const user = (members: string, reference = "X") =>
         `package B { ${members} action def Use { action x : ${reference}; } }`;
 
+      it.each([
+        ["action def X; action def X;", ""],
+        ["action def X; part def 'X';", user("", "A::X")],
+      ])("rejects duplicate owned names across declarations: %s", (declarations, reference) => {
+        expect(() => parse(`package A { ${declarations} } ${reference}`)).toThrow(
+          "Duplicate member 'X' in package 'A'.",
+        );
+      });
+
       it("does not resolve a definition from an unimported sibling package", () => {
         expect(() => parse(`package A { action def X; } ${user("")}`)).toThrow(
           "Unresolved action type 'X' in package 'B'.",
@@ -416,8 +425,22 @@ describe("SysML → AST snapshots", () => {
           .toBe("B::X");
       });
 
-      it("reports a name imported from two packages as ambiguous", () => {
-        const source = `package A { action def X; } package C { action def X; } ${user("private import C::*; private import A::*;")}`;
+      const reexported = `
+        package A { action def X; }
+        package Left { public import A::*; }
+        package Right { public import A::X; }
+        package Bridge { public import Left::*; public import Right::*; }
+      `;
+
+      it.each([
+        user("private import Left::*; private import Right::*;"),
+        user("", "Bridge::X"),
+      ])("resolves two public import paths to the same definition", source => {
+        expect(definitionOf(`${reexported} ${source}`)).toBe("A::X");
+      });
+
+      it("reports distinct same-named definitions as ambiguous even with repeated imports", () => {
+        const source = `${reexported} package C { action def X; } ${user("private import Bridge::*; private import C::*;")}`;
         expect(() => parse(source)).toThrow(
           "Ambiguous action type 'X' in package 'B'; candidates: A::X, C::X.",
         );

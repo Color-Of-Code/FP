@@ -78,14 +78,10 @@ function referencesOf(node: AstNode): Reference[] {
   return [];
 }
 
-function structuralErrors(packages: readonly G.Package[]): string[] {
-  const names = packages.map(pkg => pkg.name);
-  const duplicatePackages = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))]
-    .map(name => `Duplicate package '${name}'.`);
-  const multipleRenders = packages.flatMap(pkg => pkg.members.filter(G.isViewUsage)
+function multipleRenderErrors(packages: readonly G.Package[]): string[] {
+  return packages.flatMap(pkg => pkg.members.filter(G.isViewUsage)
     .filter(view => view.members.filter(G.isRenderUsage).length > 1)
     .map(view => `View '${pkg.name}::${view.id}' has more than one render reference.`));
-  return [...duplicatePackages, ...multipleRenders];
 }
 
 /**
@@ -103,7 +99,7 @@ export function linkModel(packages: readonly G.Package[], library: G.Package): L
     .flatMap(referencesOf)
     .map(({ node, reference, kinds, role }) => ({ node, result: resolver.resolve(pkg.name, reference, kinds, role) })));
   const errors = [
-    ...structuralErrors(sources),
+    ...multipleRenderErrors(sources),
     ...resolver.importErrors(),
     ...results.flatMap(({ result }) => result._tag === "Left" ? [result.left] : []),
   ];
