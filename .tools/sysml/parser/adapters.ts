@@ -36,16 +36,7 @@ const ROLE_NAMES: readonly Role[] = [
   "hof", "type", "value", "function", "initial", "final", "decision", "merge", "note",
 ];
 
-function metadataField(metadata: readonly G.NodeMetadata[], key: string): string | undefined {
-  const field = metadata
-    .filter(item => item.name === "FpNodePresentation")
-    .flatMap(item => item.fields)
-    .find(item => item.key === key);
-  return optionalStrOrIdent(field?.value);
-}
-
-function finiteOrder(metadata: readonly G.NodeMetadata[], key: string): number | undefined {
-  const value = metadataField(metadata, key);
+function finiteOrder(key: string, value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
   const order = Number(value);
   if (value.trim() === "" || !Number.isFinite(order)) {
@@ -57,14 +48,20 @@ function finiteOrder(metadata: readonly G.NodeMetadata[], key: string): number |
 }
 
 function nodePresentation(metadata: readonly G.NodeMetadata[] = []): NodePresentation {
-  const role = metadataField(metadata, "role");
+  const fields = metadata
+    .filter(item => item.name === "FpNodePresentation")
+    .flatMap(item => item.fields);
+  const readField = (key: string) =>
+    optionalStrOrIdent(fields.find(field => field.key === key)?.value);
+  const readOrder = (key: string) => finiteOrder(key, readField(key));
+  const role = readField("role");
   return {
     role: ROLE_NAMES.find(candidate => candidate === role),
-    tooltip: metadataField(metadata, "tooltip"),
-    laneId: metadataField(metadata, "laneId"),
-    laneLabel: metadataField(metadata, "laneLabel"),
-    laneOrder: finiteOrder(metadata, "laneOrder"),
-    laneMemberOrder: finiteOrder(metadata, "laneMemberOrder"),
+    tooltip: readField("tooltip"),
+    laneId: readField("laneId"),
+    laneLabel: readField("laneLabel"),
+    laneOrder: readOrder("laneOrder"),
+    laneMemberOrder: readOrder("laneMemberOrder"),
   };
 }
 

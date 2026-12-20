@@ -75,6 +75,16 @@ function adaptActivityObjects(...fields: Record<string, string>[]) {
   return requireAt(adaptPackage(pkg as never).activityDefs, 0);
 }
 
+function adaptActivityObjectWithMetadata(...blocks: Record<string, string>[]) {
+  const item = stub("ItemUsage", {
+    id: "item",
+    metadata: blocks.map(fields => presentationMetadata("FpNodePresentation", fields)),
+  });
+  const action = stub("ActionDef", { name: "Example", members: [item] });
+  const pkg = stub("Package", { name: "P", members: [action] });
+  return requireAt(requireAt(adaptPackage(pkg as never).activityDefs, 0).objects, 0);
+}
+
 function adaptViewDirection(direction?: string): string | undefined {
   const fields: Record<string, string> = direction === undefined ? {} : { direction };
   const view = stub("ViewUsage", {
@@ -254,6 +264,17 @@ describe("adaptPackage", () => {
       members: ["item-0", "item-1"],
       memberOrders: [0, 2],
     }]);
+  });
+
+  it("uses the first matching presentation field across metadata blocks", () => {
+    const object = adaptActivityObjectWithMetadata(
+      { role: '"value"', laneOrder: '"0"' },
+      { role: '"type"', tooltip: '"second block"', laneOrder: '"Infinity"' },
+    );
+
+    expect(object.role).toBe("value");
+    expect(object.tooltip).toBe("second block");
+    expect(object.laneOrder).toBe(0);
   });
 
   it.each([
