@@ -235,35 +235,6 @@ function resolveImage(
   );
 }
 
-function checkAlt(
-  repoRoot: string,
-  context: ImageContext,
-  image: MarkdownImage,
-  resolved: E.Either<string, ResolvedImage>,
-): string[] {
-  const titleErrors = pipe(
-    resolved,
-    E.match(
-      () => [],
-      ({ analysis }) => {
-        if (analysis.sourceStatus.kind === "failed") return [];
-        const { title } = analysis.sourceStatus;
-        return title && image.alt.trim() !== title
-          ? [
-              `${context.location}: alt text must match view documentation in ${path.relative(repoRoot, analysis.source)}`,
-            ]
-          : [];
-      },
-    ),
-  );
-  return [
-    ...(!image.alt.trim()
-      ? [`${context.location}: SVG image alt text must not be empty`]
-      : []),
-    ...titleErrors,
-  ];
-}
-
 function checkMarkdownImage(
   repoRoot: string,
   markdown: string,
@@ -272,28 +243,30 @@ function checkMarkdownImage(
 ): { errors: string[]; referencedSvg?: string } {
   const context = imageContext(repoRoot, markdown, image);
   const resolved = resolveImage(context, image, sourceBySvg);
-  const resolutionErrors = pipe(
+  const altErrors = image.alt.trim()
+    ? []
+    : [`${context.location}: SVG image alt text must not be empty`];
+  return pipe(
     resolved,
     E.match(
-      (error) => [error],
-      ({ analysis }) => analysis.sourceStatus.kind === "failed"
-        ? [
+      (error) => ({ errors: [...altErrors, error] }),
+      ({ imagePath, analysis }) => {
+        const sourceErrors = analysis.sourceStatus.kind === "failed"
+          ? [
             `${context.location}: failed to ${analysis.sourceStatus.stage} source: ${analysis.sourceStatus.message}`,
           ]
-        : [],
+          : analysis.sourceStatus.title && image.alt.trim() !== analysis.sourceStatus.title
+          ? [
+            `${context.location}: alt text must match view documentation in ${path.relative(repoRoot, analysis.source)}`,
+          ]
+          : [];
+        return {
+          errors: [...altErrors, ...sourceErrors],
+          referencedSvg: imagePath,
+        };
+      },
     ),
   );
-  const referencedSvg = pipe(
-    resolved,
-    E.match(
-      () => undefined,
-      ({ imagePath }) => imagePath,
-    ),
-  );
-  return {
-    errors: [...checkAlt(repoRoot, context, image, resolved), ...resolutionErrors],
-    ...(referencedSvg === undefined ? {} : { referencedSvg }),
-  };
 }
 
 function checkDiagramFiles(
