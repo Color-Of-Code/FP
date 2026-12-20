@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "MaybeMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "FindUser",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "userId",
               "type": "UserId",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "FindAddress",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "user",
               "type": "User",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "FindCity",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "address",
               "type": "Address",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,14 @@
         {
           "kind": "actionDef",
           "name": "LookupUserCityWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "LookupUserCityWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "findUser",
                 "type": "FindUser",
+                "definition": "MaybeMotivationWithout::FindUser",
                 "role": "function",
                 "tooltip": "find_user(id) → Maybe User. May return Nothing if the user does not exist."
               },
@@ -81,6 +86,7 @@
                 "kind": "action",
                 "id": "findAddress",
                 "type": "FindAddress",
+                "definition": "MaybeMotivationWithout::FindAddress",
                 "role": "function",
                 "tooltip": "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file."
               },
@@ -88,13 +94,14 @@
                 "kind": "action",
                 "id": "findCity",
                 "type": "FindCity",
+                "definition": "MaybeMotivationWithout::FindCity",
                 "role": "function",
                 "tooltip": "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "userId",
                 "type": "UserId",
                 "features": [
@@ -108,7 +115,7 @@
                 "tooltip": "The input: a user ID to look up."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "nothing",
                 "features": [
                   {
@@ -121,7 +128,7 @@
                 "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "cityName",
                 "features": [
                   {
@@ -377,354 +384,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "LookupUserCityWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "findUser",
-              "type": "FindUser",
-              "role": "function",
-              "tooltip": "find_user(id) → Maybe User. May return Nothing if the user does not exist."
-            },
-            {
-              "kind": "action",
-              "id": "findAddress",
-              "type": "FindAddress",
-              "role": "function",
-              "tooltip": "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file."
-            },
-            {
-              "kind": "action",
-              "id": "findCity",
-              "type": "FindCity",
-              "role": "function",
-              "tooltip": "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "userId",
-              "type": "UserId",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "UserId",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "The input: a user ID to look up."
-            },
-            {
-              "kind": "object",
-              "id": "nothing",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Nothing",
-              "role": "type",
-              "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
-            },
-            {
-              "kind": "object",
-              "id": "cityName",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "String",
-              "role": "value",
-              "tooltip": "city.name — the happy-path result, reached only when all three checks pass."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "checkUser",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Nothing?",
-              "tooltip": "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit."
-            },
-            {
-              "kind": "decision",
-              "id": "checkAddr",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Nothing?",
-              "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
-            },
-            {
-              "kind": "decision",
-              "id": "checkCity",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Nothing?",
-              "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "earlyExit",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "tooltip": "Any Nothing terminates the chain here — three separate failure paths converge."
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "userId.value",
-              "to": "findUser.userId"
-            },
-            {
-              "kind": "flow",
-              "from": "findUser._",
-              "to": "checkUser.value",
-              "label": "Maybe User"
-            },
-            {
-              "kind": "flow",
-              "id": "checkUserToEarlyExit",
-              "from": "checkUser.absentValue",
-              "to": "earlyExit.value",
-              "label": "Nothing"
-            },
-            {
-              "kind": "flow",
-              "id": "checkUserToFindAddress",
-              "from": "checkUser.presentValue",
-              "to": "findAddress.user",
-              "label": "Just user"
-            },
-            {
-              "kind": "flow",
-              "from": "findAddress._",
-              "to": "checkAddr.value",
-              "label": "Maybe Address"
-            },
-            {
-              "kind": "flow",
-              "id": "checkAddrToEarlyExit",
-              "from": "checkAddr.absentValue",
-              "to": "earlyExit.value",
-              "label": "Nothing"
-            },
-            {
-              "kind": "flow",
-              "id": "checkAddrToFindCity",
-              "from": "checkAddr.presentValue",
-              "to": "findCity.address",
-              "label": "Just address"
-            },
-            {
-              "kind": "flow",
-              "from": "findCity._",
-              "to": "checkCity.value",
-              "label": "Maybe City"
-            },
-            {
-              "kind": "flow",
-              "id": "checkCityToEarlyExit",
-              "from": "checkCity.absentValue",
-              "to": "earlyExit.value",
-              "label": "Nothing"
-            },
-            {
-              "kind": "flow",
-              "id": "checkCityToCityName",
-              "from": "checkCity.presentValue",
-              "to": "cityName.value",
-              "label": "Just city → name"
-            },
-            {
-              "kind": "flow",
-              "from": "earlyExit.value",
-              "to": "nothing.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "checkUser",
-              "to": "checkUserToEarlyExit",
-              "guard": {
-                "condition": "checkUser.hasValue",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkUser",
-              "to": "checkUserToFindAddress",
-              "guard": {
-                "condition": "checkUser.hasValue",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkAddr",
-              "to": "checkAddrToEarlyExit",
-              "guard": {
-                "condition": "checkAddr.hasValue",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkAddr",
-              "to": "checkAddrToFindCity",
-              "guard": {
-                "condition": "checkAddr.hasValue",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkCity",
-              "to": "checkCityToEarlyExit",
-              "guard": {
-                "condition": "checkCity.hasValue",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkCity",
-              "to": "checkCityToCityName",
-              "guard": {
-                "condition": "checkCity.hasValue",
-                "negated": false
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "findUser": "function",
-            "findAddress": "function",
-            "findCity": "function",
-            "userId": "value",
-            "nothing": "type",
-            "cityName": "value"
-          },
-          "tooltips": {
-            "findUser": "find_user(id) → Maybe User. May return Nothing if the user does not exist.",
-            "findAddress": "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file.",
-            "findCity": "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing.",
-            "userId": "The input: a user ID to look up.",
-            "nothing": "Nothing — returned when any step failed. Caller must also guard against this.",
-            "cityName": "city.name — the happy-path result, reached only when all three checks pass.",
-            "checkUser": "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit.",
-            "checkAddr": "Guard #2: same pattern repeated. Skipping this is a latent bug.",
-            "checkCity": "Guard #3: yet another check. Business logic is buried in guards.",
-            "earlyExit": "Any Nothing terminates the chain here — three separate failure paths converge."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "LookupUserCityWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MaybeMotivationWithout::LookupUserCityWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without bind: explicit Nothing guard at every step",
           "name": "lookupUserCity"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without bind: explicit Nothing guard at every step",
-    "name": "lookupUserCity",
-    "render": "LookupUserCityWithout",
-    "shows": {
-      "findUser": "function",
-      "findAddress": "function",
-      "findCity": "function",
-      "userId": "value",
-      "nothing": "type",
-      "cityName": "value"
-    },
-    "tooltips": {
-      "findUser": "find_user(id) → Maybe User. May return Nothing if the user does not exist.",
-      "findAddress": "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file.",
-      "findCity": "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing.",
-      "userId": "The input: a user ID to look up.",
-      "nothing": "Nothing — returned when any step failed. Caller must also guard against this.",
-      "cityName": "city.name — the happy-path result, reached only when all three checks pass.",
-      "checkUser": "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit.",
-      "checkAddr": "Guard #2: same pattern repeated. Skipping this is a latent bug.",
-      "checkCity": "Guard #3: yet another check. Business logic is buried in guards.",
-      "earlyExit": "Any Nothing terminates the chain here — three separate failure paths converge."
-    }
-  }
+  ]
 }

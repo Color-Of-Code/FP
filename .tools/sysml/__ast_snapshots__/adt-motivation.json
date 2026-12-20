@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "AdtMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "SafeDivide",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "numerator",
               "direction": "in",
               "typeLabel": "Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "denominator",
               "direction": "in",
               "typeLabel": "Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -33,15 +39,15 @@
         {
           "kind": "actionDef",
           "name": "MatchMaybe",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "in",
               "typeLabel": "Maybe Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -52,21 +58,21 @@
         {
           "kind": "actionDef",
           "name": "NullableDivide",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "numerator",
               "direction": "in",
               "typeLabel": "Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "denominator",
               "direction": "in",
               "typeLabel": "Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -77,15 +83,15 @@
         {
           "kind": "actionDef",
           "name": "UncheckedUse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "in",
               "typeLabel": "Int or null"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -96,35 +102,37 @@
         {
           "kind": "actionDef",
           "name": "AbsenceHandling",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "AbsenceHandling",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "divide",
-                "type": "SafeDivide"
+                "type": "SafeDivide",
+                "definition": "AdtMotivation::SafeDivide"
               },
               {
                 "kind": "action",
                 "id": "match",
-                "type": "MatchMaybe"
+                "type": "MatchMaybe",
+                "definition": "AdtMotivation::MatchMaybe"
               },
               {
                 "kind": "action",
                 "id": "nullableDivide",
-                "type": "NullableDivide"
+                "type": "NullableDivide",
+                "definition": "AdtMotivation::NullableDivide"
               },
               {
                 "kind": "action",
                 "id": "unchecked",
-                "type": "UncheckedUse"
+                "type": "UncheckedUse",
+                "definition": "AdtMotivation::UncheckedUse"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "numerator",
                 "features": [
                   {
@@ -135,7 +143,7 @@
                 "label": "10"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "denominator",
                 "features": [
                   {
@@ -206,132 +214,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "AbsenceHandling",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "divide",
-              "type": "SafeDivide"
-            },
-            {
-              "kind": "action",
-              "id": "match",
-              "type": "MatchMaybe"
-            },
-            {
-              "kind": "action",
-              "id": "nullableDivide",
-              "type": "NullableDivide"
-            },
-            {
-              "kind": "action",
-              "id": "unchecked",
-              "type": "UncheckedUse"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "numerator",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "10"
-            },
-            {
-              "kind": "object",
-              "id": "denominator",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "0"
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "outcome",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ]
-            }
-          ],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "numerator.value",
-              "to": "divide.numerator"
-            },
-            {
-              "kind": "flow",
-              "from": "denominator.value",
-              "to": "divide.denominator"
-            },
-            {
-              "kind": "flow",
-              "from": "divide._",
-              "to": "outcome.value"
-            },
-            {
-              "kind": "flow",
-              "from": "outcome.value",
-              "to": "match.result",
-              "label": "Nothing or Just — handle both"
-            },
-            {
-              "kind": "flow",
-              "from": "numerator.value",
-              "to": "nullableDivide.numerator"
-            },
-            {
-              "kind": "flow",
-              "from": "denominator.value",
-              "to": "nullableDivide.denominator"
-            },
-            {
-              "kind": "flow",
-              "from": "nullableDivide._",
-              "to": "unchecked.result",
-              "label": "nullable result — unchecked"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {},
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "AdtMotivation",
-          "viewType": "FpActivityView",
-          "expose": "AbsenceHandling",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "AdtMotivation::AbsenceHandling"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Sum types make absence explicit "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Sum types make absence explicit ",
-    "render": "AbsenceHandling",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

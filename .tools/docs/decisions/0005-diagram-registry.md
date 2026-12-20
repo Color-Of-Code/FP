@@ -11,9 +11,10 @@ colours) inlined wherever they were used.
 
 ## Decision
 
-- [sysml/render/index.ts](../../sysml/render/index.ts) holds a typed
-  `Record<DiagramType, DiagramRenderer>` registry. A renderer is a small object exposing
-  `plan(model, diag) → Plan`. Adding a new kind = one new module + one entry in the registry.
+- [sysml/render/index.ts](../../sysml/render/index.ts) holds a typed registry keyed by
+  `DiagramType`. Each renderer is a function from the model and its
+  [projection](../../sysml/model/project.ts) (the one view and its exposed definition) to a `Plan`.
+  Adding a new kind = one new module + one entry in the registry.
 - All visual constants (sizes, paddings, palette, font sizes) live in
   [sysml/theme/theme.ts](../../sysml/theme/theme.ts). Renderers and edge helpers import from there;
   nothing visual is inline.

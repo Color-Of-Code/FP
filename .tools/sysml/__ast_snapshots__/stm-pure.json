@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "STMPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "WrapAsSTM",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sa",
               "direction": "out",
               "typeLabel": "STM a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "STMPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "STMPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "WrapAsSTM",
+                "definition": "STMPureImpl::WrapAsSTM",
                 "role": "function",
                 "tooltip": "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sa",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "STMPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "WrapAsSTM",
-              "role": "function",
-              "tooltip": "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "sa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "STM a",
-              "role": "type",
-              "tooltip": "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.sa",
-              "to": "sa.value",
-              "label": "STM (return a0)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "sa": "type"
-          },
-          "tooltips": {
-            "wrap": "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits.",
-            "a0": "a0 — any plain value.",
-            "sa": "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "STMPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "STMPureImpl::STMPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ STM a   (no-read, no-write transaction yielding a0) — also called: return",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ STM a   (no-read, no-write transaction yielding a0) — also called: return",
-    "name": "pure",
-    "render": "STMPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "sa": "type"
-    },
-    "tooltips": {
-      "wrap": "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits.",
-      "a0": "a0 — any plain value.",
-      "sa": "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."
-    }
-  }
+  ]
 }

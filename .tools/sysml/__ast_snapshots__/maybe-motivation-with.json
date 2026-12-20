@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "MaybeMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "FindUser",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "userId",
               "type": "UserId",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "FindAddress",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "user",
               "type": "User",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "FindCity",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "address",
               "type": "Address",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "LiftName",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "city",
               "type": "City",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,15 +90,15 @@
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -103,21 +109,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Maybe a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -128,15 +134,14 @@
         {
           "kind": "actionDef",
           "name": "LookupUserCityWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "LookupUserCityWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pureId",
                 "type": "Pure",
+                "definition": "MaybeMotivationWith::Pure",
                 "role": "function",
                 "tooltip": "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.",
                 "laneId": "monad",
@@ -148,6 +153,7 @@
                 "kind": "action",
                 "id": "bindUser",
                 "type": "Bind",
+                "definition": "MaybeMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.",
                 "laneId": "monad",
@@ -159,6 +165,7 @@
                 "kind": "action",
                 "id": "bindAddr",
                 "type": "Bind",
+                "definition": "MaybeMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Maybe User and (User → Maybe Address). Same pattern.",
                 "laneId": "monad",
@@ -170,6 +177,7 @@
                 "kind": "action",
                 "id": "bindCity",
                 "type": "Bind",
+                "definition": "MaybeMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.",
                 "laneId": "monad",
@@ -181,6 +189,7 @@
                 "kind": "action",
                 "id": "bindName",
                 "type": "Bind",
+                "definition": "MaybeMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Maybe City and (City → Maybe String). Same pattern.",
                 "laneId": "monad",
@@ -189,9 +198,9 @@
                 "laneMemberOrder": 4
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "userId",
                 "type": "UserId",
                 "features": [
@@ -209,7 +218,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "findUserFn",
                 "features": [
                   {
@@ -226,7 +235,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "findAddrFn",
                 "features": [
                   {
@@ -243,7 +252,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "findCityFn",
                 "features": [
                   {
@@ -260,7 +269,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "liftNameFn",
                 "features": [
                   {
@@ -277,7 +286,7 @@
                 "laneMemberOrder": 4
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "cityName",
                 "features": [
                   {
@@ -411,331 +420,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "LookupUserCityWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pureId",
-              "type": "Pure",
-              "role": "function",
-              "tooltip": "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.",
-              "laneId": "monad",
-              "laneLabel": "Maybe monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindUser",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.",
-              "laneId": "monad",
-              "laneLabel": "Maybe monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindAddr",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Maybe User and (User → Maybe Address). Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Maybe monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "bindCity",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Maybe monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "action",
-              "id": "bindName",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Maybe City and (City → Maybe String). Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Maybe monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 4
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "userId",
-              "type": "UserId",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "UserId",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "The input: a plain UserId.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "findUserFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "UserId ⟶ Maybe User",
-              "role": "hof",
-              "tooltip": "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "findAddrFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "User ⟶ Maybe Address",
-              "role": "hof",
-              "tooltip": "find_address : User → Maybe Address. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "findCityFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Address ⟶ Maybe City",
-              "role": "hof",
-              "tooltip": "find_city : Address → Maybe City. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "liftNameFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "City ⟶ Maybe String",
-              "role": "hof",
-              "tooltip": "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 4
-            },
-            {
-              "kind": "object",
-              "id": "cityName",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe String",
-              "role": "type",
-              "tooltip": "Maybe String — Just city.name on success; Nothing if any step failed.\\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 5
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "userId.value",
-              "to": "pureId.a"
-            },
-            {
-              "kind": "flow",
-              "from": "pureId._",
-              "to": "bindUser.ma",
-              "label": "Maybe UserId"
-            },
-            {
-              "kind": "flow",
-              "from": "bindUser._",
-              "to": "bindAddr.ma",
-              "label": "Maybe User"
-            },
-            {
-              "kind": "flow",
-              "from": "bindAddr._",
-              "to": "bindCity.ma",
-              "label": "Maybe Address"
-            },
-            {
-              "kind": "flow",
-              "from": "bindCity._",
-              "to": "bindName.ma",
-              "label": "Maybe City"
-            },
-            {
-              "kind": "flow",
-              "from": "bindName._",
-              "to": "cityName.value",
-              "label": "Maybe String"
-            },
-            {
-              "kind": "flow",
-              "from": "findUserFn.value",
-              "to": "bindUser.f"
-            },
-            {
-              "kind": "flow",
-              "from": "findAddrFn.value",
-              "to": "bindAddr.f"
-            },
-            {
-              "kind": "flow",
-              "from": "findCityFn.value",
-              "to": "bindCity.f"
-            },
-            {
-              "kind": "flow",
-              "from": "liftNameFn.value",
-              "to": "bindName.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "userId",
-                "findUserFn",
-                "findAddrFn",
-                "findCityFn",
-                "liftNameFn",
-                "cityName"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Maybe monad",
-              "members": [
-                "pureId",
-                "bindUser",
-                "bindAddr",
-                "bindCity",
-                "bindName"
-              ]
-            }
-          ],
-          "shows": {
-            "pureId": "function",
-            "bindUser": "function",
-            "bindAddr": "function",
-            "bindCity": "function",
-            "bindName": "function",
-            "userId": "value",
-            "findUserFn": "hof",
-            "findAddrFn": "hof",
-            "findCityFn": "hof",
-            "liftNameFn": "hof",
-            "cityName": "type"
-          },
-          "tooltips": {
-            "pureId": "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.",
-            "bindUser": ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.",
-            "bindAddr": ">>= : takes Maybe User and (User → Maybe Address). Same pattern.",
-            "bindCity": ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.",
-            "bindName": ">>= : takes Maybe City and (City → Maybe String). Same pattern.",
-            "userId": "The input: a plain UserId.",
-            "findUserFn": "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.",
-            "findAddrFn": "find_address : User → Maybe Address. Same: supplied to bind as the continuation.",
-            "findCityFn": "find_city : Address → Maybe City. Same: supplied to bind as the continuation.",
-            "liftNameFn": "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.",
-            "cityName": "Maybe String — Just city.name on success; Nothing if any step failed.\\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "LookupUserCityWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MaybeMotivationWith::LookupUserCityWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: every step has the same shape; bind is the glue",
           "name": "lookupUserCity"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: every step has the same shape; bind is the glue",
-    "name": "lookupUserCity",
-    "render": "LookupUserCityWith",
-    "shows": {
-      "pureId": "function",
-      "bindUser": "function",
-      "bindAddr": "function",
-      "bindCity": "function",
-      "bindName": "function",
-      "userId": "value",
-      "findUserFn": "hof",
-      "findAddrFn": "hof",
-      "findCityFn": "hof",
-      "liftNameFn": "hof",
-      "cityName": "type"
-    },
-    "tooltips": {
-      "pureId": "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.",
-      "bindUser": ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.",
-      "bindAddr": ">>= : takes Maybe User and (User → Maybe Address). Same pattern.",
-      "bindCity": ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.",
-      "bindName": ">>= : takes Maybe City and (City → Maybe String). Same pattern.",
-      "userId": "The input: a plain UserId.",
-      "findUserFn": "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.",
-      "findAddrFn": "find_address : User → Maybe Address. Same: supplied to bind as the continuation.",
-      "findCityFn": "find_city : Address → Maybe City. Same: supplied to bind as the continuation.",
-      "liftNameFn": "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.",
-      "cityName": "Maybe String — Just city.name on success; Nothing if any step failed.\\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it."
-    }
-  }
+  ]
 }

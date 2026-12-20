@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TaglessFinalSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -154,34 +160,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TaglessFinalSignature",
-          "viewType": "FpIbdView",
-          "expose": "program",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TaglessFinalSignature::program"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "program :: Algebra F ⟹ F () — inside the program: every operation, even sequencing, is reached through the instance inst",
           "name": "program"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "program :: Algebra F ⟹ F () — inside the program: every operation, even sequencing, is reached through the instance inst",
-    "name": "program",
-    "render": "program",
-    "shows": {
-      "read": "function",
-      "write": "function",
-      "bind_f": "function"
-    },
-    "tooltips": {
-      "read": "inst.readLine :: F String — an operation of the algebra, not a concrete read.",
-      "write": "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra.",
-      "bind_f": "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log."
-    }
-  }
+  ]
 }

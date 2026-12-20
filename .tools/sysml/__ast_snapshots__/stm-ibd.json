@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "STMSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -220,42 +226,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMSignature",
-          "viewType": "FpIbdView",
-          "expose": "bound",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "STMSignature::bound"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: STM a ⟶ (a ⟶ STM b) ⟶ STM b — inside bind: both actions run against one shared transaction log that commits or retries as a whole — also called: >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: STM a ⟶ (a ⟶ STM b) ⟶ STM b — inside bind: both actions run against one shared transaction log that commits or retries as a whole — also called: >>=",
-    "name": "bind",
-    "render": "bound",
-    "shows": {
-      "ma": "hof",
-      "f": "hof",
-      "log": "value",
-      "run_ma": "function",
-      "call": "function",
-      "run_next": "function",
-      "commit": "function"
-    },
-    "tooltips": {
-      "ma": "ma : STM a — an atomic action on TVars (transactional variables). Not yet committed; fixed when bind was applied.",
-      "f": "f : a ⟶ STM b — user code; given result a of the first action, constructs the next atomic step; fixed when bind was applied",
-      "log": "The transaction log: TVar reads and tentative writes are recorded here, not applied. One log is shared by both steps.",
-      "run_ma": "Run the first action against the log, producing a.",
-      "call": "Apply f to the result: yields the next atomic action, not yet run.",
-      "run_next": "The STM-specific join: run the action f built against the SAME log, so both steps form one atomic unit.",
-      "commit": "atomically: validate the log against the current TVar values. If nothing conflicts, publish all writes at once; otherwise (or on retry) discard the log and start over."
-    }
-  }
+  ]
 }

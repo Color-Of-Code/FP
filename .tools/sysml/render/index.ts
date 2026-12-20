@@ -1,65 +1,36 @@
 /**
  * Top-level orchestrator.
  *
- * Each diagram type is described by a `DiagramRenderer` entry registered in
- * the `renderers` map.  Adding a new diagram type (state machine, sequence,
- * …) means writing a renderer module and adding one entry here — no
- * branches in the dispatcher need to change.
+ * The projection selects the one view, its rendering, and the exposed definition. Each diagram type
+ * has one entry in the `renderers` registry; adding a type means writing a renderer module and
+ * adding one entry here.
  */
 
-import type { DiagramMeta, DiagramType, Model } from "../types.ts";
-import { resolveDiagram } from "../model/resolve.ts";
+import type { DiagramType, Model } from "../types.ts";
+import { requireProjection, type Projection } from "../model/project.ts";
 import { renderActivity } from "./activity.ts";
 import { renderIbd } from "./ibd.ts";
-import { createSvgDocument, statusMessage, type RenderPlan } from "./title.ts";
+import { createSvgDocument, type RenderPlan } from "./title.ts";
 
-type ResolvedDiagram = ReturnType<typeof resolveDiagram>;
+type DiagramRenderer<T extends DiagramType> =
+  (model: Model, projection: Extract<Projection, { type: T }>) => Promise<RenderPlan>;
 
-interface DiagramRenderer {
-  /** Build a render plan for the given model + diagram metadata. */
-  plan(model: Model, diag: DiagramMeta, match: ResolvedDiagram["match"]): Promise<RenderPlan | null>;
-  /** Message displayed when nothing matching is found. */
-  notFoundMessage: string;
-}
-
-const ibdRenderer: DiagramRenderer = {
-  notFoundMessage: "No part def found",
-  async plan(_model, diag, match) {
-    return match?.definition.kind === "partDef" ? renderIbd(match.definition, diag) : null;
-  },
+const renderers: { [T in DiagramType]: DiagramRenderer<T> } = {
+  ibd: (_model, { definition, diagram }) => renderIbd(definition, diagram),
+  activity: (model, { definition, diagram }) => renderActivity(definition, diagram, model.packages),
 };
 
-const activityRenderer: DiagramRenderer = {
-  notFoundMessage: "No activity def found",
-  async plan(model, diag, match) {
-    if (match?.definition.kind !== "activityDef") return null;
-    const { definition, pkg } = match;
-    return renderActivity(definition, diag, model.packages, pkg.name);
-  },
-};
-
-const renderers: Record<DiagramType, DiagramRenderer> = {
-  ibd:      ibdRenderer,
-  activity: activityRenderer,
-};
+/** The registry pairs each type with its renderer, so the looked-up renderer accepts this projection. */
+const plan = (model: Model, projection: Projection): Promise<RenderPlan> =>
+  (renderers[projection.type] as (model: Model, projection: Projection) => Promise<RenderPlan>)(model, projection);
 
 /**
  * Convert a parsed SysML v2 model to a standalone SVG string.
- * `baseName` is used as a fallback title when the model has none.
+ * `baseName` is used as a fallback title when the view has none.
  */
 export async function modelToSvg(model: Model, baseName: string): Promise<string> {
-  const diag     = model.diagram;
-  const title    = diag.title ?? baseName;
-  const { view, match, type } = resolveDiagram(model.packages);
-  const renderer = renderers[type];
-  if (!match && view?.expose !== undefined) {
-    throw new Error(`Exposed definition '${view.expose}' was not found for view '${view.packageName}::${view.id}'`);
-  }
-  const plan     = await renderer.plan(model, diag, match);
-  return createSvgDocument(
-    title,
-    plan?.width ?? 400,
-    plan?.height ?? 100,
-    plan?.draw() ?? statusMessage(renderer.notFoundMessage),
-  ).serialize();
+  const projection = requireProjection(model);
+  const rendered = await plan(model, projection);
+  return createSvgDocument(projection.diagram.title ?? baseName, rendered.width, rendered.height, rendered.draw())
+    .serialize();
 }

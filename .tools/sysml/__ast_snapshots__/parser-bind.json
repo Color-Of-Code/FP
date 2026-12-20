@@ -2,39 +2,45 @@
   "packages": [
     {
       "name": "ParserBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunPA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pa",
               "direction": "in",
               "typeLabel": "Parser a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "input",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a_val",
               "type": "a",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rest",
               "type": "String",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fail",
               "type": "Nothing",
               "direction": "out"
@@ -44,21 +50,21 @@
         {
           "kind": "actionDef",
           "name": "ApplyF",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a_val",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Parser b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pb",
               "direction": "out",
               "typeLabel": "Parser b"
@@ -68,27 +74,27 @@
         {
           "kind": "actionDef",
           "name": "RunPB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pb",
               "direction": "in",
               "typeLabel": "Parser b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rest",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rest2",
               "type": "String",
               "direction": "out"
@@ -98,15 +104,14 @@
         {
           "kind": "actionDef",
           "name": "ParserBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParserBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "run_pa",
                 "type": "RunPA",
+                "definition": "ParserBindImpl::RunPA",
                 "role": "function",
                 "tooltip": "Run pa(input): on success produces (a, rest); on failure produces Nothing"
               },
@@ -114,6 +119,7 @@
                 "kind": "action",
                 "id": "apply_f",
                 "type": "ApplyF",
+                "definition": "ParserBindImpl::ApplyF",
                 "role": "function",
                 "tooltip": "Apply f(a): build Parser b from the parsed value a"
               },
@@ -121,13 +127,14 @@
                 "kind": "action",
                 "id": "run_pb",
                 "type": "RunPB",
+                "definition": "ParserBindImpl::RunPB",
                 "role": "function",
                 "tooltip": "Run pb(rest): parse b from the REMAINING input, not from the original input"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pa",
                 "features": [
                   {
@@ -140,7 +147,7 @@
                 "tooltip": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -153,7 +160,7 @@
                 "tooltip": "(a ⟶ Parser b) — the next parser, built from the parsed value a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "input",
                 "type": "String",
                 "features": [
@@ -167,7 +174,7 @@
                 "tooltip": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a_val",
                 "type": "a",
                 "features": [
@@ -181,7 +188,7 @@
                 "tooltip": "a — the parsed value. Passed to f to build the next parser."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rest",
                 "type": "String",
                 "features": [
@@ -195,7 +202,7 @@
                 "tooltip": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pb",
                 "features": [
                   {
@@ -208,7 +215,7 @@
                 "tooltip": "Parser b — the second parser"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b",
                 "type": "b",
                 "features": [
@@ -222,7 +229,7 @@
                 "tooltip": "b — the final parsed value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rest2",
                 "type": "String",
                 "features": [
@@ -236,7 +243,7 @@
                 "tooltip": "String — input still unconsumed after both parsers ran"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fail_in",
                 "type": "Nothing",
                 "features": [
@@ -250,7 +257,7 @@
                 "tooltip": "Nothing — pa failed. No (a, rest) was produced."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fail_out",
                 "type": "Nothing",
                 "features": [
@@ -376,330 +383,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParserBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "run_pa",
-              "type": "RunPA",
-              "role": "function",
-              "tooltip": "Run pa(input): on success produces (a, rest); on failure produces Nothing"
-            },
-            {
-              "kind": "action",
-              "id": "apply_f",
-              "type": "ApplyF",
-              "role": "function",
-              "tooltip": "Apply f(a): build Parser b from the parsed value a"
-            },
-            {
-              "kind": "action",
-              "id": "run_pb",
-              "type": "RunPB",
-              "role": "function",
-              "tooltip": "Run pb(rest): parse b from the REMAINING input, not from the original input"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "pa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Parser a",
-              "role": "type",
-              "tooltip": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Parser b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Parser b) — the next parser, built from the parsed value a"
-            },
-            {
-              "kind": "object",
-              "id": "input",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad)."
-            },
-            {
-              "kind": "object",
-              "id": "a_val",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a — the parsed value. Passed to f to build the next parser."
-            },
-            {
-              "kind": "object",
-              "id": "rest",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading."
-            },
-            {
-              "kind": "object",
-              "id": "pb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Parser b",
-              "role": "type",
-              "tooltip": "Parser b — the second parser"
-            },
-            {
-              "kind": "object",
-              "id": "b",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the final parsed value"
-            },
-            {
-              "kind": "object",
-              "id": "rest2",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "String — input still unconsumed after both parsers ran"
-            },
-            {
-              "kind": "object",
-              "id": "fail_in",
-              "type": "Nothing",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Nothing",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Nothing — pa failed. No (a, rest) was produced."
-            },
-            {
-              "kind": "object",
-              "id": "fail_out",
-              "type": "Nothing",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Nothing",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "pa.value",
-              "to": "run_pa.pa"
-            },
-            {
-              "kind": "flow",
-              "from": "input.value",
-              "to": "run_pa.input"
-            },
-            {
-              "kind": "flow",
-              "from": "run_pa.a_val",
-              "to": "a_val.value"
-            },
-            {
-              "kind": "flow",
-              "from": "run_pa.rest",
-              "to": "rest.value"
-            },
-            {
-              "kind": "flow",
-              "from": "a_val.value",
-              "to": "apply_f.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "apply_f.f"
-            },
-            {
-              "kind": "flow",
-              "from": "apply_f.pb",
-              "to": "pb.value"
-            },
-            {
-              "kind": "flow",
-              "from": "pb.value",
-              "to": "run_pb.pb"
-            },
-            {
-              "kind": "flow",
-              "from": "rest.value",
-              "to": "run_pb.rest"
-            },
-            {
-              "kind": "flow",
-              "from": "run_pb.b",
-              "to": "b.value"
-            },
-            {
-              "kind": "flow",
-              "from": "run_pb.rest2",
-              "to": "rest2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "fail_in.value",
-              "to": "fail_out.value",
-              "label": "f skipped"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "run_pa",
-              "to": "apply_f"
-            },
-            {
-              "kind": "succession",
-              "from": "apply_f",
-              "to": "run_pb"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "run_pa": "function",
-            "apply_f": "function",
-            "run_pb": "function",
-            "pa": "type",
-            "f": "hof",
-            "input": "value",
-            "a_val": "value",
-            "rest": "value",
-            "pb": "type",
-            "b": "value",
-            "rest2": "value",
-            "fail_in": "type",
-            "fail_out": "type"
-          },
-          "tooltips": {
-            "run_pa": "Run pa(input): on success produces (a, rest); on failure produces Nothing",
-            "apply_f": "Apply f(a): build Parser b from the parsed value a",
-            "run_pb": "Run pb(rest): parse b from the REMAINING input, not from the original input",
-            "pa": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing",
-            "f": "(a ⟶ Parser b) — the next parser, built from the parsed value a",
-            "input": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad).",
-            "a_val": "a — the parsed value. Passed to f to build the next parser.",
-            "rest": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading.",
-            "pb": "Parser b — the second parser",
-            "b": "b — the final parsed value",
-            "rest2": "String — input still unconsumed after both parsers ran",
-            "fail_in": "Nothing — pa failed. No (a, rest) was produced.",
-            "fail_out": "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "ParserBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ParserBindImpl::ParserBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Parser bind: thread rest to f(a)  |  Nothing → Nothing  (f skipped) — also called: flatMap, Bind, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Parser bind: thread rest to f(a)  |  Nothing → Nothing  (f skipped) — also called: flatMap, Bind, >>=",
-    "name": "bind",
-    "render": "ParserBindProcess",
-    "shows": {
-      "run_pa": "function",
-      "apply_f": "function",
-      "run_pb": "function",
-      "pa": "type",
-      "f": "hof",
-      "input": "value",
-      "a_val": "value",
-      "rest": "value",
-      "pb": "type",
-      "b": "value",
-      "rest2": "value",
-      "fail_in": "type",
-      "fail_out": "type"
-    },
-    "tooltips": {
-      "run_pa": "Run pa(input): on success produces (a, rest); on failure produces Nothing",
-      "apply_f": "Apply f(a): build Parser b from the parsed value a",
-      "run_pb": "Run pb(rest): parse b from the REMAINING input, not from the original input",
-      "pa": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing",
-      "f": "(a ⟶ Parser b) — the next parser, built from the parsed value a",
-      "input": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad).",
-      "a_val": "a — the parsed value. Passed to f to build the next parser.",
-      "rest": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading.",
-      "pb": "Parser b — the second parser",
-      "b": "b — the final parsed value",
-      "rest2": "String — input still unconsumed after both parsers ran",
-      "fail_in": "Nothing — pa failed. No (a, rest) was produced.",
-      "fail_out": "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)"
-    }
-  }
+  ]
 }

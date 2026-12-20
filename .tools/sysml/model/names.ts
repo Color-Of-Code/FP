@@ -6,6 +6,9 @@ const tokens = (reference: string): string[] =>
 
 export const isQualified = (reference: string): boolean => tokens(reference).includes("::");
 
+export const qualifiedSegments = (reference: string): string[] =>
+  tokens(reference).filter(token => token !== "::");
+
 export const featureChain = (reference: string): string[] =>
   reference.match(/(?:'(?:[^'\\]|\\.)*'|[^'.])+/gs) ?? [];
 

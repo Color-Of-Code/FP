@@ -37,7 +37,7 @@ spacing. If the intended connection is unclear, consult
   enough for the arrowhead and bend. Reorder physical pins before adding detours; preserve named
   endpoints. Widen or resize blocks and add local spacing only when that improves alignment, reduces
   bends or crossings, or provides necessary clearance. Follow the
-  [routing priorities](../../../specs/diagrams.md#visual-notation-sysml-v2-compliant).
+  [routing priorities](../../../specs/diagrams.md#visual-notation-fp-notation).
 - Add a focused geometry regression for the defect, not just a snapshot. Compare affected views with
   a compact control such as `map-example`. Check `higher-order-functions` for pin contact, `map-ibd`
   for bypasses, `composition-motivation` for symmetry, and `currying-partial-map` for scale.

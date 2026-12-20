@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ConcurrencyMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Locking",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "shared",
               "direction": "in",
               "typeLabel": "Shared State"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "outcome",
               "direction": "out",
               "typeLabel": "Race or deadlock"
@@ -26,15 +32,15 @@
         {
           "kind": "actionDef",
           "name": "PureParallelism",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "Immutable Values"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "results",
               "direction": "out",
               "typeLabel": "Parallel Results"
@@ -44,15 +50,15 @@
         {
           "kind": "actionDef",
           "name": "Transaction",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "shared",
               "direction": "in",
               "typeLabel": "Shared State"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Atomic Result"
@@ -62,15 +68,15 @@
         {
           "kind": "actionDef",
           "name": "ActorMessage",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "message",
               "direction": "in",
               "typeLabel": "Immutable Message"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "delivered",
               "direction": "out",
               "typeLabel": "Isolated State"
@@ -80,37 +86,39 @@
         {
           "kind": "actionDef",
           "name": "ConcurrencyChoices",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ConcurrencyChoices",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "locking",
                 "type": "Locking",
+                "definition": "ConcurrencyMotivation::Locking",
                 "role": "function",
                 "tooltip": "Locks require coordination and can be misused."
               },
               {
                 "kind": "action",
                 "id": "parallel",
-                "type": "PureParallelism"
+                "type": "PureParallelism",
+                "definition": "ConcurrencyMotivation::PureParallelism"
               },
               {
                 "kind": "action",
                 "id": "transaction",
-                "type": "Transaction"
+                "type": "Transaction",
+                "definition": "ConcurrencyMotivation::Transaction"
               },
               {
                 "kind": "action",
                 "id": "actor",
-                "type": "ActorMessage"
+                "type": "ActorMessage",
+                "definition": "ConcurrencyMotivation::ActorMessage"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "shared",
                 "features": [
                   {
@@ -121,7 +129,7 @@
                 "label": "Shared State"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "unsafe",
                 "features": [
                   {
@@ -132,7 +140,7 @@
                 "label": "Race or deadlock"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "values",
                 "features": [
                   {
@@ -143,7 +151,7 @@
                 "label": "Immutable Values"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "results",
                 "features": [
                   {
@@ -154,7 +162,7 @@
                 "label": "Parallel Results"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "atomic",
                 "features": [
                   {
@@ -165,7 +173,7 @@
                 "label": "Atomic Result"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "message",
                 "features": [
                   {
@@ -176,7 +184,7 @@
                 "label": "Immutable Message"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "isolated",
                 "features": [
                   {
@@ -243,193 +251,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ConcurrencyChoices",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "locking",
-              "type": "Locking",
-              "role": "function",
-              "tooltip": "Locks require coordination and can be misused."
-            },
-            {
-              "kind": "action",
-              "id": "parallel",
-              "type": "PureParallelism"
-            },
-            {
-              "kind": "action",
-              "id": "transaction",
-              "type": "Transaction"
-            },
-            {
-              "kind": "action",
-              "id": "actor",
-              "type": "ActorMessage"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "shared",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Shared State"
-            },
-            {
-              "kind": "object",
-              "id": "unsafe",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Race or deadlock"
-            },
-            {
-              "kind": "object",
-              "id": "values",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Immutable Values"
-            },
-            {
-              "kind": "object",
-              "id": "results",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Parallel Results"
-            },
-            {
-              "kind": "object",
-              "id": "atomic",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Atomic Result"
-            },
-            {
-              "kind": "object",
-              "id": "message",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Immutable Message"
-            },
-            {
-              "kind": "object",
-              "id": "isolated",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Isolated State"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "shared.value",
-              "to": "locking.shared"
-            },
-            {
-              "kind": "flow",
-              "from": "locking.outcome",
-              "to": "unsafe.value"
-            },
-            {
-              "kind": "flow",
-              "from": "values.value",
-              "to": "parallel.values"
-            },
-            {
-              "kind": "flow",
-              "from": "parallel.results",
-              "to": "results.value"
-            },
-            {
-              "kind": "flow",
-              "from": "shared.value",
-              "to": "transaction.shared"
-            },
-            {
-              "kind": "flow",
-              "from": "transaction.result",
-              "to": "atomic.value"
-            },
-            {
-              "kind": "flow",
-              "from": "message.value",
-              "to": "actor.message"
-            },
-            {
-              "kind": "flow",
-              "from": "actor.delivered",
-              "to": "isolated.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "locking": "function"
-          },
-          "tooltips": {
-            "locking": "Locks require coordination and can be misused."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ConcurrencyMotivation",
-          "viewType": "FpActivityView",
-          "expose": "ConcurrencyChoices",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ConcurrencyMotivation::ConcurrencyChoices"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "concurrency motivation",
           "name": "concurrency",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "concurrency motivation",
-    "name": "concurrency",
-    "direction": "LR",
-    "render": "ConcurrencyChoices",
-    "shows": {
-      "locking": "function"
-    },
-    "tooltips": {
-      "locking": "Locks require coordination and can be misused."
-    }
-  }
+  ]
 }

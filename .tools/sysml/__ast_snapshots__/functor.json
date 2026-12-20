@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "Functor",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MapList",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -33,22 +39,21 @@
         {
           "kind": "actionDef",
           "name": "Mapping",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Mapping",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "fmap",
                 "type": "MapList",
+                "definition": "Functor::MapList",
                 "role": "function",
                 "tooltip": "fmap applies the function to elements while preserving list shape."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "double",
                 "features": [
                   {
@@ -61,7 +66,7 @@
                 "tooltip": "An ordinary function is supplied to fmap."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "values",
                 "features": [
                   {
@@ -72,7 +77,7 @@
                 "label": "[1, 2, 3]"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -116,111 +121,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Mapping",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "fmap",
-              "type": "MapList",
-              "role": "function",
-              "tooltip": "fmap applies the function to elements while preserving list shape."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "double",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "double :: Int ⟶ Int",
-              "role": "hof",
-              "tooltip": "An ordinary function is supplied to fmap."
-            },
-            {
-              "kind": "object",
-              "id": "values",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[1, 2, 3]"
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[2, 4, 6]"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "double.value",
-              "to": "fmap.function"
-            },
-            {
-              "kind": "flow",
-              "from": "values.value",
-              "to": "fmap.values"
-            },
-            {
-              "kind": "flow",
-              "from": "fmap._",
-              "to": "result.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "fmap": "function",
-            "double": "hof"
-          },
-          "tooltips": {
-            "fmap": "fmap applies the function to elements while preserving list shape.",
-            "double": "An ordinary function is supplied to fmap."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "Functor",
-          "viewType": "FpActivityView",
-          "expose": "Mapping",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "Functor::Mapping"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Mapping a function inside a list preserves its shape "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Mapping a function inside a list preserves its shape ",
-    "render": "Mapping",
-    "shows": {
-      "fmap": "function",
-      "double": "hof"
-    },
-    "tooltips": {
-      "fmap": "fmap applies the function to elements while preserving list shape.",
-      "double": "An ordinary function is supplied to fmap."
-    }
-  }
+  ]
 }

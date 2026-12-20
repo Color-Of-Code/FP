@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "UncurrySignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -170,36 +176,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "UncurrySignature",
-          "viewType": "FpIbdView",
-          "expose": "uncurried",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "UncurrySignature::uncurried"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "uncurry :: (a ⟶ b ⟶ c) ⟶ ((a, b) ⟶ c) — inside uncurry: the pair is taken apart and g is applied in two stages",
           "name": "uncurry"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "uncurry :: (a ⟶ b ⟶ c) ⟶ ((a, b) ⟶ c) — inside uncurry: the pair is taken apart and g is applied in two stages",
-    "name": "uncurry",
-    "render": "uncurried",
-    "shows": {
-      "g": "hof",
-      "unpair": "function",
-      "stage1": "function",
-      "stage2": "function"
-    },
-    "tooltips": {
-      "g": "g : a ⟶ b ⟶ c — fixed when uncurry was applied; takes the arguments one call at a time",
-      "unpair": "Take the pair apart into the two arguments g expects, one per call.",
-      "stage1": "First call: g a returns a function still waiting for b.",
-      "stage2": "Second call: apply the returned function to b."
-    }
-  }
+  ]
 }

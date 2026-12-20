@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "RecursionSchemesSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -167,36 +173,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "RecursionSchemesSignature",
-          "viewType": "FpIbdView",
-          "expose": "reducer",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "RecursionSchemesSignature::reducer"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "cata :: (F a ⟶ a) ⟶ Fix F ⟶ a — inside cata: unFix one layer, fmap cata over its children, then apply alg once",
           "name": "cata"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "cata :: (F a ⟶ a) ⟶ Fix F ⟶ a — inside cata: unFix one layer, fmap cata over its children, then apply alg once",
-    "name": "cata",
-    "render": "reducer",
-    "shows": {
-      "alg": "hof",
-      "unfix": "function",
-      "recurse": "function",
-      "apply": "function"
-    },
-    "tooltips": {
-      "alg": "alg : F a ⟶ a — the algebra: what to do at one node, given its already-reduced children; fixed when cata was applied",
-      "unfix": "unFix :: Fix F ⟶ F (Fix F) — peel one layer: the node's constructor with its children still unreduced.",
-      "recurse": "fmap (cata alg) :: F (Fix F) ⟶ F a — the recursion. cata alg is this very block, applied to every child under F; the shape of the layer is kept.",
-      "apply": "alg :: F a ⟶ a — applied exactly once per node, on a layer whose children are already reduced."
-    }
-  }
+  ]
 }

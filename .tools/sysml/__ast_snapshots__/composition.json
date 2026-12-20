@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "Composition",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Add1",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Double",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -46,15 +52,14 @@
         {
           "kind": "actionDef",
           "name": "ConcreteComposition",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ConcreteComposition",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "add1",
                 "type": "Add1",
+                "definition": "Composition::Add1",
                 "role": "function",
                 "tooltip": "Add 1 to the input: 3 becomes 4."
               },
@@ -62,13 +67,14 @@
                 "kind": "action",
                 "id": "double",
                 "type": "Double",
+                "definition": "Composition::Double",
                 "role": "function",
                 "tooltip": "Double the intermediate value: 4 becomes 8."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "three",
                 "features": [
                   {
@@ -80,7 +86,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "four",
                 "features": [
                   {
@@ -93,7 +99,7 @@
                 "tooltip": "The intermediate result from add1."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "eight",
                 "features": [
                   {
@@ -147,133 +153,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ConcreteComposition",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "add1",
-              "type": "Add1",
-              "role": "function",
-              "tooltip": "Add 1 to the input: 3 becomes 4."
-            },
-            {
-              "kind": "action",
-              "id": "double",
-              "type": "Double",
-              "role": "function",
-              "tooltip": "Double the intermediate value: 4 becomes 8."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "three",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "3",
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "four",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "4",
-              "role": "value",
-              "tooltip": "The intermediate result from add1."
-            },
-            {
-              "kind": "object",
-              "id": "eight",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "8",
-              "role": "value"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "three.value",
-              "to": "add1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "add1._",
-              "to": "four.value"
-            },
-            {
-              "kind": "flow",
-              "from": "four.value",
-              "to": "double.value"
-            },
-            {
-              "kind": "flow",
-              "from": "double._",
-              "to": "eight.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "add1": "function",
-            "double": "function",
-            "three": "value",
-            "four": "value",
-            "eight": "value"
-          },
-          "tooltips": {
-            "add1": "Add 1 to the input: 3 becomes 4.",
-            "double": "Double the intermediate value: 4 becomes 8.",
-            "four": "The intermediate result from add1."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "Composition",
-          "viewType": "FpActivityView",
-          "expose": "ConcreteComposition",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "Composition::ConcreteComposition"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Applying add1 then double to 3 gives 8 "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Applying add1 then double to 3 gives 8 ",
-    "render": "ConcreteComposition",
-    "shows": {
-      "add1": "function",
-      "double": "function",
-      "three": "value",
-      "four": "value",
-      "eight": "value"
-    },
-    "tooltips": {
-      "add1": "Add 1 to the input: 3 becomes 4.",
-      "double": "Double the intermediate value: 4 becomes 8.",
-      "four": "The intermediate result from add1."
-    }
-  }
+  ]
 }

@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ApplicativeActivity",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyWrapped",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fff",
               "direction": "in",
               "typeLabel": "F(a ⟶ b)"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fa",
               "type": "Fa",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fb",
               "type": "Fb",
               "direction": "out"
@@ -32,15 +38,15 @@
         {
           "kind": "actionDef",
           "name": "PureOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "x",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fa",
               "type": "Fa",
               "direction": "out"
@@ -50,22 +56,21 @@
         {
           "kind": "actionDef",
           "name": "ApplicativeProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ApplicativeProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "apStar",
                 "type": "ApplyWrapped",
+                "definition": "ApplicativeActivity::ApplyWrapped",
                 "role": "function",
                 "tooltip": "(<*>) — applies the wrapped function to the wrapped argument"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fff",
                 "features": [
                   {
@@ -78,7 +83,7 @@
                 "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fa",
                 "type": "Fa",
                 "features": [
@@ -92,7 +97,7 @@
                 "tooltip": "Fa — the argument value, also wrapped in the same context F"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fb",
                 "type": "Fb",
                 "features": [
@@ -145,20 +150,19 @@
         {
           "kind": "actionDef",
           "name": "PureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "PureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pur",
-                "type": "PureOp"
+                "type": "PureOp",
+                "definition": "ApplicativeActivity::PureOp"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "a",
                 "features": [
@@ -170,7 +174,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fa",
                 "type": "Fa",
                 "features": [
@@ -210,189 +214,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ApplicativeProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "apStar",
-              "type": "ApplyWrapped",
-              "role": "function",
-              "tooltip": "(<*>) — applies the wrapped function to the wrapped argument"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "fff",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "F(a ⟶ b)",
-              "role": "hof",
-              "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
-            },
-            {
-              "kind": "object",
-              "id": "fa",
-              "type": "Fa",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fa",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fa — the argument value, also wrapped in the same context F"
-            },
-            {
-              "kind": "object",
-              "id": "fb",
-              "type": "Fb",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fb",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fb — result in context F; same context shape as input"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "fff.value",
-              "to": "apStar.fff"
-            },
-            {
-              "kind": "flow",
-              "from": "fa.value",
-              "to": "apStar.fa"
-            },
-            {
-              "kind": "flow",
-              "from": "apStar.fb",
-              "to": "fb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "apStar": "function",
-            "fff": "hof",
-            "fa": "type",
-            "fb": "type"
-          },
-          "tooltips": {
-            "apStar": "(<*>) — applies the wrapped function to the wrapped argument",
-            "fff": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)",
-            "fa": "Fa — the argument value, also wrapped in the same context F",
-            "fb": "Fb — result in context F; same context shape as input"
-          }
-        },
-        {
-          "kind": "activityDef",
-          "name": "PureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pur",
-              "type": "PureOp"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "fa",
-              "type": "Fa",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fa",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fa — the argument value, also wrapped in the same context F"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "pur.x"
-            },
-            {
-              "kind": "flow",
-              "from": "pur.fa",
-              "to": "fa.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "fa": "type"
-          },
-          "tooltips": {
-            "fa": "Fa — the argument value, also wrapped in the same context F"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ApplicativeActivity",
-          "viewType": "FpActivityView",
-          "expose": "ApplicativeProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ApplicativeActivity::ApplicativeProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Applicative: (<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb",
           "name": "<*>"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Applicative: (<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb",
-    "name": "<*>",
-    "render": "ApplicativeProcess",
-    "shows": {
-      "apStar": "function",
-      "fff": "hof",
-      "fa": "type",
-      "fb": "type"
-    },
-    "tooltips": {
-      "apStar": "(<*>) — applies the wrapped function to the wrapped argument",
-      "fff": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)",
-      "fa": "Fa — the argument value, also wrapped in the same context F",
-      "fb": "Fb — result in context F; same context shape as input"
-    }
-  }
+  ]
 }

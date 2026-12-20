@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ContMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "CallCC",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "body",
               "direction": "in",
               "typeLabel": "(b ⟶ Cont r b) ⟶ Cont r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Step1",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Step2",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "Step3",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "c",
               "type": "c",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,21 +90,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Cont r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Cont r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -109,15 +115,14 @@
         {
           "kind": "actionDef",
           "name": "ContChainWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ContChainWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "callCC",
                 "type": "CallCC",
+                "definition": "ContMotivationWith::CallCC",
                 "role": "function",
                 "tooltip": "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.",
                 "laneId": "monad",
@@ -129,6 +134,7 @@
                 "kind": "action",
                 "id": "bindStep1",
                 "type": "Bind",
+                "definition": "ContMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences step1 after callCC. Skipped if exit was already called.",
                 "laneId": "monad",
@@ -140,6 +146,7 @@
                 "kind": "action",
                 "id": "bindStep2",
                 "type": "Bind",
+                "definition": "ContMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences step2. Same pattern.",
                 "laneId": "monad",
@@ -151,6 +158,7 @@
                 "kind": "action",
                 "id": "bindStep3",
                 "type": "Bind",
+                "definition": "ContMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences step3. Same pattern.",
                 "laneId": "monad",
@@ -159,9 +167,9 @@
                 "laneMemberOrder": 3
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step1Fn",
                 "features": [
                   {
@@ -178,7 +186,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step2Fn",
                 "features": [
                   {
@@ -195,7 +203,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step3Fn",
                 "features": [
                   {
@@ -212,7 +220,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "outVal",
                 "features": [
                   {
@@ -327,260 +335,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ContChainWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "callCC",
-              "type": "CallCC",
-              "role": "function",
-              "tooltip": "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.",
-              "laneId": "monad",
-              "laneLabel": "Cont monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindStep1",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences step1 after callCC. Skipped if exit was already called.",
-              "laneId": "monad",
-              "laneLabel": "Cont monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindStep2",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences step2. Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Cont monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "bindStep3",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences step3. Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Cont monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "step1Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "b ⟶ Cont r c",
-              "role": "hof",
-              "tooltip": "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "step2Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "c ⟶ Cont r d",
-              "role": "hof",
-              "tooltip": "step2 : c → Cont r d. HOF argument.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "step3Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "d ⟶ Cont r e",
-              "role": "hof",
-              "tooltip": "step3 : d → Cont r e. HOF argument.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "outVal",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "r",
-              "role": "type",
-              "tooltip": "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "callCC._",
-              "to": "bindStep1.ma",
-              "label": "Cont r b"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep1._",
-              "to": "bindStep2.ma",
-              "label": "Cont r c"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep2._",
-              "to": "bindStep3.ma",
-              "label": "Cont r d"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep3._",
-              "to": "outVal.value",
-              "label": "runCont"
-            },
-            {
-              "kind": "flow",
-              "from": "step1Fn.value",
-              "to": "bindStep1.f"
-            },
-            {
-              "kind": "flow",
-              "from": "step2Fn.value",
-              "to": "bindStep2.f"
-            },
-            {
-              "kind": "flow",
-              "from": "step3Fn.value",
-              "to": "bindStep3.f"
-            },
-            {
-              "kind": "flow",
-              "from": "callCC._",
-              "to": "outVal.value",
-              "label": "exit a — direct jump (skips all binds)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "step1Fn",
-                "step2Fn",
-                "step3Fn",
-                "outVal"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Cont monad",
-              "members": [
-                "callCC",
-                "bindStep1",
-                "bindStep2",
-                "bindStep3"
-              ]
-            }
-          ],
-          "shows": {
-            "callCC": "function",
-            "bindStep1": "function",
-            "bindStep2": "function",
-            "bindStep3": "function",
-            "step1Fn": "hof",
-            "step2Fn": "hof",
-            "step3Fn": "hof",
-            "outVal": "type"
-          },
-          "tooltips": {
-            "callCC": "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.",
-            "bindStep1": ">>= : sequences step1 after callCC. Skipped if exit was already called.",
-            "bindStep2": ">>= : sequences step2. Same pattern.",
-            "bindStep3": ">>= : sequences step3. Same pattern.",
-            "step1Fn": "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.",
-            "step2Fn": "step2 : c → Cont r d. HOF argument.",
-            "step3Fn": "step3 : d → Cont r e. HOF argument.",
-            "outVal": "r — the final continuation result. Reached either by completing the chain or by the exit shortcut."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ContMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "ContChainWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ContMotivationWith::ContChainWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With callCC + bind: linear steps via bind; exit short-circuits straight to runCont",
           "name": "contChain"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With callCC + bind: linear steps via bind; exit short-circuits straight to runCont",
-    "name": "contChain",
-    "render": "ContChainWith",
-    "shows": {
-      "callCC": "function",
-      "bindStep1": "function",
-      "bindStep2": "function",
-      "bindStep3": "function",
-      "step1Fn": "hof",
-      "step2Fn": "hof",
-      "step3Fn": "hof",
-      "outVal": "type"
-    },
-    "tooltips": {
-      "callCC": "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.",
-      "bindStep1": ">>= : sequences step1 after callCC. Skipped if exit was already called.",
-      "bindStep2": ">>= : sequences step2. Same pattern.",
-      "bindStep3": ">>= : sequences step3. Same pattern.",
-      "step1Fn": "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.",
-      "step2Fn": "step2 : c → Cont r d. HOF argument.",
-      "step3Fn": "step3 : d → Cont r e. HOF argument.",
-      "outVal": "r — the final continuation result. Reached either by completing the chain or by the exit shortcut."
-    }
-  }
+  ]
 }

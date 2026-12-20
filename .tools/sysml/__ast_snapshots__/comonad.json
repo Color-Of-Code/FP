@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ComonadOperations",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Extract",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "in",
               "typeLabel": "W a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "Extend",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "in",
               "typeLabel": "W a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "W a -> b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wb",
               "direction": "out",
               "typeLabel": "W b"
@@ -50,15 +56,14 @@
         {
           "kind": "actionDef",
           "name": "ComonadProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ComonadProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "extract",
                 "type": "Extract",
+                "definition": "ComonadOperations::Extract",
                 "role": "function",
                 "tooltip": "extract observes the focused value."
               },
@@ -66,13 +71,14 @@
                 "kind": "action",
                 "id": "extend",
                 "type": "Extend",
+                "definition": "ComonadOperations::Extend",
                 "role": "function",
                 "tooltip": "extend applies f at each shifted focus, preserving the context shape."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wa",
                 "features": [
                   {
@@ -85,7 +91,7 @@
                 "tooltip": "A value together with its surrounding context."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a",
                 "type": "a",
                 "features": [
@@ -97,7 +103,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -110,7 +116,7 @@
                 "tooltip": "A computation that can inspect the whole context."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wb",
                 "features": [
                   {
@@ -168,154 +174,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ComonadProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "extract",
-              "type": "Extract",
-              "role": "function",
-              "tooltip": "extract observes the focused value."
-            },
-            {
-              "kind": "action",
-              "id": "extend",
-              "type": "Extend",
-              "role": "function",
-              "tooltip": "extend applies f at each shifted focus, preserving the context shape."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "wa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "W a",
-              "role": "type",
-              "tooltip": "A value together with its surrounding context."
-            },
-            {
-              "kind": "object",
-              "id": "a",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "W a -> b",
-              "role": "hof",
-              "tooltip": "A computation that can inspect the whole context."
-            },
-            {
-              "kind": "object",
-              "id": "wb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "W b"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "wa.value",
-              "to": "extract.wa"
-            },
-            {
-              "kind": "flow",
-              "from": "extract.a",
-              "to": "a.value"
-            },
-            {
-              "kind": "flow",
-              "from": "wa.value",
-              "to": "extend.wa"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "extend.f"
-            },
-            {
-              "kind": "flow",
-              "from": "extend.wb",
-              "to": "wb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "extract": "function",
-            "extend": "function",
-            "wa": "type",
-            "f": "hof"
-          },
-          "tooltips": {
-            "extract": "extract observes the focused value.",
-            "extend": "extend applies f at each shifted focus, preserving the context shape.",
-            "wa": "A value together with its surrounding context.",
-            "f": "A computation that can inspect the whole context."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ComonadOperations",
-          "viewType": "FpActivityView",
-          "expose": "ComonadProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ComonadOperations::ComonadProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "comonad",
           "name": "comonad",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "comonad",
-    "name": "comonad",
-    "direction": "LR",
-    "render": "ComonadProcess",
-    "shows": {
-      "extract": "function",
-      "extend": "function",
-      "wa": "type",
-      "f": "hof"
-    },
-    "tooltips": {
-      "extract": "extract observes the focused value.",
-      "extend": "extend applies f at each shifted focus, preserving the context shape.",
-      "wa": "A value together with its surrounding context.",
-      "f": "A computation that can inspect the whole context."
-    }
-  }
+  ]
 }

@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "BooleanType",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -34,27 +40,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "BooleanType",
-          "viewType": "FpIbdView",
-          "expose": "Bool",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "BooleanType::Bool"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Bool has exactly two values: True and False "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Bool has exactly two values: True and False ",
-    "render": "Bool",
-    "shows": {
-      "True": "value",
-      "False": "value"
-    },
-    "tooltips": {}
-  }
+  ]
 }

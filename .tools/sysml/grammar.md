@@ -5,15 +5,17 @@ rendering metadata. The authoritative grammar is [`sysml.langium`](sysml.langium
 and rendering declarations are in [`FpDiagram.sysml`](FpDiagram.sysml). Regenerate parser sources
 with `make -C .tools langium-gen`.
 
-Only presentation references are linked against the FP library. The renderer checks that
-relationship ends name declared features, but it does not resolve general SysML types. The FP
-library and the [interop fixtures](test-utils/interop/) were validated with the OMG SysML v2 Pilot
-Implementation release `2026-09.1` and its bundled standard library. This does not establish
-portability for the lesson corpus.
+The parser links definition references before anything is rendered; see
+[Name resolution](#name-resolution). The renderer checks that relationship ends name declared
+features, but it does not resolve feature, item, part, or port types. The FP library and the
+[interop fixtures](test-utils/interop/) were validated with the OMG SysML v2 Pilot Implementation
+release `2026-09.1` and its bundled standard library. This does not establish portability for the
+lesson corpus.
 
 ## Supported constructs
 
-- Packages and imports.
+- Packages with `private` or `public` membership (`import A::X;`) and namespace (`import A::*;`)
+  imports.
 - `action def` definitions with parameters, actions, items, integer-valued attributes, decisions,
   merges, flows, and successions.
 - `part def` definitions with parts, ports, and connections.
@@ -52,12 +54,30 @@ action evaluate {
 }
 ```
 
-Use `@FpViewPresentation` the same way inside a view. The local parser does not accept `#`
+Use `@FpViewPresentation` the same way inside a view. Presentation annotations use the linked
+definition, so `@Bridge::FpNodePresentation` works when `Bridge` publicly imports `FpDiagram::*`. A
+private import does not expose the definition through `Bridge`. The local parser does not accept `#`
 presentation prefixes; a standard `#` prefix cannot contain a body.
 
 A comment has no metadata body. Annotate a comment by name with
 `@FpNodePresentation about hint { :>> tooltip = "…"; }` in the same action or part definition. The
 local parser supports `about` presentation targets only for comments.
+
+## Name resolution
+
+The parser resolves view and rendering types, `expose` and `render` targets, metadata annotations,
+metadata attribute types, and `action` usage types. A name resolves in this order:
+
+1. A member of the referring package.
+2. A member made visible by that package's imports. An import without visibility is `public`; a
+   `public` import is re-exported to packages that import this one, and a `private` import is not.
+3. A package name, as the first segment of a qualified name such as `TypeLibrary::'evaluate value'`.
+
+A sibling package's members are not visible without an import or a qualified name. An unresolved
+name, an unresolved import, a name visible through two imports, and a name of the wrong kind (such
+as a part definition used as an action type) are parse errors. Besides the source packages and
+`FpDiagram`, only the names the project library needs from `ScalarValues`, `Views`, and
+`StandardViewDefinitions` are known; other standard-library names are unresolved.
 
 ## Relationships
 
@@ -155,12 +175,13 @@ package Example {
 }
 ```
 
-Each source has one `view`. Its `expose` target selects the action or part definition to render. An
-unqualified target resolves in the view's package; `Package::Definition` selects a definition in the
-named package. An invalid explicit target is an error. If `expose` is omitted, the first definition
-of the appropriate kind in source order is used. `FpActivityView` and `FpIbdView` select the
-activity and IBD renderers respectively. The view's documentation supplies the SVG title; node
-tooltips and visual roles come from `FpNodePresentation`.
+A SysML model may declare any number of views and exposures, but the renderer draws one diagram per
+source. It renders only when the source has exactly one view, that view is typed `FpActivityView`
+with `render fpActivityDiagram` or `FpIbdView` with `render fpIbdDiagram`, and it exposes exactly
+one definition: an action definition with a body for an activity diagram, or a part definition for
+an IBD. Anything else is a rendering error that names the view; no definition is chosen by source
+order. The view's documentation supplies the SVG title; node tooltips and visual roles come from
+`FpNodePresentation`.
 
 ## Practical constraints
 

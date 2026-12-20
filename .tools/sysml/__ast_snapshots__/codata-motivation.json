@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "CodataMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "UnfoldStream",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "seed",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "stream",
               "direction": "out",
               "typeLabel": "Stream Int"
@@ -26,15 +32,15 @@
         {
           "kind": "actionDef",
           "name": "ObserveHead",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "stream",
               "direction": "in",
               "typeLabel": "Stream Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "head",
               "type": "Int",
               "direction": "out"
@@ -44,15 +50,15 @@
         {
           "kind": "actionDef",
           "name": "ObserveTail",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "stream",
               "direction": "in",
               "typeLabel": "Stream Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "tail",
               "direction": "out",
               "typeLabel": "Stream Int"
@@ -62,15 +68,14 @@
         {
           "kind": "actionDef",
           "name": "StreamObservations",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StreamObservations",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "ana",
                 "type": "UnfoldStream",
+                "definition": "CodataMotivation::UnfoldStream",
                 "role": "function",
                 "tooltip": "The anamorphism produces one stream layer and a new seed on demand."
               },
@@ -78,18 +83,20 @@
                 "kind": "action",
                 "id": "head",
                 "type": "ObserveHead",
+                "definition": "CodataMotivation::ObserveHead",
                 "role": "function",
                 "tooltip": "Each observation reveals a finite piece; the stream need not terminate."
               },
               {
                 "kind": "action",
                 "id": "tail",
-                "type": "ObserveTail"
+                "type": "ObserveTail",
+                "definition": "CodataMotivation::ObserveTail"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "seed",
                 "type": "Int",
                 "features": [
@@ -103,7 +110,7 @@
                 "tooltip": "A seed determines the next observable piece of the stream."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "stream",
                 "features": [
                   {
@@ -114,7 +121,7 @@
                 "label": "Stream Int"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "value",
                 "type": "Int",
                 "features": [
@@ -126,7 +133,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rest",
                 "features": [
                   {
@@ -187,159 +194,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StreamObservations",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "ana",
-              "type": "UnfoldStream",
-              "role": "function",
-              "tooltip": "The anamorphism produces one stream layer and a new seed on demand."
-            },
-            {
-              "kind": "action",
-              "id": "head",
-              "type": "ObserveHead",
-              "role": "function",
-              "tooltip": "Each observation reveals a finite piece; the stream need not terminate."
-            },
-            {
-              "kind": "action",
-              "id": "tail",
-              "type": "ObserveTail"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "seed",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "A seed determines the next observable piece of the stream."
-            },
-            {
-              "kind": "object",
-              "id": "stream",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Stream Int"
-            },
-            {
-              "kind": "object",
-              "id": "value",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "rest",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Stream Int"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "seed.value",
-              "to": "ana.seed"
-            },
-            {
-              "kind": "flow",
-              "from": "ana.stream",
-              "to": "stream.value"
-            },
-            {
-              "kind": "flow",
-              "from": "stream.value",
-              "to": "head.stream"
-            },
-            {
-              "kind": "flow",
-              "from": "head.head",
-              "to": "value.value"
-            },
-            {
-              "kind": "flow",
-              "from": "stream.value",
-              "to": "tail.stream"
-            },
-            {
-              "kind": "flow",
-              "from": "tail.tail",
-              "to": "rest.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "ana": "function",
-            "head": "function",
-            "seed": "value"
-          },
-          "tooltips": {
-            "ana": "The anamorphism produces one stream layer and a new seed on demand.",
-            "head": "Each observation reveals a finite piece; the stream need not terminate.",
-            "seed": "A seed determines the next observable piece of the stream."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "CodataMotivation",
-          "viewType": "FpActivityView",
-          "expose": "StreamObservations",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "CodataMotivation::StreamObservations"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "codata motivation",
           "name": "coinduction",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "codata motivation",
-    "name": "coinduction",
-    "direction": "LR",
-    "render": "StreamObservations",
-    "shows": {
-      "ana": "function",
-      "head": "function",
-      "seed": "value"
-    },
-    "tooltips": {
-      "ana": "The anamorphism produces one stream layer and a new seed on demand.",
-      "head": "Each observation reveals a finite piece; the stream need not terminate.",
-      "seed": "A seed determines the next observable piece of the stream."
-    }
-  }
+  ]
 }

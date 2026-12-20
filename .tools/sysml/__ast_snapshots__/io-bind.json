@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "IOBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ExecA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ia",
               "direction": "in",
               "typeLabel": "IO a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "BuildNext",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ IO b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ib",
               "direction": "out",
               "typeLabel": "IO b"
@@ -50,15 +56,15 @@
         {
           "kind": "actionDef",
           "name": "ExecB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ib",
               "direction": "in",
               "typeLabel": "IO b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "out"
@@ -68,15 +74,14 @@
         {
           "kind": "actionDef",
           "name": "IOBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "IOBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "exec_a",
                 "type": "ExecA",
+                "definition": "IOBindImpl::ExecA",
                 "role": "function",
                 "tooltip": "Execute ia: the runtime runs the described effect and produces value a. Real I/O happens here."
               },
@@ -84,6 +89,7 @@
                 "kind": "action",
                 "id": "build",
                 "type": "BuildNext",
+                "definition": "IOBindImpl::BuildNext",
                 "role": "function",
                 "tooltip": "Apply f(a): build the next IO action description from a. No effect yet — only the description is created."
               },
@@ -91,13 +97,14 @@
                 "kind": "action",
                 "id": "exec_b",
                 "type": "ExecB",
+                "definition": "IOBindImpl::ExecB",
                 "role": "function",
                 "tooltip": "Execute IO b: the runtime runs the second described effect. Effects of ia happened BEFORE this."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ia",
                 "features": [
                   {
@@ -110,7 +117,7 @@
                 "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -123,7 +130,7 @@
                 "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b",
                 "type": "b",
                 "features": [
@@ -201,171 +208,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "IOBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "exec_a",
-              "type": "ExecA",
-              "role": "function",
-              "tooltip": "Execute ia: the runtime runs the described effect and produces value a. Real I/O happens here."
-            },
-            {
-              "kind": "action",
-              "id": "build",
-              "type": "BuildNext",
-              "role": "function",
-              "tooltip": "Apply f(a): build the next IO action description from a. No effect yet — only the description is created."
-            },
-            {
-              "kind": "action",
-              "id": "exec_b",
-              "type": "ExecB",
-              "role": "function",
-              "tooltip": "Execute IO b: the runtime runs the second described effect. Effects of ia happened BEFORE this."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ia",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "IO a",
-              "role": "type",
-              "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ IO b",
-              "role": "hof",
-              "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
-            },
-            {
-              "kind": "object",
-              "id": "b",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ia.value",
-              "to": "exec_a.ia"
-            },
-            {
-              "kind": "flow",
-              "from": "exec_a.a",
-              "to": "build.a",
-              "label": "a"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "build.f"
-            },
-            {
-              "kind": "flow",
-              "from": "build.ib",
-              "to": "exec_b.ib",
-              "label": "IO b"
-            },
-            {
-              "kind": "flow",
-              "from": "exec_b.b",
-              "to": "b.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "exec_a",
-              "to": "build"
-            },
-            {
-              "kind": "succession",
-              "from": "build",
-              "to": "exec_b"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "exec_a": "function",
-            "build": "function",
-            "exec_b": "function",
-            "ia": "type",
-            "f": "hof",
-            "b": "value"
-          },
-          "tooltips": {
-            "exec_a": "Execute ia: the runtime runs the described effect and produces value a. Real I/O happens here.",
-            "build": "Apply f(a): build the next IO action description from a. No effect yet — only the description is created.",
-            "exec_b": "Execute IO b: the runtime runs the second described effect. Effects of ia happened BEFORE this.",
-            "ia": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet.",
-            "f": "(a ⟶ IO b) — given result a, constructs the next IO action description",
-            "b": "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "IOBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "IOBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "IOBindImpl::IOBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "IO bind: execute ia, feed a to f to build IO b, execute IO b — also called: .then (Promises), >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "IO bind: execute ia, feed a to f to build IO b, execute IO b — also called: .then (Promises), >>=",
-    "name": "bind",
-    "render": "IOBindProcess",
-    "shows": {
-      "exec_a": "function",
-      "build": "function",
-      "exec_b": "function",
-      "ia": "type",
-      "f": "hof",
-      "b": "value"
-    },
-    "tooltips": {
-      "exec_a": "Execute ia: the runtime runs the described effect and produces value a. Real I/O happens here.",
-      "build": "Apply f(a): build the next IO action description from a. No effect yet — only the description is created.",
-      "exec_b": "Execute IO b: the runtime runs the second described effect. Effects of ia happened BEFORE this.",
-      "ia": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet.",
-      "f": "(a ⟶ IO b) — given result a, constructs the next IO action description",
-      "b": "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract."
-    }
-  }
+  ]
 }

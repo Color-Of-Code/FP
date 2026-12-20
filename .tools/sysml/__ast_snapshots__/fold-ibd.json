@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "FoldSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -251,36 +257,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "FoldSignature",
-          "viewType": "FpIbdView",
-          "expose": "fold",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "FoldSignature::fold"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "fold :: (b ⟶ a ⟶ b) ⟶ b ⟶ [a] ⟶ b — inside fold: an empty list returns the accumulator; otherwise f combines it with the head and fold recurses on the tail",
           "name": "fold"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "fold :: (b ⟶ a ⟶ b) ⟶ b ⟶ [a] ⟶ b — inside fold: an empty list returns the accumulator; otherwise f combines it with the head and fold recurses on the tail",
-    "name": "fold",
-    "render": "fold",
-    "shows": {
-      "split": "function",
-      "step": "function",
-      "again": "function",
-      "stop": "function"
-    },
-    "tooltips": {
-      "split": "Pattern match on the list.\\n[]      → the 'nil' exit fires: nothing left to combine\\nx : rest → head x and tail rest leave separately",
-      "step": "Combine the accumulator with the head: f acc x gives the next accumulator.",
-      "again": "The recursive call: fold itself, with the same f, the new accumulator and the shorter tail.",
-      "stop": "Base case: the list is exhausted, the accumulator is the result."
-    }
-  }
+  ]
 }

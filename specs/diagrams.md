@@ -48,8 +48,8 @@ Monad detail pages may also use SysML for the two monad operations and their sha
 
 The SysML sources use a small SysML v2 textual subset plus project metadata and rendering
 definitions in [`.tools/sysml/FpDiagram.sysml`](../.tools/sysml/FpDiagram.sysml). The local parser
-does not resolve imports or validate against an independent SysML implementation. Do not treat it as
-a general-purpose SysML v2 parser.
+links definition references through package imports and qualified names, but it does not validate
+against an independent SysML implementation. Do not treat it as a general-purpose SysML v2 parser.
 
 ### Diagram-type selection rationale
 
@@ -106,9 +106,11 @@ through what to look for in these diagrams.
 ### SysML v2 subset and project metadata
 
 The local parser supports a narrow SysML v2 textual subset plus project-defined presentation
-metadata. It resolves presentation references against `FpDiagram` and checks that relationship ends
-name declared features, but it does not resolve general model types. Relationships name their ends
-explicitly; see [relationships](../.tools/sysml/grammar.md#relationships).
+metadata. It resolves definition references with namespace visibility, imports, and qualification,
+and checks that relationship ends name declared features, but it does not resolve feature, item,
+part, or port types. See [name resolution](../.tools/sysml/grammar.md#name-resolution).
+Relationships name their ends explicitly; see
+[relationships](../.tools/sysml/grammar.md#relationships).
 
 #### Activity view syntax
 
@@ -223,8 +225,10 @@ view diagram : FpActivityView {
 | View `direction`               | `LR` or `TB`; layout engine details are renderer-controlled.                                                                                                               |
 | View `alignLaneColumns`        | Set to `"true"` for left-to-right comparison grids: equal `laneMemberOrder` values share a column, and each lane starts on a common baseline. Omit for ordinary swimlanes. |
 
-Each source has one `view`. `expose` selects the definition and `render` selects the activity or IBD
-renderer. The view's `doc` comment supplies the SVG title. The legacy `#diagram` extension is not
+Each source has exactly one `view` that exposes exactly one definition. `expose` selects what is
+visible and `render` selects how it is presented: `fpActivityDiagram` for an `FpActivityView`,
+`fpIbdDiagram` for an `FpIbdView`. Missing or extra views or exposures are reported rather than
+guessed. The view's `doc` comment supplies the SVG title. The legacy `#diagram` extension is not
 supported.
 
 For an activity showing a type-class operation, use its canonical name in the frame tab (such as
@@ -318,9 +322,10 @@ with `first d if [not] d.cond then flowName;`, where `cond` is a `Boolean` outpu
 The flow shows its `FpEdgePresentation` label, or the guard if it has none. A corresponding `merge`
 node joins the branches back into a single output. Both render as yellow diamonds.
 
-#### Visual notation (SysML v2 compliant)
+#### Visual notation (FP notation)
 
-The renderer uses SysML-inspired shapes with a shared light/dark palette from
+The output is the project's FP notation, not a conformant SysML v2 graphical rendering. The renderer
+uses SysML-inspired shapes with a shared light/dark palette from
 [`.tools/sysml/theme/theme.ts`](../.tools/sysml/theme/theme.ts). Do not add literal colors to
 renderer code; semantic tokens keep diagrams consistent and allow contrast to be tested.
 

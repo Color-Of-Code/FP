@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "MaybeMonadExample",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MaybeBindOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "type": "MaybeA",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "mb",
               "type": "MaybeB",
               "direction": "out"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "MaybeBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "MaybeBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind",
                 "type": "MaybeBindOp",
+                "definition": "MaybeMonadExample::MaybeBindOp",
                 "role": "function",
                 "tooltip": ">>= : Nothing → Nothing ; Just a → f a"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Ma",
                 "type": "MaybeA",
                 "features": [
@@ -61,7 +66,7 @@
                 "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -74,7 +79,7 @@
                 "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Mb",
                 "type": "MaybeB",
                 "features": [
@@ -125,127 +130,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "MaybeBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind",
-              "type": "MaybeBindOp",
-              "role": "function",
-              "tooltip": ">>= : Nothing → Nothing ; Just a → f a"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "Ma",
-              "type": "MaybeA",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "MaybeA",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Maybe b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
-            },
-            {
-              "kind": "object",
-              "id": "Mb",
-              "type": "MaybeB",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "MaybeB",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Maybe<b> — Nothing or Just (result of f a)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "Ma.value",
-              "to": "bind.ma"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "bind.f"
-            },
-            {
-              "kind": "flow",
-              "from": "bind.mb",
-              "to": "Mb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind": "function",
-            "Ma": "type",
-            "f": "hof",
-            "Mb": "type"
-          },
-          "tooltips": {
-            "bind": ">>= : Nothing → Nothing ; Just a → f a",
-            "Ma": "Maybe<a> — Nothing propagates automatically (short-circuit)",
-            "f": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just",
-            "Mb": "Maybe<b> — Nothing or Just (result of f a)"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeMonadExample",
-          "viewType": "FpActivityView",
-          "expose": "MaybeBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MaybeMonadExample::MaybeBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Maybe Monad: bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Maybe Monad: bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b",
-    "name": "bind",
-    "render": "MaybeBindProcess",
-    "shows": {
-      "bind": "function",
-      "Ma": "type",
-      "f": "hof",
-      "Mb": "type"
-    },
-    "tooltips": {
-      "bind": ">>= : Nothing → Nothing ; Just a → f a",
-      "Ma": "Maybe<a> — Nothing propagates automatically (short-circuit)",
-      "f": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just",
-      "Mb": "Maybe<b> — Nothing or Just (result of f a)"
-    }
-  }
+  ]
 }

@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TypeClassesMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -94,33 +100,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TypeClassesMotivation",
-          "viewType": "FpIbdView",
-          "expose": "PolymorphicDispatch",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TypeClassesMotivation::PolymorphicDispatch"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Type classes replace manual dispatch with polymorphic use "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Type classes replace manual dispatch with polymorphic use ",
-    "render": "PolymorphicDispatch",
-    "shows": {
-      "showInt": "function",
-      "showClass": "type",
-      "intInstance": "function",
-      "print": "value"
-    },
-    "tooltips": {
-      "showInt": "Manual dispatch requires a separate function for each type.",
-      "showClass": "A type class groups the shared operation behind one contract.",
-      "print": "One polymorphic client works with every Show instance."
-    }
-  }
+  ]
 }

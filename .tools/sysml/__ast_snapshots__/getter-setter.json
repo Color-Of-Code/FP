@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "GetterSetterOptics",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -101,24 +107,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "GetterSetterOptics",
-          "viewType": "FpIbdView",
-          "expose": "GetterSetterOperations",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "GetterSetterOptics::GetterSetterOperations"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Getter reads one value; Setter modifies focused values"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Getter reads one value; Setter modifies focused values",
-    "render": "GetterSetterOperations",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

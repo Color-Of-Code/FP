@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ParserOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunParser",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "parser",
               "direction": "in",
               "typeLabel": "Parser a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "input",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Maybe (a, String)"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ParserProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParserProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "runParser",
                 "type": "RunParser",
+                "definition": "ParserOverview::RunParser",
                 "role": "function",
                 "tooltip": "Run the parser against the input string."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "input",
                 "type": "String",
                 "features": [
@@ -61,7 +66,7 @@
                 "tooltip": "42 rest — the complete input supplied to the parser."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "parser",
                 "features": [
                   {
@@ -74,7 +79,7 @@
                 "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -127,131 +132,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParserProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "runParser",
-              "type": "RunParser",
-              "role": "function",
-              "tooltip": "Run the parser against the input string."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "input",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "42 rest — the complete input supplied to the parser."
-            },
-            {
-              "kind": "object",
-              "id": "parser",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Parser Int",
-              "role": "function",
-              "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe (Int, String)",
-              "role": "type",
-              "tooltip": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "input.value",
-              "to": "runParser.input",
-              "label": "String"
-            },
-            {
-              "kind": "flow",
-              "from": "parser.value",
-              "to": "runParser.parser",
-              "label": "Parser Int"
-            },
-            {
-              "kind": "flow",
-              "from": "runParser.result",
-              "to": "result.value",
-              "label": "Maybe (Int, String)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "runParser": "function",
-            "input": "value",
-            "parser": "function",
-            "result": "type"
-          },
-          "tooltips": {
-            "runParser": "Run the parser against the input string.",
-            "input": "42 rest — the complete input supplied to the parser.",
-            "parser": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix.",
-            "result": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserOverview",
-          "viewType": "FpActivityView",
-          "expose": "ParserProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ParserOverview::ParserProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "A Parser a consumes input and returns a value with the unconsumed suffix",
           "name": "Parser",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "A Parser a consumes input and returns a value with the unconsumed suffix",
-    "name": "Parser",
-    "direction": "LR",
-    "render": "ParserProcess",
-    "shows": {
-      "runParser": "function",
-      "input": "value",
-      "parser": "function",
-      "result": "type"
-    },
-    "tooltips": {
-      "runParser": "Run the parser against the input string.",
-      "input": "42 rest — the complete input supplied to the parser.",
-      "parser": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix.",
-      "result": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
-    }
-  }
+  ]
 }

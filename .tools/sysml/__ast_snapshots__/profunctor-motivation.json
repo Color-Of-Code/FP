@@ -2,33 +2,39 @@
   "packages": [
     {
       "name": "ProfunctorMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Dimap",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "before",
               "direction": "in",
               "typeLabel": "A' -> A"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "after",
               "direction": "in",
               "typeLabel": "B -> B'"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pab",
               "direction": "in",
               "typeLabel": "P A B"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "P A' B'"
@@ -38,22 +44,21 @@
         {
           "kind": "actionDef",
           "name": "AdaptBothEnds",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "AdaptBothEnds",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "dimap",
                 "type": "Dimap",
+                "definition": "ProfunctorMotivation::Dimap",
                 "role": "function",
                 "tooltip": "dimap adapts the input and output sides independently."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "before",
                 "features": [
                   {
@@ -66,7 +71,7 @@
                 "tooltip": "Pre-map converts the new input A' to the input A expected by P."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "after",
                 "features": [
                   {
@@ -79,7 +84,7 @@
                 "tooltip": "Post-map converts P's output B to the new output B'."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pab",
                 "features": [
                   {
@@ -91,7 +96,7 @@
                 "role": "type"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -143,140 +148,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "AdaptBothEnds",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "dimap",
-              "type": "Dimap",
-              "role": "function",
-              "tooltip": "dimap adapts the input and output sides independently."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "before",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "A' -> A",
-              "role": "hof",
-              "tooltip": "Pre-map converts the new input A' to the input A expected by P."
-            },
-            {
-              "kind": "object",
-              "id": "after",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "B -> B'",
-              "role": "hof",
-              "tooltip": "Post-map converts P's output B to the new output B'."
-            },
-            {
-              "kind": "object",
-              "id": "pab",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "P A B",
-              "role": "type"
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "P A' B'"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "before.value",
-              "to": "dimap.before"
-            },
-            {
-              "kind": "flow",
-              "from": "after.value",
-              "to": "dimap.after"
-            },
-            {
-              "kind": "flow",
-              "from": "pab.value",
-              "to": "dimap.pab"
-            },
-            {
-              "kind": "flow",
-              "from": "dimap.result",
-              "to": "result.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "dimap": "function",
-            "before": "hof",
-            "after": "hof",
-            "pab": "type"
-          },
-          "tooltips": {
-            "dimap": "dimap adapts the input and output sides independently.",
-            "before": "Pre-map converts the new input A' to the input A expected by P.",
-            "after": "Post-map converts P's output B to the new output B'."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProfunctorMotivation",
-          "viewType": "FpActivityView",
-          "expose": "AdaptBothEnds",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ProfunctorMotivation::AdaptBothEnds"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "profunctor motivation",
           "name": "dimap",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "profunctor motivation",
-    "name": "dimap",
-    "direction": "LR",
-    "render": "AdaptBothEnds",
-    "shows": {
-      "dimap": "function",
-      "before": "hof",
-      "after": "hof",
-      "pab": "type"
-    },
-    "tooltips": {
-      "dimap": "dimap adapts the input and output sides independently.",
-      "before": "Pre-map converts the new input A' to the input A expected by P.",
-      "after": "Post-map converts P's output B to the new output B'."
-    }
-  }
+  ]
 }

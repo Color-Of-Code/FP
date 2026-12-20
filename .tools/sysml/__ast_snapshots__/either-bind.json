@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "EitherBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyF",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a0",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Either e b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "eb",
               "direction": "out",
               "typeLabel": "Either e b"
@@ -32,15 +38,15 @@
         {
           "kind": "actionDef",
           "name": "WidenLeft",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "e0",
               "type": "e",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "eLeft",
               "direction": "out",
               "typeLabel": "Either e b"
@@ -50,15 +56,14 @@
         {
           "kind": "actionDef",
           "name": "EitherBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "EitherBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "apply_f",
                 "type": "ApplyF",
+                "definition": "EitherBindImpl::ApplyF",
                 "role": "function",
                 "tooltip": "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f."
               },
@@ -66,13 +71,14 @@
                 "kind": "action",
                 "id": "widen",
                 "type": "WidenLeft",
+                "definition": "EitherBindImpl::WidenLeft",
                 "role": "function",
                 "tooltip": "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ea",
                 "features": [
                   {
@@ -85,7 +91,7 @@
                 "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -98,7 +104,7 @@
                 "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ec",
                 "features": [
                   {
@@ -259,250 +265,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "EitherBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "apply_f",
-              "type": "ApplyF",
-              "role": "function",
-              "tooltip": "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f."
-            },
-            {
-              "kind": "action",
-              "id": "widen",
-              "type": "WidenLeft",
-              "role": "function",
-              "tooltip": "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ea",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Either e a",
-              "role": "type",
-              "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Either e b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
-            },
-            {
-              "kind": "object",
-              "id": "ec",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Either e b",
-              "role": "type",
-              "tooltip": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "matchEa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "rightValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "leftError",
-                  "direction": "out"
-                },
-                {
-                  "id": "isRight",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "tooltip": "Pattern match on the sum-type constructor.\\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\\nExactly one branch fires per invocation; the runtime never executes both."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "joinResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "tooltip": "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ea.value",
-              "to": "matchEa.value"
-            },
-            {
-              "kind": "flow",
-              "id": "matchEaToApply_f",
-              "from": "matchEa.rightValue",
-              "to": "apply_f.a0",
-              "label": "Right a0  (a0 : a)"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "apply_f.f"
-            },
-            {
-              "kind": "flow",
-              "from": "apply_f.eb",
-              "to": "joinResult.value",
-              "label": "f(a0) — Right b' or Left e'"
-            },
-            {
-              "kind": "flow",
-              "id": "matchEaToWiden",
-              "from": "matchEa.leftError",
-              "to": "widen.e0",
-              "label": "Left e0  (e0 : e, f skipped)"
-            },
-            {
-              "kind": "flow",
-              "from": "widen.eLeft",
-              "to": "joinResult.value",
-              "label": "Left e0 : Either e b"
-            },
-            {
-              "kind": "flow",
-              "from": "joinResult.value",
-              "to": "ec.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "matchEa",
-              "to": "matchEaToApply_f",
-              "guard": {
-                "condition": "matchEa.isRight",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "matchEa",
-              "to": "matchEaToWiden",
-              "guard": {
-                "condition": "matchEa.isRight",
-                "negated": true
-              }
-            }
-          ],
-          "notes": [
-            {
-              "kind": "note",
-              "id": "shortCircuit",
-              "target": "matchEa",
-              "text": "Pattern match short-circuits:\\nLeft skips f entirely.",
-              "role": "note"
-            },
-            {
-              "kind": "note",
-              "id": "errorIdentity",
-              "target": "widen",
-              "text": "Type widens, value preserved bit-identical.\\nThis is what 'error preserved verbatim' means.",
-              "role": "note"
-            },
-            {
-              "kind": "note",
-              "id": "fResultPassThrough",
-              "target": "apply_f",
-              "text": "Whatever f returns (Right b' or Left e')\\nis forwarded UNCHANGED — bind never\\ninspects or rewraps f's result.",
-              "role": "note"
-            }
-          ],
-          "lanes": [],
-          "shows": {
-            "apply_f": "function",
-            "widen": "function",
-            "ea": "type",
-            "f": "hof",
-            "ec": "type",
-            "shortCircuit": "note",
-            "errorIdentity": "note",
-            "fResultPassThrough": "note"
-          },
-          "tooltips": {
-            "apply_f": "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f.",
-            "widen": "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes.",
-            "ea": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e).",
-            "f": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left.",
-            "ec": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left).",
-            "matchEa": "Pattern match on the sum-type constructor.\\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\\nExactly one branch fires per invocation; the runtime never executes both.",
-            "joinResult": "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "EitherBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "EitherBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "EitherBindImpl::EitherBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Either bind — also called: andThen / and_then, Bind, flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Either bind — also called: andThen / and_then, Bind, flatMap, >>=",
-    "name": "bind",
-    "render": "EitherBindProcess",
-    "shows": {
-      "apply_f": "function",
-      "widen": "function",
-      "ea": "type",
-      "f": "hof",
-      "ec": "type",
-      "shortCircuit": "note",
-      "errorIdentity": "note",
-      "fResultPassThrough": "note"
-    },
-    "tooltips": {
-      "apply_f": "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f.",
-      "widen": "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes.",
-      "ea": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e).",
-      "f": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left.",
-      "ec": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left).",
-      "matchEa": "Pattern match on the sum-type constructor.\\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\\nExactly one branch fires per invocation; the runtime never executes both.",
-      "joinResult": "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."
-    }
-  }
+  ]
 }

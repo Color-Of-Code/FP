@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ProbPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Dirac",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "da",
               "direction": "out",
               "typeLabel": "Dist a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "ProbPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ProbPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "Dirac",
+                "definition": "ProbPureImpl::Dirac",
                 "role": "function",
                 "tooltip": "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "da",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ProbPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "Dirac",
-              "role": "function",
-              "tooltip": "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "da",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Dist a",
-              "role": "type",
-              "tooltip": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.da",
-              "to": "da.value",
-              "label": "[(a0, 1.0)]"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "da": "type"
-          },
-          "tooltips": {
-            "wrap": "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0.",
-            "a0": "a0 — any plain value.",
-            "da": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProbPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "ProbPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ProbPureImpl::ProbPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Dist a   (Dirac distribution: a0 with probability 1) — also called: return, certainly",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ Dist a   (Dirac distribution: a0 with probability 1) — also called: return, certainly",
-    "name": "pure",
-    "render": "ProbPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "da": "type"
-    },
-    "tooltips": {
-      "wrap": "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0.",
-      "a0": "a0 — any plain value.",
-      "da": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
-    }
-  }
+  ]
 }

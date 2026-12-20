@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ApplicativeFmapPure",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "FmapOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fa",
               "type": "Fa",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fb",
               "type": "Fb",
               "direction": "out"
@@ -32,15 +38,15 @@
         {
           "kind": "actionDef",
           "name": "PureOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "x",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fa",
               "type": "Fa",
               "direction": "out"
@@ -50,22 +56,21 @@
         {
           "kind": "actionDef",
           "name": "FmapProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "FmapProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "fmapF",
                 "type": "FmapOp",
+                "definition": "ApplicativeFmapPure::FmapOp",
                 "role": "function",
                 "tooltip": "fmap: lifts a plain function into the functor"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -78,7 +83,7 @@
                 "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Fa",
                 "type": "Fa",
                 "features": [
@@ -92,7 +97,7 @@
                 "tooltip": "Fa — value inside context F"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Fb",
                 "type": "Fb",
                 "features": [
@@ -145,20 +150,19 @@
         {
           "kind": "actionDef",
           "name": "PureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "PureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pur",
-                "type": "PureOp"
+                "type": "PureOp",
+                "definition": "ApplicativeFmapPure::PureOp"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "a",
                 "features": [
@@ -170,7 +174,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Fa",
                 "type": "Fa",
                 "features": [
@@ -210,189 +214,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "FmapProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "fmapF",
-              "type": "FmapOp",
-              "role": "function",
-              "tooltip": "fmap: lifts a plain function into the functor"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ b",
-              "role": "hof",
-              "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
-            },
-            {
-              "kind": "object",
-              "id": "Fa",
-              "type": "Fa",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fa",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fa — value inside context F"
-            },
-            {
-              "kind": "object",
-              "id": "Fb",
-              "type": "Fb",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fb",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fb — result inside context F"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "fmapF.f"
-            },
-            {
-              "kind": "flow",
-              "from": "Fa.value",
-              "to": "fmapF.fa"
-            },
-            {
-              "kind": "flow",
-              "from": "fmapF.fb",
-              "to": "Fb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "fmapF": "function",
-            "f": "hof",
-            "Fa": "type",
-            "Fb": "type"
-          },
-          "tooltips": {
-            "fmapF": "fmap: lifts a plain function into the functor",
-            "f": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)",
-            "Fa": "Fa — value inside context F",
-            "Fb": "Fb — result inside context F"
-          }
-        },
-        {
-          "kind": "activityDef",
-          "name": "PureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pur",
-              "type": "PureOp"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "Fa",
-              "type": "Fa",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Fa",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Fa — value inside context F"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "pur.x"
-            },
-            {
-              "kind": "flow",
-              "from": "pur.fa",
-              "to": "Fa.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "Fa": "type"
-          },
-          "tooltips": {
-            "Fa": "Fa — value inside context F"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ApplicativeFmapPure",
-          "viewType": "FpActivityView",
-          "expose": "FmapProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ApplicativeFmapPure::FmapProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb  |  pure :: a ⟶ Fa",
           "name": "fmap"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "fmap :: (a ⟶ b) ⟶ Fa ⟶ Fb  |  pure :: a ⟶ Fa",
-    "name": "fmap",
-    "render": "FmapProcess",
-    "shows": {
-      "fmapF": "function",
-      "f": "hof",
-      "Fa": "type",
-      "Fb": "type"
-    },
-    "tooltips": {
-      "fmapF": "fmap: lifts a plain function into the functor",
-      "f": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)",
-      "Fa": "Fa — value inside context F",
-      "Fb": "Fb — result inside context F"
-    }
-  }
+  ]
 }

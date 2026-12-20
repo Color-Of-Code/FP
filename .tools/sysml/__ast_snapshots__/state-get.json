@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "StateGetImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Get",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "gs",
               "direction": "out",
               "typeLabel": "State s s"
@@ -20,22 +26,21 @@
         {
           "kind": "actionDef",
           "name": "StateGetProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StateGetProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "get",
                 "type": "Get",
+                "definition": "StateGetImpl::Get",
                 "role": "function",
                 "tooltip": "Get: build \\\\s -> (s, s) — value and outgoing state are both the incoming state."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "gs",
                 "features": [
                   {
@@ -72,82 +77,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StateGetProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "get",
-              "type": "Get",
-              "role": "function",
-              "tooltip": "Get: build \\\\s -> (s, s) — value and outgoing state are both the incoming state."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "gs",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "State s s",
-              "role": "type",
-              "tooltip": "State s s — a stateful computation that observes s without modifying it."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "get.gs",
-              "to": "gs.value",
-              "label": "\\\\s -> (s, s)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "get": "function",
-            "gs": "type"
-          },
-          "tooltips": {
-            "get": "Get: build \\\\s -> (s, s) — value and outgoing state are both the incoming state.",
-            "gs": "State s s — a stateful computation that observes s without modifying it."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StateGetImpl",
-          "viewType": "FpActivityView",
-          "expose": "StateGetProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StateGetImpl::StateGetProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "get :: State s s   (return the current state as the result; state unchanged) — primitive",
           "name": "get"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "get :: State s s   (return the current state as the result; state unchanged) — primitive",
-    "name": "get",
-    "render": "StateGetProcess",
-    "shows": {
-      "get": "function",
-      "gs": "type"
-    },
-    "tooltips": {
-      "get": "Get: build \\\\s -> (s, s) — value and outgoing state are both the incoming state.",
-      "gs": "State s s — a stateful computation that observes s without modifying it."
-    }
-  }
+  ]
 }

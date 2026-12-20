@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "WriterOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "WriterBind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "in",
               "typeLabel": "Writer w a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Writer w b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wb",
               "direction": "out",
               "typeLabel": "Writer w b"
@@ -32,15 +38,14 @@
         {
           "kind": "actionDef",
           "name": "WriterProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "WriterProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind1",
                 "type": "WriterBind",
+                "definition": "WriterOverview::WriterBind",
                 "role": "function",
                 "tooltip": "Apply doubleWithLog, then append its log fragment to the existing log."
               },
@@ -48,13 +53,14 @@
                 "kind": "action",
                 "id": "bind2",
                 "type": "WriterBind",
+                "definition": "WriterOverview::WriterBind",
                 "role": "function",
                 "tooltip": "Apply addOneWithLog and append this step's log after the first step's log."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "input",
                 "features": [
                   {
@@ -67,7 +73,7 @@
                 "tooltip": "(3, []) — the starting result and empty log."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "doubleWithLog",
                 "features": [
                   {
@@ -80,7 +86,7 @@
                 "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "addOneWithLog",
                 "features": [
                   {
@@ -93,7 +99,7 @@
                 "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -168,176 +174,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "WriterProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind1",
-              "type": "WriterBind",
-              "role": "function",
-              "tooltip": "Apply doubleWithLog, then append its log fragment to the existing log."
-            },
-            {
-              "kind": "action",
-              "id": "bind2",
-              "type": "WriterBind",
-              "role": "function",
-              "tooltip": "Apply addOneWithLog and append this step's log after the first step's log."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "input",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Writer [String] Int",
-              "role": "value",
-              "tooltip": "(3, []) — the starting result and empty log."
-            },
-            {
-              "kind": "object",
-              "id": "doubleWithLog",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ Writer [String] Int",
-              "role": "hof",
-              "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
-            },
-            {
-              "kind": "object",
-              "id": "addOneWithLog",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ Writer [String] Int",
-              "role": "hof",
-              "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Writer [String] Int",
-              "role": "type",
-              "tooltip": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "input.value",
-              "to": "bind1.wa",
-              "label": "Writer [String] Int"
-            },
-            {
-              "kind": "flow",
-              "from": "doubleWithLog.value",
-              "to": "bind1.f",
-              "label": "Int ⟶ Writer [String] Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind1.wb",
-              "to": "bind2.wa",
-              "label": "Writer [String] Int"
-            },
-            {
-              "kind": "flow",
-              "from": "addOneWithLog.value",
-              "to": "bind2.f",
-              "label": "Int ⟶ Writer [String] Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind2.wb",
-              "to": "result.value",
-              "label": "Writer [String] Int"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "bind1",
-              "to": "bind2"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind1": "function",
-            "bind2": "function",
-            "input": "value",
-            "doubleWithLog": "hof",
-            "addOneWithLog": "hof",
-            "result": "type"
-          },
-          "tooltips": {
-            "bind1": "Apply doubleWithLog, then append its log fragment to the existing log.",
-            "bind2": "Apply addOneWithLog and append this step's log after the first step's log.",
-            "input": "(3, []) — the starting result and empty log.",
-            "doubleWithLog": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"]).",
-            "addOneWithLog": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"]).",
-            "result": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "WriterOverview",
-          "viewType": "FpActivityView",
-          "expose": "WriterProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "WriterOverview::WriterProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Writer bind combines each step's log with the result in order",
           "name": "Writer bind",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Writer bind combines each step's log with the result in order",
-    "name": "Writer bind",
-    "direction": "LR",
-    "render": "WriterProcess",
-    "shows": {
-      "bind1": "function",
-      "bind2": "function",
-      "input": "value",
-      "doubleWithLog": "hof",
-      "addOneWithLog": "hof",
-      "result": "type"
-    },
-    "tooltips": {
-      "bind1": "Apply doubleWithLog, then append its log fragment to the existing log.",
-      "bind2": "Apply addOneWithLog and append this step's log after the first step's log.",
-      "input": "(3, []) — the starting result and empty log.",
-      "doubleWithLog": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"]).",
-      "addOneWithLog": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"]).",
-      "result": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
-    }
-  }
+  ]
 }

@@ -2,9 +2,8 @@
  * SysML v2 (subset) parser built on Langium.
  *
  * The Langium-generated parser produces its own AST shape (see
- * `generated/ast.ts`).  This module wraps Langium's services and adapts the
- * generated AST to the renderer-facing `Model` type defined in
- * `./model/ast.ts`, so existing callers and the SVG snapshots stay stable.
+ * `generated/ast.ts`).  This module wraps Langium's services, links the
+ * generated AST, and adapts it to the `Model` type defined in `./model/ast.ts`.
  *
  * Public API:
  *   parse(src: string): Model
@@ -19,9 +18,9 @@ import { readFileSync } from "node:fs";
 import { SysmlGeneratedModule, SysmlGeneratedSharedModule } from "./generated/module.ts";
 import type * as G from "./generated/ast.ts";
 import type { Model } from "./types.ts";
-import { resolveDiagram } from "./model/resolve.ts";
 import { canonicalName } from "./model/names.ts";
-import { adaptDiagramMeta, adaptPackage } from "./parser/adapters.ts";
+import { adaptPackage } from "./parser/adapters.ts";
+import { linkModel } from "./parser/link.ts";
 import { validatePresentation } from "./parser/presentation.ts";
 
 // ── Langium services bootstrap ──────────────────────────────────────────────
@@ -91,14 +90,13 @@ function loadFpLibrary(): G.Package {
 
 const fpLibrary = loadFpLibrary();
 
-/** Parse the local subset and validate declarations and presentation before projecting the model. */
+/**
+ * Parse the local subset, link its references against the bundled FP library and standard-library
+ * names, and adapt the linked packages. Selecting a diagram is a separate step: see `projectDiagram`.
+ */
 export function parse(src: string): Model {
   const model = parseSyntax(src);
-  validatePresentation(model.packages, fpLibrary);
-  const packages = model.packages.map(adaptPackage);
-  const { view, match } = resolveDiagram(packages);
-  return {
-    packages,
-    diagram: adaptDiagramMeta(view, match?.definition),
-  };
+  const { links } = linkModel(model.packages, fpLibrary);
+  validatePresentation(model.packages, fpLibrary, links);
+  return { packages: model.packages.map(pkg => adaptPackage(pkg, links)) };
 }

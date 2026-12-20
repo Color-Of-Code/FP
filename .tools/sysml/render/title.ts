@@ -1,6 +1,6 @@
 /** Build the document tree and title area shared by rendered diagrams. */
 
-import { createSvgRoot, renderSvgTree, svgGroup, svgText, type SvgChild, type SvgElement } from "../lib/svg.ts";
+import { createSvgRoot, renderSvgTree, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { arrowDefs } from "./arrows.ts";
 import { COL, theme, themeCss } from "../types.ts";
 
@@ -106,9 +106,4 @@ export function createSvgDocument(
   renderSvgTree(root.svg, tree);
 
   return root;
-}
-
-/** Describe a simple status message inside the diagram content area. */
-export function statusMessage(message: string): SvgElement {
-  return svgText(message, { x: 20, y: 40, fill: COL.errorText });
 }

@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "IOOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "IOBind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ia",
               "direction": "in",
               "typeLabel": "IO a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ IO b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ib",
               "direction": "out",
               "typeLabel": "IO b"
@@ -32,15 +38,14 @@
         {
           "kind": "actionDef",
           "name": "IOProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "IOProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind1",
                 "type": "IOBind",
+                "definition": "IOOverview::IOBind",
                 "role": "function",
                 "tooltip": "Sequence the read action, then construct the next IO action from its result."
               },
@@ -48,13 +53,14 @@
                 "kind": "action",
                 "id": "bind2",
                 "type": "IOBind",
+                "definition": "IOOverview::IOBind",
                 "role": "function",
                 "tooltip": "Sequence the greeting action with the confirmation action."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "readLine",
                 "features": [
                   {
@@ -67,7 +73,7 @@
                 "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "greet",
                 "features": [
                   {
@@ -80,7 +86,7 @@
                 "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "confirm",
                 "features": [
                   {
@@ -93,7 +99,7 @@
                 "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "program",
                 "features": [
                   {
@@ -168,176 +174,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "IOProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind1",
-              "type": "IOBind",
-              "role": "function",
-              "tooltip": "Sequence the read action, then construct the next IO action from its result."
-            },
-            {
-              "kind": "action",
-              "id": "bind2",
-              "type": "IOBind",
-              "role": "function",
-              "tooltip": "Sequence the greeting action with the confirmation action."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "readLine",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "IO String",
-              "role": "type",
-              "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
-            },
-            {
-              "kind": "object",
-              "id": "greet",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "String ⟶ IO Unit",
-              "role": "hof",
-              "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
-            },
-            {
-              "kind": "object",
-              "id": "confirm",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Unit ⟶ IO Unit",
-              "role": "hof",
-              "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
-            },
-            {
-              "kind": "object",
-              "id": "program",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "IO Unit",
-              "role": "type",
-              "tooltip": "The complete description of the sequenced effects; running it performs them in order."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "readLine.value",
-              "to": "bind1.ia",
-              "label": "IO String"
-            },
-            {
-              "kind": "flow",
-              "from": "greet.value",
-              "to": "bind1.f",
-              "label": "String ⟶ IO Unit"
-            },
-            {
-              "kind": "flow",
-              "from": "bind1.ib",
-              "to": "bind2.ia",
-              "label": "IO Unit"
-            },
-            {
-              "kind": "flow",
-              "from": "confirm.value",
-              "to": "bind2.f",
-              "label": "Unit ⟶ IO Unit"
-            },
-            {
-              "kind": "flow",
-              "from": "bind2.ib",
-              "to": "program.value",
-              "label": "IO Unit"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "bind1",
-              "to": "bind2"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind1": "function",
-            "bind2": "function",
-            "readLine": "type",
-            "greet": "hof",
-            "confirm": "hof",
-            "program": "type"
-          },
-          "tooltips": {
-            "bind1": "Sequence the read action, then construct the next IO action from its result.",
-            "bind2": "Sequence the greeting action with the confirmation action.",
-            "readLine": "getLine : IO String — a description of reading a line, not an already-read string.",
-            "greet": "greet : String ⟶ IO Unit — constructs an output action using the name.",
-            "confirm": "confirm : Unit ⟶ IO Unit — constructs the final output action.",
-            "program": "The complete description of the sequenced effects; running it performs them in order."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "IOOverview",
-          "viewType": "FpActivityView",
-          "expose": "IOProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "IOOverview::IOProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "IO computations describe effects and bind sequences them explicitly",
           "name": "IO",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "IO computations describe effects and bind sequences them explicitly",
-    "name": "IO",
-    "direction": "LR",
-    "render": "IOProcess",
-    "shows": {
-      "bind1": "function",
-      "bind2": "function",
-      "readLine": "type",
-      "greet": "hof",
-      "confirm": "hof",
-      "program": "type"
-    },
-    "tooltips": {
-      "bind1": "Sequence the read action, then construct the next IO action from its result.",
-      "bind2": "Sequence the greeting action with the confirmation action.",
-      "readLine": "getLine : IO String — a description of reading a line, not an already-read string.",
-      "greet": "greet : String ⟶ IO Unit — constructs an output action using the name.",
-      "confirm": "confirm : Unit ⟶ IO Unit — constructs the final output action.",
-      "program": "The complete description of the sequenced effects; running it performs them in order."
-    }
-  }
+  ]
 }

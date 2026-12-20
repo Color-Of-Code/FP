@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ObservableEffectsMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "NaiveCompare",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pairs",
               "direction": "in",
               "typeLabel": "Byte Pairs"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "equal",
               "type": "Boolean",
               "direction": "out"
@@ -26,15 +32,15 @@
         {
           "kind": "actionDef",
           "name": "ConstantTimeCompare",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pairs",
               "direction": "in",
               "typeLabel": "Byte Pairs"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "equal",
               "type": "Boolean",
               "direction": "out"
@@ -44,15 +50,14 @@
         {
           "kind": "actionDef",
           "name": "ComparisonTiming",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ComparisonTiming",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "naive",
                 "type": "NaiveCompare",
+                "definition": "ObservableEffectsMotivation::NaiveCompare",
                 "role": "function",
                 "tooltip": "A short-circuiting comparison stops at the first mismatch."
               },
@@ -60,13 +65,14 @@
                 "kind": "action",
                 "id": "constantTime",
                 "type": "ConstantTimeCompare",
+                "definition": "ObservableEffectsMotivation::ConstantTimeCompare",
                 "role": "function",
                 "tooltip": "Accumulate differences across every byte without a secret-dependent early exit."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pairs",
                 "features": [
                   {
@@ -77,7 +83,7 @@
                 "label": "Byte Pairs"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "naiveResult",
                 "type": "Boolean",
                 "features": [
@@ -89,7 +95,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "constantResult",
                 "type": "Boolean",
                 "features": [
@@ -139,127 +145,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ComparisonTiming",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "naive",
-              "type": "NaiveCompare",
-              "role": "function",
-              "tooltip": "A short-circuiting comparison stops at the first mismatch."
-            },
-            {
-              "kind": "action",
-              "id": "constantTime",
-              "type": "ConstantTimeCompare",
-              "role": "function",
-              "tooltip": "Accumulate differences across every byte without a secret-dependent early exit."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "pairs",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Byte Pairs"
-            },
-            {
-              "kind": "object",
-              "id": "naiveResult",
-              "type": "Boolean",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Boolean",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "constantResult",
-              "type": "Boolean",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Boolean",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "pairs.value",
-              "to": "naive.pairs"
-            },
-            {
-              "kind": "flow",
-              "from": "naive.equal",
-              "to": "naiveResult.value"
-            },
-            {
-              "kind": "flow",
-              "from": "pairs.value",
-              "to": "constantTime.pairs"
-            },
-            {
-              "kind": "flow",
-              "from": "constantTime.equal",
-              "to": "constantResult.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "naive": "function",
-            "constantTime": "function"
-          },
-          "tooltips": {
-            "naive": "A short-circuiting comparison stops at the first mismatch.",
-            "constantTime": "Accumulate differences across every byte without a secret-dependent early exit."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ObservableEffectsMotivation",
-          "viewType": "FpActivityView",
-          "expose": "ComparisonTiming",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ObservableEffectsMotivation::ComparisonTiming"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "observable effects motivation",
           "name": "comparison timing",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "observable effects motivation",
-    "name": "comparison timing",
-    "direction": "LR",
-    "render": "ComparisonTiming",
-    "shows": {
-      "naive": "function",
-      "constantTime": "function"
-    },
-    "tooltips": {
-      "naive": "A short-circuiting comparison stops at the first mismatch.",
-      "constantTime": "Accumulate differences across every byte without a secret-dependent early exit."
-    }
-  }
+  ]
 }

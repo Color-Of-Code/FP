@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "MapSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -165,34 +171,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "MapSignature",
-          "viewType": "FpIbdView",
-          "expose": "map",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "MapSignature::map"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved",
           "name": "map"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved",
-    "name": "map",
-    "render": "map",
-    "shows": {
-      "split": "function",
-      "call": "function",
-      "refill": "function"
-    },
-    "tooltips": {
-      "split": "Conceptually separate list elements from their order and length.",
-      "call": "Conceptually apply f to each element.",
-      "refill": "Collect mapped values in their original order."
-    }
-  }
+  ]
 }

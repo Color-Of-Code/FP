@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "EitherMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Parse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "raw",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Validate",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "parsed",
               "type": "Parsed",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Save",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "valid",
               "type": "Valid",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,21 +90,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Either e a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Either e b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -109,15 +115,14 @@
         {
           "kind": "actionDef",
           "name": "ParseValidateSaveWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParseValidateSaveWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pureRaw",
                 "type": "Pure",
+                "definition": "EitherMotivationWith::Pure",
                 "role": "function",
                 "tooltip": "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.",
                 "laneId": "monad",
@@ -129,6 +134,7 @@
                 "kind": "action",
                 "id": "bindParse",
                 "type": "Bind",
+                "definition": "EitherMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.",
                 "laneId": "monad",
@@ -140,6 +146,7 @@
                 "kind": "action",
                 "id": "bindValidate",
                 "type": "Bind",
+                "definition": "EitherMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.",
                 "laneId": "monad",
@@ -151,6 +158,7 @@
                 "kind": "action",
                 "id": "bindSave",
                 "type": "Bind",
+                "definition": "EitherMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.",
                 "laneId": "monad",
@@ -159,9 +167,9 @@
                 "laneMemberOrder": 3
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "raw",
                 "type": "String",
                 "features": [
@@ -179,7 +187,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "parseFn",
                 "features": [
                   {
@@ -196,7 +204,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "validateFn",
                 "features": [
                   {
@@ -213,7 +221,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "saveFn",
                 "features": [
                   {
@@ -230,7 +238,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "eSaved",
                 "features": [
                   {
@@ -347,282 +355,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParseValidateSaveWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pureRaw",
-              "type": "Pure",
-              "role": "function",
-              "tooltip": "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.",
-              "laneId": "monad",
-              "laneLabel": "Either monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindParse",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.",
-              "laneId": "monad",
-              "laneLabel": "Either monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindValidate",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Either monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "bindSave",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.",
-              "laneId": "monad",
-              "laneLabel": "Either monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "raw",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Raw input — for example a request body or untrusted user data.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "parseFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "String ⟶ Either e Parsed",
-              "role": "hof",
-              "tooltip": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "validateFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Parsed ⟶ Either e Valid",
-              "role": "hof",
-              "tooltip": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "saveFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Valid ⟶ Either e Saved",
-              "role": "hof",
-              "tooltip": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "eSaved",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Either e Saved",
-              "role": "type",
-              "tooltip": "Either e Saved — Right on the happy path; the very first Left otherwise.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 4
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "raw.value",
-              "to": "pureRaw.a"
-            },
-            {
-              "kind": "flow",
-              "from": "pureRaw._",
-              "to": "bindParse.ma",
-              "label": "Either e String"
-            },
-            {
-              "kind": "flow",
-              "from": "bindParse._",
-              "to": "bindValidate.ma",
-              "label": "Either e Parsed"
-            },
-            {
-              "kind": "flow",
-              "from": "bindValidate._",
-              "to": "bindSave.ma",
-              "label": "Either e Valid"
-            },
-            {
-              "kind": "flow",
-              "from": "bindSave._",
-              "to": "eSaved.value",
-              "label": "Either e Saved"
-            },
-            {
-              "kind": "flow",
-              "from": "parseFn.value",
-              "to": "bindParse.f"
-            },
-            {
-              "kind": "flow",
-              "from": "validateFn.value",
-              "to": "bindValidate.f"
-            },
-            {
-              "kind": "flow",
-              "from": "saveFn.value",
-              "to": "bindSave.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "raw",
-                "parseFn",
-                "validateFn",
-                "saveFn",
-                "eSaved"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Either monad",
-              "members": [
-                "pureRaw",
-                "bindParse",
-                "bindValidate",
-                "bindSave"
-              ]
-            }
-          ],
-          "shows": {
-            "pureRaw": "function",
-            "bindParse": "function",
-            "bindValidate": "function",
-            "bindSave": "function",
-            "raw": "value",
-            "parseFn": "hof",
-            "validateFn": "hof",
-            "saveFn": "hof",
-            "eSaved": "type"
-          },
-          "tooltips": {
-            "pureRaw": "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.",
-            "bindParse": ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.",
-            "bindValidate": ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.",
-            "bindSave": ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.",
-            "raw": "Raw input — for example a request body or untrusted user data.",
-            "parseFn": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
-            "validateFn": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
-            "saveFn": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
-            "eSaved": "Either e Saved — Right on the happy path; the very first Left otherwise."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "EitherMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "ParseValidateSaveWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "EitherMotivationWith::ParseValidateSaveWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: Left propagates automatically; every step has the same shape",
           "name": "parseValidateSave"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: Left propagates automatically; every step has the same shape",
-    "name": "parseValidateSave",
-    "render": "ParseValidateSaveWith",
-    "shows": {
-      "pureRaw": "function",
-      "bindParse": "function",
-      "bindValidate": "function",
-      "bindSave": "function",
-      "raw": "value",
-      "parseFn": "hof",
-      "validateFn": "hof",
-      "saveFn": "hof",
-      "eSaved": "type"
-    },
-    "tooltips": {
-      "pureRaw": "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.",
-      "bindParse": ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.",
-      "bindValidate": ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.",
-      "bindSave": ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.",
-      "raw": "Raw input — for example a request body or untrusted user data.",
-      "parseFn": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
-      "validateFn": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
-      "saveFn": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
-      "eSaved": "Either e Saved — Right on the happy path; the very first Left otherwise."
-    }
-  }
+  ]
 }

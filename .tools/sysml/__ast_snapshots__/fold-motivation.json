@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "FoldMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "HandWrittenSum",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "xs",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sum",
               "type": "Int",
               "direction": "out"
@@ -26,27 +32,27 @@
         {
           "kind": "actionDef",
           "name": "FoldSum",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "xs",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "Int -> Int -> Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "z",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sum",
               "type": "Int",
               "direction": "out"
@@ -56,15 +62,14 @@
         {
           "kind": "actionDef",
           "name": "SumComparison",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "SumComparison",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "manual",
                 "type": "HandWrittenSum",
+                "definition": "FoldMotivation::HandWrittenSum",
                 "role": "function",
                 "tooltip": "A dedicated loop repeats the traversal for this aggregation."
               },
@@ -72,13 +77,14 @@
                 "kind": "action",
                 "id": "fold",
                 "type": "FoldSum",
+                "definition": "FoldMotivation::FoldSum",
                 "role": "function",
                 "tooltip": "fold reuses the traversal and supplies only the combining function and initial value."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "xs",
                 "features": [
                   {
@@ -90,7 +96,7 @@
                 "role": "type"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "manualSum",
                 "type": "Int",
                 "features": [
@@ -102,7 +108,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "plus",
                 "features": [
                   {
@@ -115,7 +121,7 @@
                 "tooltip": "(+) combines the accumulator with each list element."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "zero",
                 "type": "Int",
                 "features": [
@@ -128,7 +134,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "foldSum",
                 "type": "Int",
                 "features": [
@@ -192,172 +198,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "SumComparison",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "manual",
-              "type": "HandWrittenSum",
-              "role": "function",
-              "tooltip": "A dedicated loop repeats the traversal for this aggregation."
-            },
-            {
-              "kind": "action",
-              "id": "fold",
-              "type": "FoldSum",
-              "role": "function",
-              "tooltip": "fold reuses the traversal and supplies only the combining function and initial value."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "xs",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List Int",
-              "role": "type"
-            },
-            {
-              "kind": "object",
-              "id": "manualSum",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "plus",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int -> Int -> Int",
-              "role": "hof",
-              "tooltip": "(+) combines the accumulator with each list element."
-            },
-            {
-              "kind": "object",
-              "id": "zero",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "out"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "foldSum",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "xs.value",
-              "to": "manual.xs"
-            },
-            {
-              "kind": "flow",
-              "from": "manual.sum",
-              "to": "manualSum.value"
-            },
-            {
-              "kind": "flow",
-              "from": "xs.value",
-              "to": "fold.xs"
-            },
-            {
-              "kind": "flow",
-              "from": "plus.value",
-              "to": "fold.f"
-            },
-            {
-              "kind": "flow",
-              "from": "zero.value",
-              "to": "fold.z"
-            },
-            {
-              "kind": "flow",
-              "from": "fold.sum",
-              "to": "foldSum.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "manual": "function",
-            "fold": "function",
-            "xs": "type",
-            "plus": "hof",
-            "zero": "value"
-          },
-          "tooltips": {
-            "manual": "A dedicated loop repeats the traversal for this aggregation.",
-            "fold": "fold reuses the traversal and supplies only the combining function and initial value.",
-            "plus": "(+) combines the accumulator with each list element."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "FoldMotivation",
-          "viewType": "FpActivityView",
-          "expose": "SumComparison",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "FoldMotivation::SumComparison"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "fold motivation",
           "name": "fold",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "fold motivation",
-    "name": "fold",
-    "direction": "LR",
-    "render": "SumComparison",
-    "shows": {
-      "manual": "function",
-      "fold": "function",
-      "xs": "type",
-      "plus": "hof",
-      "zero": "value"
-    },
-    "tooltips": {
-      "manual": "A dedicated loop repeats the traversal for this aggregation.",
-      "fold": "fold reuses the traversal and supplies only the combining function and initial value.",
-      "plus": "(+) combines the accumulator with each list element."
-    }
-  }
+  ]
 }

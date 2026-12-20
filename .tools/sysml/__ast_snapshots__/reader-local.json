@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ReaderLocalImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Local",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "r ⟶ r"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Reader r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "mb",
               "direction": "out",
               "typeLabel": "Reader r a"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ReaderLocalProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ReaderLocalProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "lcl",
                 "type": "Local",
+                "definition": "ReaderLocalImpl::Local",
                 "role": "function",
                 "tooltip": "Local: build \\\\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r)."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ma",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "ma : Reader r a — the inner reader to be run with the transformed environment."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "mb",
                 "features": [
                   {
@@ -124,126 +129,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ReaderLocalProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "lcl",
-              "type": "Local",
-              "role": "function",
-              "tooltip": "Local: build \\\\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r)."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "r ⟶ r",
-              "role": "value",
-              "tooltip": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config)."
-            },
-            {
-              "kind": "object",
-              "id": "ma",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Reader r a",
-              "role": "value",
-              "tooltip": "ma : Reader r a — the inner reader to be run with the transformed environment."
-            },
-            {
-              "kind": "object",
-              "id": "mb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Reader r a",
-              "role": "type",
-              "tooltip": "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "lcl.f"
-            },
-            {
-              "kind": "flow",
-              "from": "ma.value",
-              "to": "lcl.ma"
-            },
-            {
-              "kind": "flow",
-              "from": "lcl.mb",
-              "to": "mb.value",
-              "label": "\\\\r -> runReader ma (f r)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "lcl": "function",
-            "f": "value",
-            "ma": "value",
-            "mb": "type"
-          },
-          "tooltips": {
-            "lcl": "Local: build \\\\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r).",
-            "f": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config).",
-            "ma": "ma : Reader r a — the inner reader to be run with the transformed environment.",
-            "mb": "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderLocalImpl",
-          "viewType": "FpActivityView",
-          "expose": "ReaderLocalProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderLocalImpl::ReaderLocalProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "local :: (r ⟶ r) ⟶ Reader r a ⟶ Reader r a   (run inner reader with modified environment) — primitive",
           "name": "local"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "local :: (r ⟶ r) ⟶ Reader r a ⟶ Reader r a   (run inner reader with modified environment) — primitive",
-    "name": "local",
-    "render": "ReaderLocalProcess",
-    "shows": {
-      "lcl": "function",
-      "f": "value",
-      "ma": "value",
-      "mb": "type"
-    },
-    "tooltips": {
-      "lcl": "Local: build \\\\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r).",
-      "f": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config).",
-      "ma": "ma : Reader r a — the inner reader to be run with the transformed environment.",
-      "mb": "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."
-    }
-  }
+  ]
 }

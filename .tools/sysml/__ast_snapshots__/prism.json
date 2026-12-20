@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "PrismOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -90,24 +96,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "PrismOptic",
-          "viewType": "FpIbdView",
-          "expose": "CirclePrism",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "PrismOptic::CirclePrism"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Prism previews one constructor and can fail"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Prism previews one constructor and can fail",
-    "render": "CirclePrism",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

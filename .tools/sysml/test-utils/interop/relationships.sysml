@@ -1,3 +1,7 @@
+package Bridge {
+    public import FpDiagram::*;
+}
+
 package PortableRelationships {
     private import FpDiagram::*;
 
@@ -20,13 +24,15 @@ package PortableRelationships {
             out failed : ScalarValues::Integer;
             out isValid : ScalarValues::Boolean;
         }
-        action check : Check;
+        action check : Check {
+            @Bridge::FpNodePresentation { :>> label = "Check input"; }
+        }
         action report : Report;
         action log;
 
         flow from input.value to test.value;
         flow toCheck from test.passed to check.candidate {
-            @FpEdgePresentation { :>> label = "valid"; }
+            @Bridge::FpEdgePresentation { :>> label = "valid"; }
         }
         flow toReport from test.failed to report.reason;
         first test if test.isValid then toCheck;
@@ -40,5 +46,6 @@ package PortableRelationships {
         doc /* Portable relationships */
         expose Route;
         render fpActivityDiagram;
+        @Bridge::FpViewPresentation { :>> direction = "LR"; }
     }
 }

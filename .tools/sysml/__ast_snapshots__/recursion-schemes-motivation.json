@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "RecursionSchemesMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Cata",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "expr",
               "direction": "in",
               "typeLabel": "Fix ExprF"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "algebra",
               "direction": "in",
               "typeLabel": "ExprF Int -> Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "type": "Int",
               "direction": "out"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "EvaluateWithCata",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "EvaluateWithCata",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "cata",
                 "type": "Cata",
+                "definition": "RecursionSchemesMotivation::Cata",
                 "role": "function",
                 "tooltip": "cata owns the traversal; the algebra contains no recursive calls."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "expr",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "The recursive expression contains the shape and child expressions."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "evalAlg",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "evalAlg handles one ExprF layer after the recursive children have been folded."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "value",
                 "type": "Int",
                 "features": [
@@ -120,122 +125,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "EvaluateWithCata",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "cata",
-              "type": "Cata",
-              "role": "function",
-              "tooltip": "cata owns the traversal; the algebra contains no recursive calls."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "expr",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Fix ExprF",
-              "role": "type",
-              "tooltip": "The recursive expression contains the shape and child expressions."
-            },
-            {
-              "kind": "object",
-              "id": "evalAlg",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "ExprF Int -> Int",
-              "role": "hof",
-              "tooltip": "evalAlg handles one ExprF layer after the recursive children have been folded."
-            },
-            {
-              "kind": "object",
-              "id": "value",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "expr.value",
-              "to": "cata.expr"
-            },
-            {
-              "kind": "flow",
-              "from": "evalAlg.value",
-              "to": "cata.algebra"
-            },
-            {
-              "kind": "flow",
-              "from": "cata.result",
-              "to": "value.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "cata": "function",
-            "expr": "type",
-            "evalAlg": "hof"
-          },
-          "tooltips": {
-            "cata": "cata owns the traversal; the algebra contains no recursive calls.",
-            "expr": "The recursive expression contains the shape and child expressions.",
-            "evalAlg": "evalAlg handles one ExprF layer after the recursive children have been folded."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "RecursionSchemesMotivation",
-          "viewType": "FpActivityView",
-          "expose": "EvaluateWithCata",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "RecursionSchemesMotivation::EvaluateWithCata"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "recursion schemes motivation",
           "name": "cata",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "recursion schemes motivation",
-    "name": "cata",
-    "direction": "LR",
-    "render": "EvaluateWithCata",
-    "shows": {
-      "cata": "function",
-      "expr": "type",
-      "evalAlg": "hof"
-    },
-    "tooltips": {
-      "cata": "cata owns the traversal; the algebra contains no recursive calls.",
-      "expr": "The recursive expression contains the shape and child expressions.",
-      "evalAlg": "evalAlg handles one ExprF layer after the recursive children have been folded."
-    }
-  }
+  ]
 }

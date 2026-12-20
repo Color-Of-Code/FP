@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "FoldOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -90,24 +96,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "FoldOptic",
-          "viewType": "FpIbdView",
-          "expose": "FoldComposition",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "FoldOptic::FoldComposition"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Fold composes read-only paths to collect zero or more values"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Fold composes read-only paths to collect zero or more values",
-    "render": "FoldComposition",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

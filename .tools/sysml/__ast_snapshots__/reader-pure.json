@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ReaderPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ConstReader",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ra",
               "direction": "out",
               "typeLabel": "Reader r a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "ReaderPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ReaderPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "ConstReader",
+                "definition": "ReaderPureImpl::ConstReader",
                 "role": "function",
                 "tooltip": "ConstReader: build the function \\\\r -> a0. The environment is accepted but never inspected."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ra",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ReaderPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "ConstReader",
-              "role": "function",
-              "tooltip": "ConstReader: build the function \\\\r -> a0. The environment is accepted but never inspected."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "ra",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Reader r a",
-              "role": "type",
-              "tooltip": "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.ra",
-              "to": "ra.value",
-              "label": "\\\\r -> a0"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "ra": "type"
-          },
-          "tooltips": {
-            "wrap": "ConstReader: build the function \\\\r -> a0. The environment is accepted but never inspected.",
-            "a0": "a0 — any plain value.",
-            "ra": "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "ReaderPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderPureImpl::ReaderPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Reader r a   (constant reader: ignore r, return a0) — also called: return",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ Reader r a   (constant reader: ignore r, return a0) — also called: return",
-    "name": "pure",
-    "render": "ReaderPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "ra": "type"
-    },
-    "tooltips": {
-      "wrap": "ConstReader: build the function \\\\r -> a0. The environment is accepted but never inspected.",
-      "a0": "a0 — any plain value.",
-      "ra": "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."
-    }
-  }
+  ]
 }

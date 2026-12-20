@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ParserMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ParseDigit",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "input",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "ParseLetter",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rest",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,14 @@
         {
           "kind": "actionDef",
           "name": "DigitLetterWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "DigitLetterWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "parseDigit",
                 "type": "ParseDigit",
+                "definition": "ParserMotivationWithout::ParseDigit",
                 "role": "function",
                 "tooltip": "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing."
               },
@@ -62,13 +67,14 @@
                 "kind": "action",
                 "id": "parseLetter",
                 "type": "ParseLetter",
+                "definition": "ParserMotivationWithout::ParseLetter",
                 "role": "function",
                 "tooltip": "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "input",
                 "type": "String",
                 "features": [
@@ -82,7 +88,7 @@
                 "tooltip": "input : String — the full input string, threaded through the whole chain."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "outResult",
                 "features": [
                   {
@@ -95,7 +101,7 @@
                 "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "failed",
                 "features": [
                   {
@@ -285,278 +291,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "DigitLetterWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "parseDigit",
-              "type": "ParseDigit",
-              "role": "function",
-              "tooltip": "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing."
-            },
-            {
-              "kind": "action",
-              "id": "parseLetter",
-              "type": "ParseLetter",
-              "role": "function",
-              "tooltip": "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "input",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "input : String — the full input string, threaded through the whole chain."
-            },
-            {
-              "kind": "object",
-              "id": "outResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "((d, l), rest2)",
-              "role": "type",
-              "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
-            },
-            {
-              "kind": "object",
-              "id": "failed",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Nothing",
-              "role": "type",
-              "tooltip": "Nothing — a parse failure, indistinguishable from any other Nothing."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "check1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Nothing?",
-              "tooltip": "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug."
-            },
-            {
-              "kind": "decision",
-              "id": "check2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Nothing?",
-              "tooltip": "Guard #2: same pattern repeated. Skip and you'll return garbage."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "failRail",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "tooltip": "Any Nothing short-circuits the whole chain — both failure paths converge here."
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "input.value",
-              "to": "parseDigit.input"
-            },
-            {
-              "kind": "flow",
-              "from": "parseDigit._",
-              "to": "check1.value",
-              "label": "Maybe (Char, String)"
-            },
-            {
-              "kind": "flow",
-              "id": "check1ToFailRail",
-              "from": "check1.absentValue",
-              "to": "failRail.value",
-              "label": "Nothing"
-            },
-            {
-              "kind": "flow",
-              "id": "check1ToParseLetter",
-              "from": "check1.presentValue",
-              "to": "parseLetter.rest",
-              "label": "Just (d, rest1) — pass rest1"
-            },
-            {
-              "kind": "flow",
-              "from": "parseLetter._",
-              "to": "check2.value",
-              "label": "Maybe (Char, String)"
-            },
-            {
-              "kind": "flow",
-              "id": "check2ToFailRail",
-              "from": "check2.absentValue",
-              "to": "failRail.value",
-              "label": "Nothing"
-            },
-            {
-              "kind": "flow",
-              "id": "check2ToOutResult",
-              "from": "check2.presentValue",
-              "to": "outResult.value",
-              "label": "Just (l, rest2)"
-            },
-            {
-              "kind": "flow",
-              "from": "failRail.value",
-              "to": "failed.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "check1",
-              "to": "check1ToFailRail",
-              "guard": {
-                "condition": "check1.hasValue",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check1",
-              "to": "check1ToParseLetter",
-              "guard": {
-                "condition": "check1.hasValue",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check2",
-              "to": "check2ToFailRail",
-              "guard": {
-                "condition": "check2.hasValue",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check2",
-              "to": "check2ToOutResult",
-              "guard": {
-                "condition": "check2.hasValue",
-                "negated": false
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "parseDigit": "function",
-            "parseLetter": "function",
-            "input": "value",
-            "outResult": "type",
-            "failed": "type"
-          },
-          "tooltips": {
-            "parseDigit": "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing.",
-            "parseLetter": "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input.",
-            "input": "input : String — the full input string, threaded through the whole chain.",
-            "outResult": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input.",
-            "failed": "Nothing — a parse failure, indistinguishable from any other Nothing.",
-            "check1": "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug.",
-            "check2": "Guard #2: same pattern repeated. Skip and you'll return garbage.",
-            "failRail": "Any Nothing short-circuits the whole chain — both failure paths converge here."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "DigitLetterWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ParserMotivationWithout::DigitLetterWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without bind: leftover threaded by hand; one Nothing guard per step",
           "name": "digitLetter"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without bind: leftover threaded by hand; one Nothing guard per step",
-    "name": "digitLetter",
-    "render": "DigitLetterWithout",
-    "shows": {
-      "parseDigit": "function",
-      "parseLetter": "function",
-      "input": "value",
-      "outResult": "type",
-      "failed": "type"
-    },
-    "tooltips": {
-      "parseDigit": "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing.",
-      "parseLetter": "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input.",
-      "input": "input : String — the full input string, threaded through the whole chain.",
-      "outResult": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input.",
-      "failed": "Nothing — a parse failure, indistinguishable from any other Nothing.",
-      "check1": "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug.",
-      "check2": "Guard #2: same pattern repeated. Skip and you'll return garbage.",
-      "failRail": "Any Nothing short-circuits the whole chain — both failure paths converge here."
-    }
-  }
+  ]
 }

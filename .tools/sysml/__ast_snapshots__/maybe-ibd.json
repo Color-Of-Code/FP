@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "MaybeSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -161,34 +167,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeSignature",
-          "viewType": "FpIbdView",
-          "expose": "bind",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "MaybeSignature::bind"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b — inside bind: Just passes its payload to f; Nothing skips f — also called: flatMap, andThen / and_then, SelectMany, chain, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b — inside bind: Just passes its payload to f; Nothing skips f — also called: flatMap, andThen / and_then, SelectMany, chain, >>=",
-    "name": "bind",
-    "render": "bind",
-    "shows": {
-      "match": "function",
-      "call": "function",
-      "skip": "function"
-    },
-    "tooltips": {
-      "match": "Pattern match on the constructor.\\nJust a  → the payload a leaves through 'just'\\nNothing → the 'nothing' exit fires; there is no a to pass on",
-      "call": "Apply f to the payload. Only reachable on the Just path — on Nothing, f is never called.",
-      "skip": "Short-circuit: the absence is returned unchanged, retyped as Maybe b."
-    }
-  }
+  ]
 }

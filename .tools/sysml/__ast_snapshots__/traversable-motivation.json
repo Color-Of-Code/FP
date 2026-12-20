@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "TraversableMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ManualTraverse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "xs",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "validate",
               "direction": "in",
               "typeLabel": "Int -> Maybe Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Maybe (List Int)"
@@ -32,21 +38,21 @@
         {
           "kind": "actionDef",
           "name": "Traverse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "xs",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "validate",
               "direction": "in",
               "typeLabel": "Int -> Maybe Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Maybe (List Int)"
@@ -56,15 +62,14 @@
         {
           "kind": "actionDef",
           "name": "ValidationComparison",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ValidationComparison",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "manual",
                 "type": "ManualTraverse",
+                "definition": "TraversableMotivation::ManualTraverse",
                 "role": "function",
                 "tooltip": "The manual loop checks each result and reconstructs the list."
               },
@@ -72,13 +77,14 @@
                 "kind": "action",
                 "id": "traverse",
                 "type": "Traverse",
+                "definition": "TraversableMotivation::Traverse",
                 "role": "function",
                 "tooltip": "traverse performs the same walk and combines the Maybe effects."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "xs",
                 "features": [
                   {
@@ -90,7 +96,7 @@
                 "role": "type"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "validate",
                 "features": [
                   {
@@ -103,7 +109,7 @@
                 "tooltip": "A validation that may fail for each element."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "manualResult",
                 "features": [
                   {
@@ -114,7 +120,7 @@
                 "label": "Maybe (List Int)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "traversedResult",
                 "features": [
                   {
@@ -176,155 +182,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ValidationComparison",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "manual",
-              "type": "ManualTraverse",
-              "role": "function",
-              "tooltip": "The manual loop checks each result and reconstructs the list."
-            },
-            {
-              "kind": "action",
-              "id": "traverse",
-              "type": "Traverse",
-              "role": "function",
-              "tooltip": "traverse performs the same walk and combines the Maybe effects."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "xs",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List Int",
-              "role": "type"
-            },
-            {
-              "kind": "object",
-              "id": "validate",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int -> Maybe Int",
-              "role": "hof",
-              "tooltip": "A validation that may fail for each element."
-            },
-            {
-              "kind": "object",
-              "id": "manualResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe (List Int)"
-            },
-            {
-              "kind": "object",
-              "id": "traversedResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe (List Int)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "xs.value",
-              "to": "manual.xs"
-            },
-            {
-              "kind": "flow",
-              "from": "validate.value",
-              "to": "manual.validate"
-            },
-            {
-              "kind": "flow",
-              "from": "manual.result",
-              "to": "manualResult.value"
-            },
-            {
-              "kind": "flow",
-              "from": "xs.value",
-              "to": "traverse.xs"
-            },
-            {
-              "kind": "flow",
-              "from": "validate.value",
-              "to": "traverse.validate"
-            },
-            {
-              "kind": "flow",
-              "from": "traverse.result",
-              "to": "traversedResult.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "manual": "function",
-            "traverse": "function",
-            "xs": "type",
-            "validate": "hof"
-          },
-          "tooltips": {
-            "manual": "The manual loop checks each result and reconstructs the list.",
-            "traverse": "traverse performs the same walk and combines the Maybe effects.",
-            "validate": "A validation that may fail for each element."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "TraversableMotivation",
-          "viewType": "FpActivityView",
-          "expose": "ValidationComparison",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "TraversableMotivation::ValidationComparison"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "traversable motivation",
           "name": "traverse",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "traversable motivation",
-    "name": "traverse",
-    "direction": "LR",
-    "render": "ValidationComparison",
-    "shows": {
-      "manual": "function",
-      "traverse": "function",
-      "xs": "type",
-      "validate": "hof"
-    },
-    "tooltips": {
-      "manual": "The manual loop checks each result and reconstructs the list.",
-      "traverse": "traverse performs the same walk and combines the Maybe effects.",
-      "validate": "A validation that may fail for each element."
-    }
-  }
+  ]
 }

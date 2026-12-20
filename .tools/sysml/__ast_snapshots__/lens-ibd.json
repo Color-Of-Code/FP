@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "LensSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -198,38 +204,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "LensSignature",
-          "viewType": "FpIbdView",
-          "expose": "updater",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "LensSignature::updater"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s — inside over: get the focus, apply f to it, then set the result back into the original s",
           "name": "over"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s — inside over: get the focus, apply f to it, then set the result back into the original s",
-    "name": "over",
-    "render": "updater",
-    "shows": {
-      "l": "hof",
-      "f": "hof",
-      "get": "function",
-      "call": "function",
-      "set": "function"
-    },
-    "tooltips": {
-      "l": "l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied",
-      "f": "f : a ⟶ a — update applied to the focused field only; fixed when over was applied",
-      "get": "get l s :: a — read the focused field.",
-      "call": "Apply the update to the focus. f never sees the rest of s.",
-      "set": "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s."
-    }
-  }
+  ]
 }

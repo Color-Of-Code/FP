@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "STMMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ReadA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -21,9 +27,9 @@
         {
           "kind": "actionDef",
           "name": "ReadB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -34,21 +40,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "STM a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ STM b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -59,15 +65,14 @@
         {
           "kind": "actionDef",
           "name": "TransferWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "TransferWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "readA",
                 "type": "ReadA",
+                "definition": "STMMotivationWith::ReadA",
                 "role": "function",
                 "tooltip": "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.",
                 "laneId": "monad",
@@ -79,6 +84,7 @@
                 "kind": "action",
                 "id": "bindWriteA",
                 "type": "Bind",
+                "definition": "STMMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.",
                 "laneId": "monad",
@@ -90,6 +96,7 @@
                 "kind": "action",
                 "id": "bindWriteB",
                 "type": "Bind",
+                "definition": "STMMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences writeB(+delta). Final step before commit.",
                 "laneId": "monad",
@@ -98,9 +105,9 @@
                 "laneMemberOrder": 2
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "writeAThenFn",
                 "features": [
                   {
@@ -117,7 +124,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "writeBFn",
                 "features": [
                   {
@@ -134,7 +141,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "commit",
                 "features": [
                   {
@@ -226,205 +233,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "TransferWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "readA",
-              "type": "ReadA",
-              "role": "function",
-              "tooltip": "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.",
-              "laneId": "monad",
-              "laneLabel": "STM monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindWriteA",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.",
-              "laneId": "monad",
-              "laneLabel": "STM monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindWriteB",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences writeB(+delta). Final step before commit.",
-              "laneId": "monad",
-              "laneLabel": "STM monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "writeAThenFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ STM Int",
-              "role": "hof",
-              "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "writeBFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ STM ()",
-              "role": "hof",
-              "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "commit",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "IO ()",
-              "role": "type",
-              "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "readA._",
-              "to": "bindWriteA.ma",
-              "label": "STM Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bindWriteA._",
-              "to": "bindWriteB.ma",
-              "label": "STM Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bindWriteB._",
-              "to": "commit.value",
-              "label": "atomically"
-            },
-            {
-              "kind": "flow",
-              "from": "writeAThenFn.value",
-              "to": "bindWriteA.f"
-            },
-            {
-              "kind": "flow",
-              "from": "writeBFn.value",
-              "to": "bindWriteB.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "writeAThenFn",
-                "writeBFn",
-                "commit"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "STM monad",
-              "members": [
-                "readA",
-                "bindWriteA",
-                "bindWriteB"
-              ]
-            }
-          ],
-          "shows": {
-            "readA": "function",
-            "bindWriteA": "function",
-            "bindWriteB": "function",
-            "writeAThenFn": "hof",
-            "writeBFn": "hof",
-            "commit": "type"
-          },
-          "tooltips": {
-            "readA": "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.",
-            "bindWriteA": ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.",
-            "bindWriteB": ">>= : sequences writeB(+delta). Final step before commit.",
-            "writeAThenFn": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
-            "writeBFn": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
-            "commit": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "TransferWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "STMMotivationWith::TransferWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: STM actions compose freely; runtime commits atomically or retries",
           "name": "transfer"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: STM actions compose freely; runtime commits atomically or retries",
-    "name": "transfer",
-    "render": "TransferWith",
-    "shows": {
-      "readA": "function",
-      "bindWriteA": "function",
-      "bindWriteB": "function",
-      "writeAThenFn": "hof",
-      "writeBFn": "hof",
-      "commit": "type"
-    },
-    "tooltips": {
-      "readA": "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.",
-      "bindWriteA": ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.",
-      "bindWriteB": ">>= : sequences writeB(+delta). Final step before commit.",
-      "writeAThenFn": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
-      "writeBFn": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
-      "commit": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible."
-    }
-  }
+  ]
 }

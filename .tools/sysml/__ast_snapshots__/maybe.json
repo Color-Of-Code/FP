@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "MaybeOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MaybeBind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Maybe a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "mb",
               "direction": "out",
               "typeLabel": "Maybe b"
@@ -32,15 +38,14 @@
         {
           "kind": "actionDef",
           "name": "MaybeProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "MaybeProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind1",
                 "type": "MaybeBind",
+                "definition": "MaybeOverview::MaybeBind",
                 "role": "function",
                 "tooltip": "bind applies safeDivide(2) to Just 10, producing Just 5."
               },
@@ -48,6 +53,7 @@
                 "kind": "action",
                 "id": "bind2",
                 "type": "MaybeBind",
+                "definition": "MaybeOverview::MaybeBind",
                 "role": "function",
                 "tooltip": "bind applies safeDivide(0) to Just 5; division by zero returns Nothing."
               },
@@ -55,13 +61,14 @@
                 "kind": "action",
                 "id": "bind3",
                 "type": "MaybeBind",
+                "definition": "MaybeOverview::MaybeBind",
                 "role": "function",
                 "tooltip": "Nothing passes through unchanged; the next function is not called."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "input",
                 "features": [
                   {
@@ -74,7 +81,7 @@
                 "tooltip": "Just 10"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "divideByTwo",
                 "features": [
                   {
@@ -87,7 +94,7 @@
                 "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "divideByZero",
                 "features": [
                   {
@@ -100,7 +107,7 @@
                 "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "divideByOne",
                 "features": [
                   {
@@ -113,7 +120,7 @@
                 "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -209,221 +216,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "MaybeProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind1",
-              "type": "MaybeBind",
-              "role": "function",
-              "tooltip": "bind applies safeDivide(2) to Just 10, producing Just 5."
-            },
-            {
-              "kind": "action",
-              "id": "bind2",
-              "type": "MaybeBind",
-              "role": "function",
-              "tooltip": "bind applies safeDivide(0) to Just 5; division by zero returns Nothing."
-            },
-            {
-              "kind": "action",
-              "id": "bind3",
-              "type": "MaybeBind",
-              "role": "function",
-              "tooltip": "Nothing passes through unchanged; the next function is not called."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "input",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Maybe Int",
-              "role": "value",
-              "tooltip": "Just 10"
-            },
-            {
-              "kind": "object",
-              "id": "divideByTwo",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ Maybe Int",
-              "role": "hof",
-              "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
-            },
-            {
-              "kind": "object",
-              "id": "divideByZero",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ Maybe Int",
-              "role": "hof",
-              "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
-            },
-            {
-              "kind": "object",
-              "id": "divideByOne",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ Maybe Int",
-              "role": "hof",
-              "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe Int",
-              "role": "type",
-              "tooltip": "Nothing — the first failed step short-circuits the remaining chain."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "input.value",
-              "to": "bind1.ma",
-              "label": "Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "divideByTwo.value",
-              "to": "bind1.f",
-              "label": "Int ⟶ Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind1.mb",
-              "to": "bind2.ma",
-              "label": "Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "divideByZero.value",
-              "to": "bind2.f",
-              "label": "Int ⟶ Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind2.mb",
-              "to": "bind3.ma",
-              "label": "Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "divideByOne.value",
-              "to": "bind3.f",
-              "label": "Int ⟶ Maybe Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind3.mb",
-              "to": "result.value",
-              "label": "Maybe Int"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "bind1",
-              "to": "bind2"
-            },
-            {
-              "kind": "succession",
-              "from": "bind2",
-              "to": "bind3"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind1": "function",
-            "bind2": "function",
-            "bind3": "function",
-            "input": "value",
-            "divideByTwo": "hof",
-            "divideByZero": "hof",
-            "divideByOne": "hof",
-            "result": "type"
-          },
-          "tooltips": {
-            "bind1": "bind applies safeDivide(2) to Just 10, producing Just 5.",
-            "bind2": "bind applies safeDivide(0) to Just 5; division by zero returns Nothing.",
-            "bind3": "Nothing passes through unchanged; the next function is not called.",
-            "input": "Just 10",
-            "divideByTwo": "safeDivide(2) : Int ⟶ Maybe Int",
-            "divideByZero": "safeDivide(0) : Int ⟶ Maybe Int",
-            "divideByOne": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing.",
-            "result": "Nothing — the first failed step short-circuits the remaining chain."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeOverview",
-          "viewType": "FpActivityView",
-          "expose": "MaybeProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MaybeOverview::MaybeProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Maybe bind propagates Nothing and skips the remaining functions",
           "name": "Maybe bind",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Maybe bind propagates Nothing and skips the remaining functions",
-    "name": "Maybe bind",
-    "direction": "LR",
-    "render": "MaybeProcess",
-    "shows": {
-      "bind1": "function",
-      "bind2": "function",
-      "bind3": "function",
-      "input": "value",
-      "divideByTwo": "hof",
-      "divideByZero": "hof",
-      "divideByOne": "hof",
-      "result": "type"
-    },
-    "tooltips": {
-      "bind1": "bind applies safeDivide(2) to Just 10, producing Just 5.",
-      "bind2": "bind applies safeDivide(0) to Just 5; division by zero returns Nothing.",
-      "bind3": "Nothing passes through unchanged; the next function is not called.",
-      "input": "Just 10",
-      "divideByTwo": "safeDivide(2) : Int ⟶ Maybe Int",
-      "divideByZero": "safeDivide(0) : Int ⟶ Maybe Int",
-      "divideByOne": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing.",
-      "result": "Nothing — the first failed step short-circuits the remaining chain."
-    }
-  }
+  ]
 }

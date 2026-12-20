@@ -5,7 +5,7 @@
  */
 
 import type { GNode, GEdge } from "../types.ts";
-import type { LaneBlock, PortUsage } from "../model/ast.ts";
+import type { LaneBlock, Parameter, PortUsage } from "../model/ast.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { nodeDims } from "../types.ts";
 import { indexBy } from "../lib/fp.ts";
@@ -33,7 +33,9 @@ export const buildLaneSpecs = (
 export const buildNodeMap = (nodes: readonly GNode[]): Map<string, GNode> =>
   indexBy(nodes, n => n.id);
 
-export function pinLabelOverrides(pins: readonly PortUsage[]): GNode["pinLabels"] {
+export function pinLabelOverrides(
+  pins: readonly Pick<Parameter | PortUsage, "id" | "direction" | "label">[],
+): GNode["pinLabels"] {
   const overrides = (output: boolean) => new Map(pins.flatMap(pin =>
     (pin.direction === "out") === output && pin.label !== undefined ? [[pin.id, pin.label]] : [],
   ));

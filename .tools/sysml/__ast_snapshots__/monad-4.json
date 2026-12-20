@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ListMonadExample",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ListBindOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "la",
               "direction": "in",
               "typeLabel": "List a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "lb",
               "direction": "out",
               "typeLabel": "List b"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ListBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ListBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind",
                 "type": "ListBindOp",
+                "definition": "ListMonadExample::ListBindOp",
                 "role": "function",
                 "tooltip": ">>= (concatMap): apply f to every element, flatten all resulting lists"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "La",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "List a — each element processed by f (∀ a)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Lb",
                 "features": [
                   {
@@ -125,127 +130,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ListBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind",
-              "type": "ListBindOp",
-              "role": "function",
-              "tooltip": ">>= (concatMap): apply f to every element, flatten all resulting lists"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "La",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List a",
-              "role": "type",
-              "tooltip": "List a — each element processed by f (∀ a)"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ List b",
-              "role": "hof",
-              "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element"
-            },
-            {
-              "kind": "object",
-              "id": "Lb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "List b",
-              "role": "type",
-              "tooltip": "List b — the concatenation of all result lists [0..*]"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "La.value",
-              "to": "bind.la",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "bind.f"
-            },
-            {
-              "kind": "flow",
-              "from": "bind.lb",
-              "to": "Lb.value",
-              "label": "[0..*]"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind": "function",
-            "La": "type",
-            "f": "hof",
-            "Lb": "type"
-          },
-          "tooltips": {
-            "bind": ">>= (concatMap): apply f to every element, flatten all resulting lists",
-            "La": "List a — each element processed by f (∀ a)",
-            "f": "(a ⟶ List b) — applied to every element, producing a list per element",
-            "Lb": "List b — the concatenation of all result lists [0..*]"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListMonadExample",
-          "viewType": "FpActivityView",
-          "expose": "ListBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ListMonadExample::ListBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "List Monad: bind :: List a ⟶ (a ⟶ List b) ⟶ List b",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "List Monad: bind :: List a ⟶ (a ⟶ List b) ⟶ List b",
-    "name": "bind",
-    "render": "ListBindProcess",
-    "shows": {
-      "bind": "function",
-      "La": "type",
-      "f": "hof",
-      "Lb": "type"
-    },
-    "tooltips": {
-      "bind": ">>= (concatMap): apply f to every element, flatten all resulting lists",
-      "La": "List a — each element processed by f (∀ a)",
-      "f": "(a ⟶ List b) — applied to every element, producing a list per element",
-      "Lb": "List b — the concatenation of all result lists [0..*]"
-    }
-  }
+  ]
 }

@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "StatePutImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Put",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sNew",
               "type": "s",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "su",
               "direction": "out",
               "typeLabel": "State s ()"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "StatePutProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StatePutProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "put",
                 "type": "Put",
+                "definition": "StatePutImpl::Put",
                 "role": "function",
                 "tooltip": "Put: build \\\\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sNew",
                 "type": "s",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "sNew — the new state value to install (replaces whatever state was current)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "su",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StatePutProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "put",
-              "type": "Put",
-              "role": "function",
-              "tooltip": "Put: build \\\\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "sNew",
-              "type": "s",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "s",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "sNew — the new state value to install (replaces whatever state was current)."
-            },
-            {
-              "kind": "object",
-              "id": "su",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "State s ()",
-              "role": "type",
-              "tooltip": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "sNew.value",
-              "to": "put.sNew"
-            },
-            {
-              "kind": "flow",
-              "from": "put.su",
-              "to": "su.value",
-              "label": "\\\\_ -> ((), sNew)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "put": "function",
-            "sNew": "value",
-            "su": "type"
-          },
-          "tooltips": {
-            "put": "Put: build \\\\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state.",
-            "sNew": "sNew — the new state value to install (replaces whatever state was current).",
-            "su": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StatePutImpl",
-          "viewType": "FpActivityView",
-          "expose": "StatePutProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StatePutImpl::StatePutProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "put :: s ⟶ State s ()   (overwrite the state with s'; result is unit) — primitive",
           "name": "put"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "put :: s ⟶ State s ()   (overwrite the state with s'; result is unit) — primitive",
-    "name": "put",
-    "render": "StatePutProcess",
-    "shows": {
-      "put": "function",
-      "sNew": "value",
-      "su": "type"
-    },
-    "tooltips": {
-      "put": "Put: build \\\\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state.",
-      "sNew": "sNew — the new state value to install (replaces whatever state was current).",
-      "su": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
-    }
-  }
+  ]
 }

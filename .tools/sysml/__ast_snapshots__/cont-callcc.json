@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ContCallCCImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "CallCC",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "(a ⟶ Cont r b) ⟶ Cont r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ca",
               "direction": "out",
               "typeLabel": "Cont r a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "ContCallCCProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ContCallCCProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "cc",
                 "type": "CallCC",
+                "definition": "ContCallCCImpl::CallCC",
                 "role": "function",
                 "tooltip": "CallCC: pack the outer k so that calling escape(a) bypasses any code following callCC and resumes the outer continuation with a."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -54,7 +59,7 @@
                 "tooltip": "f — user-supplied function that receives the captured escape (a ⟶ Cont r b) and returns the body's continuation."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ca",
                 "features": [
                   {
@@ -98,104 +103,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ContCallCCProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "cc",
-              "type": "CallCC",
-              "role": "function",
-              "tooltip": "CallCC: pack the outer k so that calling escape(a) bypasses any code following callCC and resumes the outer continuation with a."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "(a ⟶ Cont r b) ⟶ Cont r a",
-              "role": "value",
-              "tooltip": "f — user-supplied function that receives the captured escape (a ⟶ Cont r b) and returns the body's continuation."
-            },
-            {
-              "kind": "object",
-              "id": "ca",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Cont r a",
-              "role": "type",
-              "tooltip": "Cont r a — same outer type as f's result; control flow may exit early via the escape."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "cc.f"
-            },
-            {
-              "kind": "flow",
-              "from": "cc.ca",
-              "to": "ca.value",
-              "label": "\\\\k -> runCont (f (\\\\a -> \\\\_ -> k a)) k"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "cc": "function",
-            "f": "value",
-            "ca": "type"
-          },
-          "tooltips": {
-            "cc": "CallCC: pack the outer k so that calling escape(a) bypasses any code following callCC and resumes the outer continuation with a.",
-            "f": "f — user-supplied function that receives the captured escape (a ⟶ Cont r b) and returns the body's continuation.",
-            "ca": "Cont r a — same outer type as f's result; control flow may exit early via the escape."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ContCallCCImpl",
-          "viewType": "FpActivityView",
-          "expose": "ContCallCCProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ContCallCCImpl::ContCallCCProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "callCC :: ((a ⟶ Cont r b) ⟶ Cont r a) ⟶ Cont r a   (capture the current continuation as an escape) — primitive",
           "name": "callCC"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "callCC :: ((a ⟶ Cont r b) ⟶ Cont r a) ⟶ Cont r a   (capture the current continuation as an escape) — primitive",
-    "name": "callCC",
-    "render": "ContCallCCProcess",
-    "shows": {
-      "cc": "function",
-      "f": "value",
-      "ca": "type"
-    },
-    "tooltips": {
-      "cc": "CallCC: pack the outer k so that calling escape(a) bypasses any code following callCC and resumes the outer continuation with a.",
-      "f": "f — user-supplied function that receives the captured escape (a ⟶ Cont r b) and returns the body's continuation.",
-      "ca": "Cont r a — same outer type as f's result; control flow may exit early via the escape."
-    }
-  }
+  ]
 }

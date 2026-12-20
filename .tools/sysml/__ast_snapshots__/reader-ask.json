@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "ReaderAskImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Ask",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ra",
               "direction": "out",
               "typeLabel": "Reader r r"
@@ -20,22 +26,21 @@
         {
           "kind": "actionDef",
           "name": "ReaderAskProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ReaderAskProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "ask",
                 "type": "Ask",
+                "definition": "ReaderAskImpl::Ask",
                 "role": "function",
                 "tooltip": "Ask: build the function \\\\r -> r — when run, returns the environment unchanged."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ra",
                 "features": [
                   {
@@ -72,82 +77,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ReaderAskProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "ask",
-              "type": "Ask",
-              "role": "function",
-              "tooltip": "Ask: build the function \\\\r -> r — when run, returns the environment unchanged."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ra",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Reader r r",
-              "role": "type",
-              "tooltip": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ask.ra",
-              "to": "ra.value",
-              "label": "\\\\r -> r"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "ask": "function",
-            "ra": "type"
-          },
-          "tooltips": {
-            "ask": "Ask: build the function \\\\r -> r — when run, returns the environment unchanged.",
-            "ra": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderAskImpl",
-          "viewType": "FpActivityView",
-          "expose": "ReaderAskProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderAskImpl::ReaderAskProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "ask :: Reader r r   (return the environment as the result) — primitive",
           "name": "ask"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "ask :: Reader r r   (return the environment as the result) — primitive",
-    "name": "ask",
-    "render": "ReaderAskProcess",
-    "shows": {
-      "ask": "function",
-      "ra": "type"
-    },
-    "tooltips": {
-      "ask": "Ask: build the function \\\\r -> r — when run, returns the environment unchanged.",
-      "ra": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
-    }
-  }
+  ]
 }

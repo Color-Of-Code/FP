@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "ProbMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "BiasedCoin",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -21,15 +27,15 @@
         {
           "kind": "actionDef",
           "name": "RollDie",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "coin",
               "direction": "in",
               "typeLabel": "CoinFace"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -40,21 +46,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Prob a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Prob b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,14 @@
         {
           "kind": "actionDef",
           "name": "CoinThenDieWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "CoinThenDieWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "biasedCoin",
                 "type": "BiasedCoin",
+                "definition": "ProbMotivationWith::BiasedCoin",
                 "role": "function",
                 "tooltip": "biasedCoin : Prob CoinFace — distribution over the coin outcomes.",
                 "laneId": "monad",
@@ -85,6 +90,7 @@
                 "kind": "action",
                 "id": "bindRoll",
                 "type": "Bind",
+                "definition": "ProbMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.",
                 "laneId": "monad",
@@ -93,9 +99,9 @@
                 "laneMemberOrder": 1
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rollDieFn",
                 "features": [
                   {
@@ -112,7 +118,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "outResult",
                 "features": [
                   {
@@ -187,156 +193,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "CoinThenDieWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "biasedCoin",
-              "type": "BiasedCoin",
-              "role": "function",
-              "tooltip": "biasedCoin : Prob CoinFace — distribution over the coin outcomes.",
-              "laneId": "monad",
-              "laneLabel": "Prob monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindRoll",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.",
-              "laneId": "monad",
-              "laneLabel": "Prob monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "rollDieFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "CoinFace ⟶ Prob Int",
-              "role": "hof",
-              "tooltip": "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "outResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Prob Int",
-              "role": "type",
-              "tooltip": "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "biasedCoin._",
-              "to": "bindRoll.ma",
-              "label": "Prob CoinFace"
-            },
-            {
-              "kind": "flow",
-              "from": "bindRoll._",
-              "to": "outResult.value",
-              "label": "runProb"
-            },
-            {
-              "kind": "flow",
-              "from": "rollDieFn.value",
-              "to": "bindRoll.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "rollDieFn",
-                "outResult"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Prob monad",
-              "members": [
-                "biasedCoin",
-                "bindRoll"
-              ]
-            }
-          ],
-          "shows": {
-            "biasedCoin": "function",
-            "bindRoll": "function",
-            "rollDieFn": "hof",
-            "outResult": "type"
-          },
-          "tooltips": {
-            "biasedCoin": "biasedCoin : Prob CoinFace — distribution over the coin outcomes.",
-            "bindRoll": ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.",
-            "rollDieFn": "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.",
-            "outResult": "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProbMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "CoinThenDieWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ProbMotivationWith::CoinThenDieWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: bind multiplies probabilities and flattens the joint distribution",
           "name": "coinThenDie"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: bind multiplies probabilities and flattens the joint distribution",
-    "name": "coinThenDie",
-    "render": "CoinThenDieWith",
-    "shows": {
-      "biasedCoin": "function",
-      "bindRoll": "function",
-      "rollDieFn": "hof",
-      "outResult": "type"
-    },
-    "tooltips": {
-      "biasedCoin": "biasedCoin : Prob CoinFace — distribution over the coin outcomes.",
-      "bindRoll": ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.",
-      "rollDieFn": "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.",
-      "outResult": "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically."
-    }
-  }
+  ]
 }

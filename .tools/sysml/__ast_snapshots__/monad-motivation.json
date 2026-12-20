@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "MonadMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MapEffect",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Maybe a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a -> Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "nested",
               "direction": "out",
               "typeLabel": "Maybe (Maybe b)"
@@ -32,15 +38,15 @@
         {
           "kind": "actionDef",
           "name": "Flatten",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "nested",
               "direction": "in",
               "typeLabel": "Maybe (Maybe b)"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Maybe b"
@@ -50,21 +56,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Maybe a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a -> Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "Maybe b"
@@ -74,34 +80,35 @@
         {
           "kind": "actionDef",
           "name": "BindComparison",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "BindComparison",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "fmap",
                 "type": "MapEffect",
+                "definition": "MonadMotivation::MapEffect",
                 "role": "function",
                 "tooltip": "fmap applies f but leaves a nested Maybe."
               },
               {
                 "kind": "action",
                 "id": "flatten",
-                "type": "Flatten"
+                "type": "Flatten",
+                "definition": "MonadMotivation::Flatten"
               },
               {
                 "kind": "action",
                 "id": "bind",
                 "type": "Bind",
+                "definition": "MonadMotivation::Bind",
                 "role": "function",
                 "tooltip": "bind combines mapping and flattening in one step."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ma",
                 "features": [
                   {
@@ -113,7 +120,7 @@
                 "role": "type"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -126,7 +133,7 @@
                 "tooltip": "The next computation may itself return Nothing."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "nested",
                 "features": [
                   {
@@ -137,7 +144,7 @@
                 "label": "Maybe (Maybe b)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "flattened",
                 "features": [
                   {
@@ -148,7 +155,7 @@
                 "label": "Maybe b"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "bound",
                 "features": [
                   {
@@ -220,181 +227,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "BindComparison",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "fmap",
-              "type": "MapEffect",
-              "role": "function",
-              "tooltip": "fmap applies f but leaves a nested Maybe."
-            },
-            {
-              "kind": "action",
-              "id": "flatten",
-              "type": "Flatten"
-            },
-            {
-              "kind": "action",
-              "id": "bind",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": "bind combines mapping and flattening in one step."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ma",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Maybe a",
-              "role": "type"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a -> Maybe b",
-              "role": "hof",
-              "tooltip": "The next computation may itself return Nothing."
-            },
-            {
-              "kind": "object",
-              "id": "nested",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Maybe (Maybe b)"
-            },
-            {
-              "kind": "object",
-              "id": "flattened",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe b"
-            },
-            {
-              "kind": "object",
-              "id": "bound",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe b"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ma.value",
-              "to": "fmap.ma"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "fmap.f"
-            },
-            {
-              "kind": "flow",
-              "from": "fmap.nested",
-              "to": "nested.value"
-            },
-            {
-              "kind": "flow",
-              "from": "nested.value",
-              "to": "flatten.nested"
-            },
-            {
-              "kind": "flow",
-              "from": "flatten.result",
-              "to": "flattened.value"
-            },
-            {
-              "kind": "flow",
-              "from": "ma.value",
-              "to": "bind.ma"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "bind.f"
-            },
-            {
-              "kind": "flow",
-              "from": "bind.result",
-              "to": "bound.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "fmap": "function",
-            "bind": "function",
-            "ma": "type",
-            "f": "hof"
-          },
-          "tooltips": {
-            "fmap": "fmap applies f but leaves a nested Maybe.",
-            "bind": "bind combines mapping and flattening in one step.",
-            "f": "The next computation may itself return Nothing."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MonadMotivation",
-          "viewType": "FpActivityView",
-          "expose": "BindComparison",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MonadMotivation::BindComparison"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "monad motivation",
           "name": "bind",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "monad motivation",
-    "name": "bind",
-    "direction": "LR",
-    "render": "BindComparison",
-    "shows": {
-      "fmap": "function",
-      "bind": "function",
-      "ma": "type",
-      "f": "hof"
-    },
-    "tooltips": {
-      "fmap": "fmap applies f but leaves a nested Maybe.",
-      "bind": "bind combines mapping and flattening in one step.",
-      "f": "The next computation may itself return Nothing."
-    }
-  }
+  ]
 }

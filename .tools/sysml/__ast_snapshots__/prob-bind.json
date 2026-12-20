@@ -2,33 +2,39 @@
   "packages": [
     {
       "name": "ProbBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyBranch",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a_val",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pa",
               "type": "Double",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Prob b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub_b",
               "direction": "out",
               "typeLabel": "Prob b"
@@ -38,21 +44,21 @@
         {
           "kind": "actionDef",
           "name": "WeightBranch",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub_b",
               "direction": "in",
               "typeLabel": "Prob b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pa",
               "type": "Double",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "weighted",
               "direction": "out",
               "typeLabel": "[(b, pa·pb)]"
@@ -62,21 +68,21 @@
         {
           "kind": "actionDef",
           "name": "Merge",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "w1",
               "direction": "in",
               "typeLabel": "[(b, pa·pb)]"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "w2",
               "direction": "in",
               "typeLabel": "[(b, pa·pb)]"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "dist_b",
               "direction": "out",
               "typeLabel": "Prob b"
@@ -86,15 +92,14 @@
         {
           "kind": "actionDef",
           "name": "ProbBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ProbBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "branch1",
                 "type": "ApplyBranch",
+                "definition": "ProbBindImpl::ApplyBranch",
                 "role": "function",
                 "tooltip": "Apply f(a1): get the conditional distribution Prob b given A = a1"
               },
@@ -102,6 +107,7 @@
                 "kind": "action",
                 "id": "branch2",
                 "type": "ApplyBranch",
+                "definition": "ProbBindImpl::ApplyBranch",
                 "role": "function",
                 "tooltip": "Apply f(a2): get the conditional distribution Prob b given A = a2"
               },
@@ -109,6 +115,7 @@
                 "kind": "action",
                 "id": "weight1",
                 "type": "WeightBranch",
+                "definition": "ProbBindImpl::WeightBranch",
                 "role": "function",
                 "tooltip": "Scale: each (b, pb) in sub1 gets weight pa1 * pb — P(B=b | A=a1) * P(A=a1)"
               },
@@ -116,6 +123,7 @@
                 "kind": "action",
                 "id": "weight2",
                 "type": "WeightBranch",
+                "definition": "ProbBindImpl::WeightBranch",
                 "role": "function",
                 "tooltip": "Scale: each (b, pb) in sub2 gets weight pa2 * pb — P(B=b | A=a2) * P(A=a2)"
               },
@@ -123,13 +131,14 @@
                 "kind": "action",
                 "id": "merge",
                 "type": "Merge",
+                "definition": "ProbBindImpl::Merge",
                 "role": "function",
                 "tooltip": "Concatenate: w1 ++ w2 (and repeat for all other branches). Result is the marginal distribution P(B)."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "dist_a",
                 "features": [
                   {
@@ -142,7 +151,7 @@
                 "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -155,7 +164,7 @@
                 "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a1",
                 "type": "a",
                 "features": [
@@ -169,7 +178,7 @@
                 "tooltip": "Outcome a1 from Prob a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pa1",
                 "type": "Double",
                 "features": [
@@ -183,7 +192,7 @@
                 "tooltip": "P(A = a1) — probability of outcome a1"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a2",
                 "type": "a",
                 "features": [
@@ -197,7 +206,7 @@
                 "tooltip": "Outcome a2 from Prob a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pa2",
                 "type": "Double",
                 "features": [
@@ -211,7 +220,7 @@
                 "tooltip": "P(A = a2) — probability of outcome a2"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sub1",
                 "features": [
                   {
@@ -224,7 +233,7 @@
                 "tooltip": "Prob b — conditional distribution for branch a1"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sub2",
                 "features": [
                   {
@@ -237,7 +246,7 @@
                 "tooltip": "Prob b — conditional distribution for branch a2"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "w1",
                 "features": [
                   {
@@ -250,7 +259,7 @@
                 "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "w2",
                 "features": [
                   {
@@ -263,7 +272,7 @@
                 "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "dist_b",
                 "features": [
                   {
@@ -452,424 +461,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ProbBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "branch1",
-              "type": "ApplyBranch",
-              "role": "function",
-              "tooltip": "Apply f(a1): get the conditional distribution Prob b given A = a1"
-            },
-            {
-              "kind": "action",
-              "id": "branch2",
-              "type": "ApplyBranch",
-              "role": "function",
-              "tooltip": "Apply f(a2): get the conditional distribution Prob b given A = a2"
-            },
-            {
-              "kind": "action",
-              "id": "weight1",
-              "type": "WeightBranch",
-              "role": "function",
-              "tooltip": "Scale: each (b, pb) in sub1 gets weight pa1 * pb — P(B=b | A=a1) * P(A=a1)"
-            },
-            {
-              "kind": "action",
-              "id": "weight2",
-              "type": "WeightBranch",
-              "role": "function",
-              "tooltip": "Scale: each (b, pb) in sub2 gets weight pa2 * pb — P(B=b | A=a2) * P(A=a2)"
-            },
-            {
-              "kind": "action",
-              "id": "merge",
-              "type": "Merge",
-              "role": "function",
-              "tooltip": "Concatenate: w1 ++ w2 (and repeat for all other branches). Result is the marginal distribution P(B)."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "dist_a",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Prob a",
-              "role": "type",
-              "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Prob b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
-            },
-            {
-              "kind": "object",
-              "id": "a1",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Outcome a1 from Prob a"
-            },
-            {
-              "kind": "object",
-              "id": "pa1",
-              "type": "Double",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Double",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "P(A = a1) — probability of outcome a1"
-            },
-            {
-              "kind": "object",
-              "id": "a2",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Outcome a2 from Prob a"
-            },
-            {
-              "kind": "object",
-              "id": "pa2",
-              "type": "Double",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Double",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "P(A = a2) — probability of outcome a2"
-            },
-            {
-              "kind": "object",
-              "id": "sub1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Prob b",
-              "role": "type",
-              "tooltip": "Prob b — conditional distribution for branch a1"
-            },
-            {
-              "kind": "object",
-              "id": "sub2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Prob b",
-              "role": "type",
-              "tooltip": "Prob b — conditional distribution for branch a2"
-            },
-            {
-              "kind": "object",
-              "id": "w1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "[(b, pa1·pb)]",
-              "role": "value",
-              "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
-            },
-            {
-              "kind": "object",
-              "id": "w2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "[(b, pa2·pb)]",
-              "role": "value",
-              "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
-            },
-            {
-              "kind": "object",
-              "id": "dist_b",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Prob b",
-              "role": "type",
-              "tooltip": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "dist_a.value",
-              "to": "a1.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "dist_a.value",
-              "to": "pa1.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "dist_a.value",
-              "to": "a2.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "dist_a.value",
-              "to": "pa2.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "a1.value",
-              "to": "branch1.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "pa1.value",
-              "to": "branch1.pa"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "branch1.f"
-            },
-            {
-              "kind": "flow",
-              "from": "branch1.sub_b",
-              "to": "sub1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "sub1.value",
-              "to": "weight1.sub_b"
-            },
-            {
-              "kind": "flow",
-              "from": "pa1.value",
-              "to": "weight1.pa"
-            },
-            {
-              "kind": "flow",
-              "from": "weight1.weighted",
-              "to": "w1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "a2.value",
-              "to": "branch2.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "pa2.value",
-              "to": "branch2.pa"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "branch2.f"
-            },
-            {
-              "kind": "flow",
-              "from": "branch2.sub_b",
-              "to": "sub2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "sub2.value",
-              "to": "weight2.sub_b"
-            },
-            {
-              "kind": "flow",
-              "from": "pa2.value",
-              "to": "weight2.pa"
-            },
-            {
-              "kind": "flow",
-              "from": "weight2.weighted",
-              "to": "w2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "w1.value",
-              "to": "merge.w1"
-            },
-            {
-              "kind": "flow",
-              "from": "w2.value",
-              "to": "merge.w2"
-            },
-            {
-              "kind": "flow",
-              "from": "merge.dist_b",
-              "to": "dist_b.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "branch1",
-              "to": "weight1"
-            },
-            {
-              "kind": "succession",
-              "from": "branch2",
-              "to": "weight2"
-            },
-            {
-              "kind": "succession",
-              "from": "weight1",
-              "to": "merge"
-            },
-            {
-              "kind": "succession",
-              "from": "weight2",
-              "to": "merge"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "branch1": "function",
-            "branch2": "function",
-            "weight1": "function",
-            "weight2": "function",
-            "merge": "function",
-            "dist_a": "type",
-            "f": "hof",
-            "a1": "value",
-            "pa1": "value",
-            "a2": "value",
-            "pa2": "value",
-            "sub1": "type",
-            "sub2": "type",
-            "w1": "value",
-            "w2": "value",
-            "dist_b": "type"
-          },
-          "tooltips": {
-            "branch1": "Apply f(a1): get the conditional distribution Prob b given A = a1",
-            "branch2": "Apply f(a2): get the conditional distribution Prob b given A = a2",
-            "weight1": "Scale: each (b, pb) in sub1 gets weight pa1 * pb — P(B=b | A=a1) * P(A=a1)",
-            "weight2": "Scale: each (b, pb) in sub2 gets weight pa2 * pb — P(B=b | A=a2) * P(A=a2)",
-            "merge": "Concatenate: w1 ++ w2 (and repeat for all other branches). Result is the marginal distribution P(B).",
-            "dist_a": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a).",
-            "f": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b",
-            "a1": "Outcome a1 from Prob a",
-            "pa1": "P(A = a1) — probability of outcome a1",
-            "a2": "Outcome a2 from Prob a",
-            "pa2": "P(A = a2) — probability of outcome a2",
-            "sub1": "Prob b — conditional distribution for branch a1",
-            "sub2": "Prob b — conditional distribution for branch a2",
-            "w1": "[(b, pa1·pb)] — weighted outcomes for branch a1",
-            "w2": "[(b, pa2·pb)] — weighted outcomes for branch a2",
-            "dist_b": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProbBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "ProbBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ProbBindImpl::ProbBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Prob bind: apply f per outcome, weight by pa, merge — law of total probability — also called: flatMap, SelectMany, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Prob bind: apply f per outcome, weight by pa, merge — law of total probability — also called: flatMap, SelectMany, >>=",
-    "name": "bind",
-    "render": "ProbBindProcess",
-    "shows": {
-      "branch1": "function",
-      "branch2": "function",
-      "weight1": "function",
-      "weight2": "function",
-      "merge": "function",
-      "dist_a": "type",
-      "f": "hof",
-      "a1": "value",
-      "pa1": "value",
-      "a2": "value",
-      "pa2": "value",
-      "sub1": "type",
-      "sub2": "type",
-      "w1": "value",
-      "w2": "value",
-      "dist_b": "type"
-    },
-    "tooltips": {
-      "branch1": "Apply f(a1): get the conditional distribution Prob b given A = a1",
-      "branch2": "Apply f(a2): get the conditional distribution Prob b given A = a2",
-      "weight1": "Scale: each (b, pb) in sub1 gets weight pa1 * pb — P(B=b | A=a1) * P(A=a1)",
-      "weight2": "Scale: each (b, pb) in sub2 gets weight pa2 * pb — P(B=b | A=a2) * P(A=a2)",
-      "merge": "Concatenate: w1 ++ w2 (and repeat for all other branches). Result is the marginal distribution P(B).",
-      "dist_a": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a).",
-      "f": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b",
-      "a1": "Outcome a1 from Prob a",
-      "pa1": "P(A = a1) — probability of outcome a1",
-      "a2": "Outcome a2 from Prob a",
-      "pa2": "P(A = a2) — probability of outcome a2",
-      "sub1": "Prob b — conditional distribution for branch a1",
-      "sub2": "Prob b — conditional distribution for branch a2",
-      "w1": "[(b, pa1·pb)] — weighted outcomes for branch a1",
-      "w2": "[(b, pa2·pb)] — weighted outcomes for branch a2",
-      "dist_b": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
-    }
-  }
+  ]
 }

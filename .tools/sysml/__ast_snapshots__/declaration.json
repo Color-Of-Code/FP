@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "FunctionDeclaration",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -68,26 +74,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "FunctionDeclaration",
-          "viewType": "FpIbdView",
-          "expose": "Signature",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "FunctionDeclaration::Signature"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " double :: Integer ⟶ Integer "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " double :: Integer ⟶ Integer ",
-    "render": "Signature",
-    "shows": {
-      "double": "function"
-    },
-    "tooltips": {}
-  }
+  ]
 }

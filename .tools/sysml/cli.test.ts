@@ -279,13 +279,12 @@ describe("SysML CLI", () => {
   it.each([
     {
       source: source.replace("FpActivityView", "FpActvityView"),
-      diagnostic:
-        "Unsupported view type 'FpActvityView' for view 'Example::diagram'. Supported types: FpActivityView, FpIbdView",
+      diagnostic: "Unresolved view type 'FpActvityView' in package 'Example'.",
     },
     {
       source: source.replace("FpActivityView", "FpIbdView"),
       diagnostic:
-        "View 'Example::diagram' of type 'FpIbdView' requires rendering 'fpIbdDiagram', received 'fpActivityDiagram'.",
+        "View 'Example::diagram' of type 'FpDiagram::FpIbdView' requires rendering 'FpDiagram::fpIbdDiagram', received 'FpDiagram::fpActivityDiagram'.",
     },
   ])("rejects unsupported view configurations with an actionable diagnostic", ({ source, diagnostic }) => {
     const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-invalid-view-"));

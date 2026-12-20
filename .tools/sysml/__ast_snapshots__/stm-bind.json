@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "STMBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunSA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sa",
               "direction": "in",
               "typeLabel": "STM a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "BuildNext",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ STM b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sb",
               "direction": "out",
               "typeLabel": "STM b"
@@ -50,15 +56,15 @@
         {
           "kind": "actionDef",
           "name": "RunSB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sb",
               "direction": "in",
               "typeLabel": "STM b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "out"
@@ -68,21 +74,21 @@
         {
           "kind": "actionDef",
           "name": "Atomically",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b_in",
               "type": "b",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b_out",
               "type": "b",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "retry",
               "direction": "out",
               "typeLabel": "STM b"
@@ -92,15 +98,14 @@
         {
           "kind": "actionDef",
           "name": "STMBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "STMBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "run_sa",
                 "type": "RunSA",
+                "definition": "STMBindImpl::RunSA",
                 "role": "function",
                 "tooltip": "Run sa: read/write TVars; result is tentative until atomically commits"
               },
@@ -108,6 +113,7 @@
                 "kind": "action",
                 "id": "build",
                 "type": "BuildNext",
+                "definition": "STMBindImpl::BuildNext",
                 "role": "function",
                 "tooltip": "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action"
               },
@@ -115,6 +121,7 @@
                 "kind": "action",
                 "id": "run_sb",
                 "type": "RunSB",
+                "definition": "STMBindImpl::RunSB",
                 "role": "function",
                 "tooltip": "Run f(a): read/write TVars; all writes still tentative"
               },
@@ -122,13 +129,14 @@
                 "kind": "action",
                 "id": "commit",
                 "type": "Atomically",
+                "definition": "STMBindImpl::Atomically",
                 "role": "function",
                 "tooltip": "atomically: check for TVar conflicts.\\n  No conflict  → commit all writes at once; b is visible to other threads\\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sa",
                 "features": [
                   {
@@ -141,7 +149,7 @@
                 "tooltip": "STM a — an atomic action that reads/writes TVars. Not yet executed."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -154,7 +162,7 @@
                 "tooltip": "(a ⟶ STM b) — given result a, builds the next atomic action"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b_raw",
                 "type": "b",
                 "features": [
@@ -168,7 +176,7 @@
                 "tooltip": "b — the result value (still tentative, not yet committed)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b",
                 "type": "b",
                 "features": [
@@ -182,7 +190,7 @@
                 "tooltip": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "retry",
                 "features": [
                   {
@@ -287,239 +295,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "STMBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "run_sa",
-              "type": "RunSA",
-              "role": "function",
-              "tooltip": "Run sa: read/write TVars; result is tentative until atomically commits"
-            },
-            {
-              "kind": "action",
-              "id": "build",
-              "type": "BuildNext",
-              "role": "function",
-              "tooltip": "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action"
-            },
-            {
-              "kind": "action",
-              "id": "run_sb",
-              "type": "RunSB",
-              "role": "function",
-              "tooltip": "Run f(a): read/write TVars; all writes still tentative"
-            },
-            {
-              "kind": "action",
-              "id": "commit",
-              "type": "Atomically",
-              "role": "function",
-              "tooltip": "atomically: check for TVar conflicts.\\n  No conflict  → commit all writes at once; b is visible to other threads\\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "sa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "STM a",
-              "role": "type",
-              "tooltip": "STM a — an atomic action that reads/writes TVars. Not yet executed."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ STM b",
-              "role": "hof",
-              "tooltip": "(a ⟶ STM b) — given result a, builds the next atomic action"
-            },
-            {
-              "kind": "object",
-              "id": "b_raw",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the result value (still tentative, not yet committed)"
-            },
-            {
-              "kind": "object",
-              "id": "b",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible."
-            },
-            {
-              "kind": "object",
-              "id": "retry",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "STM b",
-              "role": "type",
-              "tooltip": "Retry path — the entire transaction restarts. No partial state is visible to other threads."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "sa.value",
-              "to": "run_sa.sa"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sa.a",
-              "to": "build.a",
-              "label": "a"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "build.f"
-            },
-            {
-              "kind": "flow",
-              "from": "build.sb",
-              "to": "run_sb.sb",
-              "label": "STM b"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sb.b",
-              "to": "b_raw.value"
-            },
-            {
-              "kind": "flow",
-              "from": "b_raw.value",
-              "to": "commit.b_in"
-            },
-            {
-              "kind": "flow",
-              "from": "commit.b_out",
-              "to": "b.value",
-              "label": "commit — all writes visible atomically"
-            },
-            {
-              "kind": "flow",
-              "from": "commit.retry",
-              "to": "retry.value",
-              "label": "conflict — discard writes, restart entire chain"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "run_sa",
-              "to": "build"
-            },
-            {
-              "kind": "succession",
-              "from": "build",
-              "to": "run_sb"
-            },
-            {
-              "kind": "succession",
-              "from": "run_sb",
-              "to": "commit"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "run_sa": "function",
-            "build": "function",
-            "run_sb": "function",
-            "commit": "function",
-            "sa": "type",
-            "f": "hof",
-            "b_raw": "value",
-            "b": "value",
-            "retry": "type"
-          },
-          "tooltips": {
-            "run_sa": "Run sa: read/write TVars; result is tentative until atomically commits",
-            "build": "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action",
-            "run_sb": "Run f(a): read/write TVars; all writes still tentative",
-            "commit": "atomically: check for TVar conflicts.\\n  No conflict  → commit all writes at once; b is visible to other threads\\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa",
-            "sa": "STM a — an atomic action that reads/writes TVars. Not yet executed.",
-            "f": "(a ⟶ STM b) — given result a, builds the next atomic action",
-            "b_raw": "b — the result value (still tentative, not yet committed)",
-            "b": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible.",
-            "retry": "Retry path — the entire transaction restarts. No partial state is visible to other threads."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "STMBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "STMBindImpl::STMBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "STM bind: sequence two TVar actions; atomically commits or retries the whole chain — also called: >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "STM bind: sequence two TVar actions; atomically commits or retries the whole chain — also called: >>=",
-    "name": "bind",
-    "render": "STMBindProcess",
-    "shows": {
-      "run_sa": "function",
-      "build": "function",
-      "run_sb": "function",
-      "commit": "function",
-      "sa": "type",
-      "f": "hof",
-      "b_raw": "value",
-      "b": "value",
-      "retry": "type"
-    },
-    "tooltips": {
-      "run_sa": "Run sa: read/write TVars; result is tentative until atomically commits",
-      "build": "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action",
-      "run_sb": "Run f(a): read/write TVars; all writes still tentative",
-      "commit": "atomically: check for TVar conflicts.\\n  No conflict  → commit all writes at once; b is visible to other threads\\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa",
-      "sa": "STM a — an atomic action that reads/writes TVars. Not yet executed.",
-      "f": "(a ⟶ STM b) — given result a, builds the next atomic action",
-      "b_raw": "b — the result value (still tentative, not yet committed)",
-      "b": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible.",
-      "retry": "Retry path — the entire transaction restarts. No partial state is visible to other threads."
-    }
-  }
+  ]
 }

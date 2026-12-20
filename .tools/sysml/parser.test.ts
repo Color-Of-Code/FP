@@ -16,7 +16,17 @@ import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
 import { buildActivityGraph } from "./build/activity.ts";
 import { requireAt } from "./lib/fp.ts";
+import type { ActionBody, ActionDef, Model } from "./model/ast.ts";
+import { requireProjection } from "./model/project.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+
+const diagramOf = (model: Model) => requireProjection(model).diagram;
+
+const activityOf = (model: Model): ActionDef & { body: ActionBody } => {
+  const projection = requireProjection(model);
+  if (projection.type !== "activity") throw new Error("expected an activity projection");
+  return projection.definition;
+};
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotDir = path.join(here, "__ast_snapshots__");
@@ -143,7 +153,7 @@ describe("SysML → AST snapshots", () => {
     it("uses the bundled library without adding it to the projected model", () => {
       const model = parse(activity);
       expect(model.packages.map(pkg => pkg.name)).toEqual(["PortableActivity"]);
-      expect(model.diagram).toMatchObject({
+      expect(diagramOf(model)).toMatchObject({
         diagType: "activity",
         direction: "LR",
         shows: { evaluate: "function" },
@@ -152,7 +162,7 @@ describe("SysML → AST snapshots", () => {
     });
 
     it("links the qualified structural rendering and decodes part metadata", () => {
-      expect(parse(ibd).diagram).toMatchObject({
+      expect(diagramOf(parse(ibd))).toMatchObject({
         diagType: "ibd",
         tooltips: { component: "A component of the board" },
       });
@@ -163,19 +173,24 @@ describe("SysML → AST snapshots", () => {
         "rendering fpActivityDiagram : GraphicalRendering;",
         "rendering def fpActivityDiagram specializes GraphicalRendering;",
       );
-      expect(() => parse(`${wrongKind}\n${activity}`)).toThrow("targets a rendering definition");
+      expect(() => parse(`${wrongKind}\n${activity}`)).toThrow(
+        "Render reference 'fpActivityDiagram' in package 'PortableActivity' resolves to rendering definition 'FpDiagram::fpActivityDiagram'; expected rendering usage.",
+      );
     });
 
     it("does not resolve unqualified rendering usages without an import", () => {
       const unimported = activity
         .replace("private import FpDiagram::*;", "")
         .replaceAll("@Fp", "@FpDiagram::Fp");
-      expect(() => parse(unimported)).toThrow("requires rendering 'fpActivityDiagram'");
+      expect(() => parse(unimported)).toThrow(
+        "Unresolved render reference 'fpActivityDiagram' in package 'PortableActivity'.",
+      );
     });
 
-    it("rejects a missing rendering on an explicit view", () => {
-      expect(() => parse(activity.replace("render fpActivityDiagram;", ""))).toThrow(
-        "requires rendering 'fpActivityDiagram', received '<missing>'",
+    it("leaves a missing rendering to the projection", () => {
+      const model = parse(activity.replace("render fpActivityDiagram;", ""));
+      expect(() => requireProjection(model)).toThrow(
+        "requires rendering 'FpDiagram::fpActivityDiagram', received '<missing>'",
       );
     });
 
@@ -204,7 +219,7 @@ describe("SysML → AST snapshots", () => {
         comment hint about evaluate /* Example note */
         action evaluate {
       `);
-      expect(parse(source).diagram.tooltips).toEqual({
+      expect(diagramOf(parse(source)).tooltips).toEqual({
         hint: '"input; output"',
         evaluate: "Evaluate the example",
       });
@@ -223,7 +238,7 @@ describe("SysML → AST snapshots", () => {
     it("rejects an unresolved type on a declared metadata attribute", () => {
       const missingType = library.replace("attribute role : String;", "attribute role : Missing;");
       expect(() => parse(`${missingType}\n${activity}`)).toThrow(
-        "Unresolved or unsupported metadata attribute type 'Missing' for 'FpDiagram::FpNodePresentation.role'",
+        "Unresolved attribute type 'Missing' in package 'FpDiagram'.",
       );
     });
 
@@ -272,17 +287,16 @@ describe("SysML → AST snapshots", () => {
   }
   `;
       const model = parse(source);
-      expect(model.diagram).toEqual({
+      expect(diagramOf(model)).toEqual({
         diagType: "activity",
         title: "Example flow",
         name: "example",
         direction: "LR",
         alignLaneColumns: true,
-        render: "Chain",
         shows: { f: "hof", map: "function" },
         tooltips: { f: "Function argument" },
       });
-      expect(requireAt(requireAt(model.packages, 0).activityDefs, 0).lanes).toEqual([
+      expect(activityOf(model).body.lanes).toEqual([
         { kind: "lane", id: "plain", label: "Plain values", members: ["f", "map"] },
       ]);
     });
@@ -294,12 +308,11 @@ describe("SysML → AST snapshots", () => {
       );
       const build = (source: string) => {
         const model = parse(source);
-        const pkg = requireAt(model.packages, 0);
-        return buildActivityGraph(requireAt(pkg.activityDefs, 0), model.diagram, model.packages, pkg.name);
+        return buildActivityGraph(activityOf(model), diagramOf(model), model.packages);
       };
 
       it("links named flows, guarded successions, and comment targets", () => {
-        const def = requireAt(requireAt(parse(relationships).packages, 0).activityDefs, 0);
+        const def = activityOf(parse(relationships)).body;
         expect(def.successions).toEqual([
           { kind: "succession", from: "test", to: "toCheck", guard: { condition: "test.isValid", negated: false } },
           { kind: "succession", from: "test", to: "toReport", guard: { condition: "test.isValid", negated: true } },
@@ -317,6 +330,19 @@ describe("SysML → AST snapshots", () => {
         ]);
       });
 
+      it("keeps node and view metadata through a public re-export", () => {
+        const model = parse(relationships);
+        expect(activityOf(model).body.actions.find(action => action.id === "check")?.label).toBe("Check input");
+        expect(diagramOf(model).direction).toBe("LR");
+      });
+
+      it("rejects presentation references through a private import", () => {
+        const source = relationships.replace("public import FpDiagram::*;", "private import FpDiagram::*;");
+        expect(() => parse(source)).toThrow(
+          "Unresolved metadata 'Bridge::FpEdgePresentation' in package 'PortableRelationships'.",
+        );
+      });
+
       it("links flow ends by feature name, not parameter order", () => {
         const extra = "in extra : ScalarValues::Integer;";
         const before = relationships.replace("in candidate", `${extra}\n        in candidate`);
@@ -332,6 +358,60 @@ describe("SysML → AST snapshots", () => {
           "guard 'test.passed' must name a Boolean output of decision 'test'"],
       ])("rejects %s replaced by %s", (original, replacement, error) => {
         expect(() => build(relationships.replace(original, replacement))).toThrow(error);
+      });
+    });
+
+    describe("namespace linking", () => {
+      const definitionOf = (source: string, packageName = "B") => {
+        const pkg = parse(source).packages.find(candidate => candidate.name === packageName);
+        return pkg?.actionDefs.find(def => def.name === "Use")?.body?.actions[0]?.definition;
+      };
+      const user = (members: string, reference = "X") =>
+        `package B { ${members} action def Use { action x : ${reference}; } }`;
+
+      it("does not resolve a definition from an unimported sibling package", () => {
+        expect(() => parse(`package A { action def X; } ${user("")}`)).toThrow(
+          "Unresolved action type 'X' in package 'B'.",
+        );
+      });
+
+      it.each([
+        ["a membership import", user("private import A::X;")],
+        ["a wildcard import", user("private import A::*;")],
+        ["a qualified reference", user("", "A::X")],
+      ])("resolves a sibling definition through %s", (_description, source) => {
+        expect(definitionOf(`package A { action def X; } ${source}`)).toBe("A::X");
+      });
+
+      it("prefers a local definition over an imported one", () => {
+        expect(definitionOf(`package A { action def X; } ${user("private import A::*; action def X;")}`))
+          .toBe("B::X");
+      });
+
+      it("reports a name imported from two packages as ambiguous", () => {
+        const source = `package A { action def X; } package C { action def X; } ${user("private import C::*; private import A::*;")}`;
+        expect(() => parse(source)).toThrow(
+          "Ambiguous action type 'X' in package 'B'; candidates: A::X, C::X.",
+        );
+      });
+
+      it("rejects a reference to the wrong kind of element", () => {
+        expect(() => parse(`package A { part def X; } ${user("", "A::X")}`)).toThrow(
+          "Action type 'A::X' in package 'B' resolves to part definition 'A::X'; expected action definition.",
+        );
+      });
+
+      it("rejects an import of a missing package or member", () => {
+        expect(() => parse(`package A { action def X; } ${user("private import Missing::*; private import A::Y;", "A::X")}`))
+          .toThrow("Unresolved import 'Missing::*' in package 'B'. Unresolved import 'A::Y' in package 'B'.");
+      });
+
+      it("re-exports public imports but not private ones", () => {
+        const library = "package A { action def X; } package Public { public import A::*; } package Private { private import A::*; }";
+        expect(definitionOf(`${library} ${user("private import Public::*;")}`)).toBe("A::X");
+        expect(() => parse(`${library} ${user("private import Private::*;")}`)).toThrow(
+          "Unresolved action type 'X' in package 'B'.",
+        );
       });
     });
 
@@ -356,11 +436,15 @@ describe("SysML → AST snapshots", () => {
     it("links a qualified action type and renders literals and captions independently of identity", async () => {
       const model = parse(typing);
       const values = requireAt(model.packages, 1);
-      const calculation = requireAt(values.activityDefs, 0);
-      expect(calculation.actions).toMatchObject([{ id: "evaluate", type: "TypeLibrary::'evaluate value'" }]);
-      expect(calculation.objects).toMatchObject([
-        { id: "'starting value'", type: "ScalarValues::Integer", value: "-3" },
-        { id: "expression", type: undefined, label: "3 + 3" },
+      const calculation = requireAt(values.actionDefs, 0).body;
+      expect(calculation?.actions).toMatchObject([{
+        id: "evaluate",
+        type: "TypeLibrary::'evaluate value'",
+        definition: "TypeLibrary::'evaluate value'",
+      }]);
+      expect(calculation?.items).toMatchObject([
+        { kind: "attribute", id: "'starting value'", type: "ScalarValues::Integer", value: "-3" },
+        { kind: "item", id: "expression", type: undefined, label: "3 + 3" },
       ]);
 
       const svg = await modelToSvg(model, "typed values");
@@ -373,7 +457,7 @@ describe("SysML → AST snapshots", () => {
 
     it("resolves quoted and unquoted spellings of the same identifier", () => {
       const model = parse(typing.replace("expose Compute;", "expose 'Compute';"));
-      expect(model.diagram.render).toBe("Compute");
+      expect(requireAt(requireAt(model.packages, 1).views, 0).exposes).toEqual(["PortableValues::Compute"]);
     });
 
     it.each([

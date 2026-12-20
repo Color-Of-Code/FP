@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ListBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyToElem",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a_val",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub_b",
               "direction": "out",
               "typeLabel": "List b"
@@ -32,27 +38,27 @@
         {
           "kind": "actionDef",
           "name": "Flatten",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub1",
               "direction": "in",
               "typeLabel": "List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub2",
               "direction": "in",
               "typeLabel": "List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sub3",
               "direction": "in",
               "typeLabel": "List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "flat",
               "direction": "out",
               "typeLabel": "List b"
@@ -62,15 +68,14 @@
         {
           "kind": "actionDef",
           "name": "ListBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ListBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "app1",
                 "type": "ApplyToElem",
+                "definition": "ListBindImpl::ApplyToElem",
                 "role": "function",
                 "tooltip": "f(a1) — sub-list of b values for the first element (0 or more results)"
               },
@@ -78,6 +83,7 @@
                 "kind": "action",
                 "id": "app2",
                 "type": "ApplyToElem",
+                "definition": "ListBindImpl::ApplyToElem",
                 "role": "function",
                 "tooltip": "f(a2) — sub-list of b values for the second element (0 or more results)"
               },
@@ -85,6 +91,7 @@
                 "kind": "action",
                 "id": "app3",
                 "type": "ApplyToElem",
+                "definition": "ListBindImpl::ApplyToElem",
                 "role": "function",
                 "tooltip": "f(a3) — sub-list of b values for the third element (0 or more results)"
               },
@@ -92,13 +99,14 @@
                 "kind": "action",
                 "id": "flatten",
                 "type": "Flatten",
+                "definition": "ListBindImpl::Flatten",
                 "role": "function",
                 "tooltip": "Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "la",
                 "features": [
                   {
@@ -111,7 +119,7 @@
                 "tooltip": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -124,7 +132,7 @@
                 "tooltip": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a1",
                 "type": "a",
                 "features": [
@@ -138,7 +146,7 @@
                 "tooltip": "First element of List a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a2",
                 "type": "a",
                 "features": [
@@ -152,7 +160,7 @@
                 "tooltip": "Second element of List a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a3",
                 "type": "a",
                 "features": [
@@ -166,7 +174,7 @@
                 "tooltip": "Third element of List a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sub1",
                 "features": [
                   {
@@ -179,7 +187,7 @@
                 "tooltip": "List b — all b values produced for a1. May be empty."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sub2",
                 "features": [
                   {
@@ -192,7 +200,7 @@
                 "tooltip": "List b — all b values produced for a2. May be empty."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sub3",
                 "features": [
                   {
@@ -205,7 +213,7 @@
                 "tooltip": "List b — all b values produced for a3. May be empty."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "lb",
                 "features": [
                   {
@@ -357,347 +365,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ListBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "app1",
-              "type": "ApplyToElem",
-              "role": "function",
-              "tooltip": "f(a1) — sub-list of b values for the first element (0 or more results)"
-            },
-            {
-              "kind": "action",
-              "id": "app2",
-              "type": "ApplyToElem",
-              "role": "function",
-              "tooltip": "f(a2) — sub-list of b values for the second element (0 or more results)"
-            },
-            {
-              "kind": "action",
-              "id": "app3",
-              "type": "ApplyToElem",
-              "role": "function",
-              "tooltip": "f(a3) — sub-list of b values for the third element (0 or more results)"
-            },
-            {
-              "kind": "action",
-              "id": "flatten",
-              "type": "Flatten",
-              "role": "function",
-              "tooltip": "Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "la",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List a",
-              "role": "type",
-              "tooltip": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ List b",
-              "role": "hof",
-              "tooltip": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size."
-            },
-            {
-              "kind": "object",
-              "id": "a1",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "First element of List a"
-            },
-            {
-              "kind": "object",
-              "id": "a2",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Second element of List a"
-            },
-            {
-              "kind": "object",
-              "id": "a3",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Third element of List a"
-            },
-            {
-              "kind": "object",
-              "id": "sub1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "List b",
-              "role": "type",
-              "tooltip": "List b — all b values produced for a1. May be empty."
-            },
-            {
-              "kind": "object",
-              "id": "sub2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "List b",
-              "role": "type",
-              "tooltip": "List b — all b values produced for a2. May be empty."
-            },
-            {
-              "kind": "object",
-              "id": "sub3",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "List b",
-              "role": "type",
-              "tooltip": "List b — all b values produced for a3. May be empty."
-            },
-            {
-              "kind": "object",
-              "id": "lb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "List b",
-              "role": "type",
-              "tooltip": "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "la.value",
-              "to": "a1.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "la.value",
-              "to": "a2.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "la.value",
-              "to": "a3.value",
-              "label": "∀ a"
-            },
-            {
-              "kind": "flow",
-              "from": "a1.value",
-              "to": "app1.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "app1.f"
-            },
-            {
-              "kind": "flow",
-              "from": "app1.sub_b",
-              "to": "sub1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "a2.value",
-              "to": "app2.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "app2.f"
-            },
-            {
-              "kind": "flow",
-              "from": "app2.sub_b",
-              "to": "sub2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "a3.value",
-              "to": "app3.a_val"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "app3.f"
-            },
-            {
-              "kind": "flow",
-              "from": "app3.sub_b",
-              "to": "sub3.value"
-            },
-            {
-              "kind": "flow",
-              "from": "sub1.value",
-              "to": "flatten.sub1"
-            },
-            {
-              "kind": "flow",
-              "from": "sub2.value",
-              "to": "flatten.sub2"
-            },
-            {
-              "kind": "flow",
-              "from": "sub3.value",
-              "to": "flatten.sub3"
-            },
-            {
-              "kind": "flow",
-              "from": "flatten.flat",
-              "to": "lb.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "app1",
-              "to": "app2"
-            },
-            {
-              "kind": "succession",
-              "from": "app2",
-              "to": "app3"
-            },
-            {
-              "kind": "succession",
-              "from": "app3",
-              "to": "flatten"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "app1": "function",
-            "app2": "function",
-            "app3": "function",
-            "flatten": "function",
-            "la": "type",
-            "f": "hof",
-            "a1": "value",
-            "a2": "value",
-            "a3": "value",
-            "sub1": "type",
-            "sub2": "type",
-            "sub3": "type",
-            "lb": "type"
-          },
-          "tooltips": {
-            "app1": "f(a1) — sub-list of b values for the first element (0 or more results)",
-            "app2": "f(a2) — sub-list of b values for the second element (0 or more results)",
-            "app3": "f(a3) — sub-list of b values for the third element (0 or more results)",
-            "flatten": "Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b.",
-            "la": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls.",
-            "f": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size.",
-            "a1": "First element of List a",
-            "a2": "Second element of List a",
-            "a3": "Third element of List a",
-            "sub1": "List b — all b values produced for a1. May be empty.",
-            "sub2": "List b — all b values produced for a2. May be empty.",
-            "sub3": "List b — all b values produced for a3. May be empty.",
-            "lb": "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "ListBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ListBindImpl::ListBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "List bind (concatMap): apply f to every element, concatenate all results — also called: flatMap, SelectMany, List.collect, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "List bind (concatMap): apply f to every element, concatenate all results — also called: flatMap, SelectMany, List.collect, >>=",
-    "name": "bind",
-    "render": "ListBindProcess",
-    "shows": {
-      "app1": "function",
-      "app2": "function",
-      "app3": "function",
-      "flatten": "function",
-      "la": "type",
-      "f": "hof",
-      "a1": "value",
-      "a2": "value",
-      "a3": "value",
-      "sub1": "type",
-      "sub2": "type",
-      "sub3": "type",
-      "lb": "type"
-    },
-    "tooltips": {
-      "app1": "f(a1) — sub-list of b values for the first element (0 or more results)",
-      "app2": "f(a2) — sub-list of b values for the second element (0 or more results)",
-      "app3": "f(a3) — sub-list of b values for the third element (0 or more results)",
-      "flatten": "Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b.",
-      "la": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls.",
-      "f": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size.",
-      "a1": "First element of List a",
-      "a2": "Second element of List a",
-      "a3": "Third element of List a",
-      "sub1": "List b — all b values produced for a1. May be empty.",
-      "sub2": "List b — all b values produced for a2. May be empty.",
-      "sub3": "List b — all b values produced for a3. May be empty.",
-      "lb": "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values."
-    }
-  }
+  ]
 }

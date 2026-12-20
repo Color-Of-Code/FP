@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "AdderClosure",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -72,30 +78,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "AdderClosure",
-          "viewType": "FpIbdView",
-          "expose": "adder",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "AdderClosure::adder"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function",
           "name": "adder"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function",
-    "name": "adder",
-    "render": "adder",
-    "shows": {
-      "closure": "function"
-    },
-    "tooltips": {
-      "closure": "This closure remembers n and uses it when called with x."
-    }
-  }
+  ]
 }

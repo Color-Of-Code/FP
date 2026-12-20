@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ReaderMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "GetHost",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "cfg",
               "type": "Config",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "String",
               "direction": "out",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "GetPort",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "cfg",
               "type": "Config",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -46,27 +52,27 @@
         {
           "kind": "actionDef",
           "name": "BuildUrl",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "cfg",
               "type": "Config",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "host",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "portNum",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -77,15 +83,14 @@
         {
           "kind": "actionDef",
           "name": "BuildUrlWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "BuildUrlWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "getHost",
                 "type": "GetHost",
+                "definition": "ReaderMotivationWithout::GetHost",
                 "role": "function",
                 "tooltip": "getHost(config) — needs only config.host but takes the whole record."
               },
@@ -93,6 +98,7 @@
                 "kind": "action",
                 "id": "getPort",
                 "type": "GetPort",
+                "definition": "ReaderMotivationWithout::GetPort",
                 "role": "function",
                 "tooltip": "getPort(config) — needs only config.port but still receives the whole record."
               },
@@ -100,13 +106,14 @@
                 "kind": "action",
                 "id": "buildUrl",
                 "type": "BuildUrl",
+                "definition": "ReaderMotivationWithout::BuildUrl",
                 "role": "function",
                 "tooltip": "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "cfg",
                 "type": "Config",
                 "features": [
@@ -120,7 +127,7 @@
                 "tooltip": "Config — the environment record. Every helper requires it as an argument."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "url",
                 "features": [
                   {
@@ -189,148 +196,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "BuildUrlWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "getHost",
-              "type": "GetHost",
-              "role": "function",
-              "tooltip": "getHost(config) — needs only config.host but takes the whole record."
-            },
-            {
-              "kind": "action",
-              "id": "getPort",
-              "type": "GetPort",
-              "role": "function",
-              "tooltip": "getPort(config) — needs only config.port but still receives the whole record."
-            },
-            {
-              "kind": "action",
-              "id": "buildUrl",
-              "type": "BuildUrl",
-              "role": "function",
-              "tooltip": "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "cfg",
-              "type": "Config",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Config",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Config — the environment record. Every helper requires it as an argument."
-            },
-            {
-              "kind": "object",
-              "id": "url",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "URL",
-              "role": "type",
-              "tooltip": "URL — the result. Most of the signatures involved were boilerplate."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "cfg.value",
-              "to": "getHost.cfg"
-            },
-            {
-              "kind": "flow",
-              "from": "cfg.value",
-              "to": "getPort.cfg"
-            },
-            {
-              "kind": "flow",
-              "from": "cfg.value",
-              "to": "buildUrl.cfg"
-            },
-            {
-              "kind": "flow",
-              "from": "getHost._",
-              "to": "buildUrl.host",
-              "label": "host : String"
-            },
-            {
-              "kind": "flow",
-              "from": "getPort._",
-              "to": "buildUrl.portNum",
-              "label": "port : Int"
-            },
-            {
-              "kind": "flow",
-              "from": "buildUrl._",
-              "to": "url.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "getHost": "function",
-            "getPort": "function",
-            "buildUrl": "function",
-            "cfg": "type",
-            "url": "type"
-          },
-          "tooltips": {
-            "getHost": "getHost(config) — needs only config.host but takes the whole record.",
-            "getPort": "getPort(config) — needs only config.port but still receives the whole record.",
-            "buildUrl": "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing.",
-            "cfg": "Config — the environment record. Every helper requires it as an argument.",
-            "url": "URL — the result. Most of the signatures involved were boilerplate."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "BuildUrlWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderMotivationWithout::BuildUrlWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without bind: config passed into every function explicitly",
           "name": "buildUrl"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without bind: config passed into every function explicitly",
-    "name": "buildUrl",
-    "render": "BuildUrlWithout",
-    "shows": {
-      "getHost": "function",
-      "getPort": "function",
-      "buildUrl": "function",
-      "cfg": "type",
-      "url": "type"
-    },
-    "tooltips": {
-      "getHost": "getHost(config) — needs only config.host but takes the whole record.",
-      "getPort": "getPort(config) — needs only config.port but still receives the whole record.",
-      "buildUrl": "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing.",
-      "cfg": "Config — the environment record. Every helper requires it as an argument.",
-      "url": "URL — the result. Most of the signatures involved were boilerplate."
-    }
-  }
+  ]
 }

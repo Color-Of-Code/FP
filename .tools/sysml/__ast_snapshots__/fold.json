@@ -2,33 +2,39 @@
   "packages": [
     {
       "name": "FoldActivity",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyStep",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "b ⟶ a ⟶ b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "bOut",
               "type": "B",
               "direction": "out"
@@ -38,27 +44,27 @@
         {
           "kind": "actionDef",
           "name": "ApplyLastStep",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "b ⟶ a ⟶ b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "bOut",
               "type": "B",
               "direction": "out"
@@ -68,15 +74,14 @@
         {
           "kind": "actionDef",
           "name": "FoldProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "FoldProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "step1",
                 "type": "ApplyStep",
+                "definition": "FoldActivity::ApplyStep",
                 "role": "function",
                 "tooltip": "Apply f to b0 and a1 → b1"
               },
@@ -84,6 +89,7 @@
                 "kind": "action",
                 "id": "step2",
                 "type": "ApplyStep",
+                "definition": "FoldActivity::ApplyStep",
                 "role": "function",
                 "tooltip": "Apply f to b1 and a2 → b2"
               },
@@ -91,13 +97,14 @@
                 "kind": "action",
                 "id": "step3",
                 "type": "ApplyLastStep",
+                "definition": "FoldActivity::ApplyLastStep",
                 "role": "function",
                 "tooltip": "Apply f to b2 and a3 → b3 (final result)"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -110,7 +117,7 @@
                 "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b0",
                 "type": "b",
                 "features": [
@@ -123,7 +130,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a1",
                 "type": "a",
                 "features": [
@@ -136,7 +143,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a2",
                 "type": "a",
                 "features": [
@@ -149,7 +156,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a3",
                 "type": "a",
                 "features": [
@@ -162,7 +169,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b1",
                 "type": "b",
                 "features": [
@@ -175,7 +182,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b2",
                 "type": "b",
                 "features": [
@@ -188,7 +195,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b3",
                 "type": "b",
                 "features": [
@@ -301,276 +308,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "FoldProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "step1",
-              "type": "ApplyStep",
-              "role": "function",
-              "tooltip": "Apply f to b0 and a1 → b1"
-            },
-            {
-              "kind": "action",
-              "id": "step2",
-              "type": "ApplyStep",
-              "role": "function",
-              "tooltip": "Apply f to b1 and a2 → b2"
-            },
-            {
-              "kind": "action",
-              "id": "step3",
-              "type": "ApplyLastStep",
-              "role": "function",
-              "tooltip": "Apply f to b2 and a3 → b3 (final result)"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "b ⟶ a ⟶ b",
-              "role": "hof",
-              "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
-            },
-            {
-              "kind": "object",
-              "id": "b0",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "out"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "a1",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "a2",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "a3",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "b1",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "b2",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "b3",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "step1.f"
-            },
-            {
-              "kind": "flow",
-              "from": "b0.value",
-              "to": "step1.b"
-            },
-            {
-              "kind": "flow",
-              "from": "a1.value",
-              "to": "step1.a"
-            },
-            {
-              "kind": "flow",
-              "from": "step1.bOut",
-              "to": "b1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "step2.f"
-            },
-            {
-              "kind": "flow",
-              "from": "b1.value",
-              "to": "step2.b"
-            },
-            {
-              "kind": "flow",
-              "from": "a2.value",
-              "to": "step2.a"
-            },
-            {
-              "kind": "flow",
-              "from": "step2.bOut",
-              "to": "b2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "step3.f"
-            },
-            {
-              "kind": "flow",
-              "from": "a3.value",
-              "to": "step3.a"
-            },
-            {
-              "kind": "flow",
-              "from": "b2.value",
-              "to": "step3.b"
-            },
-            {
-              "kind": "flow",
-              "from": "step3.bOut",
-              "to": "b3.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "step1",
-              "to": "step2"
-            },
-            {
-              "kind": "succession",
-              "from": "step2",
-              "to": "step3"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "step1": "function",
-            "step2": "function",
-            "step3": "function",
-            "f": "hof",
-            "b0": "value",
-            "a1": "value",
-            "a2": "value",
-            "a3": "value",
-            "b1": "value",
-            "b2": "value",
-            "b3": "value"
-          },
-          "tooltips": {
-            "step1": "Apply f to b0 and a1 → b1",
-            "step2": "Apply f to b1 and a2 → b2",
-            "step3": "Apply f to b2 and a3 → b3 (final result)",
-            "f": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "FoldActivity",
-          "viewType": "FpActivityView",
-          "expose": "FoldProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "FoldActivity::FoldProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "fold :: (b ⟶ a ⟶ b) ⟶ b ⟶ List<a> ⟶ b",
           "name": "fold",
           "direction": "TB"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "fold :: (b ⟶ a ⟶ b) ⟶ b ⟶ List<a> ⟶ b",
-    "name": "fold",
-    "direction": "TB",
-    "render": "FoldProcess",
-    "shows": {
-      "step1": "function",
-      "step2": "function",
-      "step3": "function",
-      "f": "hof",
-      "b0": "value",
-      "a1": "value",
-      "a2": "value",
-      "a3": "value",
-      "b1": "value",
-      "b2": "value",
-      "b3": "value"
-    },
-    "tooltips": {
-      "step1": "Apply f to b0 and a1 → b1",
-      "step2": "Apply f to b1 and a2 → b2",
-      "step3": "Apply f to b2 and a3 → b3 (final result)",
-      "f": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
-    }
-  }
+  ]
 }

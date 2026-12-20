@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "MaybeBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyF",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a0",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Maybe b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "mb",
               "direction": "out",
               "typeLabel": "Maybe b"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "MaybeBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "MaybeBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "apply_f",
                 "type": "ApplyF",
+                "definition": "MaybeBindImpl::ApplyF",
                 "role": "function",
                 "tooltip": "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ma",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "Maybe a — the input value. Either Just a0 or Nothing."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "mb",
                 "features": [
                   {
@@ -200,204 +205,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "MaybeBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "apply_f",
-              "type": "ApplyF",
-              "role": "function",
-              "tooltip": "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ma",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Maybe a",
-              "role": "type",
-              "tooltip": "Maybe a — the input value. Either Just a0 or Nothing."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Maybe b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0."
-            },
-            {
-              "kind": "object",
-              "id": "mb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Maybe b",
-              "role": "type",
-              "tooltip": "Maybe b — the single result of bind."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "matchMa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "presentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "absentValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "hasValue",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "tooltip": "Pattern match: simultaneously tests the constructor and destructures the payload.\\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\\nNothing → skip f entirely."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "joinResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "tooltip": "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ma.value",
-              "to": "matchMa.value"
-            },
-            {
-              "kind": "flow",
-              "id": "matchMaToApply_f",
-              "from": "matchMa.presentValue",
-              "to": "apply_f.a0",
-              "label": "Just a0  (a0 : a)"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "apply_f.f"
-            },
-            {
-              "kind": "flow",
-              "from": "apply_f.mb",
-              "to": "joinResult.value"
-            },
-            {
-              "kind": "flow",
-              "id": "matchMaToJoinResult",
-              "from": "matchMa.absentValue",
-              "to": "joinResult.value",
-              "label": "Nothing (: Maybe b)"
-            },
-            {
-              "kind": "flow",
-              "from": "joinResult.value",
-              "to": "mb.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "matchMa",
-              "to": "matchMaToApply_f",
-              "guard": {
-                "condition": "matchMa.hasValue",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "matchMa",
-              "to": "matchMaToJoinResult",
-              "guard": {
-                "condition": "matchMa.hasValue",
-                "negated": true
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "apply_f": "function",
-            "ma": "type",
-            "f": "hof",
-            "mb": "type"
-          },
-          "tooltips": {
-            "apply_f": "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job.",
-            "ma": "Maybe a — the input value. Either Just a0 or Nothing.",
-            "f": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0.",
-            "mb": "Maybe b — the single result of bind.",
-            "matchMa": "Pattern match: simultaneously tests the constructor and destructures the payload.\\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\\nNothing → skip f entirely.",
-            "joinResult": "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MaybeBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "MaybeBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MaybeBindImpl::MaybeBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Maybe bind: pattern match unwraps Just or short-circuits Nothing — also called: flatMap, andThen / and_then, SelectMany, chain, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Maybe bind: pattern match unwraps Just or short-circuits Nothing — also called: flatMap, andThen / and_then, SelectMany, chain, >>=",
-    "name": "bind",
-    "render": "MaybeBindProcess",
-    "shows": {
-      "apply_f": "function",
-      "ma": "type",
-      "f": "hof",
-      "mb": "type"
-    },
-    "tooltips": {
-      "apply_f": "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job.",
-      "ma": "Maybe a — the input value. Either Just a0 or Nothing.",
-      "f": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0.",
-      "mb": "Maybe b — the single result of bind.",
-      "matchMa": "Pattern match: simultaneously tests the constructor and destructures the payload.\\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\\nNothing → skip f entirely.",
-      "joinResult": "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."
-    }
-  }
+  ]
 }

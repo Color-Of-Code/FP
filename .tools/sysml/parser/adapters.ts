@@ -3,19 +3,27 @@
  * renderer-facing types defined in `../model/ast.ts`.
  */
 
-import { CstUtils, GrammarUtils, type CstNode } from "langium";
+import { CstUtils, GrammarUtils, type AstNode, type CstNode } from "langium";
 import * as G from "../generated/ast.ts";
 import { fromPairs, groupBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
-  ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta,
-  DecisionNode, DirectedFeature, FlowUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage, ObjectNode,
-  PackageDecl, PartDef, PartUsage, PortDef, PortUsage, PresentationMaps, PresentedNode, Role,
+  ActionBody, ActionDef, ActionUsage, AttributeUsage, ConnectionUsage,
+  DecisionNode, DirectedFeature, FlowUsage, ItemUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage,
+  PackageDecl, Parameter, PartDef, PartUsage, PortDef, PortUsage, PresentationMaps, PresentedNode, Role,
   SuccessionUsage, ViewUsage,
 } from "../types.ts";
-import { diagramTypeOf } from "../model/resolve.ts";
+import type { Links } from "./link.ts";
 
-function presentationName(metadata: G.MetadataUsage): string {
-  return metadata.name.replace(/^FpDiagram::/, "");
+/** The linked qualified name, or the written reference when adapting unlinked syntax in tests. */
+const linked = (links: Links, node: AstNode, written: string): string =>
+  links.get(node)?.qualifiedName ?? written;
+
+function presentationName(links: Links, metadata: G.MetadataUsage): string {
+  const definition = links.get(metadata);
+  if (!definition) {
+    throw new Error(`Missing linked definition for presentation metadata '${metadata.name}'.`);
+  }
+  return definition.name;
 }
 
 const ROLE_NAMES: readonly Role[] = [
@@ -33,9 +41,9 @@ function finiteOrder(key: string, value: string | undefined): number | undefined
   return order;
 }
 
-function nodePresentation(metadata: readonly G.MetadataUsage[] = []): NodePresentation {
+function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = []): NodePresentation {
   const fields = metadata
-    .filter(item => presentationName(item) === "FpNodePresentation")
+    .filter(item => presentationName(links, item) === "FpNodePresentation")
     .flatMap(item => item.fields);
   const readField = (key: string) => fields.find(field => field.key === key)?.value;
   const readOrder = (key: string) => finiteOrder(key, readField(key));
@@ -56,61 +64,57 @@ function adaptFeature(g: G.PinDeclaration): DirectedFeature {
   return { id: g.id, type: g.type, direction: g.direction, value: g.value };
 }
 
-function adaptPin(g: G.PinDeclaration): PortUsage {
-  return {
-    kind: "port",
-    ...adaptFeature(g),
-    ...nodePresentation(g.metadata),
-  };
-}
+const adaptParameter = (links: Links) => (g: G.PinDeclaration): Parameter => ({
+  kind: "parameter",
+  ...adaptFeature(g),
+  ...nodePresentation(links, g.metadata),
+});
 
 function adaptPortDef(g: G.PortDef): PortDef {
   return { kind: "portDef", name: g.name };
 }
 
 /** A port's direction and payload type come from the one directed feature it owns. */
-function adaptPort(port: G.InlinePort): PortUsage {
+const adaptPort = (links: Links) => (port: G.InlinePort): PortUsage => {
   const [feature, ...extra] = port.features;
   if (!feature || extra.length > 0 || feature.direction === "inout") {
     throw new Error(`Port '${port.id}' must own exactly one 'in' or 'out' feature.`);
   }
   return {
     kind: "port", id: port.id, type: feature.type, direction: feature.direction,
-    ...nodePresentation(port.metadata),
+    ...nodePresentation(links, port.metadata),
   };
-}
+};
 
-function adaptPartUsage(g: G.PartUsage): PartUsage {
+const adaptPartUsage = (links: Links) => (g: G.PartUsage): PartUsage => {
   const id = g.id;
   return {
     kind: "part",
     id,
     type: g.type,
-    ports: g.ports.map(adaptPort),
-    ...nodePresentation(g.metadata),
+    ports: g.ports.map(adaptPort(links)),
+    ...nodePresentation(links, g.metadata),
   };
-}
+};
 
-function edgeLabel(metadata: readonly G.MetadataUsage[]): string | undefined {
-  return metadata.filter(item => presentationName(item) === "FpEdgePresentation")
+function edgeLabel(links: Links, metadata: readonly G.MetadataUsage[]): string | undefined {
+  return metadata.filter(item => presentationName(links, item) === "FpEdgePresentation")
     .flatMap(item => item.fields).find(field => field.key === "label")?.value;
 }
 
-function adaptConnection(g: G.ConnectionUsage): ConnectionUsage {
-  return {
-    kind: "connection",
-    id: g.id,
-    from: g.from,
-    to: g.to,
-    label: edgeLabel(g.metadata),
-  };
-}
+const adaptConnection = (links: Links) => (g: G.ConnectionUsage): ConnectionUsage => ({
+  kind: "connection",
+  id: g.id,
+  from: g.from,
+  to: g.to,
+  label: edgeLabel(links, g.metadata),
+});
 
 function skipWhitespace(node: CstNode | undefined): CstNode | undefined {
   return node?.hidden && node.text.trim() === "" ? skipWhitespace(CstUtils.getNextNode(node)) : node;
 }
 
-function noteAdapter(members: readonly (G.ActionBodyMember | G.PartDefMember)[]) {
+function noteAdapter(links: Links, members: readonly (G.ActionBodyMember | G.PartDefMember)[]) {
   const annotations = members.filter(G.isMetadataUsage);
   return (note: G.CommentUsage): NoteUsage => {
     const last = GrammarUtils.findNodeForProperty(note.$cstNode, note.target === undefined ? "id" : "target");
@@ -124,66 +128,58 @@ function noteAdapter(members: readonly (G.ActionBodyMember | G.PartDefMember)[])
       id: note.id,
       target: note.target ?? "",
       text: body.text.slice(2, -2).trim(),
-      ...nodePresentation(annotations.filter(annotation => annotation.target === note.id)),
+      ...nodePresentation(links, annotations.filter(annotation => annotation.target === note.id)),
     };
   };
 }
 
-function adaptActionUsage(g: G.ActionUsage): ActionUsage {
-  const id = g.id;
-  return {
-    kind: "action",
-    id,
-    type: g.type,
-    ...nodePresentation(g.metadata),
-  };
-}
+const adaptActionUsage = (links: Links) => (g: G.ActionUsage): ActionUsage => ({
+  kind: "action",
+  id: g.id,
+  type: g.type,
+  ...(g.type === undefined ? {} : { definition: linked(links, g, g.type) }),
+  ...nodePresentation(links, g.metadata),
+});
 
-function adaptObjectNode(g: G.ItemUsage | G.AttributeUsage): ObjectNode {
-  return {
-    kind: "object",
+const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsage | AttributeUsage => {
+  const common = {
     id: g.id,
     type: g.type,
-    ...(G.isAttributeUsage(g) ? { value: g.value } : {}),
     ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
-    ...nodePresentation(g.metadata),
+    ...nodePresentation(links, g.metadata),
   };
-}
+  return G.isAttributeUsage(g)
+    ? { kind: "attribute", ...common, value: g.value }
+    : { kind: "item", ...common };
+};
 
-function adaptDecisionNode(g: G.DecisionNode): DecisionNode {
-  return {
-    kind: "decision",
-    id: g.id,
-    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
-    ...nodePresentation(g.metadata),
-  };
-}
+const adaptDecisionNode = (links: Links) => (g: G.DecisionNode): DecisionNode => ({
+  kind: "decision",
+  id: g.id,
+  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+  ...nodePresentation(links, g.metadata),
+});
 
-function adaptMergeNode(g: G.MergeNode): MergeNode {
-  return {
-    kind: "merge",
-    id: g.id,
-    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
-    ...nodePresentation(g.metadata),
-  };
-}
+const adaptMergeNode = (links: Links) => (g: G.MergeNode): MergeNode => ({
+  kind: "merge",
+  id: g.id,
+  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+  ...nodePresentation(links, g.metadata),
+});
 
-function adaptFlowUsage(g: G.FlowUsage): FlowUsage {
-  return {
-    kind: "flow",
-    id: g.id,
-    from: g.from,
-    to: g.to,
-    label: edgeLabel(g.metadata),
-  };
-}
+const adaptFlowUsage = (links: Links) => (g: G.FlowUsage): FlowUsage => ({
+  kind: "flow",
+  id: g.id,
+  from: g.from,
+  to: g.to,
+  label: edgeLabel(links, g.metadata),
+});
 
-function adaptSuccession(g: G.SuccessionUsage): SuccessionUsage {
-  return { kind: "succession", from: g.from, to: g.to,
-    guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
-    label: edgeLabel(g.metadata),
-  };
-}
+const adaptSuccession = (links: Links) => (g: G.SuccessionUsage): SuccessionUsage => ({
+  kind: "succession", from: g.from, to: g.to,
+  guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
+  label: edgeLabel(links, g.metadata),
+});
 
 function pairsFor<N extends { id: string }, V>(
   nodes: readonly N[],
@@ -231,13 +227,13 @@ function adaptLanes(nodes: readonly PresentedNode[]): LaneBlock[] {
   ).map(({ order: _order, ...lane }) => lane);
 }
 
-function adaptPartDef(g: G.PartDef): PartDef {
+const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
   const [parts, ports, connections, notes] = partitionByKind(
     g.members,
-    [G.isPartUsage, adaptPartUsage],
-    [G.isInlinePort, adaptPort],
-    [G.isConnectionUsage, adaptConnection],
-    [G.isCommentUsage, noteAdapter(g.members)],
+    [G.isPartUsage, adaptPartUsage(links)],
+    [G.isInlinePort, adaptPort(links)],
+    [G.isConnectionUsage, adaptConnection(links)],
+    [G.isCommentUsage, noteAdapter(links, g.members)],
   );
   const maps = presentationMaps([...parts, ...notes]);
   const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))]);
@@ -246,26 +242,24 @@ function adaptPartDef(g: G.PartDef): PartDef {
     ...(lanes.length > 0 ? { lanes } : {}),
     ...maps,
   };
-}
+};
 
-function adaptActivityDef(g: G.ActionDef): ActivityDef {
-  const [actions, objects, decisions, merges, flows, successions, notes] = partitionByKind(
+function adaptActionBody(g: G.ActionDef, links: Links): ActionBody {
+  const [actions, items, decisions, merges, flows, successions, notes] = partitionByKind(
     g.members,
-    [G.isActionUsage, adaptActionUsage],
+    [G.isActionUsage, adaptActionUsage(links)],
     [(member): member is G.ItemUsage | G.AttributeUsage =>
-      G.isItemUsage(member) || G.isAttributeUsage(member), adaptObjectNode],
-    [G.isDecisionNode, adaptDecisionNode],
-    [G.isMergeNode, adaptMergeNode],
-    [G.isFlowUsage, adaptFlowUsage],
-    [G.isSuccessionUsage, adaptSuccession],
-    [G.isCommentUsage, noteAdapter(g.members)],
+      G.isItemUsage(member) || G.isAttributeUsage(member), adaptItem(links)],
+    [G.isDecisionNode, adaptDecisionNode(links)],
+    [G.isMergeNode, adaptMergeNode(links)],
+    [G.isFlowUsage, adaptFlowUsage(links)],
+    [G.isSuccessionUsage, adaptSuccession(links)],
+    [G.isCommentUsage, noteAdapter(links, g.members)],
   );
-  const nodes = [...actions, ...objects, ...decisions, ...merges, ...notes];
+  const nodes = [...actions, ...items, ...decisions, ...merges, ...notes];
   return {
-    kind: "activityDef",
-    name: g.name,
     actions,
-    objects,
+    items,
     decisions,
     merges,
     flows,
@@ -276,20 +270,25 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
   };
 }
 
-function adaptActionDef(g: G.ActionDef): ActionDef {
-  const pins = g.members.filter(G.isPinDeclaration).map(adaptPin);
-  const duplicate = Object.entries(groupBy(pins, pin => pin.id)).find(([, matches]) => matches.length > 1);
+const adaptActionDef = (links: Links) => (g: G.ActionDef): ActionDef => {
+  const parameters = g.members.filter(G.isPinDeclaration).map(adaptParameter(links));
+  const duplicate = Object.entries(groupBy(parameters, parameter => parameter.id))
+    .find(([, matches]) => matches.length > 1);
   if (duplicate) {
     throw new Error(`Duplicate parameter name '${duplicate[0]}' in action definition '${g.name}'.`);
   }
-  const hasBodyNodes = g.members.some(member => !G.isPinDeclaration(member));
-  const activity = hasBodyNodes ? adaptActivityDef(g) : undefined;
-  return { kind: "actionDef", name: g.name, pins, activity };
-}
+  const hasBody = g.members.some(member => !G.isPinDeclaration(member));
+  return {
+    kind: "actionDef",
+    name: g.name,
+    parameters,
+    ...(hasBody ? { body: adaptActionBody(g, links) } : {}),
+  };
+};
 
-function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
+function adaptViewUsage(g: G.ViewUsage, packageName: string, links: Links): ViewUsage {
   const options = g.members.filter(G.isMetadataUsage)
-    .find(metadata => presentationName(metadata) === "FpViewPresentation");
+    .find(metadata => presentationName(links, metadata) === "FpViewPresentation");
   const option = (key: string) => options?.fields.find(field => field.key === key)?.value;
   const doc = g.members.find(G.isDocumentation);
   const docMatch = doc?.text.match(/^doc\s*\/\*([\s\S]*)\*\/$/);
@@ -299,12 +298,13 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
       `Invalid FpViewPresentation.direction value ${JSON.stringify(direction)}: expected "LR" or "TB".`,
     );
   }
+  const rendering = g.members.find(G.isRenderUsage);
   return {
     id: g.id,
     packageName,
-    viewType: g.viewType,
-    expose: g.members.find(G.isExpose)?.target,
-    rendering: g.members.find(G.isRenderUsage)?.rendering,
+    viewType: linked(links, g, g.viewType),
+    exposes: g.members.filter(G.isExpose).map(expose => linked(links, expose, expose.target)),
+    ...(rendering ? { rendering: linked(links, rendering, rendering.rendering) } : {}),
     title: docMatch?.[1] ?? doc?.text,
     name: option("name"),
     direction,
@@ -312,36 +312,15 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
   };
 }
 
-export function adaptPackage(g: G.Package): PackageDecl {
-  const portDefs = g.members.filter(G.isPortDef).map(adaptPortDef);
-  const partDefs = g.members.filter(G.isPartDef).map(adaptPartDef);
-  const actionDefs = g.members.filter(G.isActionDef).map(adaptActionDef);
-  const activityDefs = actionDefs.flatMap(action => action.activity ? [action.activity] : []);
-  const views = g.members.filter(G.isViewUsage).map(view => adaptViewUsage(view, g.name));
+export function adaptPackage(g: G.Package, links: Links): PackageDecl {
   return {
     name: g.name,
-    portDefs,
-    partDefs,
-    actionDefs,
-    activityDefs,
-    views,
-  };
-}
-
-export function adaptDiagramMeta(
-  view: ViewUsage | undefined,
-  graph: PartDef | ActivityDef | undefined,
-): DiagramMeta {
-  if (!view) return { diagType: "activity", shows: {}, tooltips: {} };
-  return {
-    diagType: diagramTypeOf(view),
-    title: view.title,
-    name: view.name,
-    direction: view.direction,
-    ...(view.alignLaneColumns ? { alignLaneColumns: true } : {}),
-    render: view.expose,
-    shows: graph?.shows ?? {},
-    tooltips: graph?.tooltips ?? {},
+    imports: g.members.filter(G.isImportDeclaration)
+      .map(declaration => ({ path: declaration.path, visibility: declaration.visibility ?? "public" })),
+    portDefs: g.members.filter(G.isPortDef).map(adaptPortDef),
+    partDefs: g.members.filter(G.isPartDef).map(adaptPartDef(links)),
+    actionDefs: g.members.filter(G.isActionDef).map(adaptActionDef(links)),
+    views: g.members.filter(G.isViewUsage).map(view => adaptViewUsage(view, g.name, links)),
   };
 }
 

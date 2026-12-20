@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "StateSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -208,38 +214,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "StateSignature",
-          "viewType": "FpIbdView",
-          "expose": "bound",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "StateSignature::bound"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: State s a ⟶ (a ⟶ State s b) ⟶ State s b — inside bind: the state s' left by the first step is threaded into the second — also called: flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: State s a ⟶ (a ⟶ State s b) ⟶ State s b — inside bind: the state s' left by the first step is threaded into the second — also called: flatMap, >>=",
-    "name": "bind",
-    "render": "bound",
-    "shows": {
-      "ma": "hof",
-      "f": "hof",
-      "run_ma": "function",
-      "call": "function",
-      "run_next": "function"
-    },
-    "tooltips": {
-      "ma": "ma : State s a — a computation: given state s returns (a, s'); fixed when bind was applied",
-      "f": "f : a ⟶ State s b — user code; given result a, produces a new state computation; fixed when bind was applied",
-      "run_ma": "Run the first computation: ma s = (a, s').",
-      "call": "Apply f to the result: yields the next State computation, not yet run.",
-      "run_next": "The State-specific join: run the computation f built with the state s' that the first step left behind — (f a) s' = (b, s'')."
-    }
-  }
+  ]
 }

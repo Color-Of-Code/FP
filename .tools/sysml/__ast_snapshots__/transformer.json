@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TransformerStack",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -78,34 +84,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TransformerStack",
-          "viewType": "FpIbdView",
-          "expose": "AppStack",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TransformerStack::AppStack"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "transformer stack"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "transformer stack",
-    "render": "AppStack",
-    "shows": {
-      "reader": "type",
-      "except": "type",
-      "writer": "type",
-      "base": "type"
-    },
-    "tooltips": {
-      "reader": "The outer layer provides the environment.",
-      "except": "The next layer adds typed failure.",
-      "writer": "The inner effect accumulates a log.",
-      "base": "The base monad supplies the final interpretation."
-    }
-  }
+  ]
 }

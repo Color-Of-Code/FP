@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ListOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ListBind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ List b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "List b"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ListProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ListProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bind",
                 "type": "ListBind",
+                "definition": "ListOverview::ListBind",
                 "role": "function",
                 "tooltip": "List bind is concatMap: apply f to every element, then flatten the produced lists."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "values",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "List [1, 2] — bind applies the function once to each element."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "expand",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "expand(x) = [x, x * 10]"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -126,130 +131,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ListProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bind",
-              "type": "ListBind",
-              "role": "function",
-              "tooltip": "List bind is concatMap: apply f to every element, then flatten the produced lists."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "values",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List Int",
-              "role": "value",
-              "tooltip": "List [1, 2] — bind applies the function once to each element."
-            },
-            {
-              "kind": "object",
-              "id": "expand",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int ⟶ List Int",
-              "role": "hof",
-              "tooltip": "expand(x) = [x, x * 10]"
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "List Int",
-              "role": "type",
-              "tooltip": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "values.value",
-              "to": "bind.values",
-              "label": "List Int"
-            },
-            {
-              "kind": "flow",
-              "from": "expand.value",
-              "to": "bind.f",
-              "label": "Int ⟶ List Int"
-            },
-            {
-              "kind": "flow",
-              "from": "bind.result",
-              "to": "result.value",
-              "label": "List Int"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "bind": "function",
-            "values": "value",
-            "expand": "hof",
-            "result": "type"
-          },
-          "tooltips": {
-            "bind": "List bind is concatMap: apply f to every element, then flatten the produced lists.",
-            "values": "List [1, 2] — bind applies the function once to each element.",
-            "expand": "expand(x) = [x, x * 10]",
-            "result": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListOverview",
-          "viewType": "FpActivityView",
-          "expose": "ListProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ListOverview::ListProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "List bind applies a function to each element and concatenates the results",
           "name": "List bind",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "List bind applies a function to each element and concatenates the results",
-    "name": "List bind",
-    "direction": "LR",
-    "render": "ListProcess",
-    "shows": {
-      "bind": "function",
-      "values": "value",
-      "expand": "hof",
-      "result": "type"
-    },
-    "tooltips": {
-      "bind": "List bind is concatMap: apply f to every element, then flatten the produced lists.",
-      "values": "List [1, 2] — bind applies the function once to each element.",
-      "expand": "expand(x) = [x, x * 10]",
-      "result": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
-    }
-  }
+  ]
 }

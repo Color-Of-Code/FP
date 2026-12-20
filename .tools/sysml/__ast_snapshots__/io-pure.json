@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "IOPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "WrapAsIO",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ia",
               "direction": "out",
               "typeLabel": "IO a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "IOPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "IOPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "WrapAsIO",
+                "definition": "IOPureImpl::WrapAsIO",
                 "role": "function",
                 "tooltip": "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ia",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "IOPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "WrapAsIO",
-              "role": "function",
-              "tooltip": "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "ia",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "IO a",
-              "role": "type",
-              "tooltip": "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.ia",
-              "to": "ia.value",
-              "label": "IO (return a0)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "ia": "type"
-          },
-          "tooltips": {
-            "wrap": "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution.",
-            "a0": "a0 — any plain value.",
-            "ia": "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "IOPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "IOPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "IOPureImpl::IOPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ IO a   (effect-free description that yields a0) — also called: return, IO.pure",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ IO a   (effect-free description that yields a0) — also called: return, IO.pure",
-    "name": "pure",
-    "render": "IOPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "ia": "type"
-    },
-    "tooltips": {
-      "wrap": "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution.",
-      "a0": "a0 — any plain value.",
-      "ia": "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."
-    }
-  }
+  ]
 }

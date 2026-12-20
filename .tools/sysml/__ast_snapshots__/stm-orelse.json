@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "STMOrElseImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "OrElse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s1",
               "direction": "in",
               "typeLabel": "STM a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s2",
               "direction": "in",
               "typeLabel": "STM a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sr",
               "direction": "out",
               "typeLabel": "STM a"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "STMOrElseProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "STMOrElseProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "oe",
                 "type": "OrElse",
+                "definition": "STMOrElseImpl::OrElse",
                 "role": "function",
                 "tooltip": "OrElse: a left-biased choice. Reads from s1 are still tracked even when s2 runs, so the combined transaction blocks if both retry."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "s1",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "s2",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sr",
                 "features": [
                   {
@@ -124,126 +129,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "STMOrElseProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "oe",
-              "type": "OrElse",
-              "role": "function",
-              "tooltip": "OrElse: a left-biased choice. Reads from s1 are still tracked even when s2 runs, so the combined transaction blocks if both retry."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "s1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "STM a",
-              "role": "value",
-              "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
-            },
-            {
-              "kind": "object",
-              "id": "s2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "STM a",
-              "role": "value",
-              "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
-            },
-            {
-              "kind": "object",
-              "id": "sr",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "STM a",
-              "role": "type",
-              "tooltip": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "s1.value",
-              "to": "oe.s1"
-            },
-            {
-              "kind": "flow",
-              "from": "s2.value",
-              "to": "oe.s2"
-            },
-            {
-              "kind": "flow",
-              "from": "oe.sr",
-              "to": "sr.value",
-              "label": "run s1; on retry, run s2"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "oe": "function",
-            "s1": "value",
-            "s2": "value",
-            "sr": "type"
-          },
-          "tooltips": {
-            "oe": "OrElse: a left-biased choice. Reads from s1 are still tracked even when s2 runs, so the combined transaction blocks if both retry.",
-            "s1": "s1 : STM a — primary transaction.  If it commits, sr is its result.",
-            "s2": "s2 : STM a — alternative transaction tried only if s1 calls retry.",
-            "sr": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMOrElseImpl",
-          "viewType": "FpActivityView",
-          "expose": "STMOrElseProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "STMOrElseImpl::STMOrElseProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "orElse :: STM a ⟶ STM a ⟶ STM a   (try s1; on retry, fall back to s2) — primitive",
           "name": "orElse"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "orElse :: STM a ⟶ STM a ⟶ STM a   (try s1; on retry, fall back to s2) — primitive",
-    "name": "orElse",
-    "render": "STMOrElseProcess",
-    "shows": {
-      "oe": "function",
-      "s1": "value",
-      "s2": "value",
-      "sr": "type"
-    },
-    "tooltips": {
-      "oe": "OrElse: a left-biased choice. Reads from s1 are still tracked even when s2 runs, so the combined transaction blocks if both retry.",
-      "s1": "s1 : STM a — primary transaction.  If it commits, sr is its result.",
-      "s2": "s2 : STM a — alternative transaction tried only if s1 calls retry.",
-      "sr": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
-    }
-  }
+  ]
 }

@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "EquationalReasoning",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -29,28 +35,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "EquationalReasoning",
-          "viewType": "FpIbdView",
-          "expose": "Reduction",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "EquationalReasoning::Reduction"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Replacing the inner double 3 with 3 + 3 leaves the outer call unchanged "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Replacing the inner double 3 with 3 + 3 leaves the outer call unchanged ",
-    "render": "Reduction",
-    "shows": {
-      "rewrite": "value"
-    },
-    "tooltips": {
-      "rewrite": "Only the square-bracketed inner expression changes."
-    }
-  }
+  ]
 }

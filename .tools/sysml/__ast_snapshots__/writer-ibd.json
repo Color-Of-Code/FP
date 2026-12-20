@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "WriterSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -167,34 +173,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "WriterSignature",
-          "viewType": "FpIbdView",
-          "expose": "bind",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "WriterSignature::bind"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: (a, w1) ⟶ (a ⟶ (b, w2)) ⟶ (b, w1<>w2) — inside bind: the value goes to f; the two logs bypass it and are appended — also called: flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: (a, w1) ⟶ (a ⟶ (b, w2)) ⟶ (b, w1<>w2) — inside bind: the value goes to f; the two logs bypass it and are appended — also called: flatMap, >>=",
-    "name": "bind",
-    "render": "bind",
-    "shows": {
-      "split": "function",
-      "call": "function",
-      "combine": "function"
-    },
-    "tooltips": {
-      "split": "Take the pair apart: the value a is for f, the log w1 is set aside.",
-      "call": "Apply f to the value only — it never sees the earlier log.",
-      "combine": "The Writer-specific join: keep b, append the logs in execution order — w1 <> w2 (Monoid append, e.g. list concatenation)."
-    }
-  }
+  ]
 }

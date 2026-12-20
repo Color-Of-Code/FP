@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ProbabilityOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Uniform",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "dist",
               "direction": "out",
               "typeLabel": "Prob a"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "Probability",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "dist",
               "direction": "in",
               "typeLabel": "Prob a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pred",
               "direction": "in",
               "typeLabel": "a ⟶ Bool"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "p",
               "type": "Double",
               "direction": "out"
@@ -50,15 +56,14 @@
         {
           "kind": "actionDef",
           "name": "ProbabilityProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ProbabilityProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "uniform",
                 "type": "Uniform",
+                "definition": "ProbabilityOverview::Uniform",
                 "role": "function",
                 "tooltip": "Assign equal weight 1/n to every possible outcome."
               },
@@ -66,13 +71,14 @@
                 "kind": "action",
                 "id": "probability",
                 "type": "Probability",
+                "definition": "ProbabilityOverview::Probability",
                 "role": "function",
                 "tooltip": "Sum the weights of outcomes for which the predicate is true."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "values",
                 "features": [
                   {
@@ -85,7 +91,7 @@
                 "tooltip": "[Heads, Tails]"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "dist",
                 "features": [
                   {
@@ -98,7 +104,7 @@
                 "tooltip": "A distribution of outcomes with probabilities that sum to 1."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "predicate",
                 "features": [
                   {
@@ -111,7 +117,7 @@
                 "tooltip": "isHeads : Outcome ⟶ Bool"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "p",
                 "type": "Double",
                 "features": [
@@ -187,177 +193,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ProbabilityProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "uniform",
-              "type": "Uniform",
-              "role": "function",
-              "tooltip": "Assign equal weight 1/n to every possible outcome."
-            },
-            {
-              "kind": "action",
-              "id": "probability",
-              "type": "Probability",
-              "role": "function",
-              "tooltip": "Sum the weights of outcomes for which the predicate is true."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "values",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "List Outcome",
-              "role": "value",
-              "tooltip": "[Heads, Tails]"
-            },
-            {
-              "kind": "object",
-              "id": "dist",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Prob Outcome",
-              "role": "type",
-              "tooltip": "A distribution of outcomes with probabilities that sum to 1."
-            },
-            {
-              "kind": "object",
-              "id": "predicate",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Outcome ⟶ Bool",
-              "role": "hof",
-              "tooltip": "isHeads : Outcome ⟶ Bool"
-            },
-            {
-              "kind": "object",
-              "id": "p",
-              "type": "Double",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Double",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "The total probability of Heads; for a fair two-outcome list this is 0.5."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "values.value",
-              "to": "uniform.values",
-              "label": "List Outcome"
-            },
-            {
-              "kind": "flow",
-              "from": "uniform.dist",
-              "to": "dist.value",
-              "label": "Prob Outcome"
-            },
-            {
-              "kind": "flow",
-              "from": "dist.value",
-              "to": "probability.dist",
-              "label": "Prob Outcome"
-            },
-            {
-              "kind": "flow",
-              "from": "predicate.value",
-              "to": "probability.pred",
-              "label": "Outcome ⟶ Bool"
-            },
-            {
-              "kind": "flow",
-              "from": "probability.p",
-              "to": "p.value",
-              "label": "Double"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "uniform",
-              "to": "probability"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "uniform": "function",
-            "probability": "function",
-            "values": "value",
-            "dist": "type",
-            "predicate": "hof",
-            "p": "value"
-          },
-          "tooltips": {
-            "uniform": "Assign equal weight 1/n to every possible outcome.",
-            "probability": "Sum the weights of outcomes for which the predicate is true.",
-            "values": "[Heads, Tails]",
-            "dist": "A distribution of outcomes with probabilities that sum to 1.",
-            "predicate": "isHeads : Outcome ⟶ Bool",
-            "p": "The total probability of Heads; for a fair two-outcome list this is 0.5."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProbabilityOverview",
-          "viewType": "FpActivityView",
-          "expose": "ProbabilityProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ProbabilityOverview::ProbabilityProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "uniform assigns weights and probability sums matching outcomes",
           "name": "Probability",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "uniform assigns weights and probability sums matching outcomes",
-    "name": "Probability",
-    "direction": "LR",
-    "render": "ProbabilityProcess",
-    "shows": {
-      "uniform": "function",
-      "probability": "function",
-      "values": "value",
-      "dist": "type",
-      "predicate": "hof",
-      "p": "value"
-    },
-    "tooltips": {
-      "uniform": "Assign equal weight 1/n to every possible outcome.",
-      "probability": "Sum the weights of outcomes for which the predicate is true.",
-      "values": "[Heads, Tails]",
-      "dist": "A distribution of outcomes with probabilities that sum to 1.",
-      "predicate": "isHeads : Outcome ⟶ Bool",
-      "p": "The total probability of Heads; for a fair two-outcome list this is 0.5."
-    }
-  }
+  ]
 }

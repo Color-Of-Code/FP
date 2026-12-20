@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ParserSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -264,42 +270,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserSignature",
-          "viewType": "FpIbdView",
-          "expose": "bound",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ParserSignature::bound"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: Parser a ⟶ (a ⟶ Parser b) ⟶ Parser b — inside bind: the unconsumed rest is threaded into the next parser; failure skips it — also called: flatMap, Bind, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: Parser a ⟶ (a ⟶ Parser b) ⟶ Parser b — inside bind: the unconsumed rest is threaded into the next parser; failure skips it — also called: flatMap, Bind, >>=",
-    "name": "bind",
-    "render": "bound",
-    "shows": {
-      "ma": "hof",
-      "f": "hof",
-      "run_ma": "function",
-      "match": "function",
-      "call": "function",
-      "run_next": "function",
-      "fail": "function"
-    },
-    "tooltips": {
-      "ma": "ma : Parser a = String ⟶ Maybe (a, String) — succeeds with (a, rest) or fails with Nothing; fixed when bind was applied",
-      "f": "f : a ⟶ Parser b — user code; given parsed value a, constructs the next parser; fixed when bind was applied",
-      "run_ma": "Run the first parser on the text: ma text.",
-      "match": "Pattern match on the outcome.\\nJust (a, rest) → value and unconsumed rest leave separately\\nNothing        → the parse failed",
-      "call": "Apply f to the parsed value: yields the next parser, not yet run.",
-      "run_next": "Run the next parser on the remainder: (f a) rest. This is the threading step of the join.",
-      "fail": "Short-circuit: failure is propagated, f is skipped."
-    }
-  }
+  ]
 }

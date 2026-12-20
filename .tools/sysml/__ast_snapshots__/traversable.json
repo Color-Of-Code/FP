@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "TraversableActivity",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "TraverseOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Fb"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ta",
               "type": "Ta",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ftb",
               "direction": "out",
               "typeLabel": "F(Tb)"
@@ -32,15 +38,15 @@
         {
           "kind": "actionDef",
           "name": "SequenceOp",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "tfa",
               "type": "ContainerFA",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "fta",
               "type": "EffectContA",
               "direction": "out"
@@ -50,22 +56,21 @@
         {
           "kind": "actionDef",
           "name": "TraverseProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "TraverseProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "trav",
                 "type": "TraverseOp",
+                "definition": "TraversableActivity::TraverseOp",
                 "role": "function",
                 "tooltip": "traverse: maps each element with f, collects effects into outer F"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -78,7 +83,7 @@
                 "tooltip": "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ta",
                 "type": "Ta",
                 "features": [
@@ -92,7 +97,7 @@
                 "tooltip": "Ta — traversable container of a's"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ftb",
                 "features": [
                   {
@@ -144,20 +149,19 @@
         {
           "kind": "actionDef",
           "name": "SequenceProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "SequenceProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "seq",
-                "type": "SequenceOp"
+                "type": "SequenceOp",
+                "definition": "TraversableActivity::SequenceOp"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "tfa",
                 "type": "ContainerFA",
                 "features": [
@@ -169,7 +173,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "fta",
                 "type": "EffectContA",
                 "features": [
@@ -203,182 +207,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "TraverseProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "trav",
-              "type": "TraverseOp",
-              "role": "function",
-              "tooltip": "traverse: maps each element with f, collects effects into outer F"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Fb",
-              "role": "hof",
-              "tooltip": "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)"
-            },
-            {
-              "kind": "object",
-              "id": "ta",
-              "type": "Ta",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Ta",
-                  "direction": "out"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Ta — traversable container of a's"
-            },
-            {
-              "kind": "object",
-              "id": "ftb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "F(Tb)",
-              "role": "type",
-              "tooltip": "F(Tb) — container shape T preserved; all effects F collected"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "trav.f"
-            },
-            {
-              "kind": "flow",
-              "from": "ta.value",
-              "to": "trav.ta"
-            },
-            {
-              "kind": "flow",
-              "from": "trav.ftb",
-              "to": "ftb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "trav": "function",
-            "f": "hof",
-            "ta": "type",
-            "ftb": "type"
-          },
-          "tooltips": {
-            "trav": "traverse: maps each element with f, collects effects into outer F",
-            "f": "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)",
-            "ta": "Ta — traversable container of a's",
-            "ftb": "F(Tb) — container shape T preserved; all effects F collected"
-          }
-        },
-        {
-          "kind": "activityDef",
-          "name": "SequenceProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "seq",
-              "type": "SequenceOp"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "tfa",
-              "type": "ContainerFA",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "ContainerFA",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "fta",
-              "type": "EffectContA",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "EffectContA",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "tfa.value",
-              "to": "seq.tfa"
-            },
-            {
-              "kind": "flow",
-              "from": "seq.fta",
-              "to": "fta.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {},
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "TraversableActivity",
-          "viewType": "FpActivityView",
-          "expose": "TraverseProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "TraversableActivity::TraverseProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb)",
           "name": "traverse"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb)",
-    "name": "traverse",
-    "render": "TraverseProcess",
-    "shows": {
-      "trav": "function",
-      "f": "hof",
-      "ta": "type",
-      "ftb": "type"
-    },
-    "tooltips": {
-      "trav": "traverse: maps each element with f, collects effects into outer F",
-      "f": "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)",
-      "ta": "Ta — traversable container of a's",
-      "ftb": "F(Tb) — container shape T preserved; all effects F collected"
-    }
-  }
+  ]
 }

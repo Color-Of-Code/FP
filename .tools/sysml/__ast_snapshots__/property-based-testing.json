@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "PropertyBasedTesting",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Generate",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "property",
               "direction": "in",
               "typeLabel": "property :: input ⟶ Bool"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,21 +33,21 @@
         {
           "kind": "actionDef",
           "name": "Check",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "property",
               "direction": "in",
               "typeLabel": "input ⟶ Bool"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "inputs",
               "direction": "in",
               "typeLabel": "generated inputs"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -52,15 +58,15 @@
         {
           "kind": "actionDef",
           "name": "Shrink",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "failure",
               "direction": "in",
               "typeLabel": "failing input"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -71,15 +77,15 @@
         {
           "kind": "actionDef",
           "name": "Report",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "counterexample",
               "direction": "in",
               "typeLabel": "minimal counterexample"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -90,35 +96,37 @@
         {
           "kind": "actionDef",
           "name": "PropertyWorkflow",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "PropertyWorkflow",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "generate",
-                "type": "Generate"
+                "type": "Generate",
+                "definition": "PropertyBasedTesting::Generate"
               },
               {
                 "kind": "action",
                 "id": "check",
-                "type": "Check"
+                "type": "Check",
+                "definition": "PropertyBasedTesting::Check"
               },
               {
                 "kind": "action",
                 "id": "shrink",
-                "type": "Shrink"
+                "type": "Shrink",
+                "definition": "PropertyBasedTesting::Shrink"
               },
               {
                 "kind": "action",
                 "id": "report",
-                "type": "Report"
+                "type": "Report",
+                "definition": "PropertyBasedTesting::Report"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "property",
                 "features": [
                   {
@@ -131,7 +139,7 @@
                 "tooltip": "A universally stated law expressed as an executable predicate."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "passed",
                 "features": [
                   {
@@ -240,176 +248,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "PropertyWorkflow",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "generate",
-              "type": "Generate"
-            },
-            {
-              "kind": "action",
-              "id": "check",
-              "type": "Check"
-            },
-            {
-              "kind": "action",
-              "id": "shrink",
-              "type": "Shrink"
-            },
-            {
-              "kind": "action",
-              "id": "report",
-              "type": "Report"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "property",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "property: input ⟶ Bool",
-              "role": "hof",
-              "tooltip": "A universally stated law expressed as an executable predicate."
-            },
-            {
-              "kind": "object",
-              "id": "passed",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "all generated cases pass"
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "outcome",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "passedResult",
-                  "direction": "out"
-                },
-                {
-                  "id": "failedResult",
-                  "direction": "out"
-                },
-                {
-                  "id": "allPassed",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ]
-            }
-          ],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "property.value",
-              "to": "generate.property"
-            },
-            {
-              "kind": "flow",
-              "from": "generate._",
-              "to": "check.inputs"
-            },
-            {
-              "kind": "flow",
-              "from": "property.value",
-              "to": "check.property"
-            },
-            {
-              "kind": "flow",
-              "from": "check._",
-              "to": "outcome.value"
-            },
-            {
-              "kind": "flow",
-              "id": "outcomeToPassed",
-              "from": "outcome.passedResult",
-              "to": "passed.value",
-              "label": "all pass"
-            },
-            {
-              "kind": "flow",
-              "id": "outcomeToShrink",
-              "from": "outcome.failedResult",
-              "to": "shrink.failure",
-              "label": "a case fails"
-            },
-            {
-              "kind": "flow",
-              "from": "shrink._",
-              "to": "report.counterexample"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "outcome",
-              "to": "outcomeToPassed",
-              "guard": {
-                "condition": "outcome.allPassed",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "outcome",
-              "to": "outcomeToShrink",
-              "guard": {
-                "condition": "outcome.allPassed",
-                "negated": true
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "property": "hof"
-          },
-          "tooltips": {
-            "property": "A universally stated law expressed as an executable predicate."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "PropertyBasedTesting",
-          "viewType": "FpActivityView",
-          "expose": "PropertyWorkflow",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "PropertyBasedTesting::PropertyWorkflow"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Property tests generate cases and shrink failures "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Property tests generate cases and shrink failures ",
-    "render": "PropertyWorkflow",
-    "shows": {
-      "property": "hof"
-    },
-    "tooltips": {
-      "property": "A universally stated law expressed as an executable predicate."
-    }
-  }
+  ]
 }

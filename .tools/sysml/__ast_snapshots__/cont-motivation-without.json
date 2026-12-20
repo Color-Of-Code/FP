@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ContMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Step1",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "A",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Step2",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "B",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Step3",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "c",
               "type": "C",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,14 @@
         {
           "kind": "actionDef",
           "name": "ContChainWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ContChainWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "step1",
                 "type": "Step1",
+                "definition": "ContMotivationWithout::Step1",
                 "role": "function",
                 "tooltip": "step1 — may return ABORT. Caller must check."
               },
@@ -81,6 +86,7 @@
                 "kind": "action",
                 "id": "step2",
                 "type": "Step2",
+                "definition": "ContMotivationWithout::Step2",
                 "role": "function",
                 "tooltip": "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B."
               },
@@ -88,13 +94,14 @@
                 "kind": "action",
                 "id": "step3",
                 "type": "Step3",
+                "definition": "ContMotivationWithout::Step3",
                 "role": "function",
                 "tooltip": "step3 — yet another check. The same boilerplate, three times."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "A",
                 "features": [
@@ -108,7 +115,7 @@
                 "tooltip": "x : A — the input to the chain."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "aborted",
                 "features": [
                   {
@@ -121,7 +128,7 @@
                 "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "final",
                 "features": [
                   {
@@ -375,351 +382,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ContChainWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "step1",
-              "type": "Step1",
-              "role": "function",
-              "tooltip": "step1 — may return ABORT. Caller must check."
-            },
-            {
-              "kind": "action",
-              "id": "step2",
-              "type": "Step2",
-              "role": "function",
-              "tooltip": "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B."
-            },
-            {
-              "kind": "action",
-              "id": "step3",
-              "type": "Step3",
-              "role": "function",
-              "tooltip": "step3 — yet another check. The same boilerplate, three times."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "A",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "A",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "x : A — the input to the chain."
-            },
-            {
-              "kind": "object",
-              "id": "aborted",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "ABORT",
-              "role": "type",
-              "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
-            },
-            {
-              "kind": "object",
-              "id": "final",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "D",
-              "role": "value",
-              "tooltip": "D — the happy-path output; reached only when no step aborted."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "check1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "abortValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "continueValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "didAbort",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "ABORT?",
-              "tooltip": "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail."
-            },
-            {
-              "kind": "decision",
-              "id": "check2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "abortValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "continueValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "didAbort",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "ABORT?",
-              "tooltip": "Sentinel guard #2 — same shape, different step."
-            },
-            {
-              "kind": "decision",
-              "id": "check3",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "abortValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "continueValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "didAbort",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "ABORT?",
-              "tooltip": "Sentinel guard #3 — yet another by-hand check."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "abortRail",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ]
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "step1.a"
-            },
-            {
-              "kind": "flow",
-              "from": "step1._",
-              "to": "check1.value",
-              "label": "B | ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check1ToAbortRail",
-              "from": "check1.abortValue",
-              "to": "abortRail.value",
-              "label": "ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check1ToStep2",
-              "from": "check1.continueValue",
-              "to": "step2.b",
-              "label": "b : B"
-            },
-            {
-              "kind": "flow",
-              "from": "step2._",
-              "to": "check2.value",
-              "label": "C | ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check2ToAbortRail",
-              "from": "check2.abortValue",
-              "to": "abortRail.value",
-              "label": "ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check2ToStep3",
-              "from": "check2.continueValue",
-              "to": "step3.c",
-              "label": "c : C"
-            },
-            {
-              "kind": "flow",
-              "from": "step3._",
-              "to": "check3.value",
-              "label": "D | ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check3ToAbortRail",
-              "from": "check3.abortValue",
-              "to": "abortRail.value",
-              "label": "ABORT"
-            },
-            {
-              "kind": "flow",
-              "id": "check3ToFinal",
-              "from": "check3.continueValue",
-              "to": "final.value",
-              "label": "d : D"
-            },
-            {
-              "kind": "flow",
-              "from": "abortRail.value",
-              "to": "aborted.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "check1",
-              "to": "check1ToAbortRail",
-              "guard": {
-                "condition": "check1.didAbort",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check1",
-              "to": "check1ToStep2",
-              "guard": {
-                "condition": "check1.didAbort",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check2",
-              "to": "check2ToAbortRail",
-              "guard": {
-                "condition": "check2.didAbort",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check2",
-              "to": "check2ToStep3",
-              "guard": {
-                "condition": "check2.didAbort",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check3",
-              "to": "check3ToAbortRail",
-              "guard": {
-                "condition": "check3.didAbort",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "check3",
-              "to": "check3ToFinal",
-              "guard": {
-                "condition": "check3.didAbort",
-                "negated": true
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "step1": "function",
-            "step2": "function",
-            "step3": "function",
-            "x": "value",
-            "aborted": "type",
-            "final": "value"
-          },
-          "tooltips": {
-            "step1": "step1 — may return ABORT. Caller must check.",
-            "step2": "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B.",
-            "step3": "step3 — yet another check. The same boilerplate, three times.",
-            "x": "x : A — the input to the chain.",
-            "aborted": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller.",
-            "final": "D — the happy-path output; reached only when no step aborted.",
-            "check1": "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail.",
-            "check2": "Sentinel guard #2 — same shape, different step.",
-            "check3": "Sentinel guard #3 — yet another by-hand check."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ContMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "ContChainWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ContMotivationWithout::ContChainWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without callCC: every caller must propagate the ABORT sentinel",
           "name": "contChain"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without callCC: every caller must propagate the ABORT sentinel",
-    "name": "contChain",
-    "render": "ContChainWithout",
-    "shows": {
-      "step1": "function",
-      "step2": "function",
-      "step3": "function",
-      "x": "value",
-      "aborted": "type",
-      "final": "value"
-    },
-    "tooltips": {
-      "step1": "step1 — may return ABORT. Caller must check.",
-      "step2": "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B.",
-      "step3": "step3 — yet another check. The same boilerplate, three times.",
-      "x": "x : A — the input to the chain.",
-      "aborted": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller.",
-      "final": "D — the happy-path output; reached only when no step aborted.",
-      "check1": "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail.",
-      "check2": "Sentinel guard #2 — same shape, different step.",
-      "check3": "Sentinel guard #3 — yet another by-hand check."
-    }
-  }
+  ]
 }

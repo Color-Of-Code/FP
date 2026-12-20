@@ -81,25 +81,40 @@ export interface PartDef extends PresentationMaps {
   lanes?: LaneBlock[];
 }
 
-// ── Activity AST ───────────────────────────────────────────────────────────
+// ── Action AST ─────────────────────────────────────────────────────────────
+
+/** A directed parameter of an action definition. */
+export interface Parameter extends DirectedFeature, NodePresentation {
+  kind: "parameter";
+}
 
 export interface ActionDef {
   kind: "actionDef";
   name: string;
-  pins: PortUsage[];
-  activity?: ActivityDef;
+  parameters: Parameter[];
+  /** Owned actions, items, control nodes, and relationships; absent for a signature-only definition. */
+  body?: ActionBody;
 }
 
 export interface ActionUsage extends PresentedNode {
   kind: "action";
+  /** The type reference as written, used for display. */
   type?: string;
+  /** Qualified name of the linked action definition. */
+  definition?: string;
 }
 
-export interface ObjectNode extends PresentedNode {
-  kind: "object";
+export interface ItemUsage extends PresentedNode {
+  kind: "item";
+  type?: string;
+  features?: DirectedFeature[];
+}
+
+export interface AttributeUsage extends PresentedNode {
+  kind: "attribute";
   type?: string;
   /** Decimal literal text, preserved without number conversion. */
-  value?: string;
+  value: string;
   features?: DirectedFeature[];
 }
 
@@ -150,11 +165,10 @@ export interface LaneBlock {
   memberOrders?: number[];
 }
 
-export interface ActivityDef extends PresentationMaps {
-  kind: "activityDef";
-  name: string;
+export interface ActionBody extends PresentationMaps {
   actions: ActionUsage[];
-  objects: ObjectNode[];
+  /** Item and attribute usages, in source order. */
+  items: (ItemUsage | AttributeUsage)[];
   decisions: DecisionNode[];
   merges: MergeNode[];
   flows: FlowUsage[];
@@ -165,20 +179,26 @@ export interface ActivityDef extends PresentationMaps {
 
 // ── Package / Model ────────────────────────────────────────────────────────
 
+export interface ImportDecl {
+  path: string;
+  visibility: "public" | "private";
+}
+
 export interface PackageDecl {
   name: string;
+  imports: ImportDecl[];
   portDefs: PortDef[];
   partDefs: PartDef[];
   actionDefs: ActionDef[];
-  activityDefs: ActivityDef[];
   views: ViewUsage[];
 }
 
+/** A view usage; linked references hold qualified names. */
 export interface ViewUsage {
   id: string;
   packageName: string;
   viewType: string;
-  expose?: string;
+  exposes: string[];
   rendering?: string;
   title?: string;
   name?: string;
@@ -186,6 +206,7 @@ export interface ViewUsage {
   alignLaneColumns?: boolean;
 }
 
+/** Renderer input derived from one view; not part of the SysML model. */
 export interface DiagramMeta extends PresentationMaps {
   diagType: DiagramType;
   title?: string;
@@ -194,10 +215,8 @@ export interface DiagramMeta extends PresentationMaps {
   /** Layout direction: "LR" (default, left→right) or "TB" (top→bottom) */
   direction?: "LR" | "TB";
   alignLaneColumns?: boolean;
-  render?: string;
 }
 
 export interface Model {
   packages: PackageDecl[];
-  diagram: DiagramMeta;
 }

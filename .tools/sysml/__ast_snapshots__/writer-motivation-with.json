@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "WriterMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Step1",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "x",
               "type": "A",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Step2",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "r1",
               "type": "R1",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Step3",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "r2",
               "type": "R2",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,21 +90,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Writer w a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Writer w b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -109,15 +115,14 @@
         {
           "kind": "actionDef",
           "name": "WriterChainWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "WriterChainWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pureX",
                 "type": "Pure",
+                "definition": "WriterMotivationWith::Pure",
                 "role": "function",
                 "tooltip": "pure : A → Writer w A. Lifts the plain value with mempty (empty log).",
                 "laneId": "monad",
@@ -129,6 +134,7 @@
                 "kind": "action",
                 "id": "bindStep1",
                 "type": "Bind",
+                "definition": "WriterMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.",
                 "laneId": "monad",
@@ -140,6 +146,7 @@
                 "kind": "action",
                 "id": "bindStep2",
                 "type": "Bind",
+                "definition": "WriterMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.",
                 "laneId": "monad",
@@ -151,6 +158,7 @@
                 "kind": "action",
                 "id": "bindStep3",
                 "type": "Bind",
+                "definition": "WriterMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : runs step3; concatenates its log onto the running total.",
                 "laneId": "monad",
@@ -159,9 +167,9 @@
                 "laneMemberOrder": 3
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "A",
                 "features": [
@@ -179,7 +187,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step1Fn",
                 "features": [
                   {
@@ -196,7 +204,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step2Fn",
                 "features": [
                   {
@@ -213,7 +221,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "step3Fn",
                 "features": [
                   {
@@ -230,7 +238,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "outResult",
                 "features": [
                   {
@@ -347,282 +355,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "WriterChainWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pureX",
-              "type": "Pure",
-              "role": "function",
-              "tooltip": "pure : A → Writer w A. Lifts the plain value with mempty (empty log).",
-              "laneId": "monad",
-              "laneLabel": "Writer monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindStep1",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.",
-              "laneId": "monad",
-              "laneLabel": "Writer monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindStep2",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.",
-              "laneId": "monad",
-              "laneLabel": "Writer monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "bindStep3",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : runs step3; concatenates its log onto the running total.",
-              "laneId": "monad",
-              "laneLabel": "Writer monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "A",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "A",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Plain input value of type A.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "step1Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "A ⟶ Writer w R1",
-              "role": "hof",
-              "tooltip": "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "step2Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "R1 ⟶ Writer w R2",
-              "role": "hof",
-              "tooltip": "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "step3Fn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "R2 ⟶ Writer w R3",
-              "role": "hof",
-              "tooltip": "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "outResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "(R3, log123)",
-              "role": "type",
-              "tooltip": "runWriter returns the final value and the combined log.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 4
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "pureX.a"
-            },
-            {
-              "kind": "flow",
-              "from": "pureX._",
-              "to": "bindStep1.ma",
-              "label": "Writer w A"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep1._",
-              "to": "bindStep2.ma",
-              "label": "Writer w R1"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep2._",
-              "to": "bindStep3.ma",
-              "label": "Writer w R2"
-            },
-            {
-              "kind": "flow",
-              "from": "bindStep3._",
-              "to": "outResult.value",
-              "label": "runWriter"
-            },
-            {
-              "kind": "flow",
-              "from": "step1Fn.value",
-              "to": "bindStep1.f"
-            },
-            {
-              "kind": "flow",
-              "from": "step2Fn.value",
-              "to": "bindStep2.f"
-            },
-            {
-              "kind": "flow",
-              "from": "step3Fn.value",
-              "to": "bindStep3.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "x",
-                "step1Fn",
-                "step2Fn",
-                "step3Fn",
-                "outResult"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Writer monad",
-              "members": [
-                "pureX",
-                "bindStep1",
-                "bindStep2",
-                "bindStep3"
-              ]
-            }
-          ],
-          "shows": {
-            "pureX": "function",
-            "bindStep1": "function",
-            "bindStep2": "function",
-            "bindStep3": "function",
-            "x": "value",
-            "step1Fn": "hof",
-            "step2Fn": "hof",
-            "step3Fn": "hof",
-            "outResult": "type"
-          },
-          "tooltips": {
-            "pureX": "pure : A → Writer w A. Lifts the plain value with mempty (empty log).",
-            "bindStep1": ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.",
-            "bindStep2": ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.",
-            "bindStep3": ">>= : runs step3; concatenates its log onto the running total.",
-            "x": "Plain input value of type A.",
-            "step1Fn": "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.",
-            "step2Fn": "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.",
-            "step3Fn": "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.",
-            "outResult": "runWriter returns the final value and the combined log."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "WriterMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "WriterChainWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "WriterMotivationWith::WriterChainWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: log accumulation is automatic via the Monoid for w",
           "name": "writerChain"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: log accumulation is automatic via the Monoid for w",
-    "name": "writerChain",
-    "render": "WriterChainWith",
-    "shows": {
-      "pureX": "function",
-      "bindStep1": "function",
-      "bindStep2": "function",
-      "bindStep3": "function",
-      "x": "value",
-      "step1Fn": "hof",
-      "step2Fn": "hof",
-      "step3Fn": "hof",
-      "outResult": "type"
-    },
-    "tooltips": {
-      "pureX": "pure : A → Writer w A. Lifts the plain value with mempty (empty log).",
-      "bindStep1": ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.",
-      "bindStep2": ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.",
-      "bindStep3": ">>= : runs step3; concatenates its log onto the running total.",
-      "x": "Plain input value of type A.",
-      "step1Fn": "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.",
-      "step2Fn": "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.",
-      "step3Fn": "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.",
-      "outResult": "runWriter returns the final value and the combined log."
-    }
-  }
+  ]
 }

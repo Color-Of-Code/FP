@@ -6,8 +6,8 @@ import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
 import { E, groupBy, lookup, pipe } from "./sysml/lib/fp.ts";
-import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
-import { resolveDiagram } from "./sysml/model/resolve.ts";
+import type { Model } from "./sysml/model/ast.ts";
+import { projectDiagram, type Projection } from "./sysml/model/project.ts";
 import { parse } from "./sysml/parser.ts";
 
 const NODE_BUDGET = 20;
@@ -37,11 +37,10 @@ function parseImages(markdown: string): MarkdownImage[] {
     .filter((image) => image.fileHref.toLowerCase().endsWith(".svg"));
 }
 
-function nodeCount(definition: ActivityDef | PartDef): number {
-  return definition.kind === "activityDef"
-    ? definition.actions.length + definition.objects.length + definition.decisions.length +
-        definition.merges.length + definition.notes.length
-    : definition.parts.length + definition.notes.length;
+function nodeCount(projection: Projection): number {
+  if (projection.type === "ibd") return projection.definition.parts.length + projection.definition.notes.length;
+  const { body } = projection.definition;
+  return body.actions.length + body.items.length + body.decisions.length + body.merges.length + body.notes.length;
 }
 
 interface SourceLoadFailure {
@@ -100,59 +99,28 @@ function checkTitle(title: string | undefined): string[] {
   return title ? [] : ["view documentation must provide a title"];
 }
 
-type DiagramMatch = NonNullable<ReturnType<typeof resolveDiagram>["match"]>;
-
-function resolveDefinition(model: Model): E.Either<string, DiagramMatch> {
-  const match = resolveDiagram(model.packages).match;
-  return match
-    ? E.right(match)
-    : E.left(
-      model.diagram.render === undefined
-        ? "no definition available to render"
-        : `exposed definition '${model.diagram.render}' was not found`,
-    );
-}
-
-function checkNodeBudget(definition: ActivityDef | PartDef): string[] {
-  const count = nodeCount(definition);
+function checkNodeBudget(projection: Projection): string[] {
+  const count = nodeCount(projection);
   return count > NODE_BUDGET
     ? [`${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
     : [];
 }
 
-function checkResolvedDefinition(
-  match: DiagramMatch,
-  packages: Model["packages"],
-): string[] {
-  const actionResolution = match.definition.kind === "activityDef"
-    ? { packages, localPackageName: match.pkg.name }
-    : undefined;
-  return [
-    ...checkNodeBudget(match.definition),
-    ...graphErrors(match.definition, actionResolution),
-  ];
-}
-
 function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnostics {
-  const title = model.diagram.title?.trim();
   const views = model.packages.flatMap((pkg) => pkg.views);
-  if (views.length !== 1) {
-    return {
-      errors: [`${relativeSource}: expected exactly one view, found ${views.length}`],
-      sourceStatus: { kind: "parsed", title },
-    };
-  }
-
-  const definitionErrors = pipe(
-    resolveDefinition(model),
-    E.match(
-      error => [error],
-      match => checkResolvedDefinition(match, model.packages),
-    ),
-  );
+  const title = views.length === 1 ? views[0]?.title?.trim() : undefined;
   const errors = [
-    ...checkTitle(title),
-    ...definitionErrors,
+    ...(views.length === 1 ? checkTitle(title) : []),
+    ...pipe(
+      projectDiagram(model),
+      E.match(
+        error => [error],
+        projection => [
+          ...checkNodeBudget(projection),
+          ...graphErrors(projection.definition, model.packages),
+        ],
+      ),
+    ),
   ].map((error) => `${relativeSource}: ${error}`);
   return {
     errors,

@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "IOMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Compute",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "x",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -27,15 +33,14 @@
         {
           "kind": "actionDef",
           "name": "ComputeWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ComputeWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "compute",
                 "type": "Compute",
+                "definition": "IOMotivationWithout::Compute",
                 "role": "function",
                 "tooltip": "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise."
               },
@@ -54,9 +59,9 @@
                 "tooltip": "Hidden effect: writes to a log during execution. Not visible in the type."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "Int",
                 "features": [
@@ -70,7 +75,7 @@
                 "tooltip": "x : Int — the only input the caller sees."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "type": "Int",
                 "features": [
@@ -131,140 +136,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ComputeWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "compute",
-              "type": "Compute",
-              "role": "function",
-              "tooltip": "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise."
-            },
-            {
-              "kind": "action",
-              "id": "hiddenReadConfig",
-              "typeLabel": "reads config.txt",
-              "role": "function",
-              "tooltip": "Hidden effect: reads config.txt during execution. Not visible in the type."
-            },
-            {
-              "kind": "action",
-              "id": "hiddenWriteLog",
-              "typeLabel": "writes to log",
-              "role": "function",
-              "tooltip": "Hidden effect: writes to a log during execution. Not visible in the type."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "x : Int — the only input the caller sees."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "result : Int — looks like a pure return, but its computation depended on a file and a log call."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "compute.x"
-            },
-            {
-              "kind": "flow",
-              "from": "compute._",
-              "to": "result.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "compute",
-              "to": "hiddenReadConfig",
-              "label": "hidden"
-            },
-            {
-              "kind": "succession",
-              "from": "compute",
-              "to": "hiddenWriteLog",
-              "label": "hidden"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "compute": "function",
-            "hiddenReadConfig": "function",
-            "hiddenWriteLog": "function",
-            "x": "value",
-            "result": "type"
-          },
-          "tooltips": {
-            "compute": "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise.",
-            "hiddenReadConfig": "Hidden effect: reads config.txt during execution. Not visible in the type.",
-            "hiddenWriteLog": "Hidden effect: writes to a log during execution. Not visible in the type.",
-            "x": "x : Int — the only input the caller sees.",
-            "result": "result : Int — looks like a pure return, but its computation depended on a file and a log call."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "IOMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "ComputeWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "IOMotivationWithout::ComputeWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without IO: side effects hidden inside a pure-looking type",
           "name": "compute"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without IO: side effects hidden inside a pure-looking type",
-    "name": "compute",
-    "render": "ComputeWithout",
-    "shows": {
-      "compute": "function",
-      "hiddenReadConfig": "function",
-      "hiddenWriteLog": "function",
-      "x": "value",
-      "result": "type"
-    },
-    "tooltips": {
-      "compute": "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise.",
-      "hiddenReadConfig": "Hidden effect: reads config.txt during execution. Not visible in the type.",
-      "hiddenWriteLog": "Hidden effect: writes to a log during execution. Not visible in the type.",
-      "x": "x : Int — the only input the caller sees.",
-      "result": "result : Int — looks like a pure return, but its computation depended on a file and a log call."
-    }
-  }
+  ]
 }

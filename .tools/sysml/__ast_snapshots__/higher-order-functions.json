@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "HigherOrderFunctions",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Adder",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "n",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,21 +33,21 @@
         {
           "kind": "actionDef",
           "name": "Apply",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -52,15 +58,14 @@
         {
           "kind": "actionDef",
           "name": "AdderExample",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "AdderExample",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "adder",
                 "type": "Adder",
+                "definition": "HigherOrderFunctions::Adder",
                 "role": "function",
                 "tooltip": "Adder takes an integer and returns a function.",
                 "laneId": "build",
@@ -72,6 +77,7 @@
                 "kind": "action",
                 "id": "apply",
                 "type": "Apply",
+                "definition": "HigherOrderFunctions::Apply",
                 "role": "function",
                 "tooltip": "Apply the returned function to 3.",
                 "laneId": "call",
@@ -80,9 +86,9 @@
                 "laneMemberOrder": 3
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "five",
                 "features": [
                   {
@@ -98,7 +104,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "add5",
                 "features": [
                   {
@@ -115,7 +121,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "three",
                 "features": [
                   {
@@ -131,7 +137,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "eight",
                 "features": [
                   {
@@ -221,204 +227,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "AdderExample",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "adder",
-              "type": "Adder",
-              "role": "function",
-              "tooltip": "Adder takes an integer and returns a function.",
-              "laneId": "build",
-              "laneLabel": "Build the function",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "apply",
-              "type": "Apply",
-              "role": "function",
-              "tooltip": "Apply the returned function to 3.",
-              "laneId": "call",
-              "laneLabel": "Call the function",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "five",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "5",
-              "role": "value",
-              "laneId": "build",
-              "laneLabel": "Build the function",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "add5",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "add5: x ↦ x + 5",
-              "role": "hof",
-              "tooltip": "The returned function retains the value 5.",
-              "laneId": "build",
-              "laneLabel": "Build the function",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "three",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "3",
-              "role": "value",
-              "laneId": "call",
-              "laneLabel": "Call the function",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "eight",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "8",
-              "role": "value",
-              "laneId": "call",
-              "laneLabel": "Call the function",
-              "laneOrder": 1,
-              "laneMemberOrder": 4
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "five.value",
-              "to": "adder.n"
-            },
-            {
-              "kind": "flow",
-              "from": "adder._",
-              "to": "add5.value"
-            },
-            {
-              "kind": "flow",
-              "from": "add5.value",
-              "to": "apply.function"
-            },
-            {
-              "kind": "flow",
-              "from": "three.value",
-              "to": "apply.value"
-            },
-            {
-              "kind": "flow",
-              "from": "apply._",
-              "to": "eight.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "build",
-              "label": "Build the function",
-              "members": [
-                "five",
-                "adder",
-                "add5"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "call",
-              "label": "Call the function",
-              "members": [
-                "three",
-                "apply",
-                "eight"
-              ],
-              "memberOrders": [
-                2,
-                3,
-                4
-              ]
-            }
-          ],
-          "shows": {
-            "adder": "function",
-            "apply": "function",
-            "five": "value",
-            "add5": "hof",
-            "three": "value",
-            "eight": "value"
-          },
-          "tooltips": {
-            "adder": "Adder takes an integer and returns a function.",
-            "apply": "Apply the returned function to 3.",
-            "add5": "The returned function retains the value 5."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "HigherOrderFunctions",
-          "viewType": "FpActivityView",
-          "expose": "AdderExample",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "HigherOrderFunctions::AdderExample"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " adder 5 returns add5: x ↦ x + 5, which gives 8 for input 3 ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " adder 5 returns add5: x ↦ x + 5, which gives 8 for input 3 ",
-    "alignLaneColumns": true,
-    "render": "AdderExample",
-    "shows": {
-      "adder": "function",
-      "apply": "function",
-      "five": "value",
-      "add5": "hof",
-      "three": "value",
-      "eight": "value"
-    },
-    "tooltips": {
-      "adder": "Adder takes an integer and returns a function.",
-      "apply": "Apply the returned function to 3.",
-      "add5": "The returned function retains the value 5."
-    }
-  }
+  ]
 }

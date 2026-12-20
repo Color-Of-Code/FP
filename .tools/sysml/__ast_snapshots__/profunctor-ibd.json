@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ProfunctorSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -257,42 +263,20 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProfunctorSignature",
-          "viewType": "FpIbdView",
-          "expose": "adapted",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ProfunctorSignature::adapted"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "dimap :: (A' ⟶ A) ⟶ (B ⟶ B') ⟶ P A B ⟶ P A' B' — inside dimap (for functions): f adapts the input, h runs, g adapts the output",
           "name": "dimap",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "dimap :: (A' ⟶ A) ⟶ (B ⟶ B') ⟶ P A B ⟶ P A' B' — inside dimap (for functions): f adapts the input, h runs, g adapts the output",
-    "name": "dimap",
-    "alignLaneColumns": true,
-    "render": "adapted",
-    "shows": {
-      "f": "hof",
-      "h": "hof",
-      "g": "hof",
-      "pre": "function",
-      "run": "function",
-      "post": "function"
-    },
-    "tooltips": {
-      "f": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied",
-      "h": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged",
-      "g": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type",
-      "pre": "Pre-map: turn the new input A' into the A that h expects.",
-      "run": "The original function, running on the adapted input.",
-      "post": "Post-map: turn h's B into the new output type B'."
-    }
-  }
+  ]
 }

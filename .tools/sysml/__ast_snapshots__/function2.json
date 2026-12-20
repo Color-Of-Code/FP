@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "Function2PartialApplication",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -134,34 +140,20 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "Function2PartialApplication",
-          "viewType": "FpIbdView",
-          "expose": "add5",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "Function2PartialApplication::add5"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Partial application: add5(b) = add(5, b)",
           "name": "partial application",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Partial application: add5(b) = add(5, b)",
-    "name": "partial application",
-    "alignLaneColumns": true,
-    "render": "add5",
-    "shows": {
-      "a": "value",
-      "add": "function"
-    },
-    "tooltips": {
-      "a": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
-      "add": "add : (Int, Int) => Int — the original two-parameter function, unchanged"
-    }
-  }
+  ]
 }

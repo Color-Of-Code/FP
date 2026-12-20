@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "CpsSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -141,34 +147,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "CpsSignature",
-          "viewType": "FpIbdView",
-          "expose": "cps_f",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "CpsSignature::cps_f"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "toCps :: (a ⟶ b) ⟶ (a ⟶ (b ⟶ r) ⟶ r) — inside toCps: f computes b, but b is handed to the continuation k instead of being returned",
           "name": "toCps"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "toCps :: (a ⟶ b) ⟶ (a ⟶ (b ⟶ r) ⟶ r) — inside toCps: f computes b, but b is handed to the continuation k instead of being returned",
-    "name": "toCps",
-    "render": "cps_f",
-    "shows": {
-      "f": "hof",
-      "run_f": "function",
-      "call_k": "function"
-    },
-    "tooltips": {
-      "f": "f : a ⟶ b — an ordinary function that returns its result; fixed when toCps was applied",
-      "run_f": "The original computation: f x produces b.",
-      "call_k": "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here."
-    }
-  }
+  ]
 }

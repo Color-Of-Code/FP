@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "StateModifyImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Modify",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "s ⟶ s"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "su",
               "direction": "out",
               "typeLabel": "State s ()"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "StateModifyProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StateModifyProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "mdf",
                 "type": "Modify",
+                "definition": "StateModifyImpl::Modify",
                 "role": "function",
                 "tooltip": "Modify: build \\\\s -> ((), f s). Equivalent to: do { s <- get; put (f s) }."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -54,7 +59,7 @@
                 "tooltip": "f : s ⟶ s — pure state-update function (e.g. (+1), Map.insert k v, addLog)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "su",
                 "features": [
                   {
@@ -98,104 +103,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StateModifyProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "mdf",
-              "type": "Modify",
-              "role": "function",
-              "tooltip": "Modify: build \\\\s -> ((), f s). Equivalent to: do { s <- get; put (f s) }."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "s ⟶ s",
-              "role": "value",
-              "tooltip": "f : s ⟶ s — pure state-update function (e.g. (+1), Map.insert k v, addLog)."
-            },
-            {
-              "kind": "object",
-              "id": "su",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "State s ()",
-              "role": "type",
-              "tooltip": "State s () — unit value, new state is f(prev). Reads and writes happen in a single step."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "mdf.f"
-            },
-            {
-              "kind": "flow",
-              "from": "mdf.su",
-              "to": "su.value",
-              "label": "\\\\s -> ((), f s)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "mdf": "function",
-            "f": "value",
-            "su": "type"
-          },
-          "tooltips": {
-            "mdf": "Modify: build \\\\s -> ((), f s). Equivalent to: do { s <- get; put (f s) }.",
-            "f": "f : s ⟶ s — pure state-update function (e.g. (+1), Map.insert k v, addLog).",
-            "su": "State s () — unit value, new state is f(prev). Reads and writes happen in a single step."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StateModifyImpl",
-          "viewType": "FpActivityView",
-          "expose": "StateModifyProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StateModifyImpl::StateModifyProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "modify :: (s ⟶ s) ⟶ State s ()   (transform the state in place; result is unit) — primitive",
           "name": "modify"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "modify :: (s ⟶ s) ⟶ State s ()   (transform the state in place; result is unit) — primitive",
-    "name": "modify",
-    "render": "StateModifyProcess",
-    "shows": {
-      "mdf": "function",
-      "f": "value",
-      "su": "type"
-    },
-    "tooltips": {
-      "mdf": "Modify: build \\\\s -> ((), f s). Equivalent to: do { s <- get; put (f s) }.",
-      "f": "f : s ⟶ s — pure state-update function (e.g. (+1), Map.insert k v, addLog).",
-      "su": "State s () — unit value, new state is f(prev). Reads and writes happen in a single step."
-    }
-  }
+  ]
 }

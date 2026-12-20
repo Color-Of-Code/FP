@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "LazyEvaluation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "EvaluateNow",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "arguments",
               "direction": "in",
               "typeLabel": "1 + 1, 2 * 3"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "CallWithValues",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "arguments",
               "direction": "in",
               "typeLabel": "2, 6"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Defer",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "arguments",
               "direction": "in",
               "typeLabel": "1 + 1, 2 * 3"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "Demand",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "thunks",
               "direction": "in",
               "typeLabel": "thunks"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,21 +90,21 @@
         {
           "kind": "actionDef",
           "name": "Take",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "stream",
               "direction": "in",
               "typeLabel": "0 : 1 : 2 : …"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "count",
               "direction": "in",
               "typeLabel": "5"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -109,40 +115,43 @@
         {
           "kind": "actionDef",
           "name": "EvaluationStrategies",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "EvaluationStrategies",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "eager",
-                "type": "EvaluateNow"
+                "type": "EvaluateNow",
+                "definition": "LazyEvaluation::EvaluateNow"
               },
               {
                 "kind": "action",
                 "id": "call",
-                "type": "CallWithValues"
+                "type": "CallWithValues",
+                "definition": "LazyEvaluation::CallWithValues"
               },
               {
                 "kind": "action",
                 "id": "defer",
-                "type": "Defer"
+                "type": "Defer",
+                "definition": "LazyEvaluation::Defer"
               },
               {
                 "kind": "action",
                 "id": "demand",
-                "type": "Demand"
+                "type": "Demand",
+                "definition": "LazyEvaluation::Demand"
               },
               {
                 "kind": "action",
                 "id": "takeFive",
-                "type": "Take"
+                "type": "Take",
+                "definition": "LazyEvaluation::Take"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "expressions",
                 "features": [
                   {
@@ -153,7 +162,7 @@
                 "label": "f(1 + 1, 2 * 3)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "naturals",
                 "features": [
                   {
@@ -164,7 +173,7 @@
                 "label": "nats = 0 : 1 : 2 : …"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "count",
                 "features": [
                   {
@@ -217,130 +226,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "EvaluationStrategies",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "eager",
-              "type": "EvaluateNow"
-            },
-            {
-              "kind": "action",
-              "id": "call",
-              "type": "CallWithValues"
-            },
-            {
-              "kind": "action",
-              "id": "defer",
-              "type": "Defer"
-            },
-            {
-              "kind": "action",
-              "id": "demand",
-              "type": "Demand"
-            },
-            {
-              "kind": "action",
-              "id": "takeFive",
-              "type": "Take"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "expressions",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "f(1 + 1, 2 * 3)"
-            },
-            {
-              "kind": "object",
-              "id": "naturals",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "nats = 0 : 1 : 2 : …"
-            },
-            {
-              "kind": "object",
-              "id": "count",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "5"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "expressions.value",
-              "to": "eager.arguments"
-            },
-            {
-              "kind": "flow",
-              "from": "eager._",
-              "to": "call.arguments"
-            },
-            {
-              "kind": "flow",
-              "from": "expressions.value",
-              "to": "defer.arguments"
-            },
-            {
-              "kind": "flow",
-              "from": "defer._",
-              "to": "demand.thunks"
-            },
-            {
-              "kind": "flow",
-              "from": "naturals.value",
-              "to": "takeFive.stream"
-            },
-            {
-              "kind": "flow",
-              "from": "count.value",
-              "to": "takeFive.count"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {},
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "LazyEvaluation",
-          "viewType": "FpActivityView",
-          "expose": "EvaluationStrategies",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "LazyEvaluation::EvaluationStrategies"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Eager and lazy evaluation defer work differently "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Eager and lazy evaluation defer work differently ",
-    "render": "EvaluationStrategies",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

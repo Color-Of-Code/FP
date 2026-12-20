@@ -277,11 +277,13 @@ export interface ImportDeclaration extends langium.AstNode {
     readonly $container: Package;
     readonly $type: 'ImportDeclaration';
     path: ImportPath;
+    visibility?: 'private' | 'public';
 }
 
 export const ImportDeclaration = {
     $type: 'ImportDeclaration',
-    path: 'path'
+    path: 'path',
+    visibility: 'visibility'
 } as const;
 
 export function isImportDeclaration(item: unknown): item is ImportDeclaration {
@@ -913,6 +915,10 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             properties: {
                 path: {
                     name: ImportDeclaration.path
+                },
+                visibility: {
+                    name: ImportDeclaration.visibility,
+                    optional: true
                 }
             },
             superTypes: [PackageMember.$type]

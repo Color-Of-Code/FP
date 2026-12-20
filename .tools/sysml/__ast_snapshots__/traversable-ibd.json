@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TraversableSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -121,32 +127,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TraversableSignature",
-          "viewType": "FpIbdView",
-          "expose": "traverse",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TraversableSignature::traverse"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb) — inside traverse: fmap f, then sequence swaps T (F b) into F (T b)",
           "name": "traverse"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb) — inside traverse: fmap f, then sequence swaps T (F b) into F (T b)",
-    "name": "traverse",
-    "render": "traverse",
-    "shows": {
-      "fmap": "function",
-      "sequence": "function"
-    },
-    "tooltips": {
-      "fmap": "fmap f :: T a ⟶ T (F b) — from Functor T. Applies f to every element and keeps the shape of the structure; each element is now an effect waiting to be combined.",
-      "sequence": "sequence :: T (F b) ⟶ F (T b) — needs Applicative F. Runs the effects left to right and rebuilds the structure inside a single outer F: Maybe fails on any Nothing, List builds all combinations, IO runs the actions in order."
-    }
-  }
+  ]
 }

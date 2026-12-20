@@ -170,17 +170,22 @@ export const SysmlGrammar = (): Grammar => loadedSysmlGrammar ?? (loadedSysmlGra
         "$type": "Group",
         "elements": [
           {
-            "$type": "Alternatives",
-            "elements": [
-              {
-                "$type": "Keyword",
-                "value": "private"
-              },
-              {
-                "$type": "Keyword",
-                "value": "public"
-              }
-            ],
+            "$type": "Assignment",
+            "feature": "visibility",
+            "operator": "=",
+            "terminal": {
+              "$type": "Alternatives",
+              "elements": [
+                {
+                  "$type": "Keyword",
+                  "value": "private"
+                },
+                {
+                  "$type": "Keyword",
+                  "value": "public"
+                }
+              ]
+            },
             "cardinality": "?"
           },
           {

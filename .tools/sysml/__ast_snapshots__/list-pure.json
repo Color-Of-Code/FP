@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ListPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Singleton",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "list",
               "direction": "out",
               "typeLabel": "List a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "ListPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ListPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "Singleton",
+                "definition": "ListPureImpl::Singleton",
                 "role": "function",
                 "tooltip": "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "listOut",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ListPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "Singleton",
-              "role": "function",
-              "tooltip": "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "listOut",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "List a",
-              "role": "type",
-              "tooltip": "[a0] : List a — exactly one element. List pure is NOT the empty list."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.list",
-              "to": "listOut.value",
-              "label": "[a0]"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "listOut": "type"
-          },
-          "tooltips": {
-            "wrap": "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity.",
-            "a0": "a0 — any plain value.",
-            "listOut": "[a0] : List a — exactly one element. List pure is NOT the empty list."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "ListPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ListPureImpl::ListPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ List a   (singleton list [a0], not the empty list) — also called: return, of, single",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ List a   (singleton list [a0], not the empty list) — also called: return, of, single",
-    "name": "pure",
-    "render": "ListPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "listOut": "type"
-    },
-    "tooltips": {
-      "wrap": "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity.",
-      "a0": "a0 — any plain value.",
-      "listOut": "[a0] : List a — exactly one element. List pure is NOT the empty list."
-    }
-  }
+  ]
 }

@@ -2,22 +2,32 @@
   "packages": [
     {
       "name": "FunctionApplication",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        },
+        {
+          "path": "ScalarValues::Integer",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Double",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "inputValue",
               "type": "Integer",
               "direction": "in",
               "label": ""
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "outputValue",
               "type": "Integer",
               "direction": "out",
@@ -28,24 +38,22 @@
         {
           "kind": "actionDef",
           "name": "Calculation",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Calculation",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "double",
                 "type": "Double",
+                "definition": "FunctionApplication::Double",
                 "role": "function"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "attribute",
                 "id": "argument",
                 "type": "Integer",
-                "value": "3",
                 "features": [
                   {
                     "id": "value",
@@ -53,10 +61,11 @@
                     "direction": "out",
                     "value": "argument"
                   }
-                ]
+                ],
+                "value": "3"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sum",
                 "features": [
                   {
@@ -67,17 +76,17 @@
                 "label": "3 + 3"
               },
               {
-                "kind": "object",
+                "kind": "attribute",
                 "id": "result",
                 "type": "Integer",
-                "value": "6",
                 "features": [
                   {
                     "id": "value",
                     "type": "Integer",
                     "direction": "in"
                   }
-                ]
+                ],
+                "value": "6"
               }
             ],
             "decisions": [],
@@ -110,106 +119,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Calculation",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "double",
-              "type": "Double",
-              "role": "function"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "argument",
-              "type": "Integer",
-              "value": "3",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Integer",
-                  "direction": "out",
-                  "value": "argument"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "sum",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "3 + 3"
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "type": "Integer",
-              "value": "6",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Integer",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "argument.value",
-              "to": "double.inputValue"
-            },
-            {
-              "kind": "flow",
-              "from": "double.outputValue",
-              "to": "sum.value"
-            },
-            {
-              "kind": "flow",
-              "from": "sum.value",
-              "to": "result.value",
-              "label": "evaluate"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "double": "function"
-          },
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "FunctionApplication",
-          "viewType": "FpActivityView",
-          "expose": "Calculation",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "FunctionApplication::Calculation"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Applying double to 3 gives 6 "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Applying double to 3 gives 6 ",
-    "render": "Calculation",
-    "shows": {
-      "double": "function"
-    },
-    "tooltips": {}
-  }
+  ]
 }

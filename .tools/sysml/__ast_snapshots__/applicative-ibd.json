@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ApplicativeSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -120,32 +126,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ApplicativeSignature",
-          "viewType": "FpIbdView",
-          "expose": "ap",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ApplicativeSignature::ap"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "(<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb — inside <*>: pair the two contexts, then fmap apply",
           "name": "<*>"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "(<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb — inside <*>: pair the two contexts, then fmap apply",
-    "name": "<*>",
-    "render": "ap",
-    "shows": {
-      "pair": "function",
-      "fmap": "function"
-    },
-    "tooltips": {
-      "pair": "pair :: F x ⟶ F y ⟶ F (x, y) — the Applicative-specific part (the monoidal structure of F). Combines both contexts: Maybe needs both Just, List takes all combinations, Validation accumulates both errors, IO runs both effects in order.",
-      "fmap": "fmap apply :: F ((a ⟶ b), a) ⟶ F b — from Functor. apply (f, a) = f a, mapped under the combined context."
-    }
-  }
+  ]
 }

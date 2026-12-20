@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "EquationalReasoningMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Tick",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "before",
               "type": "Counter",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "after",
               "type": "Counter",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "type": "Int",
               "direction": "out"
@@ -32,21 +38,21 @@
         {
           "kind": "actionDef",
           "name": "Add",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "right",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "left",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -57,15 +63,14 @@
         {
           "kind": "actionDef",
           "name": "StatefulCalls",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StatefulCalls",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "tick1",
                 "type": "Tick",
+                "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
                 "laneLabel": "Counter state",
@@ -76,6 +81,7 @@
                 "kind": "action",
                 "id": "tick2",
                 "type": "Tick",
+                "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
                 "laneLabel": "Counter state",
@@ -86,6 +92,7 @@
                 "kind": "action",
                 "id": "add",
                 "type": "Add",
+                "definition": "EquationalReasoningMotivation::Add",
                 "role": "function",
                 "laneId": "sum",
                 "laneLabel": "Returned values",
@@ -93,9 +100,9 @@
                 "laneMemberOrder": 3
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "start",
                 "features": [
                   {
@@ -111,7 +118,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "finish",
                 "features": [
                   {
@@ -127,7 +134,7 @@
                 "laneMemberOrder": 4
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sum",
                 "features": [
                   {
@@ -226,200 +233,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StatefulCalls",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "tick1",
-              "type": "Tick",
-              "role": "function",
-              "laneId": "state",
-              "laneLabel": "Counter state",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "tick2",
-              "type": "Tick",
-              "role": "function",
-              "laneId": "state",
-              "laneLabel": "Counter state",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "add",
-              "type": "Add",
-              "role": "function",
-              "laneId": "sum",
-              "laneLabel": "Returned values",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "start",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "counter 0",
-              "role": "value",
-              "laneId": "state",
-              "laneLabel": "Counter state",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "finish",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "counter 2",
-              "role": "value",
-              "laneId": "state",
-              "laneLabel": "Counter state",
-              "laneOrder": 0,
-              "laneMemberOrder": 4
-            },
-            {
-              "kind": "object",
-              "id": "sum",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "sum 3",
-              "role": "value",
-              "laneId": "sum",
-              "laneLabel": "Returned values",
-              "laneOrder": 1,
-              "laneMemberOrder": 4
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "start.value",
-              "to": "tick1.before"
-            },
-            {
-              "kind": "flow",
-              "from": "tick1.after",
-              "to": "tick2.before",
-              "label": "counter 1"
-            },
-            {
-              "kind": "flow",
-              "from": "tick2.after",
-              "to": "finish.value"
-            },
-            {
-              "kind": "flow",
-              "from": "tick2.result",
-              "to": "add.right",
-              "label": "value 2"
-            },
-            {
-              "kind": "flow",
-              "from": "tick1.result",
-              "to": "add.left",
-              "label": "value 1"
-            },
-            {
-              "kind": "flow",
-              "from": "add._",
-              "to": "sum.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "state",
-              "label": "Counter state",
-              "members": [
-                "start",
-                "tick1",
-                "tick2",
-                "finish"
-              ],
-              "memberOrders": [
-                0,
-                1,
-                2,
-                4
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "sum",
-              "label": "Returned values",
-              "members": [
-                "add",
-                "sum"
-              ],
-              "memberOrders": [
-                3,
-                4
-              ]
-            }
-          ],
-          "shows": {
-            "tick1": "function",
-            "tick2": "function",
-            "add": "function",
-            "start": "value",
-            "finish": "value",
-            "sum": "value"
-          },
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "EquationalReasoningMotivation",
-          "viewType": "FpActivityView",
-          "expose": "StatefulCalls",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "EquationalReasoningMotivation::StatefulCalls"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3 ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3 ",
-    "alignLaneColumns": true,
-    "render": "StatefulCalls",
-    "shows": {
-      "tick1": "function",
-      "tick2": "function",
-      "add": "function",
-      "start": "value",
-      "finish": "value",
-      "sum": "value"
-    },
-    "tooltips": {}
-  }
+  ]
 }

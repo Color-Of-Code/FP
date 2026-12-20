@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ParserPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "NullParse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pa",
               "direction": "out",
               "typeLabel": "Parser a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "ParserPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParserPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "NullParse",
+                "definition": "ParserPureImpl::NullParse",
                 "role": "function",
                 "tooltip": "NullParse: build the parser \\\\input -> Just (a0, input). Always succeeds; remainder = input."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pa",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParserPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "NullParse",
-              "role": "function",
-              "tooltip": "NullParse: build the parser \\\\input -> Just (a0, input). Always succeeds; remainder = input."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "pa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Parser a",
-              "role": "type",
-              "tooltip": "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.pa",
-              "to": "pa.value",
-              "label": "\\\\input -> Just (a0, input)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "pa": "type"
-          },
-          "tooltips": {
-            "wrap": "NullParse: build the parser \\\\input -> Just (a0, input). Always succeeds; remainder = input.",
-            "a0": "a0 — any plain value.",
-            "pa": "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "ParserPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ParserPureImpl::ParserPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Parser a   (succeed with a0, consume nothing) — also called: return, succeed",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ Parser a   (succeed with a0, consume nothing) — also called: return, succeed",
-    "name": "pure",
-    "render": "ParserPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "pa": "type"
-    },
-    "tooltips": {
-      "wrap": "NullParse: build the parser \\\\input -> Just (a0, input). Always succeeds; remainder = input.",
-      "a0": "a0 — any plain value.",
-      "pa": "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."
-    }
-  }
+  ]
 }

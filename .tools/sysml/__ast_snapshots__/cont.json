@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ContOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunCont",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "computation",
               "direction": "in",
               "typeLabel": "Cont r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "k",
               "direction": "in",
               "typeLabel": "a ⟶ r"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "type": "r",
               "direction": "out"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ContProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ContProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "runCont",
                 "type": "RunCont",
+                "definition": "ContOverview::RunCont",
                 "role": "function",
                 "tooltip": "Run the suspended Cont computation by supplying its continuation."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "computation",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "k",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "type": "r",
                 "features": [
@@ -127,131 +132,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ContProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "runCont",
-              "type": "RunCont",
-              "role": "function",
-              "tooltip": "Run the suspended Cont computation by supplying its continuation."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "computation",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Cont r a",
-              "role": "type",
-              "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
-            },
-            {
-              "kind": "object",
-              "id": "k",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ r",
-              "role": "hof",
-              "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "type": "r",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "r",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "The final result produced when the computation calls k with its value."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "computation.value",
-              "to": "runCont.computation",
-              "label": "Cont r a"
-            },
-            {
-              "kind": "flow",
-              "from": "k.value",
-              "to": "runCont.k",
-              "label": "a ⟶ r"
-            },
-            {
-              "kind": "flow",
-              "from": "runCont.result",
-              "to": "result.value",
-              "label": "r"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "runCont": "function",
-            "computation": "type",
-            "k": "hof",
-            "result": "value"
-          },
-          "tooltips": {
-            "runCont": "Run the suspended Cont computation by supplying its continuation.",
-            "computation": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation.",
-            "k": "k : a ⟶ r — the rest of the computation, supplied by the caller.",
-            "result": "The final result produced when the computation calls k with its value."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ContOverview",
-          "viewType": "FpActivityView",
-          "expose": "ContProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ContOverview::ContProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "A Cont computation waits for its continuation to produce the final result",
           "name": "Cont",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "A Cont computation waits for its continuation to produce the final result",
-    "name": "Cont",
-    "direction": "LR",
-    "render": "ContProcess",
-    "shows": {
-      "runCont": "function",
-      "computation": "type",
-      "k": "hof",
-      "result": "value"
-    },
-    "tooltips": {
-      "runCont": "Run the suspended Cont computation by supplying its continuation.",
-      "computation": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation.",
-      "k": "k : a ⟶ r — the rest of the computation, supplied by the caller.",
-      "result": "The final result produced when the computation calls k with its value."
-    }
-  }
+  ]
 }

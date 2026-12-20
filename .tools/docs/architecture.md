@@ -16,14 +16,20 @@ choices, see [decisions/](decisions/README.md).
      │  AST (Langium union types)
      ▼
 ┌──────────────────────────────┐
+│ Linker: parser/link.ts       │  imports, qualified names,
+│ namespaces (model/namespace) │  ambiguity and kind checks
+└──────────────────────────────┘
+     │  resolved references
+     ▼
+┌──────────────────────────────┐
 │ Adapter: parser.ts           │  custom SysmlValueConverter
 │ → repo AST (model/ast.ts)    │  partitions members into
 └──────────────────────────────┘  parts/ports/connections/...
-     │  Model (kind-discriminated)
+     │  Model (packages, views)
      ▼
 ┌──────────────────────────────┐
-│ Diagram renderer registry    │  render/index.ts
-│ ibd | activity               │
+│ Projection: model/project.ts │  one view, its rendering,
+│ → render/index.ts            │  one exposed definition
 └──────────────────────────────┘
      │
      ▼
@@ -110,12 +116,19 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   preserves the previous STRING semantics (`\"` is unescaped; `\n` etc. stay literal). This keeps
   SVG and AST snapshots byte-stable across the parser swap. See
   [decisions/0003-langium-parser.md](decisions/0003-langium-parser.md).
-- The Langium AST uses union-typed `members[]` arrays; the adapter partitions these into the
-  existing repo AST shape so the renderer is unchanged.
+- [parser/link.ts](../sysml/parser/link.ts) resolves definition references through the namespace
+  rules in [model/namespace.ts](../sysml/model/namespace.ts): local members, then imports, then
+  package names. Unresolved, ambiguous, and wrong-kind references fail the parse.
+- The Langium AST uses union-typed `members[]` arrays; the adapter partitions these into the repo
+  AST, which keeps SysML terms (action definitions, parameters, item and attribute usages) and the
+  resolved qualified names of views, exposures, and action types.
 
 ### Renderer registry
 
-- [render/index.ts](../sysml/render/index.ts) dispatches on `model.diagram.diagType`.
+- [model/project.ts](../sysml/model/project.ts) applies the renderer's limits: exactly one view of a
+  supported type, its matching rendering, and exactly one exposed definition. Anything else is an
+  error that names the view, rather than a guess.
+- [render/index.ts](../sysml/render/index.ts) dispatches on the projection's type.
 - Currently registered: `ibd`, `activity`. (`initial` / `final` activity nodes are latent in the
   type system but not yet emitted.)
 - Each renderer returns a `Plan` consumed by the SVG synthesis layer. See

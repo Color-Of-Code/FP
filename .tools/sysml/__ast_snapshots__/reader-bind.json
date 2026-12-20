@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ReaderBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunRA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ra",
               "direction": "in",
               "typeLabel": "Reader r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "env",
               "type": "r",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
@@ -32,21 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ApplyF",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Reader r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rb",
               "direction": "out",
               "typeLabel": "Reader r b"
@@ -56,21 +62,21 @@
         {
           "kind": "actionDef",
           "name": "RunRB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "rb",
               "direction": "in",
               "typeLabel": "Reader r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "env",
               "type": "r",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "out"
@@ -80,15 +86,14 @@
         {
           "kind": "actionDef",
           "name": "ReaderBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ReaderBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "run_ra",
                 "type": "RunRA",
+                "definition": "ReaderBindImpl::RunRA",
                 "role": "function",
                 "tooltip": "Run ra(env): supply env to ra, get result a"
               },
@@ -96,6 +101,7 @@
                 "kind": "action",
                 "id": "apply_f",
                 "type": "ApplyF",
+                "definition": "ReaderBindImpl::ApplyF",
                 "role": "function",
                 "tooltip": "Apply f(a): build the next computation Reader r b from result a"
               },
@@ -103,13 +109,14 @@
                 "kind": "action",
                 "id": "run_rb",
                 "type": "RunRB",
+                "definition": "ReaderBindImpl::RunRB",
                 "role": "function",
                 "tooltip": "Run rb(env): supply THE SAME env to f(a) — env is unchanged from step 1. Key difference from State."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ra",
                 "features": [
                   {
@@ -122,7 +129,7 @@
                 "tooltip": "Reader r a — a suspended computation: a function r ⟶ a, not yet executed"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -135,7 +142,7 @@
                 "tooltip": "(a ⟶ Reader r b) — given result a, builds the next computation r ⟶ b"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "env",
                 "type": "r",
                 "features": [
@@ -149,7 +156,7 @@
                 "tooltip": "r — the shared read-only environment. The SAME instance flows to both run_ra and run_rb. It is NEVER modified."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rb",
                 "features": [
                   {
@@ -162,7 +169,7 @@
                 "tooltip": "Reader r b — the second computation (not yet run)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b",
                 "type": "b",
                 "features": [
@@ -258,220 +265,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ReaderBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "run_ra",
-              "type": "RunRA",
-              "role": "function",
-              "tooltip": "Run ra(env): supply env to ra, get result a"
-            },
-            {
-              "kind": "action",
-              "id": "apply_f",
-              "type": "ApplyF",
-              "role": "function",
-              "tooltip": "Apply f(a): build the next computation Reader r b from result a"
-            },
-            {
-              "kind": "action",
-              "id": "run_rb",
-              "type": "RunRB",
-              "role": "function",
-              "tooltip": "Run rb(env): supply THE SAME env to f(a) — env is unchanged from step 1. Key difference from State."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "ra",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Reader r a",
-              "role": "type",
-              "tooltip": "Reader r a — a suspended computation: a function r ⟶ a, not yet executed"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Reader r b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Reader r b) — given result a, builds the next computation r ⟶ b"
-            },
-            {
-              "kind": "object",
-              "id": "env",
-              "type": "r",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "r",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "r — the shared read-only environment. The SAME instance flows to both run_ra and run_rb. It is NEVER modified."
-            },
-            {
-              "kind": "object",
-              "id": "rb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "Reader r b",
-              "role": "type",
-              "tooltip": "Reader r b — the second computation (not yet run)"
-            },
-            {
-              "kind": "object",
-              "id": "b",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the final result. The environment was never modified throughout."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "ra.value",
-              "to": "run_ra.ra"
-            },
-            {
-              "kind": "flow",
-              "from": "env.value",
-              "to": "run_ra.env"
-            },
-            {
-              "kind": "flow",
-              "from": "run_ra.a",
-              "to": "apply_f.a",
-              "label": "a"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "apply_f.f"
-            },
-            {
-              "kind": "flow",
-              "from": "apply_f.rb",
-              "to": "rb.value"
-            },
-            {
-              "kind": "flow",
-              "from": "rb.value",
-              "to": "run_rb.rb"
-            },
-            {
-              "kind": "flow",
-              "from": "env.value",
-              "to": "run_rb.env"
-            },
-            {
-              "kind": "flow",
-              "from": "run_rb.b",
-              "to": "b.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "run_ra",
-              "to": "apply_f"
-            },
-            {
-              "kind": "succession",
-              "from": "apply_f",
-              "to": "run_rb"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "run_ra": "function",
-            "apply_f": "function",
-            "run_rb": "function",
-            "ra": "type",
-            "f": "hof",
-            "env": "value",
-            "rb": "type",
-            "b": "value"
-          },
-          "tooltips": {
-            "run_ra": "Run ra(env): supply env to ra, get result a",
-            "apply_f": "Apply f(a): build the next computation Reader r b from result a",
-            "run_rb": "Run rb(env): supply THE SAME env to f(a) — env is unchanged from step 1. Key difference from State.",
-            "ra": "Reader r a — a suspended computation: a function r ⟶ a, not yet executed",
-            "f": "(a ⟶ Reader r b) — given result a, builds the next computation r ⟶ b",
-            "env": "r — the shared read-only environment. The SAME instance flows to both run_ra and run_rb. It is NEVER modified.",
-            "rb": "Reader r b — the second computation (not yet run)",
-            "b": "b — the final result. The environment was never modified throughout."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "ReaderBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderBindImpl::ReaderBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Reader bind: same env r supplied to ra(r) and to f(a)(r) — never modified — also called: flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Reader bind: same env r supplied to ra(r) and to f(a)(r) — never modified — also called: flatMap, >>=",
-    "name": "bind",
-    "render": "ReaderBindProcess",
-    "shows": {
-      "run_ra": "function",
-      "apply_f": "function",
-      "run_rb": "function",
-      "ra": "type",
-      "f": "hof",
-      "env": "value",
-      "rb": "type",
-      "b": "value"
-    },
-    "tooltips": {
-      "run_ra": "Run ra(env): supply env to ra, get result a",
-      "apply_f": "Apply f(a): build the next computation Reader r b from result a",
-      "run_rb": "Run rb(env): supply THE SAME env to f(a) — env is unchanged from step 1. Key difference from State.",
-      "ra": "Reader r a — a suspended computation: a function r ⟶ a, not yet executed",
-      "f": "(a ⟶ Reader r b) — given result a, builds the next computation r ⟶ b",
-      "env": "r — the shared read-only environment. The SAME instance flows to both run_ra and run_rb. It is NEVER modified.",
-      "rb": "Reader r b — the second computation (not yet run)",
-      "b": "b — the final result. The environment was never modified throughout."
-    }
-  }
+  ]
 }

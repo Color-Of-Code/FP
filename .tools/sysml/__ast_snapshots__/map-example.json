@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "MapExample",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Map",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -33,22 +39,21 @@
         {
           "kind": "actionDef",
           "name": "MapSquare",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "MapSquare",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "map",
                 "type": "Map",
+                "definition": "MapExample::Map",
                 "role": "function",
                 "tooltip": "map applies square to each list element."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "square",
                 "features": [
                   {
@@ -61,7 +66,7 @@
                 "tooltip": "square is passed to map."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "values",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "role": "value"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "squares",
                 "features": [
                   {
@@ -122,120 +127,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "MapSquare",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "map",
-              "type": "Map",
-              "role": "function",
-              "tooltip": "map applies square to each list element."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "square",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "x ↦ x * x",
-              "role": "hof",
-              "tooltip": "square is passed to map."
-            },
-            {
-              "kind": "object",
-              "id": "values",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[1, 2, 3]",
-              "role": "value"
-            },
-            {
-              "kind": "object",
-              "id": "squares",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[1, 4, 9]",
-              "role": "value",
-              "tooltip": "One square for each input, in the same order."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "square.value",
-              "to": "map.function"
-            },
-            {
-              "kind": "flow",
-              "from": "values.value",
-              "to": "map.values"
-            },
-            {
-              "kind": "flow",
-              "from": "map._",
-              "to": "squares.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "map": "function",
-            "square": "hof",
-            "values": "value",
-            "squares": "value"
-          },
-          "tooltips": {
-            "map": "map applies square to each list element.",
-            "square": "square is passed to map.",
-            "squares": "One square for each input, in the same order."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MapExample",
-          "viewType": "FpActivityView",
-          "expose": "MapSquare",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MapExample::MapSquare"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " mapping square over 1, 2, 3 yields 1, 4, 9 "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " mapping square over 1, 2, 3 yields 1, 4, 9 ",
-    "render": "MapSquare",
-    "shows": {
-      "map": "function",
-      "square": "hof",
-      "values": "value",
-      "squares": "value"
-    },
-    "tooltips": {
-      "map": "map applies square to each list element.",
-      "square": "square is passed to map.",
-      "squares": "One square for each input, in the same order."
-    }
-  }
+  ]
 }

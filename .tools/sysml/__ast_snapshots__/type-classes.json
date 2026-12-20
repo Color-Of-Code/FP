@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TypeClasses",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -80,32 +86,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TypeClasses",
-          "viewType": "FpIbdView",
-          "expose": "InstanceDispatch",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TypeClasses::InstanceDispatch"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Type classes define operations and select instances "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Type classes define operations and select instances ",
-    "render": "InstanceDispatch",
-    "shows": {
-      "showClass": "type",
-      "intInstance": "function",
-      "client": "value"
-    },
-    "tooltips": {
-      "showClass": "A type class declares operations required of its instances.",
-      "intInstance": "An implementation supplies the class operation for Int.",
-      "client": "The caller depends on the contract, not a specific type."
-    }
-  }
+  ]
 }

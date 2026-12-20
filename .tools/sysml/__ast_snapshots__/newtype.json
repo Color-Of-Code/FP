@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "Newtype",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -70,30 +76,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "Newtype",
-          "viewType": "FpIbdView",
-          "expose": "WrappedMeasures",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "Newtype::WrappedMeasures"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Newtypes distinguish types without changing representation "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Newtypes distinguish types without changing representation ",
-    "render": "WrappedMeasures",
-    "shows": {
-      "raw": "type",
-      "age": "type"
-    },
-    "tooltips": {
-      "raw": "All wrappers share the same runtime representation.",
-      "age": "Distinct from Year and Kg at compile time."
-    }
-  }
+  ]
 }

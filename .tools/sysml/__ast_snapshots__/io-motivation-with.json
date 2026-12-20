@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "IOMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ReadFile",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "path",
               "direction": "in",
               "typeLabel": "FilePath"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "LogAndCompute",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "cfg",
               "type": "Config",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,21 +71,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "IO a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ IO b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -90,15 +96,14 @@
         {
           "kind": "actionDef",
           "name": "ComputeWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ComputeWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "purePath",
                 "type": "Pure",
+                "definition": "IOMotivationWith::Pure",
                 "role": "function",
                 "tooltip": "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.",
                 "laneId": "monad",
@@ -110,6 +115,7 @@
                 "kind": "action",
                 "id": "bindRead",
                 "type": "Bind",
+                "definition": "IOMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.",
                 "laneId": "monad",
@@ -121,6 +127,7 @@
                 "kind": "action",
                 "id": "bindLogComp",
                 "type": "Bind",
+                "definition": "IOMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.",
                 "laneId": "monad",
@@ -129,9 +136,9 @@
                 "laneMemberOrder": 2
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "path",
                 "features": [
                   {
@@ -148,7 +155,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "readFileFn",
                 "features": [
                   {
@@ -165,7 +172,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "logCompFn",
                 "features": [
                   {
@@ -182,7 +189,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ioResult",
                 "features": [
                   {
@@ -282,232 +289,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ComputeWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "purePath",
-              "type": "Pure",
-              "role": "function",
-              "tooltip": "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.",
-              "laneId": "monad",
-              "laneLabel": "IO monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindRead",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.",
-              "laneId": "monad",
-              "laneLabel": "IO monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindLogComp",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.",
-              "laneId": "monad",
-              "laneLabel": "IO monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "path",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "FilePath",
-              "role": "value",
-              "tooltip": "FilePath — plain input. Pure callers see only this in the API.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "readFileFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "FilePath ⟶ IO Config",
-              "role": "hof",
-              "tooltip": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "logCompFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Config ⟶ IO Int",
-              "role": "hof",
-              "tooltip": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "ioResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "IO Int",
-              "role": "type",
-              "tooltip": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "path.value",
-              "to": "purePath.a"
-            },
-            {
-              "kind": "flow",
-              "from": "purePath._",
-              "to": "bindRead.ma",
-              "label": "IO FilePath"
-            },
-            {
-              "kind": "flow",
-              "from": "bindRead._",
-              "to": "bindLogComp.ma",
-              "label": "IO Config"
-            },
-            {
-              "kind": "flow",
-              "from": "bindLogComp._",
-              "to": "ioResult.value",
-              "label": "IO Int"
-            },
-            {
-              "kind": "flow",
-              "from": "readFileFn.value",
-              "to": "bindRead.f"
-            },
-            {
-              "kind": "flow",
-              "from": "logCompFn.value",
-              "to": "bindLogComp.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "path",
-                "readFileFn",
-                "logCompFn",
-                "ioResult"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "IO monad",
-              "members": [
-                "purePath",
-                "bindRead",
-                "bindLogComp"
-              ]
-            }
-          ],
-          "shows": {
-            "purePath": "function",
-            "bindRead": "function",
-            "bindLogComp": "function",
-            "path": "value",
-            "readFileFn": "hof",
-            "logCompFn": "hof",
-            "ioResult": "type"
-          },
-          "tooltips": {
-            "purePath": "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.",
-            "bindRead": ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.",
-            "bindLogComp": ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.",
-            "path": "FilePath — plain input. Pure callers see only this in the API.",
-            "readFileFn": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
-            "logCompFn": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
-            "ioResult": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "IOMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "ComputeWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "IOMotivationWith::ComputeWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: effects in the type, sequenced explicitly through bind",
           "name": "compute"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: effects in the type, sequenced explicitly through bind",
-    "name": "compute",
-    "render": "ComputeWith",
-    "shows": {
-      "purePath": "function",
-      "bindRead": "function",
-      "bindLogComp": "function",
-      "path": "value",
-      "readFileFn": "hof",
-      "logCompFn": "hof",
-      "ioResult": "type"
-    },
-    "tooltips": {
-      "purePath": "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.",
-      "bindRead": ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.",
-      "bindLogComp": ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.",
-      "path": "FilePath — plain input. Pure callers see only this in the API.",
-      "readFileFn": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
-      "logCompFn": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
-      "ioResult": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it."
-    }
-  }
+  ]
 }

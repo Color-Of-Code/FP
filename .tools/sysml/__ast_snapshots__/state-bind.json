@@ -2,33 +2,39 @@
   "packages": [
     {
       "name": "StateBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunSA",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sa",
               "direction": "in",
               "typeLabel": "State s a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s0",
               "type": "s",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s1",
               "type": "s",
               "direction": "out"
@@ -38,21 +44,21 @@
         {
           "kind": "actionDef",
           "name": "ApplyF",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ State s b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sb",
               "direction": "out",
               "typeLabel": "State s b"
@@ -62,27 +68,27 @@
         {
           "kind": "actionDef",
           "name": "RunSB",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sb",
               "direction": "in",
               "typeLabel": "State s b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s1",
               "type": "s",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "b",
               "type": "b",
               "direction": "out"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "s2",
               "type": "s",
               "direction": "out"
@@ -92,15 +98,14 @@
         {
           "kind": "actionDef",
           "name": "StateBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StateBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "run_sa",
                 "type": "RunSA",
+                "definition": "StateBindImpl::RunSA",
                 "role": "function",
                 "tooltip": "Run sa(s0): execute the first computation. Produces BOTH result a AND new state s1."
               },
@@ -108,6 +113,7 @@
                 "kind": "action",
                 "id": "apply_f",
                 "type": "ApplyF",
+                "definition": "StateBindImpl::ApplyF",
                 "role": "function",
                 "tooltip": "Apply f(a): build the next computation State s b — a function not yet run, applied to s1 by run_sb."
               },
@@ -115,13 +121,14 @@
                 "kind": "action",
                 "id": "run_sb",
                 "type": "RunSB",
+                "definition": "StateBindImpl::RunSB",
                 "role": "function",
                 "tooltip": "Run f(a)(s1): execute the second computation with the UPDATED state s1. s0 is not used here."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sa",
                 "features": [
                   {
@@ -134,7 +141,7 @@
                 "tooltip": "State s a — a computation: given state s returns (a, s')"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -147,7 +154,7 @@
                 "tooltip": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "s0",
                 "type": "s",
                 "features": [
@@ -161,7 +168,7 @@
                 "tooltip": "s — the initial state entering the bind. Flows into run_sa."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "s1",
                 "type": "s",
                 "features": [
@@ -175,7 +182,7 @@
                 "tooltip": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "b",
                 "type": "b",
                 "features": [
@@ -189,7 +196,7 @@
                 "tooltip": "b — the final value result"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "s2",
                 "type": "s",
                 "features": [
@@ -293,245 +300,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StateBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "run_sa",
-              "type": "RunSA",
-              "role": "function",
-              "tooltip": "Run sa(s0): execute the first computation. Produces BOTH result a AND new state s1."
-            },
-            {
-              "kind": "action",
-              "id": "apply_f",
-              "type": "ApplyF",
-              "role": "function",
-              "tooltip": "Apply f(a): build the next computation State s b — a function not yet run, applied to s1 by run_sb."
-            },
-            {
-              "kind": "action",
-              "id": "run_sb",
-              "type": "RunSB",
-              "role": "function",
-              "tooltip": "Run f(a)(s1): execute the second computation with the UPDATED state s1. s0 is not used here."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "sa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "State s a",
-              "role": "type",
-              "tooltip": "State s a — a computation: given state s returns (a, s')"
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ State s b",
-              "role": "hof",
-              "tooltip": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation"
-            },
-            {
-              "kind": "object",
-              "id": "s0",
-              "type": "s",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "s",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "s — the initial state entering the bind. Flows into run_sa."
-            },
-            {
-              "kind": "object",
-              "id": "s1",
-              "type": "s",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "s",
-                  "direction": "inout"
-                }
-              ],
-              "role": "value",
-              "tooltip": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader."
-            },
-            {
-              "kind": "object",
-              "id": "b",
-              "type": "b",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "b",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "b — the final value result"
-            },
-            {
-              "kind": "object",
-              "id": "s2",
-              "type": "s",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "s",
-                  "direction": "in"
-                }
-              ],
-              "role": "value",
-              "tooltip": "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "sa.value",
-              "to": "run_sa.sa"
-            },
-            {
-              "kind": "flow",
-              "from": "s0.value",
-              "to": "run_sa.s0"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sa.a",
-              "to": "apply_f.a",
-              "label": "a"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sa.s1",
-              "to": "s1.value"
-            },
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "apply_f.f"
-            },
-            {
-              "kind": "flow",
-              "from": "apply_f.sb",
-              "to": "run_sb.sb",
-              "label": "State s b"
-            },
-            {
-              "kind": "flow",
-              "from": "s1.value",
-              "to": "run_sb.s1"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sb.b",
-              "to": "b.value"
-            },
-            {
-              "kind": "flow",
-              "from": "run_sb.s2",
-              "to": "s2.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "run_sa",
-              "to": "apply_f"
-            },
-            {
-              "kind": "succession",
-              "from": "apply_f",
-              "to": "run_sb"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "run_sa": "function",
-            "apply_f": "function",
-            "run_sb": "function",
-            "sa": "type",
-            "f": "hof",
-            "s0": "value",
-            "s1": "value",
-            "b": "value",
-            "s2": "value"
-          },
-          "tooltips": {
-            "run_sa": "Run sa(s0): execute the first computation. Produces BOTH result a AND new state s1.",
-            "apply_f": "Apply f(a): build the next computation State s b — a function not yet run, applied to s1 by run_sb.",
-            "run_sb": "Run f(a)(s1): execute the second computation with the UPDATED state s1. s0 is not used here.",
-            "sa": "State s a — a computation: given state s returns (a, s')",
-            "f": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation",
-            "s0": "s — the initial state entering the bind. Flows into run_sa.",
-            "s1": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader.",
-            "b": "b — the final value result",
-            "s2": "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StateBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "StateBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StateBindImpl::StateBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "State bind: s0 → run sa → (a, s1) → run f(a)(s1) → (b, s2) — also called: flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "State bind: s0 → run sa → (a, s1) → run f(a)(s1) → (b, s2) — also called: flatMap, >>=",
-    "name": "bind",
-    "render": "StateBindProcess",
-    "shows": {
-      "run_sa": "function",
-      "apply_f": "function",
-      "run_sb": "function",
-      "sa": "type",
-      "f": "hof",
-      "s0": "value",
-      "s1": "value",
-      "b": "value",
-      "s2": "value"
-    },
-    "tooltips": {
-      "run_sa": "Run sa(s0): execute the first computation. Produces BOTH result a AND new state s1.",
-      "apply_f": "Apply f(a): build the next computation State s b — a function not yet run, applied to s1 by run_sb.",
-      "run_sb": "Run f(a)(s1): execute the second computation with the UPDATED state s1. s0 is not used here.",
-      "sa": "State s a — a computation: given state s returns (a, s')",
-      "f": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation",
-      "s0": "s — the initial state entering the bind. Flows into run_sa.",
-      "s1": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader.",
-      "b": "b — the final value result",
-      "s2": "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state."
-    }
-  }
+  ]
 }

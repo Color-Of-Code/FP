@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ProfunctorOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -75,34 +81,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProfunctorOptic",
-          "viewType": "FpIbdView",
-          "expose": "OpticType",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ProfunctorOptic::OpticType"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "profunctor"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "profunctor",
-    "render": "OpticType",
-    "shows": {
-      "focused": "type",
-      "whole": "type",
-      "constraint": "type",
-      "optic": "function"
-    },
-    "tooltips": {
-      "focused": "A profunctor with the optic's focused input and output types.",
-      "whole": "The whole structure's input and output types.",
-      "constraint": "The optic is polymorphic in P, subject to a constraint such as Strong or Choice.",
-      "optic": "An optic transforms the focused profunctor into the whole-structure profunctor."
-    }
-  }
+  ]
 }

@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "StateOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunState",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "computation",
               "direction": "in",
               "typeLabel": "State s a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "initial",
               "type": "s",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "resultState",
               "direction": "out",
               "typeLabel": "(a, s)"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "StateProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StateProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "runState",
                 "type": "RunState",
+                "definition": "StateOverview::RunState",
                 "role": "function",
                 "tooltip": "Run the computation with s₀. The output pair contains both the result and final state."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "computation",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "initial",
                 "type": "Int",
                 "features": [
@@ -74,7 +79,7 @@
                 "tooltip": "Initial counter state s₀ = 0."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -127,131 +132,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StateProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "runState",
-              "type": "RunState",
-              "role": "function",
-              "tooltip": "Run the computation with s₀. The output pair contains both the result and final state."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "computation",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "State Int Int",
-              "role": "function",
-              "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
-            },
-            {
-              "kind": "object",
-              "id": "initial",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Initial counter state s₀ = 0."
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "(Int, Int)",
-              "role": "value",
-              "tooltip": "(result = 1, final state = 1)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "computation.value",
-              "to": "runState.computation",
-              "label": "State Int Int"
-            },
-            {
-              "kind": "flow",
-              "from": "initial.value",
-              "to": "runState.initial",
-              "label": "Int"
-            },
-            {
-              "kind": "flow",
-              "from": "runState.resultState",
-              "to": "result.value",
-              "label": "(Int, Int)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "runState": "function",
-            "computation": "function",
-            "initial": "value",
-            "result": "value"
-          },
-          "tooltips": {
-            "runState": "Run the computation with s₀. The output pair contains both the result and final state.",
-            "computation": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it.",
-            "initial": "Initial counter state s₀ = 0.",
-            "result": "(result = 1, final state = 1)"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StateOverview",
-          "viewType": "FpActivityView",
-          "expose": "StateProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StateOverview::StateProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Running a State computation returns both its value and updated state",
           "name": "State",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Running a State computation returns both its value and updated state",
-    "name": "State",
-    "direction": "LR",
-    "render": "StateProcess",
-    "shows": {
-      "runState": "function",
-      "computation": "function",
-      "initial": "value",
-      "result": "value"
-    },
-    "tooltips": {
-      "runState": "Run the computation with s₀. The output pair contains both the result and final state.",
-      "computation": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it.",
-      "initial": "Initial counter state s₀ = 0.",
-      "result": "(result = 1, final state = 1)"
-    }
-  }
+  ]
 }

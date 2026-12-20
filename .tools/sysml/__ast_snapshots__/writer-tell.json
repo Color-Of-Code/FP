@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "WriterTellImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Tell",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "w0",
               "type": "w",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wu",
               "direction": "out",
               "typeLabel": "Writer w ()"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "WriterTellProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "WriterTellProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "tell",
                 "type": "Tell",
+                "definition": "WriterTellImpl::Tell",
                 "role": "function",
                 "tooltip": "Tell: emit w0 into the Writer log. The value component is unit ()."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "w0",
                 "type": "w",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wu",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "WriterTellProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "tell",
-              "type": "Tell",
-              "role": "function",
-              "tooltip": "Tell: emit w0 into the Writer log. The value component is unit ()."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "w0",
-              "type": "w",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "w",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1)."
-            },
-            {
-              "kind": "object",
-              "id": "wu",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Writer w ()",
-              "role": "type",
-              "tooltip": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "w0.value",
-              "to": "tell.w0"
-            },
-            {
-              "kind": "flow",
-              "from": "tell.wu",
-              "to": "wu.value",
-              "label": "((), w0)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "tell": "function",
-            "w0": "value",
-            "wu": "type"
-          },
-          "tooltips": {
-            "tell": "Tell: emit w0 into the Writer log. The value component is unit ().",
-            "w0": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1).",
-            "wu": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "WriterTellImpl",
-          "viewType": "FpActivityView",
-          "expose": "WriterTellProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "WriterTellImpl::WriterTellProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "tell :: w ⟶ Writer w ()   (append w0 to the log; result is unit) — primitive",
           "name": "tell"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "tell :: w ⟶ Writer w ()   (append w0 to the log; result is unit) — primitive",
-    "name": "tell",
-    "render": "WriterTellProcess",
-    "shows": {
-      "tell": "function",
-      "w0": "value",
-      "wu": "type"
-    },
-    "tooltips": {
-      "tell": "Tell: emit w0 into the Writer log. The value component is unit ().",
-      "w0": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1).",
-      "wu": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
-    }
-  }
+  ]
 }

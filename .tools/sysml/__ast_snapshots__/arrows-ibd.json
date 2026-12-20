@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ArrowsSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -170,36 +176,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ArrowsSignature",
-          "viewType": "FpIbdView",
-          "expose": "lifted",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ArrowsSignature::lifted"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "first :: A b c ⟶ A (b, d) (c, d) — inside first: the arrow runs on b only; d bypasses it and rejoins the result",
           "name": "first"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "first :: A b c ⟶ A (b, d) (c, d) — inside first: the arrow runs on b only; d bypasses it and rejoins the result",
-    "name": "first",
-    "render": "lifted",
-    "shows": {
-      "arrow": "hof",
-      "split": "function",
-      "run": "function",
-      "join_pair": "function"
-    },
-    "tooltips": {
-      "arrow": "arrow : A b c — an arrow from b to c (for plain functions: b ⟶ c); fixed when first lifted it",
-      "split": "Take the pair apart: b is for the arrow, d is set aside.",
-      "run": "Run the arrow on b only — it never sees d.",
-      "join_pair": "Put the pair back together: the arrow's result and the untouched d."
-    }
-  }
+  ]
 }

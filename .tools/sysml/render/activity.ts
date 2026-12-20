@@ -6,7 +6,8 @@
  */
 
 import {
-  type ActivityDef,
+  type ActionBody,
+  type ActionDef,
   type DiagramMeta,
   type PackageDecl,
   FRAME_PAD,
@@ -20,19 +21,13 @@ import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
 import type { RenderPlan } from "./title.ts";
 
-/** Build the render plan for one activity diagram. */
+/** Build the render plan for the body of one action definition. */
 export async function renderActivity(
-  actDef: ActivityDef,
+  actDef: ActionDef & { body: ActionBody },
   diagram: DiagramMeta,
   packages: readonly PackageDecl[],
-  localPackageName: string,
 ): Promise<RenderPlan> {
-  const { nodes, edges, lanes } = buildActivityGraph(
-    actDef,
-    diagram,
-    packages,
-    localPackageName,
-  );
+  const { nodes, edges, lanes } = buildActivityGraph(actDef, diagram, packages);
   const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes: laneGeoms } =
     await layoutGraph(nodes, edges, diagram.direction ?? "LR", lanes);
 

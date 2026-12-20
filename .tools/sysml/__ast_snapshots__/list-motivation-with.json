@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ListMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,21 +33,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "[a]"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ [b]"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -52,15 +58,14 @@
         {
           "kind": "actionDef",
           "name": "CartesianWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "CartesianWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "bindOuter",
                 "type": "Bind",
+                "definition": "ListMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : applies outerFn to every element of xs and concatenates the results.",
                 "laneId": "monad",
@@ -72,6 +77,7 @@
                 "kind": "action",
                 "id": "bindInner",
                 "type": "Bind",
+                "definition": "ListMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.",
                 "laneId": "monad",
@@ -83,6 +89,7 @@
                 "kind": "action",
                 "id": "purePair",
                 "type": "Pure",
+                "definition": "ListMotivationWith::Pure",
                 "role": "function",
                 "tooltip": "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.",
                 "laneId": "monad",
@@ -91,9 +98,9 @@
                 "laneMemberOrder": 2
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "xs",
                 "features": [
                   {
@@ -110,7 +117,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ys",
                 "features": [
                   {
@@ -127,7 +134,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "outerFn",
                 "features": [
                   {
@@ -144,7 +151,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "innerFn",
                 "features": [
                   {
@@ -161,7 +168,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "result",
                 "features": [
                   {
@@ -265,255 +272,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "CartesianWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "bindOuter",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : applies outerFn to every element of xs and concatenates the results.",
-              "laneId": "monad",
-              "laneLabel": "List monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindInner",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.",
-              "laneId": "monad",
-              "laneLabel": "List monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "purePair",
-              "type": "Pure",
-              "role": "function",
-              "tooltip": "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.",
-              "laneId": "monad",
-              "laneLabel": "List monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "xs",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[A]",
-              "role": "value",
-              "tooltip": "[A] — first list. Outer iteration.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "ys",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[B]",
-              "role": "value",
-              "tooltip": "[B] — second list. Inner iteration (under each x).",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "outerFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "A ⟶ [(A, B)]",
-              "role": "hof",
-              "tooltip": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "innerFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "B ⟶ [(A, B)]",
-              "role": "hof",
-              "tooltip": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "result",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[(A, B)]",
-              "role": "type",
-              "tooltip": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 4
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "xs.value",
-              "to": "bindOuter.ma",
-              "label": "[A]"
-            },
-            {
-              "kind": "flow",
-              "from": "outerFn.value",
-              "to": "bindOuter.f"
-            },
-            {
-              "kind": "flow",
-              "from": "bindOuter._",
-              "to": "result.value",
-              "label": "[(A, B)]"
-            },
-            {
-              "kind": "flow",
-              "from": "ys.value",
-              "to": "bindInner.ma",
-              "label": "[B]"
-            },
-            {
-              "kind": "flow",
-              "from": "innerFn.value",
-              "to": "bindInner.f"
-            },
-            {
-              "kind": "flow",
-              "from": "purePair._",
-              "to": "result.value",
-              "label": "(via inner bind)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "xs",
-                "ys",
-                "outerFn",
-                "innerFn",
-                "result"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "List monad",
-              "members": [
-                "bindOuter",
-                "bindInner",
-                "purePair"
-              ]
-            }
-          ],
-          "shows": {
-            "bindOuter": "function",
-            "bindInner": "function",
-            "purePair": "function",
-            "xs": "value",
-            "ys": "value",
-            "outerFn": "hof",
-            "innerFn": "hof",
-            "result": "type"
-          },
-          "tooltips": {
-            "bindOuter": ">>= : applies outerFn to every element of xs and concatenates the results.",
-            "bindInner": ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.",
-            "purePair": "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.",
-            "xs": "[A] — first list. Outer iteration.",
-            "ys": "[B] — second list. Inner iteration (under each x).",
-            "outerFn": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
-            "innerFn": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
-            "result": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "CartesianWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ListMotivationWith::CartesianWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: nested binds = nested loops; one bind per Cartesian axis",
           "name": "cartesian"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: nested binds = nested loops; one bind per Cartesian axis",
-    "name": "cartesian",
-    "render": "CartesianWith",
-    "shows": {
-      "bindOuter": "function",
-      "bindInner": "function",
-      "purePair": "function",
-      "xs": "value",
-      "ys": "value",
-      "outerFn": "hof",
-      "innerFn": "hof",
-      "result": "type"
-    },
-    "tooltips": {
-      "bindOuter": ">>= : applies outerFn to every element of xs and concatenates the results.",
-      "bindInner": ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.",
-      "purePair": "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.",
-      "xs": "[A] — first list. Outer iteration.",
-      "ys": "[B] — second list. Inner iteration (under each x).",
-      "outerFn": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
-      "innerFn": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
-      "result": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line."
-    }
-  }
+  ]
 }

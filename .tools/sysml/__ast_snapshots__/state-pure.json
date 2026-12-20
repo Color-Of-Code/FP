@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "StatePureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "IdentityState",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sa",
               "direction": "out",
               "typeLabel": "State s a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "StatePureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "StatePureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "IdentityState",
+                "definition": "StatePureImpl::IdentityState",
                 "role": "function",
                 "tooltip": "IdentityState: build the function \\\\s -> (a0, s). State entering = state leaving; only the value is provided."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sa",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "StatePureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "IdentityState",
-              "role": "function",
-              "tooltip": "IdentityState: build the function \\\\s -> (a0, s). State entering = state leaving; only the value is provided."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "sa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "State s a",
-              "role": "type",
-              "tooltip": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.sa",
-              "to": "sa.value",
-              "label": "\\\\s -> (a0, s)"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "sa": "type"
-          },
-          "tooltips": {
-            "wrap": "IdentityState: build the function \\\\s -> (a0, s). State entering = state leaving; only the value is provided.",
-            "a0": "a0 — any plain value.",
-            "sa": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "StatePureImpl",
-          "viewType": "FpActivityView",
-          "expose": "StatePureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "StatePureImpl::StatePureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ State s a   (identity on state, returns a0) — also called: return",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ State s a   (identity on state, returns a0) — also called: return",
-    "name": "pure",
-    "render": "StatePureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "sa": "type"
-    },
-    "tooltips": {
-      "wrap": "IdentityState: build the function \\\\s -> (a0, s). State entering = state leaving; only the value is provided.",
-      "a0": "a0 — any plain value.",
-      "sa": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
-    }
-  }
+  ]
 }

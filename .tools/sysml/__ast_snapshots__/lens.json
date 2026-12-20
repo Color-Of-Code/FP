@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "LensOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -128,24 +134,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "LensOptic",
-          "viewType": "FpIbdView",
-          "expose": "ComposedLens",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "LensOptic::ComposedLens"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Lens composes field paths for get and set"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Lens composes field paths for get and set",
-    "render": "ComposedLens",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

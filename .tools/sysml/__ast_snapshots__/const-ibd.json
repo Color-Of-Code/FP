@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ConstFunction",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -45,24 +51,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ConstFunction",
-          "viewType": "FpIbdView",
-          "expose": "const",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ConstFunction::const"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "const :: a ⟶ b ⟶ a — returns x and does not use y"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "const :: a ⟶ b ⟶ a — returns x and does not use y",
-    "render": "const",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ParserAltImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Alt",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "p1",
               "direction": "in",
               "typeLabel": "Parser a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "p2",
               "direction": "in",
               "typeLabel": "Parser a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "pr",
               "direction": "out",
               "typeLabel": "Parser a"
@@ -32,22 +38,21 @@
         {
           "kind": "actionDef",
           "name": "ParserAltProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParserAltProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "alt",
                 "type": "Alt",
+                "definition": "ParserAltImpl::Alt",
                 "role": "function",
                 "tooltip": "Alt: build \\\\input -> case p1 input of Just r -> Just r; Nothing -> p2 input."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "p1",
                 "features": [
                   {
@@ -60,7 +65,7 @@
                 "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "p2",
                 "features": [
                   {
@@ -73,7 +78,7 @@
                 "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pr",
                 "features": [
                   {
@@ -124,126 +129,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParserAltProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "alt",
-              "type": "Alt",
-              "role": "function",
-              "tooltip": "Alt: build \\\\input -> case p1 input of Just r -> Just r; Nothing -> p2 input."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "p1",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Parser a",
-              "role": "value",
-              "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
-            },
-            {
-              "kind": "object",
-              "id": "p2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Parser a",
-              "role": "value",
-              "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
-            },
-            {
-              "kind": "object",
-              "id": "pr",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Parser a",
-              "role": "type",
-              "tooltip": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "p1.value",
-              "to": "alt.p1"
-            },
-            {
-              "kind": "flow",
-              "from": "p2.value",
-              "to": "alt.p2"
-            },
-            {
-              "kind": "flow",
-              "from": "alt.pr",
-              "to": "pr.value",
-              "label": "run p1; on failure, run p2"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "alt": "function",
-            "p1": "value",
-            "p2": "value",
-            "pr": "type"
-          },
-          "tooltips": {
-            "alt": "Alt: build \\\\input -> case p1 input of Just r -> Just r; Nothing -> p2 input.",
-            "p1": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins.",
-            "p2": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment.",
-            "pr": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ParserAltImpl",
-          "viewType": "FpActivityView",
-          "expose": "ParserAltProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ParserAltImpl::ParserAltProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "(<|>) :: Parser a ⟶ Parser a ⟶ Parser a   (ordered choice; try p1, on failure try p2) — also called: alt, choice, orElse",
           "name": "alt"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "(<|>) :: Parser a ⟶ Parser a ⟶ Parser a   (ordered choice; try p1, on failure try p2) — also called: alt, choice, orElse",
-    "name": "alt",
-    "render": "ParserAltProcess",
-    "shows": {
-      "alt": "function",
-      "p1": "value",
-      "p2": "value",
-      "pr": "type"
-    },
-    "tooltips": {
-      "alt": "Alt: build \\\\input -> case p1 input of Just r -> Just r; Nothing -> p2 input.",
-      "p1": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins.",
-      "p2": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment.",
-      "pr": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
-    }
-  }
+  ]
 }

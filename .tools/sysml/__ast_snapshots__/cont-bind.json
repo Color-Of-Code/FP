@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "ContBindImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "BuildInnerK",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Cont r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "k",
               "direction": "in",
               "typeLabel": "b ⟶ r"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "k2",
               "direction": "out",
               "typeLabel": "a ⟶ r"
@@ -32,21 +38,21 @@
         {
           "kind": "actionDef",
           "name": "RunM",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "m",
               "direction": "in",
               "typeLabel": "Cont r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "k2",
               "direction": "in",
               "typeLabel": "a ⟶ r"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "r",
               "type": "r",
               "direction": "out"
@@ -56,15 +62,14 @@
         {
           "kind": "actionDef",
           "name": "ContBindProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ContBindProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "compose",
                 "type": "BuildInnerK",
+                "definition": "ContBindImpl::BuildInnerK",
                 "role": "function",
                 "tooltip": "Build inner continuation k2 = \\\\a -> f(a)(k)\\nThis closure captures both f and k.\\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k."
               },
@@ -72,13 +77,14 @@
                 "kind": "action",
                 "id": "run",
                 "type": "RunM",
+                "definition": "ContBindImpl::RunM",
                 "role": "function",
                 "tooltip": "Run m with k2: m(k2). m runs LAST — this is the inversion of control.\\nIf callCC is used, k (the downstream continuation) can be captured as an escape function."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "m",
                 "features": [
                   {
@@ -91,7 +97,7 @@
                 "tooltip": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -104,7 +110,7 @@
                 "tooltip": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "k",
                 "features": [
                   {
@@ -117,7 +123,7 @@
                 "tooltip": "(b ⟶ r) — the downstream continuation: what happens after b is produced"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "k2",
                 "features": [
                   {
@@ -130,7 +136,7 @@
                 "tooltip": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "r",
                 "type": "r",
                 "features": [
@@ -208,192 +214,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ContBindProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "compose",
-              "type": "BuildInnerK",
-              "role": "function",
-              "tooltip": "Build inner continuation k2 = \\\\a -> f(a)(k)\\nThis closure captures both f and k.\\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k."
-            },
-            {
-              "kind": "action",
-              "id": "run",
-              "type": "RunM",
-              "role": "function",
-              "tooltip": "Run m with k2: m(k2). m runs LAST — this is the inversion of control.\\nIf callCC is used, k (the downstream continuation) can be captured as an escape function."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "m",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Cont r a",
-              "role": "type",
-              "tooltip": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet."
-            },
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a ⟶ Cont r b",
-              "role": "hof",
-              "tooltip": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action"
-            },
-            {
-              "kind": "object",
-              "id": "k",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "b ⟶ r",
-              "role": "value",
-              "tooltip": "(b ⟶ r) — the downstream continuation: what happens after b is produced"
-            },
-            {
-              "kind": "object",
-              "id": "k2",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "a ⟶ r",
-              "role": "value",
-              "tooltip": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k."
-            },
-            {
-              "kind": "object",
-              "id": "r",
-              "type": "r",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "r",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "r — the final result of the entire composed computation"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "compose.f"
-            },
-            {
-              "kind": "flow",
-              "from": "k.value",
-              "to": "compose.k"
-            },
-            {
-              "kind": "flow",
-              "from": "compose.k2",
-              "to": "k2.value"
-            },
-            {
-              "kind": "flow",
-              "from": "m.value",
-              "to": "run.m"
-            },
-            {
-              "kind": "flow",
-              "from": "k2.value",
-              "to": "run.k2"
-            },
-            {
-              "kind": "flow",
-              "from": "run.r",
-              "to": "r.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "compose",
-              "to": "run"
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "compose": "function",
-            "run": "function",
-            "m": "type",
-            "f": "hof",
-            "k": "value",
-            "k2": "value",
-            "r": "type"
-          },
-          "tooltips": {
-            "compose": "Build inner continuation k2 = \\\\a -> f(a)(k)\\nThis closure captures both f and k.\\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k.",
-            "run": "Run m with k2: m(k2). m runs LAST — this is the inversion of control.\\nIf callCC is used, k (the downstream continuation) can be captured as an escape function.",
-            "m": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet.",
-            "f": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action",
-            "k": "(b ⟶ r) — the downstream continuation: what happens after b is produced",
-            "k2": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k.",
-            "r": "r — the final result of the entire composed computation"
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ContBindImpl",
-          "viewType": "FpActivityView",
-          "expose": "ContBindProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ContBindImpl::ContBindProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Cont bind: build inner continuation k2 = (a → f(a)(k)), give k2 to m — also called: >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Cont bind: build inner continuation k2 = (a → f(a)(k)), give k2 to m — also called: >>=",
-    "name": "bind",
-    "render": "ContBindProcess",
-    "shows": {
-      "compose": "function",
-      "run": "function",
-      "m": "type",
-      "f": "hof",
-      "k": "value",
-      "k2": "value",
-      "r": "type"
-    },
-    "tooltips": {
-      "compose": "Build inner continuation k2 = \\\\a -> f(a)(k)\\nThis closure captures both f and k.\\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k.",
-      "run": "Run m with k2: m(k2). m runs LAST — this is the inversion of control.\\nIf callCC is used, k (the downstream continuation) can be captured as an escape function.",
-      "m": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet.",
-      "f": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action",
-      "k": "(b ⟶ r) — the downstream continuation: what happens after b is produced",
-      "k2": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k.",
-      "r": "r — the final result of the entire composed computation"
-    }
-  }
+  ]
 }

@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "EitherPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "WrapInRight",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "either_a",
               "direction": "out",
               "typeLabel": "Either e a"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "EitherPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "EitherPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "WrapInRight",
+                "definition": "EitherPureImpl::WrapInRight",
                 "role": "function",
                 "tooltip": "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value to lift into the Either context (the success branch)."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "right_a0",
                 "features": [
                   {
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "EitherPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "WrapInRight",
-              "role": "function",
-              "tooltip": "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value to lift into the Either context (the success branch)."
-            },
-            {
-              "kind": "object",
-              "id": "right_a0",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Either e a",
-              "role": "type",
-              "tooltip": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.either_a",
-              "to": "right_a0.value",
-              "label": "Right a0"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "right_a0": "type"
-          },
-          "tooltips": {
-            "wrap": "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type.",
-            "a0": "a0 — any plain value to lift into the Either context (the success branch).",
-            "right_a0": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "EitherPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "EitherPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "EitherPureImpl::EitherPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Either e a   (always wraps in Right, never Left) — also called: return, ok, Ok",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ Either e a   (always wraps in Right, never Left) — also called: return, ok, Ok",
-    "name": "pure",
-    "render": "EitherPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "right_a0": "type"
-    },
-    "tooltips": {
-      "wrap": "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type.",
-      "a0": "a0 — any plain value to lift into the Either context (the success branch).",
-      "right_a0": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
-    }
-  }
+  ]
 }

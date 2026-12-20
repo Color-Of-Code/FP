@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "CurryingPartialMap",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "ApplyFirst",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,21 +33,21 @@
         {
           "kind": "actionDef",
           "name": "Apply",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "Int",
               "direction": "out",
@@ -52,21 +58,21 @@
         {
           "kind": "actionDef",
           "name": "Map",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -77,15 +83,14 @@
         {
           "kind": "actionDef",
           "name": "CurryingPartialMap",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "CurryingPartialMap",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "curriedAdd",
                 "type": "ApplyFirst",
+                "definition": "CurryingPartialMap::ApplyFirst",
                 "role": "function",
                 "tooltip": "Call curriedAdd with 5 to return add5.",
                 "laneId": "build",
@@ -97,6 +102,7 @@
                 "kind": "action",
                 "id": "apply",
                 "type": "Apply",
+                "definition": "CurryingPartialMap::Apply",
                 "role": "function",
                 "tooltip": "Call add5 with 3.",
                 "laneId": "call",
@@ -108,6 +114,7 @@
                 "kind": "action",
                 "id": "map",
                 "type": "Map",
+                "definition": "CurryingPartialMap::Map",
                 "role": "function",
                 "tooltip": "map applies add5 to each list element.",
                 "laneId": "map",
@@ -116,9 +123,9 @@
                 "laneMemberOrder": 2
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "five",
                 "features": [
                   {
@@ -134,7 +141,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "add5",
                 "features": [
                   {
@@ -151,7 +158,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "three",
                 "features": [
                   {
@@ -167,7 +174,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "eight",
                 "features": [
                   {
@@ -183,7 +190,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "numbers",
                 "features": [
                   {
@@ -199,7 +206,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "results",
                 "features": [
                   {
@@ -327,290 +334,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "CurryingPartialMap",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "curriedAdd",
-              "type": "ApplyFirst",
-              "role": "function",
-              "tooltip": "Call curriedAdd with 5 to return add5.",
-              "laneId": "build",
-              "laneLabel": "Build add5 once",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "apply",
-              "type": "Apply",
-              "role": "function",
-              "tooltip": "Call add5 with 3.",
-              "laneId": "call",
-              "laneLabel": "Call add5 once",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "action",
-              "id": "map",
-              "type": "Map",
-              "role": "function",
-              "tooltip": "map applies add5 to each list element.",
-              "laneId": "map",
-              "laneLabel": "Map add5",
-              "laneOrder": 2,
-              "laneMemberOrder": 2
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "five",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "5",
-              "role": "value",
-              "laneId": "build",
-              "laneLabel": "Build add5 once",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "add5",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "add5: b ↦ 5 + b",
-              "role": "hof",
-              "tooltip": "The returned function keeps 5 and waits for its input.",
-              "laneId": "build",
-              "laneLabel": "Build add5 once",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "three",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "3",
-              "role": "value",
-              "laneId": "call",
-              "laneLabel": "Call add5 once",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "eight",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "8",
-              "role": "value",
-              "laneId": "call",
-              "laneLabel": "Call add5 once",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "numbers",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[1, 2, 3]",
-              "role": "value",
-              "laneId": "map",
-              "laneLabel": "Map add5",
-              "laneOrder": 2,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "results",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[6, 7, 8]",
-              "role": "value",
-              "tooltip": "Each element is increased by 5; the list order is unchanged.",
-              "laneId": "map",
-              "laneLabel": "Map add5",
-              "laneOrder": 2,
-              "laneMemberOrder": 3
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "five.value",
-              "to": "curriedAdd.value",
-              "label": "first argument"
-            },
-            {
-              "kind": "flow",
-              "from": "curriedAdd._",
-              "to": "add5.value",
-              "label": "returns"
-            },
-            {
-              "kind": "flow",
-              "from": "add5.value",
-              "to": "apply.function"
-            },
-            {
-              "kind": "flow",
-              "from": "three.value",
-              "to": "apply.value"
-            },
-            {
-              "kind": "flow",
-              "from": "apply._",
-              "to": "eight.value"
-            },
-            {
-              "kind": "flow",
-              "from": "add5.value",
-              "to": "map.function"
-            },
-            {
-              "kind": "flow",
-              "from": "numbers.value",
-              "to": "map.values"
-            },
-            {
-              "kind": "flow",
-              "from": "map._",
-              "to": "results.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "call",
-              "label": "Call add5 once",
-              "members": [
-                "three",
-                "apply",
-                "eight"
-              ],
-              "memberOrders": [
-                0,
-                2,
-                3
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "build",
-              "label": "Build add5 once",
-              "members": [
-                "five",
-                "curriedAdd",
-                "add5"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "map",
-              "label": "Map add5",
-              "members": [
-                "numbers",
-                "map",
-                "results"
-              ],
-              "memberOrders": [
-                0,
-                2,
-                3
-              ]
-            }
-          ],
-          "shows": {
-            "curriedAdd": "function",
-            "apply": "function",
-            "map": "function",
-            "five": "value",
-            "add5": "hof",
-            "three": "value",
-            "eight": "value",
-            "numbers": "value",
-            "results": "value"
-          },
-          "tooltips": {
-            "curriedAdd": "Call curriedAdd with 5 to return add5.",
-            "apply": "Call add5 with 3.",
-            "map": "map applies add5 to each list element.",
-            "add5": "The returned function keeps 5 and waits for its input.",
-            "results": "Each element is increased by 5; the list order is unchanged."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "CurryingPartialMap",
-          "viewType": "FpActivityView",
-          "expose": "CurryingPartialMap",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "CurryingPartialMap::CurryingPartialMap"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Build add5 once, then call it or map it",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Build add5 once, then call it or map it",
-    "alignLaneColumns": true,
-    "render": "CurryingPartialMap",
-    "shows": {
-      "curriedAdd": "function",
-      "apply": "function",
-      "map": "function",
-      "five": "value",
-      "add5": "hof",
-      "three": "value",
-      "eight": "value",
-      "numbers": "value",
-      "results": "value"
-    },
-    "tooltips": {
-      "curriedAdd": "Call curriedAdd with 5 to return add5.",
-      "apply": "Call add5 with 3.",
-      "map": "map applies add5 to each list element.",
-      "add5": "The returned function keeps 5 and waits for its input.",
-      "results": "Each element is increased by 5; the list order is unchanged."
-    }
-  }
+  ]
 }

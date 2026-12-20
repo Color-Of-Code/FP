@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "HigherOrderFunctionsMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MapSquare",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "function",
               "direction": "in",
               "typeLabel": "Int ⟶ Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -33,21 +39,21 @@
         {
           "kind": "actionDef",
           "name": "FilterEven",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "predicate",
               "direction": "in",
               "typeLabel": "Int ⟶ Bool"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "List Int"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -58,15 +64,14 @@
         {
           "kind": "actionDef",
           "name": "MapAndFilter",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "MapAndFilter",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "map",
                 "type": "MapSquare",
+                "definition": "HigherOrderFunctionsMotivation::MapSquare",
                 "role": "function",
                 "tooltip": "map returns one transformed value per input.",
                 "laneId": "map",
@@ -78,6 +83,7 @@
                 "kind": "action",
                 "id": "filter",
                 "type": "FilterEven",
+                "definition": "HigherOrderFunctionsMotivation::FilterEven",
                 "role": "function",
                 "tooltip": "filter keeps inputs for which the predicate is true.",
                 "laneId": "filter",
@@ -86,9 +92,9 @@
                 "laneMemberOrder": 1
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "mapValues",
                 "features": [
                   {
@@ -104,7 +110,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "square",
                 "features": [
                   {
@@ -121,7 +127,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "squares",
                 "features": [
                   {
@@ -137,7 +143,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "filterValues",
                 "features": [
                   {
@@ -153,7 +159,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "even",
                 "features": [
                   {
@@ -170,7 +176,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "evens",
                 "features": [
                   {
@@ -285,265 +291,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "MapAndFilter",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "map",
-              "type": "MapSquare",
-              "role": "function",
-              "tooltip": "map returns one transformed value per input.",
-              "laneId": "map",
-              "laneLabel": "Map",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "filter",
-              "type": "FilterEven",
-              "role": "function",
-              "tooltip": "filter keeps inputs for which the predicate is true.",
-              "laneId": "filter",
-              "laneLabel": "Filter",
-              "laneOrder": 2,
-              "laneMemberOrder": 1
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "mapValues",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[1, 2, 3, 4]",
-              "role": "value",
-              "laneId": "map",
-              "laneLabel": "Map",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "square",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "x ↦ x * x",
-              "role": "hof",
-              "tooltip": "Square transforms each input value.",
-              "laneId": "transform",
-              "laneLabel": "Transformation",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "squares",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[1, 4, 9, 16]",
-              "role": "value",
-              "laneId": "map",
-              "laneLabel": "Map",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "filterValues",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "[1, 2, 3, 4]",
-              "role": "value",
-              "laneId": "filter",
-              "laneLabel": "Filter",
-              "laneOrder": 2,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "even",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "x ↦ x is even",
-              "role": "hof",
-              "tooltip": "even returns true only for even inputs.",
-              "laneId": "predicate",
-              "laneLabel": "Predicate",
-              "laneOrder": 3,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "evens",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[2, 4]",
-              "role": "value",
-              "laneId": "filter",
-              "laneLabel": "Filter",
-              "laneOrder": 2,
-              "laneMemberOrder": 2
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "mapValues.value",
-              "to": "map.function"
-            },
-            {
-              "kind": "flow",
-              "from": "square.value",
-              "to": "map.values"
-            },
-            {
-              "kind": "flow",
-              "from": "map._",
-              "to": "squares.value"
-            },
-            {
-              "kind": "flow",
-              "from": "filterValues.value",
-              "to": "filter.predicate"
-            },
-            {
-              "kind": "flow",
-              "from": "even.value",
-              "to": "filter.values"
-            },
-            {
-              "kind": "flow",
-              "from": "filter._",
-              "to": "evens.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "transform",
-              "label": "Transformation",
-              "members": [
-                "square"
-              ],
-              "memberOrders": [
-                1
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "map",
-              "label": "Map",
-              "members": [
-                "mapValues",
-                "map",
-                "squares"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "filter",
-              "label": "Filter",
-              "members": [
-                "filterValues",
-                "filter",
-                "evens"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "predicate",
-              "label": "Predicate",
-              "members": [
-                "even"
-              ],
-              "memberOrders": [
-                1
-              ]
-            }
-          ],
-          "shows": {
-            "map": "function",
-            "filter": "function",
-            "mapValues": "value",
-            "square": "hof",
-            "squares": "value",
-            "filterValues": "value",
-            "even": "hof",
-            "evens": "value"
-          },
-          "tooltips": {
-            "map": "map returns one transformed value per input.",
-            "filter": "filter keeps inputs for which the predicate is true.",
-            "square": "Square transforms each input value.",
-            "even": "even returns true only for even inputs."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "HigherOrderFunctionsMotivation",
-          "viewType": "FpActivityView",
-          "expose": "MapAndFilter",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "HigherOrderFunctionsMotivation::MapAndFilter"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Map transforms; filter selects ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Map transforms; filter selects ",
-    "alignLaneColumns": true,
-    "render": "MapAndFilter",
-    "shows": {
-      "map": "function",
-      "filter": "function",
-      "mapValues": "value",
-      "square": "hof",
-      "squares": "value",
-      "filterValues": "value",
-      "even": "hof",
-      "evens": "value"
-    },
-    "tooltips": {
-      "map": "map returns one transformed value per input.",
-      "filter": "filter keeps inputs for which the predicate is true.",
-      "square": "Square transforms each input value.",
-      "even": "even returns true only for even inputs."
-    }
-  }
+  ]
 }

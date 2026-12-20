@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ComonadMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "out",
               "typeLabel": "M a"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "M a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a -> M b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "mb",
               "direction": "out",
               "typeLabel": "M b"
@@ -50,15 +56,15 @@
         {
           "kind": "actionDef",
           "name": "Extract",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "in",
               "typeLabel": "W a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "out"
@@ -68,21 +74,21 @@
         {
           "kind": "actionDef",
           "name": "Extend",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "in",
               "typeLabel": "W a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "W a -> b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wb",
               "direction": "out",
               "typeLabel": "W b"
@@ -92,35 +98,37 @@
         {
           "kind": "actionDef",
           "name": "DualOperations",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "DualOperations",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "pure",
-                "type": "Pure"
+                "type": "Pure",
+                "definition": "ComonadMotivation::Pure"
               },
               {
                 "kind": "action",
                 "id": "bind",
-                "type": "Bind"
+                "type": "Bind",
+                "definition": "ComonadMotivation::Bind"
               },
               {
                 "kind": "action",
                 "id": "extract",
-                "type": "Extract"
+                "type": "Extract",
+                "definition": "ComonadMotivation::Extract"
               },
               {
                 "kind": "action",
                 "id": "extend",
-                "type": "Extend"
+                "type": "Extend",
+                "definition": "ComonadMotivation::Extend"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a",
                 "type": "a",
                 "features": [
@@ -132,7 +140,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ma",
                 "features": [
                   {
@@ -143,7 +151,7 @@
                 "label": "M a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "mf",
                 "features": [
                   {
@@ -155,7 +163,7 @@
                 "role": "hof"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "mb",
                 "features": [
                   {
@@ -166,7 +174,7 @@
                 "label": "M b"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wa",
                 "features": [
                   {
@@ -177,7 +185,7 @@
                 "label": "W a"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "focused",
                 "type": "a",
                 "features": [
@@ -189,7 +197,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wf",
                 "features": [
                   {
@@ -201,7 +209,7 @@
                 "role": "hof"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wb",
                 "features": [
                   {
@@ -277,214 +285,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "DualOperations",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "pure",
-              "type": "Pure"
-            },
-            {
-              "kind": "action",
-              "id": "bind",
-              "type": "Bind"
-            },
-            {
-              "kind": "action",
-              "id": "extract",
-              "type": "Extract"
-            },
-            {
-              "kind": "action",
-              "id": "extend",
-              "type": "Extend"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "ma",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "M a"
-            },
-            {
-              "kind": "object",
-              "id": "mf",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "a -> M b",
-              "role": "hof"
-            },
-            {
-              "kind": "object",
-              "id": "mb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "M b"
-            },
-            {
-              "kind": "object",
-              "id": "wa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "W a"
-            },
-            {
-              "kind": "object",
-              "id": "focused",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "wf",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "W a -> b",
-              "role": "hof"
-            },
-            {
-              "kind": "object",
-              "id": "wb",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "W b"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a.value",
-              "to": "pure.a"
-            },
-            {
-              "kind": "flow",
-              "from": "pure.ma",
-              "to": "ma.value"
-            },
-            {
-              "kind": "flow",
-              "from": "ma.value",
-              "to": "bind.ma"
-            },
-            {
-              "kind": "flow",
-              "from": "mf.value",
-              "to": "bind.f"
-            },
-            {
-              "kind": "flow",
-              "from": "bind.mb",
-              "to": "mb.value"
-            },
-            {
-              "kind": "flow",
-              "from": "wa.value",
-              "to": "extract.wa"
-            },
-            {
-              "kind": "flow",
-              "from": "extract.a",
-              "to": "focused.value"
-            },
-            {
-              "kind": "flow",
-              "from": "wa.value",
-              "to": "extend.wa"
-            },
-            {
-              "kind": "flow",
-              "from": "wf.value",
-              "to": "extend.f"
-            },
-            {
-              "kind": "flow",
-              "from": "extend.wb",
-              "to": "wb.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "mf": "hof",
-            "wf": "hof"
-          },
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ComonadMotivation",
-          "viewType": "FpActivityView",
-          "expose": "DualOperations",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ComonadMotivation::DualOperations"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "comonad motivation",
           "name": "dual operations",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "comonad motivation",
-    "name": "dual operations",
-    "direction": "LR",
-    "render": "DualOperations",
-    "shows": {
-      "mf": "hof",
-      "wf": "hof"
-    },
-    "tooltips": {}
-  }
+  ]
 }

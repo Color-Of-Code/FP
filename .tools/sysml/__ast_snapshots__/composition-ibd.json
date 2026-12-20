@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "CompositionSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -222,38 +228,20 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "CompositionSignature",
-          "viewType": "FpIbdView",
-          "expose": "composed",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "CompositionSignature::composed"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g",
           "name": "compose",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g",
-    "name": "compose",
-    "alignLaneColumns": true,
-    "render": "composed",
-    "shows": {
-      "f": "hof",
-      "g": "hof",
-      "apply_f": "function",
-      "apply_g": "function"
-    },
-    "tooltips": {
-      "f": "f : A ⟶ B — fixed when h was built; runs first",
-      "g": "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.",
-      "apply_f": "First application: f receives x and produces the intermediate value B.",
-      "apply_g": "Second application: g receives f(x) and produces the result C."
-    }
-  }
+  ]
 }

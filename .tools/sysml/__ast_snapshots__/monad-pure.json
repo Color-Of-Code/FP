@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "MonadPureGeneric",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Lift",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "Ma",
               "type": "Ma",
               "direction": "out"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "PureFlow",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "PureFlow",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "lift",
                 "type": "Lift",
+                "definition": "MonadPureGeneric::Lift",
                 "role": "function",
                 "tooltip": "Embed a0 in the monad with no additional effect.  Per-monad realisation: Just a0 (Maybe), Right a0 (Either), [a0] (List), return a0 (IO), \\\\s -> (a0, s) (State), …"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value to be lifted into the monadic context."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "Ma",
                 "type": "Ma",
                 "features": [
@@ -99,105 +104,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "PureFlow",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "lift",
-              "type": "Lift",
-              "role": "function",
-              "tooltip": "Embed a0 in the monad with no additional effect.  Per-monad realisation: Just a0 (Maybe), Right a0 (Either), [a0] (List), return a0 (IO), \\\\s -> (a0, s) (State), …"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value to be lifted into the monadic context."
-            },
-            {
-              "kind": "object",
-              "id": "Ma",
-              "type": "Ma",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Ma",
-                  "direction": "in"
-                }
-              ],
-              "role": "type",
-              "tooltip": "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "lift.a"
-            },
-            {
-              "kind": "flow",
-              "from": "lift.Ma",
-              "to": "Ma.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "lift": "function",
-            "a0": "value",
-            "Ma": "type"
-          },
-          "tooltips": {
-            "lift": "Embed a0 in the monad with no additional effect.  Per-monad realisation: Just a0 (Maybe), Right a0 (Either), [a0] (List), return a0 (IO), \\\\s -> (a0, s) (State), …",
-            "a0": "a0 — any plain value to be lifted into the monadic context.",
-            "Ma": "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "MonadPureGeneric",
-          "viewType": "FpActivityView",
-          "expose": "PureFlow",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MonadPureGeneric::PureFlow"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Ma   (lift a plain value into the monad — also called: return, of, unit, point)",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ Ma   (lift a plain value into the monad — also called: return, of, unit, point)",
-    "name": "pure",
-    "render": "PureFlow",
-    "shows": {
-      "lift": "function",
-      "a0": "value",
-      "Ma": "type"
-    },
-    "tooltips": {
-      "lift": "Embed a0 in the monad with no additional effect.  Per-monad realisation: Just a0 (Maybe), Right a0 (Either), [a0] (List), return a0 (IO), \\\\s -> (a0, s) (State), …",
-      "a0": "a0 — any plain value to be lifted into the monadic context.",
-      "Ma": "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind."
-    }
-  }
+  ]
 }

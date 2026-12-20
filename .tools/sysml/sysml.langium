@@ -21,7 +21,7 @@ PackageMember:
     | ViewUsage;
 
 ImportDeclaration:
-    ('private' | 'public')? 'import' path=ImportPath ';';
+    visibility=('private' | 'public')? 'import' path=ImportPath ';';
 
 ImportPath returns string:
     Name ('::' Name)* ('::' '*')?;

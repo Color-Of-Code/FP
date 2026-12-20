@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "IsoOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -84,24 +90,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "IsoOptic",
-          "viewType": "FpIbdView",
-          "expose": "EmailIso",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "IsoOptic::EmailIso"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "Iso converts losslessly in both directions"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "Iso converts losslessly in both directions",
-    "render": "EmailIso",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

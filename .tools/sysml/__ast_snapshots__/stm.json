@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "STMOverview",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -125,40 +131,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMOverview",
-          "viewType": "FpIbdView",
-          "expose": "TransactionContext",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "STMOverview::TransactionContext"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "TVar reads and writes compose into an STM transaction committed by atomically"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "TVar reads and writes compose into an STM transaction committed by atomically",
-    "render": "TransactionContext",
-    "shows": {
-      "cell": "value",
-      "read": "function",
-      "newValue": "value",
-      "write": "function",
-      "transaction": "type",
-      "commit": "function",
-      "result": "type"
-    },
-    "tooltips": {
-      "cell": "A shared mutable cell, accessed only through STM operations.",
-      "read": "readTVar :: TVar a ⟶ STM a — read the cell value inside a transaction.",
-      "newValue": "A value to be written tentatively inside the transaction.",
-      "write": "writeTVar :: TVar a ⟶ a ⟶ STM () — record a tentative write.",
-      "transaction": "The transactional program composes reads and writes before it is run.",
-      "commit": "atomically :: STM a ⟶ IO a — commit all writes together or retry the whole transaction.",
-      "result": "The result is available in IO only after the transaction commits."
-    }
-  }
+  ]
 }

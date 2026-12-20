@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "FunctorMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -68,32 +74,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "FunctorMotivation",
-          "viewType": "FpIbdView",
-          "expose": "GenericMapping",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "FunctorMotivation::GenericMapping"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " fmap replaces container-specific mapping code "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " fmap replaces container-specific mapping code ",
-    "render": "GenericMapping",
-    "shows": {
-      "listMap": "function",
-      "f": "hof",
-      "fmap": "function"
-    },
-    "tooltips": {
-      "listMap": "The same mapping logic is duplicated for each container.",
-      "f": "One plain function is reused inside every functor.",
-      "fmap": "fmap lifts f according to the container's structure."
-    }
-  }
+  ]
 }

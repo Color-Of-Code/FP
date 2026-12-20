@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "OpticsMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RebuildPerson",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "person",
               "type": "Person",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "city",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "updated",
               "type": "Person",
               "direction": "out"
@@ -32,27 +38,27 @@
         {
           "kind": "actionDef",
           "name": "SetCity",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "person",
               "type": "Person",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "lens",
               "direction": "in",
               "typeLabel": "Lens Person String"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "city",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "updated",
               "type": "Person",
               "direction": "out"
@@ -62,15 +68,14 @@
         {
           "kind": "actionDef",
           "name": "NestedUpdate",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "NestedUpdate",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "rebuild",
                 "type": "RebuildPerson",
+                "definition": "OpticsMotivation::RebuildPerson",
                 "role": "function",
                 "tooltip": "Without a lens, every intermediate immutable record must be reconstructed."
               },
@@ -78,13 +83,14 @@
                 "kind": "action",
                 "id": "set",
                 "type": "SetCity",
+                "definition": "OpticsMotivation::SetCity",
                 "role": "function",
                 "tooltip": "set updates the focused field and returns a new Person."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "person",
                 "type": "Person",
                 "features": [
@@ -96,7 +102,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "city",
                 "type": "String",
                 "features": [
@@ -108,7 +114,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rebuilt",
                 "type": "Person",
                 "features": [
@@ -120,7 +126,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "path",
                 "features": [
                   {
@@ -133,7 +139,7 @@
                 "tooltip": "A composed lens focuses from Person through Address to the city name."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "updated",
                 "type": "Person",
                 "features": [
@@ -200,172 +206,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "NestedUpdate",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "rebuild",
-              "type": "RebuildPerson",
-              "role": "function",
-              "tooltip": "Without a lens, every intermediate immutable record must be reconstructed."
-            },
-            {
-              "kind": "action",
-              "id": "set",
-              "type": "SetCity",
-              "role": "function",
-              "tooltip": "set updates the focused field and returns a new Person."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "person",
-              "type": "Person",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Person",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "city",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "rebuilt",
-              "type": "Person",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Person",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "path",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Lens Person String",
-              "role": "hof",
-              "tooltip": "A composed lens focuses from Person through Address to the city name."
-            },
-            {
-              "kind": "object",
-              "id": "updated",
-              "type": "Person",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Person",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "person.value",
-              "to": "rebuild.person"
-            },
-            {
-              "kind": "flow",
-              "from": "city.value",
-              "to": "rebuild.city"
-            },
-            {
-              "kind": "flow",
-              "from": "rebuild.updated",
-              "to": "rebuilt.value"
-            },
-            {
-              "kind": "flow",
-              "from": "person.value",
-              "to": "set.person"
-            },
-            {
-              "kind": "flow",
-              "from": "path.value",
-              "to": "set.lens"
-            },
-            {
-              "kind": "flow",
-              "from": "city.value",
-              "to": "set.city"
-            },
-            {
-              "kind": "flow",
-              "from": "set.updated",
-              "to": "updated.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "rebuild": "function",
-            "set": "function",
-            "path": "hof"
-          },
-          "tooltips": {
-            "rebuild": "Without a lens, every intermediate immutable record must be reconstructed.",
-            "set": "set updates the focused field and returns a new Person.",
-            "path": "A composed lens focuses from Person through Address to the city name."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "OpticsMotivation",
-          "viewType": "FpActivityView",
-          "expose": "NestedUpdate",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "OpticsMotivation::NestedUpdate"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "optics motivation",
           "name": "lens update",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "optics motivation",
-    "name": "lens update",
-    "direction": "LR",
-    "render": "NestedUpdate",
-    "shows": {
-      "rebuild": "function",
-      "set": "function",
-      "path": "hof"
-    },
-    "tooltips": {
-      "rebuild": "Without a lens, every intermediate immutable record must be reconstructed.",
-      "set": "set updates the focused field and returns a new Person.",
-      "path": "A composed lens focuses from Person through Address to the city name."
-    }
-  }
+  ]
 }

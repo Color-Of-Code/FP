@@ -1,12 +1,6 @@
-import type { ActivityDef, DirectedFeature, Endpoints, PartDef } from "../model/ast.ts";
-import { E } from "../lib/fp.ts";
+import type { ActionBody, ActionDef, DirectedFeature, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
 import { featureChain } from "../model/names.ts";
-import {
-  ambiguousActionTypeMessage,
-  type ActionResolutionContext,
-  resolveActionType,
-  type AmbiguousActionType,
-} from "../model/resolve.ts";
+import { findActionDef } from "../model/project.ts";
 
 type Side = "source" | "target";
 
@@ -32,21 +26,24 @@ function permits(direction: DirectedFeature["direction"] | undefined, required: 
   return direction === required || direction === "inout";
 }
 
-function activityErrors(def: ActivityDef, context: ActionResolutionContext | undefined): string[] {
-  const directedNodes = [...def.objects, ...def.decisions, ...def.merges];
+const EMPTY_BODY: ActionBody = {
+  actions: [], items: [], decisions: [], merges: [], flows: [], successions: [], notes: [], lanes: [],
+  shows: {}, tooltips: {},
+};
+
+function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): string[] {
+  const directedNodes = [...def.items, ...def.decisions, ...def.merges];
   const parameters = new Map(def.actions.map(action => [
-    action.id, context && resolveActionType(context, action.id, action.type),
+    action.id, action.definition === undefined ? undefined : findActionDef(packages, action.definition)?.parameters,
   ]));
   const flowErrors = endpointErrors(def.flows, (path, side) => {
     const [id, feature, ...rest] = featureChain(path);
     if (id === undefined || feature === undefined || rest.length > 0) {
       return `expected a named feature endpoint, received '${path}'`;
     }
-    const action = parameters.get(id);
     const node = directedNodes.find(candidate => candidate.id === id);
-    if (action?._tag === "Left") return;
     if (!parameters.has(id) && !node) return `unknown node '${id}'`;
-    const features = action?.right.kind === "resolved" ? action.right.match.definition.pins : node?.features;
+    const features = parameters.get(id) ?? node?.features;
     const match = features?.find(candidate => candidate.id === feature);
     if (!match) return `unknown feature '${path}'`;
     const required = side === "source" ? "out" : "in";
@@ -81,10 +78,6 @@ function activityErrors(def: ActivityDef, context: ActionResolutionContext | und
     ...directedNodes.flatMap(node => duplicateIds(node.features ?? [], `features of '${node.id}'`)),
     ...flowErrors,
     ...successionErrors,
-    ...[...parameters.values()].flatMap(problem => problem === undefined ? [] : E.match(
-      (error: AmbiguousActionType) => [ambiguousActionTypeMessage(error)],
-      () => [],
-    )(problem)),
   ];
 }
 
@@ -117,26 +110,28 @@ function structureErrors(def: PartDef): string[] {
   ];
 }
 
-export function graphErrors(
-  def: ActivityDef | PartDef,
-  actionResolution?: ActionResolutionContext,
-): string[] {
-  const nodes = def.kind === "activityDef"
-    ? [...def.actions, ...def.objects, ...def.decisions, ...def.merges, ...def.notes]
-    : [...def.parts, ...def.ports, ...def.notes];
+function commentErrors(notes: PartDef["notes"], nodes: readonly { id: string }[]): string[] {
   const ids = new Set(nodes.map(node => node.id));
-  const noteErrors = def.notes.flatMap(note =>
+  return notes.flatMap(note =>
     note.target && !ids.has(note.target)
       ? [`comment '${note.id}': unknown target '${note.target}'`]
       : [],
   );
+}
+
+/** Check a definition's relationships; `packages` supplies the parameters of linked action types. */
+export function graphErrors(def: ActionDef | PartDef, packages: readonly PackageDecl[] = []): string[] {
+  if (def.kind === "partDef") {
+    return [...commentErrors(def.notes, [...def.parts, ...def.ports, ...def.notes]), ...structureErrors(def)];
+  }
+  const body = def.body ?? EMPTY_BODY;
   return [
-    ...noteErrors,
-    ...(def.kind === "activityDef" ? activityErrors(def, actionResolution) : structureErrors(def)),
+    ...commentErrors(body.notes, [...body.actions, ...body.items, ...body.decisions, ...body.merges, ...body.notes]),
+    ...activityErrors(body, packages),
   ];
 }
 
-export function assertValidGraph(def: ActivityDef | PartDef, actionResolution?: ActionResolutionContext): void {
-  const errors = graphErrors(def, actionResolution);
+export function assertValidGraph(def: ActionDef | PartDef, packages: readonly PackageDecl[] = []): void {
+  const errors = graphErrors(def, packages);
   if (errors.length > 0) throw new Error(`Invalid graph '${def.name}': ${errors.join("; ")}`);
 }

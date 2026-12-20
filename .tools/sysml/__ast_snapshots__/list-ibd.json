@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ListSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -150,34 +156,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ListSignature",
-          "viewType": "FpIbdView",
-          "expose": "bind",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ListSignature::bind"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: List a ⟶ (a ⟶ List b) ⟶ List b — inside bind: f is applied to every element and the resulting lists are concatenated — also called: flatMap, concatMap, SelectMany, List.collect, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: List a ⟶ (a ⟶ List b) ⟶ List b — inside bind: f is applied to every element and the resulting lists are concatenated — also called: flatMap, concatMap, SelectMany, List.collect, >>=",
-    "name": "bind",
-    "render": "bind",
-    "shows": {
-      "each": "function",
-      "call": "function",
-      "flatten": "function"
-    },
-    "tooltips": {
-      "each": "Fan-out: emits the elements one at a time. [a1, a2, a3] produces three separate a tokens; [] produces none.",
-      "call": "Applied once per element: f(a1), f(a2), f(a3), …\\nEach call returns its own List b.",
-      "flatten": "Fan-in: f(a1) ++ f(a2) ++ f(a3) — the per-element lists are concatenated in order. This is the List-specific join."
-    }
-  }
+  ]
 }

@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "IntegerValue",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -41,27 +47,18 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "IntegerValue",
-          "viewType": "FpIbdView",
-          "expose": "Membership",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "IntegerValue::Membership"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " 3 is one of the infinitely many integers "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " 3 is one of the infinitely many integers ",
-    "render": "Membership",
-    "shows": {
-      "value": "value",
-      "Integer": "type"
-    },
-    "tooltips": {}
-  }
+  ]
 }

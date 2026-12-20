@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "EitherMotivationWithout",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Parse",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "raw",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "Validate",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "parsed",
               "type": "Parsed",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "Save",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "valid",
               "type": "Valid",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,14 @@
         {
           "kind": "actionDef",
           "name": "ParseValidateSaveWithout",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ParseValidateSaveWithout",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "parse",
                 "type": "Parse",
+                "definition": "EitherMotivationWithout::Parse",
                 "role": "function",
                 "tooltip": "parse(raw) → Either e Parsed. Returns Right parsed on success or Left e on a parse error."
               },
@@ -81,6 +86,7 @@
                 "kind": "action",
                 "id": "validate",
                 "type": "Validate",
+                "definition": "EitherMotivationWithout::Validate",
                 "role": "function",
                 "tooltip": "validate(parsed) → Either e Valid. May return Left if a business rule is violated."
               },
@@ -88,13 +94,14 @@
                 "kind": "action",
                 "id": "save",
                 "type": "Save",
+                "definition": "EitherMotivationWithout::Save",
                 "role": "function",
                 "tooltip": "save(valid) → Either e Saved. May return Left on a database / IO failure."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "raw",
                 "type": "String",
                 "features": [
@@ -108,7 +115,7 @@
                 "tooltip": "Raw input — for example a request body or untrusted user data."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "errOut",
                 "features": [
                   {
@@ -121,7 +128,7 @@
                 "tooltip": "Left e — returned when any step failed. Caller must also inspect this."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "saved",
                 "features": [
                   {
@@ -377,354 +384,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ParseValidateSaveWithout",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "parse",
-              "type": "Parse",
-              "role": "function",
-              "tooltip": "parse(raw) → Either e Parsed. Returns Right parsed on success or Left e on a parse error."
-            },
-            {
-              "kind": "action",
-              "id": "validate",
-              "type": "Validate",
-              "role": "function",
-              "tooltip": "validate(parsed) → Either e Valid. May return Left if a business rule is violated."
-            },
-            {
-              "kind": "action",
-              "id": "save",
-              "type": "Save",
-              "role": "function",
-              "tooltip": "save(valid) → Either e Saved. May return Left on a database / IO failure."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "raw",
-              "type": "String",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "String",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "Raw input — for example a request body or untrusted user data."
-            },
-            {
-              "kind": "object",
-              "id": "errOut",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Left e",
-              "role": "type",
-              "tooltip": "Left e — returned when any step failed. Caller must also inspect this."
-            },
-            {
-              "kind": "object",
-              "id": "saved",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "Right Saved",
-              "role": "value",
-              "tooltip": "Right Saved — the happy-path result, reached only when all three checks pass."
-            }
-          ],
-          "decisions": [
-            {
-              "kind": "decision",
-              "id": "checkParse",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "leftError",
-                  "direction": "out"
-                },
-                {
-                  "id": "rightValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "isRight",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Left?",
-              "tooltip": "Guard #1: pattern-matches Either e Parsed. The Right branch unwraps parsed for validate; Left joins errorRail."
-            },
-            {
-              "kind": "decision",
-              "id": "checkValidate",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "leftError",
-                  "direction": "out"
-                },
-                {
-                  "id": "rightValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "isRight",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Left?",
-              "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
-            },
-            {
-              "kind": "decision",
-              "id": "checkSave",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                },
-                {
-                  "id": "leftError",
-                  "direction": "out"
-                },
-                {
-                  "id": "rightValue",
-                  "direction": "out"
-                },
-                {
-                  "id": "isRight",
-                  "type": "ScalarValues::Boolean",
-                  "direction": "out"
-                }
-              ],
-              "label": "Left?",
-              "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
-            }
-          ],
-          "merges": [
-            {
-              "kind": "merge",
-              "id": "errorRail",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "tooltip": "Any Left terminates the chain here — three separate failure paths converge."
-            }
-          ],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "raw.value",
-              "to": "parse.raw"
-            },
-            {
-              "kind": "flow",
-              "from": "parse._",
-              "to": "checkParse.value",
-              "label": "Either e Parsed"
-            },
-            {
-              "kind": "flow",
-              "id": "checkParseToErrorRail",
-              "from": "checkParse.leftError",
-              "to": "errorRail.value",
-              "label": "Left e"
-            },
-            {
-              "kind": "flow",
-              "id": "checkParseToValidate",
-              "from": "checkParse.rightValue",
-              "to": "validate.parsed",
-              "label": "Right parsed"
-            },
-            {
-              "kind": "flow",
-              "from": "validate._",
-              "to": "checkValidate.value",
-              "label": "Either e Valid"
-            },
-            {
-              "kind": "flow",
-              "id": "checkValidateToErrorRail",
-              "from": "checkValidate.leftError",
-              "to": "errorRail.value",
-              "label": "Left e"
-            },
-            {
-              "kind": "flow",
-              "id": "checkValidateToSave",
-              "from": "checkValidate.rightValue",
-              "to": "save.valid",
-              "label": "Right valid"
-            },
-            {
-              "kind": "flow",
-              "from": "save._",
-              "to": "checkSave.value",
-              "label": "Either e Saved"
-            },
-            {
-              "kind": "flow",
-              "id": "checkSaveToErrorRail",
-              "from": "checkSave.leftError",
-              "to": "errorRail.value",
-              "label": "Left e"
-            },
-            {
-              "kind": "flow",
-              "id": "checkSaveToSaved",
-              "from": "checkSave.rightValue",
-              "to": "saved.value",
-              "label": "Right saved"
-            },
-            {
-              "kind": "flow",
-              "from": "errorRail.value",
-              "to": "errOut.value"
-            }
-          ],
-          "successions": [
-            {
-              "kind": "succession",
-              "from": "checkParse",
-              "to": "checkParseToErrorRail",
-              "guard": {
-                "condition": "checkParse.isRight",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkParse",
-              "to": "checkParseToValidate",
-              "guard": {
-                "condition": "checkParse.isRight",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkValidate",
-              "to": "checkValidateToErrorRail",
-              "guard": {
-                "condition": "checkValidate.isRight",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkValidate",
-              "to": "checkValidateToSave",
-              "guard": {
-                "condition": "checkValidate.isRight",
-                "negated": false
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkSave",
-              "to": "checkSaveToErrorRail",
-              "guard": {
-                "condition": "checkSave.isRight",
-                "negated": true
-              }
-            },
-            {
-              "kind": "succession",
-              "from": "checkSave",
-              "to": "checkSaveToSaved",
-              "guard": {
-                "condition": "checkSave.isRight",
-                "negated": false
-              }
-            }
-          ],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "parse": "function",
-            "validate": "function",
-            "save": "function",
-            "raw": "value",
-            "errOut": "type",
-            "saved": "value"
-          },
-          "tooltips": {
-            "parse": "parse(raw) → Either e Parsed. Returns Right parsed on success or Left e on a parse error.",
-            "validate": "validate(parsed) → Either e Valid. May return Left if a business rule is violated.",
-            "save": "save(valid) → Either e Saved. May return Left on a database / IO failure.",
-            "raw": "Raw input — for example a request body or untrusted user data.",
-            "errOut": "Left e — returned when any step failed. Caller must also inspect this.",
-            "saved": "Right Saved — the happy-path result, reached only when all three checks pass.",
-            "checkParse": "Guard #1: pattern-matches Either e Parsed. The Right branch unwraps parsed for validate; Left joins errorRail.",
-            "checkValidate": "Guard #2: same pattern repeated. Skipping this is a latent bug.",
-            "checkSave": "Guard #3: yet another check. Business logic is buried in guards.",
-            "errorRail": "Any Left terminates the chain here — three separate failure paths converge."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "EitherMotivationWithout",
-          "viewType": "FpActivityView",
-          "expose": "ParseValidateSaveWithout",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "EitherMotivationWithout::ParseValidateSaveWithout"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Without bind: explicit Left guard at every step",
           "name": "parseValidateSave"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Without bind: explicit Left guard at every step",
-    "name": "parseValidateSave",
-    "render": "ParseValidateSaveWithout",
-    "shows": {
-      "parse": "function",
-      "validate": "function",
-      "save": "function",
-      "raw": "value",
-      "errOut": "type",
-      "saved": "value"
-    },
-    "tooltips": {
-      "parse": "parse(raw) → Either e Parsed. Returns Right parsed on success or Left e on a parse error.",
-      "validate": "validate(parsed) → Either e Valid. May return Left if a business rule is violated.",
-      "save": "save(valid) → Either e Saved. May return Left on a database / IO failure.",
-      "raw": "Raw input — for example a request body or untrusted user data.",
-      "errOut": "Left e — returned when any step failed. Caller must also inspect this.",
-      "saved": "Right Saved — the happy-path result, reached only when all three checks pass.",
-      "checkParse": "Guard #1: pattern-matches Either e Parsed. The Right branch unwraps parsed for validate; Left joins errorRail.",
-      "checkValidate": "Guard #2: same pattern repeated. Skipping this is a latent bug.",
-      "checkSave": "Guard #3: yet another check. Business logic is buried in guards.",
-      "errorRail": "Any Left terminates the chain here — three separate failure paths converge."
-    }
-  }
+  ]
 }

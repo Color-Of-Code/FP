@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "PropertyBasedTestingMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "RunExamples",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "cases",
               "direction": "in",
               "typeLabel": "hand-picked inputs"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "GenerateMany",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "property",
               "direction": "in",
               "typeLabel": "invariant"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,21 +52,21 @@
         {
           "kind": "actionDef",
           "name": "CheckProperty",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "inputs",
               "direction": "in",
               "typeLabel": "generated inputs"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "property",
               "direction": "in",
               "typeLabel": "invariant"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -71,15 +77,15 @@
         {
           "kind": "actionDef",
           "name": "Minimize",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "failure",
               "direction": "in",
               "typeLabel": "failing case"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -90,35 +96,37 @@
         {
           "kind": "actionDef",
           "name": "Comparison",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Comparison",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "examples",
-                "type": "RunExamples"
+                "type": "RunExamples",
+                "definition": "PropertyBasedTestingMotivation::RunExamples"
               },
               {
                 "kind": "action",
                 "id": "generate",
-                "type": "GenerateMany"
+                "type": "GenerateMany",
+                "definition": "PropertyBasedTestingMotivation::GenerateMany"
               },
               {
                 "kind": "action",
                 "id": "check",
-                "type": "CheckProperty"
+                "type": "CheckProperty",
+                "definition": "PropertyBasedTestingMotivation::CheckProperty"
               },
               {
                 "kind": "action",
                 "id": "shrink",
-                "type": "Minimize"
+                "type": "Minimize",
+                "definition": "PropertyBasedTestingMotivation::Minimize"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "selected",
                 "features": [
                   {
@@ -129,7 +137,7 @@
                 "label": "test(0), test(1), test(-1), …"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "invariant",
                 "features": [
                   {
@@ -178,110 +186,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Comparison",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "examples",
-              "type": "RunExamples"
-            },
-            {
-              "kind": "action",
-              "id": "generate",
-              "type": "GenerateMany"
-            },
-            {
-              "kind": "action",
-              "id": "check",
-              "type": "CheckProperty"
-            },
-            {
-              "kind": "action",
-              "id": "shrink",
-              "type": "Minimize"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "selected",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "test(0), test(1), test(-1), …"
-            },
-            {
-              "kind": "object",
-              "id": "invariant",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "property holds for all inputs"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "selected.value",
-              "to": "examples.cases"
-            },
-            {
-              "kind": "flow",
-              "from": "invariant.value",
-              "to": "generate.property"
-            },
-            {
-              "kind": "flow",
-              "from": "generate._",
-              "to": "check.inputs"
-            },
-            {
-              "kind": "flow",
-              "from": "invariant.value",
-              "to": "check.property"
-            },
-            {
-              "kind": "flow",
-              "from": "check._",
-              "to": "shrink.failure",
-              "label": "on failure"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {},
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "PropertyBasedTestingMotivation",
-          "viewType": "FpActivityView",
-          "expose": "Comparison",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "PropertyBasedTestingMotivation::Comparison"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Generated properties cover more cases than hand-picked tests "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Generated properties cover more cases than hand-picked tests ",
-    "render": "Comparison",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

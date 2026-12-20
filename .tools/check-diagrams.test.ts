@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { checkDiagrams } from "./check-diagrams.ts";
 import { parse } from "./sysml/parser.ts";
 import { modelToSvg } from "./sysml/render/index.ts";
+import { requireProjection } from "./sysml/model/project.ts";
+import { requireAt } from "./sysml/lib/fp.ts";
 
 const sourceWithTitle = (title?: string): string => `package Example {
     private import FpDiagram::*;
@@ -64,19 +66,31 @@ function withRepo(source: string, markdown: string, run: (repoRoot: string) => v
 }
 
 describe("checkDiagrams", () => {
+  it("reports an unresolved view type as a parse failure", () => {
+    const source = sourceWithTitle("Expected title").replace("FpActivityView", "FpActvityView");
+    const diagnostic = "Unresolved view type 'FpActvityView' in package 'Example'.";
+    expect(() => parse(source)).toThrow(diagnostic);
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        `docs/example/diagram.sysml: failed to parse SysML source: ${diagnostic}`,
+        `docs/page.md:1: failed to parse source: ${diagnostic}`,
+      ]);
+    });
+  });
+
   it.each([
     {
-      source: sourceWithTitle().replace("FpActivityView", "FpActvityView"),
+      source: sourceWithTitle().replace("FpActivityView", "StandardViewDefinitions::GeneralView"),
       diagnostic:
-        "Unsupported view type 'FpActvityView' for view 'Example::diagram'. Supported types: FpActivityView, FpIbdView",
+        "Unsupported view type 'StandardViewDefinitions::GeneralView' for view 'Example::diagram'. Supported types: FpDiagram::FpActivityView, FpDiagram::FpIbdView.",
     },
     {
       source: sourceWithTitle().replace("FpActivityView", "FpIbdView"),
       diagnostic:
-        "View 'Example::diagram' of type 'FpIbdView' requires rendering 'fpIbdDiagram', received 'fpActivityDiagram'.",
+        "View 'Example::diagram' of type 'FpDiagram::FpIbdView' requires rendering 'FpDiagram::fpIbdDiagram', received 'FpDiagram::fpActivityDiagram'.",
     },
-  ])("reports unsupported view configurations from the shared validator", ({ source, diagnostic }) => {
-    expect(() => parse(source)).toThrow(diagnostic);
+  ])("reports unsupported view configurations from the shared projection", async ({ source, diagnostic }) => {
+    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(diagnostic);
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(
         checkDiagrams(repoRoot).some((error) => error.endsWith(diagnostic)),
@@ -150,11 +164,10 @@ package Example {
   it.each([
     { target: "Calculation", origin: "Local", overBudget: false },
     { target: "GraphLibrary::Calculation", origin: "Library", overBudget: true },
-    { target: undefined, origin: "Library", overBudget: true },
   ])("agrees with parser metadata and rendering for expose $target", async ({ target, origin, overBudget }) => {
     const source = duplicateDefinitions(target);
     const model = parse(source);
-    expect(model.diagram.tooltips).toEqual({ input: `${origin} input` });
+    expect(requireProjection(model).diagram.tooltips).toEqual({ input: `${origin} input` });
     const svg = await modelToSvg(model, "diagram");
     expect(svg).toContain(`${origin} value`);
     expect(svg).toContain(`${origin} input`);
@@ -165,44 +178,42 @@ package Example {
     });
   });
 
-  it("rejects an explicit miss rather than selecting the first definition", async () => {
-    const target = "Other::Calculation";
-    const source = duplicateDefinitions(target);
-    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(
-      `Exposed definition '${target}' was not found`,
-    );
+  it("rejects an unresolved exposure at parse time", () => {
+    const diagnostic = "Unresolved exposed element 'Other::Calculation' in package 'Example'.";
+    expect(() => parse(duplicateDefinitions("Other::Calculation"))).toThrow(diagnostic);
+  });
+
+  it("rejects a missing exposure rather than selecting the first definition", async () => {
+    const source = duplicateDefinitions();
+    const diagnostic = "View 'Example::diagram' must expose exactly one definition to render; found none.";
+    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(diagnostic);
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
-      expect(checkDiagrams(repoRoot)).toEqual([
-        `docs/example/diagram.sysml: exposed definition '${target}' was not found`,
-      ]);
+      expect(checkDiagrams(repoRoot)).toEqual([`docs/example/diagram.sysml: ${diagnostic}`]);
     });
   });
 
-  it("does not run graph checks when the exposed definition cannot be resolved", () => {
+  it("does not run graph checks when the view cannot be projected", () => {
     const source = sourceWithTitle("Expected title")
-      .replace("expose Calculation;", "expose Other::Calculation;")
+      .replace("expose Calculation;", "")
       .replace("flow from input.value to output.value;", "flow from input.value to absent.value;");
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
-        "docs/example/diagram.sysml: exposed definition 'Other::Calculation' was not found",
+        "docs/example/diagram.sysml: View 'Example::diagram' must expose exactly one definition to render; found none.",
       ]);
     });
   });
 
-  it("reports a missing title independently when definition resolution fails", () => {
-    const source = sourceWithTitle().replace(
-      "expose Calculation;",
-      "expose Other::Calculation;",
-    );
+  it("reports a missing title independently when projection fails", () => {
+    const source = sourceWithTitle().replace("expose Calculation;", "");
     withRepo(source, "![Diagram](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
         "docs/example/diagram.sysml: view documentation must provide a title",
-        "docs/example/diagram.sysml: exposed definition 'Other::Calculation' was not found",
+        "docs/example/diagram.sysml: View 'Example::diagram' must expose exactly one definition to render; found none.",
       ]);
     });
   });
 
-  it("reports all ambiguous action types in the exposed definition", () => {
+  it("rejects an action type imported from two packages once per name", () => {
     const source = `
 package Alpha {
     action def Shared {}
@@ -212,24 +223,16 @@ package Beta {
 }
 package Example {
     private import FpDiagram::*;
+    private import Alpha::*;
+    private import Beta::*;
     action def Calculation {
-        ${Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n")}
         action 'first' : Shared;
         action second : Shared;
     }
-    view diagram : FpActivityView {
-        doc /* Expected title */
-        expose Calculation;
-        render fpActivityDiagram;
-    }
 }`;
-    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
-      expect(checkDiagrams(repoRoot)).toEqual([
-        "docs/example/diagram.sysml: 21 rendered nodes exceeds the budget of 20",
-        "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'first' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
-        "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'second' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
-      ]);
-    });
+    expect(() => parse(source)).toThrow(
+      /^Ambiguous action type 'Shared' in package 'Example'; candidates: Alpha::Shared, Beta::Shared\.$/,
+    );
   });
 
   it("parses each source once for multiple image references", () => {
@@ -307,7 +310,7 @@ package Example {
       (repoRoot) => {
         const parseSource = (contents: string) => {
           const model = parse(contents);
-          Object.defineProperty(model.diagram, "title", {
+          Object.defineProperty(requireAt(requireAt(model.packages, 0).views, 0), "title", {
             get: () => {
               throw new Error("diagram rule failed");
             },

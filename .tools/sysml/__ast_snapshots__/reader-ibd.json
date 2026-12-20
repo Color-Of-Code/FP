@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ReaderSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -186,38 +192,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderSignature",
-          "viewType": "FpIbdView",
-          "expose": "bound",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ReaderSignature::bound"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: Reader r a ⟶ (a ⟶ Reader r b) ⟶ Reader r b — inside bind: the same environment r is supplied to both computations — also called: flatMap, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: Reader r a ⟶ (a ⟶ Reader r b) ⟶ Reader r b — inside bind: the same environment r is supplied to both computations — also called: flatMap, >>=",
-    "name": "bind",
-    "render": "bound",
-    "shows": {
-      "ma": "hof",
-      "f": "hof",
-      "run_ma": "function",
-      "call": "function",
-      "run_next": "function"
-    },
-    "tooltips": {
-      "ma": "ma : Reader r a — a computation waiting for env r; fixed when bind was applied",
-      "f": "f : a ⟶ Reader r b — user code; given a, produces a new computation waiting for r; fixed when bind was applied",
-      "run_ma": "Run the first computation with the environment: ma r.",
-      "call": "Apply f to the result: yields the next Reader, not yet run.",
-      "run_next": "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r."
-    }
-  }
+  ]
 }

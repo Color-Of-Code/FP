@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "ReaderMotivationWith",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "AsksHost",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -21,9 +27,9 @@
         {
           "kind": "actionDef",
           "name": "AsksPort",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -34,21 +40,21 @@
         {
           "kind": "actionDef",
           "name": "BuildUrl",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "host",
               "type": "String",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "portNum",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -59,15 +65,15 @@
         {
           "kind": "actionDef",
           "name": "Pure",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -78,21 +84,21 @@
         {
           "kind": "actionDef",
           "name": "Bind",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "ma",
               "direction": "in",
               "typeLabel": "Reader r a"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "a ⟶ Reader r b"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -103,15 +109,14 @@
         {
           "kind": "actionDef",
           "name": "BuildUrlWith",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "BuildUrlWith",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "asksHost",
                 "type": "AsksHost",
+                "definition": "ReaderMotivationWith::AsksHost",
                 "role": "function",
                 "tooltip": "asks (.host) : Reader Config String — projects host out of the implicit env.",
                 "laneId": "monad",
@@ -123,6 +128,7 @@
                 "kind": "action",
                 "id": "bindHost",
                 "type": "Bind",
+                "definition": "ReaderMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.",
                 "laneId": "monad",
@@ -134,6 +140,7 @@
                 "kind": "action",
                 "id": "bindPair",
                 "type": "Bind",
+                "definition": "ReaderMotivationWith::Bind",
                 "role": "function",
                 "tooltip": ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.",
                 "laneId": "monad",
@@ -142,9 +149,9 @@
                 "laneMemberOrder": 2
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "readPortFn",
                 "features": [
                   {
@@ -161,7 +168,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "pureUrlFn",
                 "features": [
                   {
@@ -178,7 +185,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "url",
                 "features": [
                   {
@@ -270,205 +277,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "BuildUrlWith",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "asksHost",
-              "type": "AsksHost",
-              "role": "function",
-              "tooltip": "asks (.host) : Reader Config String — projects host out of the implicit env.",
-              "laneId": "monad",
-              "laneLabel": "Reader monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "action",
-              "id": "bindHost",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.",
-              "laneId": "monad",
-              "laneLabel": "Reader monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "action",
-              "id": "bindPair",
-              "type": "Bind",
-              "role": "function",
-              "tooltip": ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.",
-              "laneId": "monad",
-              "laneLabel": "Reader monad",
-              "laneOrder": 1,
-              "laneMemberOrder": 2
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "readPortFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "String ⟶ Reader Config (String, Int)",
-              "role": "hof",
-              "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "pureUrlFn",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "(String, Int) ⟶ Reader Config URL",
-              "role": "hof",
-              "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "url",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "URL",
-              "role": "type",
-              "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
-              "laneId": "plain",
-              "laneLabel": "Plain values & functions",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "asksHost._",
-              "to": "bindHost.ma",
-              "label": "Reader Config String"
-            },
-            {
-              "kind": "flow",
-              "from": "bindHost._",
-              "to": "bindPair.ma",
-              "label": "Reader Config (String, Int)"
-            },
-            {
-              "kind": "flow",
-              "from": "bindPair._",
-              "to": "url.value",
-              "label": "runReader env"
-            },
-            {
-              "kind": "flow",
-              "from": "readPortFn.value",
-              "to": "bindHost.f"
-            },
-            {
-              "kind": "flow",
-              "from": "pureUrlFn.value",
-              "to": "bindPair.f"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "plain",
-              "label": "Plain values & functions",
-              "members": [
-                "readPortFn",
-                "pureUrlFn",
-                "url"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "monad",
-              "label": "Reader monad",
-              "members": [
-                "asksHost",
-                "bindHost",
-                "bindPair"
-              ]
-            }
-          ],
-          "shows": {
-            "asksHost": "function",
-            "bindHost": "function",
-            "bindPair": "function",
-            "readPortFn": "hof",
-            "pureUrlFn": "hof",
-            "url": "type"
-          },
-          "tooltips": {
-            "asksHost": "asks (.host) : Reader Config String — projects host out of the implicit env.",
-            "bindHost": ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.",
-            "bindPair": ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.",
-            "readPortFn": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
-            "pureUrlFn": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
-            "url": "URL — final value. runReader env supplies the environment exactly once at the top of the chain."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ReaderMotivationWith",
-          "viewType": "FpActivityView",
-          "expose": "BuildUrlWith",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ReaderMotivationWith::BuildUrlWith"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "With pure + bind: env supplied once at the top; bind feeds it to every step",
           "name": "buildUrl"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "With pure + bind: env supplied once at the top; bind feeds it to every step",
-    "name": "buildUrl",
-    "render": "BuildUrlWith",
-    "shows": {
-      "asksHost": "function",
-      "bindHost": "function",
-      "bindPair": "function",
-      "readPortFn": "hof",
-      "pureUrlFn": "hof",
-      "url": "type"
-    },
-    "tooltips": {
-      "asksHost": "asks (.host) : Reader Config String — projects host out of the implicit env.",
-      "bindHost": ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.",
-      "bindPair": ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.",
-      "readPortFn": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
-      "pureUrlFn": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
-      "url": "URL — final value. runReader env supplies the environment exactly once at the top of the chain."
-    }
-  }
+  ]
 }

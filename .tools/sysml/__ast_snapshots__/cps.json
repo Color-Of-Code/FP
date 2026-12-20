@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "CpsStructure",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "DirectStep",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "type": "Int",
               "direction": "out"
@@ -26,21 +32,21 @@
         {
           "kind": "actionDef",
           "name": "CpsStep",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "value",
               "type": "Int",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "next",
               "direction": "in",
               "typeLabel": "Int -> Result"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "type": "Result",
               "direction": "out"
@@ -50,37 +56,39 @@
         {
           "kind": "actionDef",
           "name": "CpsProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "CpsProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "h",
-                "type": "DirectStep"
+                "type": "DirectStep",
+                "definition": "CpsStructure::DirectStep"
               },
               {
                 "kind": "action",
                 "id": "g",
-                "type": "DirectStep"
+                "type": "DirectStep",
+                "definition": "CpsStructure::DirectStep"
               },
               {
                 "kind": "action",
                 "id": "f",
-                "type": "DirectStep"
+                "type": "DirectStep",
+                "definition": "CpsStructure::DirectStep"
               },
               {
                 "kind": "action",
                 "id": "hCps",
                 "type": "CpsStep",
+                "definition": "CpsStructure::CpsStep",
                 "role": "function",
                 "tooltip": "In CPS the function calls its continuation instead of returning an intermediate value."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "x",
                 "type": "Int",
                 "features": [
@@ -92,7 +100,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "directResult",
                 "type": "Int",
                 "features": [
@@ -104,7 +112,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "next",
                 "features": [
                   {
@@ -117,7 +125,7 @@
                 "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "cpsResult",
                 "type": "Result",
                 "features": [
@@ -182,164 +190,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "CpsProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "h",
-              "type": "DirectStep"
-            },
-            {
-              "kind": "action",
-              "id": "g",
-              "type": "DirectStep"
-            },
-            {
-              "kind": "action",
-              "id": "f",
-              "type": "DirectStep"
-            },
-            {
-              "kind": "action",
-              "id": "hCps",
-              "type": "CpsStep",
-              "role": "function",
-              "tooltip": "In CPS the function calls its continuation instead of returning an intermediate value."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "x",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "directResult",
-              "type": "Int",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Int",
-                  "direction": "in"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "next",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Int -> Result",
-              "role": "hof",
-              "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
-            },
-            {
-              "kind": "object",
-              "id": "cpsResult",
-              "type": "Result",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "Result",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "h.value"
-            },
-            {
-              "kind": "flow",
-              "from": "h.result",
-              "to": "g.value"
-            },
-            {
-              "kind": "flow",
-              "from": "g.result",
-              "to": "f.value"
-            },
-            {
-              "kind": "flow",
-              "from": "f.result",
-              "to": "directResult.value"
-            },
-            {
-              "kind": "flow",
-              "from": "x.value",
-              "to": "hCps.value"
-            },
-            {
-              "kind": "flow",
-              "from": "next.value",
-              "to": "hCps.next"
-            },
-            {
-              "kind": "flow",
-              "from": "hCps.result",
-              "to": "cpsResult.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "hCps": "function",
-            "next": "hof"
-          },
-          "tooltips": {
-            "hCps": "In CPS the function calls its continuation instead of returning an intermediate value.",
-            "next": "The continuation says what to do with h's result; here it represents the rest of the computation."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "CpsStructure",
-          "viewType": "FpActivityView",
-          "expose": "CpsProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "CpsStructure::CpsProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "CPS structure",
           "name": "CPS",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "CPS structure",
-    "name": "CPS",
-    "direction": "LR",
-    "render": "CpsProcess",
-    "shows": {
-      "hCps": "function",
-      "next": "hof"
-    },
-    "tooltips": {
-      "hCps": "In CPS the function calls its continuation instead of returning an intermediate value.",
-      "next": "The continuation says what to do with h's result; here it represents the rest of the computation."
-    }
-  }
+  ]
 }

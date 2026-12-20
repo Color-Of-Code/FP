@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { adaptPackage, adaptDiagramMeta } from "./adapters.ts";
+import { AstUtils } from "langium";
+import { isMetadataUsage, type Package } from "../generated/ast.ts";
+import { adaptPackage as adaptLinkedPackage } from "./adapters.ts";
 import { requireAt } from "../lib/fp.ts";
 
 // ── adaptPackage (integration via Langium round-trip) ───────────────────────
@@ -9,6 +11,20 @@ import { requireAt } from "../lib/fp.ts";
 
 const stub = (type: string, props: Record<string, unknown> = {}): Record<string, unknown> =>
   ({ $type: type, ...props });
+
+const adaptPackage = (pkg: Package) => adaptLinkedPackage(pkg, new Map(
+  AstUtils.streamAllContents(pkg).filter(isMetadataUsage).map(usage => [usage, {
+    name: usage.name,
+    qualifiedName: `FpDiagram::${usage.name}`,
+    kind: "metadataDef" as const,
+  }] as const).toArray(),
+));
+
+const actionBody = (pkg: Record<string, unknown>) => {
+  const body = requireAt(adaptPackage(pkg as never).actionDefs, 0).body;
+  if (!body) throw new Error("expected an action body");
+  return body;
+};
 
 const presentationMetadata = (
   name: string,
@@ -29,7 +45,7 @@ function adaptActivityObjects(...fields: Record<string, string>[]) {
   );
   const action = stub("ActionDef", { name: "Example", members: items });
   const pkg = stub("Package", { name: "P", members: [action] });
-  return requireAt(adaptPackage(pkg as never).activityDefs, 0);
+  return actionBody(pkg);
 }
 
 function adaptActivityObjectWithMetadata(...blocks: Record<string, string>[]) {
@@ -40,7 +56,7 @@ function adaptActivityObjectWithMetadata(...blocks: Record<string, string>[]) {
   });
   const action = stub("ActionDef", { name: "Example", members: [item] });
   const pkg = stub("Package", { name: "P", members: [action] });
-  return requireAt(requireAt(adaptPackage(pkg as never).activityDefs, 0).objects, 0);
+  return requireAt(actionBody(pkg).items, 0);
 }
 
 function adaptViewDirection(direction?: string): string | undefined {
@@ -60,10 +76,10 @@ describe("adaptPackage", () => {
     const result = adaptPackage(pkg as never);
     expect(result).toEqual({
       name: "P",
+      imports: [],
       portDefs: [],
       partDefs: [],
       actionDefs: [],
-      activityDefs: [],
       views: [],
     });
   });
@@ -75,17 +91,30 @@ describe("adaptPackage", () => {
     expect(result.portDefs).toEqual([{ kind: "portDef", name: "Eth" }]);
   });
 
-  it("adapts an ActionDef with pins", () => {
-    const pin = stub("PinDeclaration", { id: "x", type: "Int", direction: "in" });
+  it("adapts a signature-only action definition without a body", () => {
+    const pin = stub("PinDeclaration", { id: "x", type: "Int", direction: "in", metadata: [] });
     const actionDef = stub("ActionDef", { name: "add", members: [pin] });
     const pkg = stub("Package", { name: "P", members: [actionDef] });
     const result = adaptPackage(pkg as never);
     expect(result.actionDefs).toEqual([{
       kind: "actionDef",
       name: "add",
-      pins: [{ kind: "port", id: "x", type: "Int", direction: "in" }],
-      activity: undefined,
+      parameters: [{ kind: "parameter", id: "x", type: "Int", direction: "in", value: undefined }],
     }]);
+  });
+
+  it("keeps import visibility, defaulting to public", () => {
+    const pkg = stub("Package", {
+      name: "P",
+      members: [
+        stub("ImportDeclaration", { path: "A::*", visibility: "private" }),
+        stub("ImportDeclaration", { path: "B::X" }),
+      ],
+    });
+    expect(adaptPackage(pkg as never).imports).toEqual([
+      { path: "A::*", visibility: "private" },
+      { path: "B::X", visibility: "public" },
+    ]);
   });
 
   it("adapts a PartDef with mixed members", () => {
@@ -146,12 +175,9 @@ describe("adaptPackage", () => {
       members: [action, obj, decision, merge, flow, succ],
     });
     const pkg = stub("Package", { name: "P", members: [actDef] });
-    const result = adaptPackage(pkg as never);
-    const ad = requireAt(result.activityDefs, 0);
-    expect(ad.kind).toBe("activityDef");
-    expect(ad.name).toBe("myAct");
+    const ad = actionBody(pkg);
     expect(ad.actions).toHaveLength(1);
-    expect(ad.objects).toHaveLength(1);
+    expect(ad.items).toHaveLength(1);
     expect(ad.decisions).toHaveLength(1);
     expect(ad.merges).toHaveLength(1);
     expect(ad.flows).toHaveLength(1);
@@ -173,28 +199,25 @@ describe("adaptPackage", () => {
     const action = stub("ActionUsage", { id: "doStuff" });
     const actDef = stub("ActionDef", { name: "A", members: [action] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
-    const result = adaptPackage(pkg as never);
-    expect(requireAt(requireAt(result.activityDefs, 0).actions, 0).type).toBeUndefined();
+    expect(requireAt(actionBody(pkg).actions, 0).type).toBeUndefined();
   });
 
   it("uses explicit type for ActionUsage when provided", () => {
     const action = stub("ActionUsage", { id: "a", type: "MyAction" });
     const actDef = stub("ActionDef", { name: "A", members: [action] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
-    const result = adaptPackage(pkg as never);
-    expect(requireAt(requireAt(result.activityDefs, 0).actions, 0).type).toBe("MyAction");
+    expect(requireAt(actionBody(pkg).actions, 0)).toMatchObject({ type: "MyAction", definition: "MyAction" });
   });
 
-  it("ObjectNode type is undefined when not provided", () => {
+  it("item usage type is undefined when not provided", () => {
     const obj = stub("ItemUsage", { id: "o", features: [] });
     const actDef = stub("ActionDef", { name: "A", members: [obj] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
-    const result = adaptPackage(pkg as never);
-    expect(requireAt(requireAt(result.activityDefs, 0).objects, 0).type).toBeUndefined();
+    expect(requireAt(actionBody(pkg).items, 0)).toMatchObject({ kind: "item", type: undefined });
   });
 
   it("preserves absent order settings, zero, and explicit lane-member gaps", () => {
-    const defaults = requireAt(adaptActivityObjects({}).objects, 0);
+    const defaults = requireAt(adaptActivityObjects({}).items, 0);
     expect(defaults.laneOrder).toBeUndefined();
     expect(defaults.laneMemberOrder).toBeUndefined();
 
@@ -290,40 +313,31 @@ describe("adaptPackage", () => {
   });
 });
 
-// ── adaptDiagramMeta ────────────────────────────────────────────────────────
+// ── View usages ─────────────────────────────────────────────────────────────
 
-describe("adaptDiagramMeta", () => {
-  it("returns defaults for undefined input", () => {
-    const result = adaptDiagramMeta(undefined, undefined);
-    expect(result).toEqual({ diagType: "activity", shows: {}, tooltips: {} });
-  });
-
-  it("uses the standard view type, documentation and presentation metadata", () => {
+describe("adaptPackage views", () => {
+  it("keeps every exposure, the rendering, documentation and presentation metadata", () => {
     const view = stub("ViewUsage", {
       viewType: "FpIbdView",
       id: "diagram",
-      packageName: "Example",
-      rendering: "fpIbdDiagram",
-      title: "My Title",
-      name: "traverse",
-      direction: "TB",
-      expose: "FmapContext",
       members: [
+        stub("Documentation", { text: "doc /* My Title */" }),
+        presentationMetadata("FpViewPresentation", { name: "traverse", direction: "TB" }),
         stub("Expose", { target: "FmapContext" }),
+        stub("Expose", { target: "Other" }),
         stub("RenderUsage", { rendering: "fpIbdDiagram" }),
       ],
     });
-    const graph = {
-      shows: { f_val: "hof" },
-      tooltips: { f_val: "function value" },
-    };
-    const result = adaptDiagramMeta(view as never, graph as never);
-    expect(result.diagType).toBe("ibd");
-    expect(result.title).toBe("My Title");
-    expect(result.name).toBe("traverse");
-    expect(result.direction).toBe("TB");
-    expect(result.render).toBe("FmapContext");
-    expect(result.shows).toEqual({ f_val: "hof" });
-    expect(result.tooltips).toEqual({ f_val: "function value" });
+    const pkg = stub("Package", { name: "Example", members: [view] });
+    expect(requireAt(adaptPackage(pkg as never).views, 0)).toEqual({
+      id: "diagram",
+      packageName: "Example",
+      viewType: "FpIbdView",
+      exposes: ["FmapContext", "Other"],
+      rendering: "fpIbdDiagram",
+      title: " My Title ",
+      name: "traverse",
+      direction: "TB",
+    });
   });
 });

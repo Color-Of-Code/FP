@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "Immutability",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -110,33 +116,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "Immutability",
-          "viewType": "FpIbdView",
-          "expose": "SharedLists",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "Immutability::SharedLists"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": " Prepending reuses the original list tail ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": " Prepending reuses the original list tail ",
-    "alignLaneColumns": true,
-    "render": "SharedLists",
-    "shows": {
-      "xs": "value",
-      "ys": "value",
-      "head": "value",
-      "shared": "value"
-    },
-    "tooltips": {
-      "shared": "The whole original list and the tail of the new list are the same cells."
-    }
-  }
+  ]
 }

@@ -2,20 +2,24 @@
   "packages": [
     {
       "name": "CompositionLaws",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Associativity",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Associativity",
+          "parameters": [],
+          "body": {
             "actions": [],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "leftInput",
                 "features": [
                   {
@@ -31,7 +35,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "leftFour",
                 "features": [
                   {
@@ -47,7 +51,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "leftEight",
                 "features": [
                   {
@@ -63,7 +67,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "leftSixtyFour",
                 "features": [
                   {
@@ -79,7 +83,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "equal",
                 "features": [
                   {
@@ -96,7 +100,7 @@
                 "laneMemberOrder": 3
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rightInput",
                 "features": [
                   {
@@ -112,7 +116,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rightFour",
                 "features": [
                   {
@@ -128,7 +132,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rightEight",
                 "features": [
                   {
@@ -144,7 +148,7 @@
                 "laneMemberOrder": 2
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "rightSixtyFour",
                 "features": [
                   {
@@ -264,292 +268,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Associativity",
-          "actions": [],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "leftInput",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "3",
-              "role": "value",
-              "laneId": "left",
-              "laneLabel": "(square ∘ double) ∘ add1",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "leftFour",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "4",
-              "role": "value",
-              "laneId": "left",
-              "laneLabel": "(square ∘ double) ∘ add1",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "leftEight",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "8",
-              "role": "value",
-              "laneId": "left",
-              "laneLabel": "(square ∘ double) ∘ add1",
-              "laneOrder": 0,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "leftSixtyFour",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "64",
-              "role": "value",
-              "laneId": "left",
-              "laneLabel": "(square ∘ double) ∘ add1",
-              "laneOrder": 0,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "equal",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "=",
-              "role": "function",
-              "tooltip": "The results of the two groupings are equal.",
-              "laneId": "equality",
-              "laneLabel": "Equality",
-              "laneOrder": 1,
-              "laneMemberOrder": 3
-            },
-            {
-              "kind": "object",
-              "id": "rightInput",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "3",
-              "role": "value",
-              "laneId": "right",
-              "laneLabel": "square ∘ (double ∘ add1)",
-              "laneOrder": 2,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "rightFour",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "4",
-              "role": "value",
-              "laneId": "right",
-              "laneLabel": "square ∘ (double ∘ add1)",
-              "laneOrder": 2,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "rightEight",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "8",
-              "role": "value",
-              "laneId": "right",
-              "laneLabel": "square ∘ (double ∘ add1)",
-              "laneOrder": 2,
-              "laneMemberOrder": 2
-            },
-            {
-              "kind": "object",
-              "id": "rightSixtyFour",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "64",
-              "role": "value",
-              "laneId": "right",
-              "laneLabel": "square ∘ (double ∘ add1)",
-              "laneOrder": 2,
-              "laneMemberOrder": 3
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "leftInput.value",
-              "to": "leftFour.value",
-              "label": "add1"
-            },
-            {
-              "kind": "flow",
-              "from": "leftFour.value",
-              "to": "leftEight.value",
-              "label": "[double"
-            },
-            {
-              "kind": "flow",
-              "from": "leftEight.value",
-              "to": "leftSixtyFour.value",
-              "label": "square]"
-            },
-            {
-              "kind": "flow",
-              "from": "rightInput.value",
-              "to": "rightFour.value",
-              "label": "[add1"
-            },
-            {
-              "kind": "flow",
-              "from": "rightFour.value",
-              "to": "rightEight.value",
-              "label": "double]"
-            },
-            {
-              "kind": "flow",
-              "from": "rightEight.value",
-              "to": "rightSixtyFour.value",
-              "label": "square"
-            },
-            {
-              "kind": "flow",
-              "from": "leftSixtyFour.value",
-              "to": "equal.value"
-            },
-            {
-              "kind": "flow",
-              "from": "rightSixtyFour.value",
-              "to": "equal.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "left",
-              "label": "(square ∘ double) ∘ add1",
-              "members": [
-                "leftInput",
-                "leftFour",
-                "leftEight",
-                "leftSixtyFour"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "equality",
-              "label": "Equality",
-              "members": [
-                "equal"
-              ],
-              "memberOrders": [
-                3
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "right",
-              "label": "square ∘ (double ∘ add1)",
-              "members": [
-                "rightInput",
-                "rightFour",
-                "rightEight",
-                "rightSixtyFour"
-              ]
-            }
-          ],
-          "shows": {
-            "leftInput": "value",
-            "leftFour": "value",
-            "leftEight": "value",
-            "leftSixtyFour": "value",
-            "equal": "function",
-            "rightInput": "value",
-            "rightFour": "value",
-            "rightEight": "value",
-            "rightSixtyFour": "value"
-          },
-          "tooltips": {
-            "equal": "The results of the two groupings are equal."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "CompositionLaws",
-          "viewType": "FpActivityView",
-          "expose": "Associativity",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "CompositionLaws::Associativity"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64 ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64 ",
-    "alignLaneColumns": true,
-    "render": "Associativity",
-    "shows": {
-      "leftInput": "value",
-      "leftFour": "value",
-      "leftEight": "value",
-      "leftSixtyFour": "value",
-      "equal": "function",
-      "rightInput": "value",
-      "rightFour": "value",
-      "rightEight": "value",
-      "rightSixtyFour": "value"
-    },
-    "tooltips": {
-      "equal": "The results of the two groupings are equal."
-    }
-  }
+  ]
 }

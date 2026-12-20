@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "CurrySignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -141,34 +147,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "CurrySignature",
-          "viewType": "FpIbdView",
-          "expose": "curried",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "CurrySignature::curried"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "curry :: ((a, b) ⟶ c) ⟶ (a ⟶ b ⟶ c) — inside curry: the two separately supplied arguments are packed into a pair for f",
           "name": "curry"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "curry :: ((a, b) ⟶ c) ⟶ (a ⟶ b ⟶ c) — inside curry: the two separately supplied arguments are packed into a pair for f",
-    "name": "curry",
-    "render": "curried",
-    "shows": {
-      "f": "hof",
-      "pack": "function",
-      "run": "function"
-    },
-    "tooltips": {
-      "f": "f : (a, b) ⟶ c — fixed when curry was applied; takes both arguments at once, as a pair",
-      "pack": "Pack the two separately delivered arguments into the pair that f expects.",
-      "run": "The original function, applied to the pair."
-    }
-  }
+  ]
 }

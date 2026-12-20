@@ -2,15 +2,21 @@
   "packages": [
     {
       "name": "STMRetryImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Retry",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "sa",
               "direction": "out",
               "typeLabel": "STM a"
@@ -20,22 +26,21 @@
         {
           "kind": "actionDef",
           "name": "STMRetryProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "STMRetryProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "retry",
                 "type": "Retry",
+                "definition": "STMRetryImpl::Retry",
                 "role": "function",
                 "tooltip": "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "sa",
                 "features": [
                   {
@@ -72,82 +77,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "STMRetryProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "retry",
-              "type": "Retry",
-              "role": "function",
-              "tooltip": "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "sa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "STM a",
-              "role": "type",
-              "tooltip": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "retry.sa",
-              "to": "sa.value",
-              "label": "block; rollback; re-run on TVar change"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "retry": "function",
-            "sa": "type"
-          },
-          "tooltips": {
-            "retry": "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread.",
-            "sa": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "STMRetryImpl",
-          "viewType": "FpActivityView",
-          "expose": "STMRetryProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "STMRetryImpl::STMRetryProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "retry :: STM a   (abort + block until a watched TVar changes; then restart) — primitive",
           "name": "retry"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "retry :: STM a   (abort + block until a watched TVar changes; then restart) — primitive",
-    "name": "retry",
-    "render": "STMRetryProcess",
-    "shows": {
-      "retry": "function",
-      "sa": "type"
-    },
-    "tooltips": {
-      "retry": "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread.",
-      "sa": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
-    }
-  }
+  ]
 }

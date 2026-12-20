@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "TransformerSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -181,36 +187,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "TransformerSignature",
-          "viewType": "FpIbdView",
-          "expose": "bind",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "TransformerSignature::bind"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: ExceptT e m a ⟶ (a ⟶ ExceptT e m b) ⟶ ExceptT e m b — inside bind: the layer's continuation is sequenced by the bind of the monad m below",
           "name": "bind (ExceptT)"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: ExceptT e m a ⟶ (a ⟶ ExceptT e m b) ⟶ ExceptT e m b — inside bind: the layer's continuation is sequenced by the bind of the monad m below",
-    "name": "bind (ExceptT)",
-    "render": "bind",
-    "shows": {
-      "unwrap": "function",
-      "next": "function",
-      "bind_m": "function",
-      "wrap": "function"
-    },
-    "tooltips": {
-      "unwrap": "runExceptT: look through the newtype at the m (Either e a) it wraps.",
-      "next": "Build the continuation for m's bind.\\n\\\\r -> case r of\\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\\n  Right a -> runExceptT (f a)  -- run the next step",
-      "bind_m": "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …).",
-      "wrap": "ExceptT: put the newtype back around the result."
-    }
-  }
+  ]
 }

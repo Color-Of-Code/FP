@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "WriterPureImpl",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "PairWithMempty",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "a",
               "type": "a",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "wa",
               "direction": "out",
               "typeLabel": "(a, mempty)"
@@ -26,22 +32,21 @@
         {
           "kind": "actionDef",
           "name": "WriterPureProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "WriterPureProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "wrap",
                 "type": "PairWithMempty",
+                "definition": "WriterPureImpl::PairWithMempty",
                 "role": "function",
                 "tooltip": "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "a0",
                 "type": "a",
                 "features": [
@@ -55,7 +60,7 @@
                 "tooltip": "a0 — any plain value."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "wa",
                 "features": [
                   {
@@ -98,104 +103,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "WriterPureProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "wrap",
-              "type": "PairWithMempty",
-              "role": "function",
-              "tooltip": "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "a0",
-              "type": "a",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "a",
-                  "direction": "out"
-                }
-              ],
-              "role": "value",
-              "tooltip": "a0 — any plain value."
-            },
-            {
-              "kind": "object",
-              "id": "wa",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "(a, mempty)",
-              "role": "type",
-              "tooltip": "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "a0.value",
-              "to": "wrap.a"
-            },
-            {
-              "kind": "flow",
-              "from": "wrap.wa",
-              "to": "wa.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "wrap": "function",
-            "a0": "value",
-            "wa": "type"
-          },
-          "tooltips": {
-            "wrap": "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log.",
-            "a0": "a0 — any plain value.",
-            "wa": "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "WriterPureImpl",
-          "viewType": "FpActivityView",
-          "expose": "WriterPureProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "WriterPureImpl::WriterPureProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ (a, mempty)   (pair with the monoid identity of the log) — also called: return",
           "name": "pure"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "pure :: a ⟶ (a, mempty)   (pair with the monoid identity of the log) — also called: return",
-    "name": "pure",
-    "render": "WriterPureProcess",
-    "shows": {
-      "wrap": "function",
-      "a0": "value",
-      "wa": "type"
-    },
-    "tooltips": {
-      "wrap": "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log.",
-      "a0": "a0 — any plain value.",
-      "wa": "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."
-    }
-  }
+  ]
 }

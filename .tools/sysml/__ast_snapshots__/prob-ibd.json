@@ -2,6 +2,12 @@
   "packages": [
     {
       "name": "ProbSignature",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [
         {
@@ -198,36 +204,19 @@
         }
       ],
       "actionDefs": [],
-      "activityDefs": [],
       "views": [
         {
           "id": "diagram",
           "packageName": "ProbSignature",
-          "viewType": "FpIbdView",
-          "expose": "bind",
-          "rendering": "fpIbdDiagram",
+          "viewType": "FpDiagram::FpIbdView",
+          "exposes": [
+            "ProbSignature::bind"
+          ],
+          "rendering": "FpDiagram::fpIbdDiagram",
           "title": "bind :: Prob a ⟶ (a ⟶ Prob b) ⟶ Prob b — inside bind: each outcome is fed to f, its branch is scaled by pa, and all branches are merged — also called: flatMap, SelectMany, >>=",
           "name": "bind"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "ibd",
-    "title": "bind :: Prob a ⟶ (a ⟶ Prob b) ⟶ Prob b — inside bind: each outcome is fed to f, its branch is scaled by pa, and all branches are merged — also called: flatMap, SelectMany, >>=",
-    "name": "bind",
-    "render": "bind",
-    "shows": {
-      "outcomes": "function",
-      "call": "function",
-      "weight": "function",
-      "merge_branches": "function"
-    },
-    "tooltips": {
-      "outcomes": "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value.",
-      "call": "Applied once per outcome; returns the conditional distribution P(B | A=a).",
-      "weight": "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb).",
-      "merge_branches": "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b."
-    }
-  }
+  ]
 }

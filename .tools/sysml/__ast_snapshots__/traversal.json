@@ -2,27 +2,33 @@
   "packages": [
     {
       "name": "TraversalOptic",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "CollectTargets",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "optic",
               "direction": "in",
               "typeLabel": "Traversal S A"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "source",
               "type": "S",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -33,27 +39,27 @@
         {
           "kind": "actionDef",
           "name": "ModifyTargets",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "optic",
               "direction": "in",
               "typeLabel": "Traversal S A"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "transform",
               "direction": "in",
               "typeLabel": "A ⟶ A"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "source",
               "type": "S",
               "direction": "in"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "type": "S",
               "direction": "out",
@@ -64,25 +70,25 @@
         {
           "kind": "actionDef",
           "name": "TraversalProcess",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "TraversalProcess",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "collect",
-                "type": "CollectTargets"
+                "type": "CollectTargets",
+                "definition": "TraversalOptic::CollectTargets"
               },
               {
                 "kind": "action",
                 "id": "modify",
-                "type": "ModifyTargets"
+                "type": "ModifyTargets",
+                "definition": "TraversalOptic::ModifyTargets"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "source",
                 "type": "S",
                 "features": [
@@ -94,7 +100,7 @@
                 ]
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "optic",
                 "features": [
                   {
@@ -105,7 +111,7 @@
                 "label": "Traversal S A"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "targets",
                 "features": [
                   {
@@ -116,7 +122,7 @@
                 "label": "[A]"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "transform",
                 "features": [
                   {
@@ -129,7 +135,7 @@
                 "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "updated",
                 "type": "S",
                 "features": [
@@ -199,161 +205,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "TraversalProcess",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "collect",
-              "type": "CollectTargets"
-            },
-            {
-              "kind": "action",
-              "id": "modify",
-              "type": "ModifyTargets"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "source",
-              "type": "S",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "S",
-                  "direction": "out"
-                }
-              ]
-            },
-            {
-              "kind": "object",
-              "id": "optic",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "Traversal S A"
-            },
-            {
-              "kind": "object",
-              "id": "targets",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "[A]"
-            },
-            {
-              "kind": "object",
-              "id": "transform",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "A ⟶ A",
-              "role": "hof",
-              "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
-            },
-            {
-              "kind": "object",
-              "id": "updated",
-              "type": "S",
-              "features": [
-                {
-                  "id": "value",
-                  "type": "S",
-                  "direction": "in"
-                }
-              ]
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "optic.value",
-              "to": "collect.optic",
-              "label": "Traversal S A"
-            },
-            {
-              "kind": "flow",
-              "from": "source.value",
-              "to": "collect.source",
-              "label": "S"
-            },
-            {
-              "kind": "flow",
-              "from": "collect._",
-              "to": "targets.value",
-              "label": "zero or more A"
-            },
-            {
-              "kind": "flow",
-              "from": "optic.value",
-              "to": "modify.optic",
-              "label": "Traversal S A"
-            },
-            {
-              "kind": "flow",
-              "from": "transform.value",
-              "to": "modify.transform",
-              "label": "A ⟶ A"
-            },
-            {
-              "kind": "flow",
-              "from": "source.value",
-              "to": "modify.source",
-              "label": "S"
-            },
-            {
-              "kind": "flow",
-              "from": "modify._",
-              "to": "updated.value",
-              "label": "same structure, all foci modified"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "transform": "hof"
-          },
-          "tooltips": {
-            "transform": "Applied to every focused A; there may be zero, one, or many targets."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "TraversalOptic",
-          "viewType": "FpActivityView",
-          "expose": "TraversalProcess",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "TraversalOptic::TraversalProcess"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Traversal updates and collects zero or more targets"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "Traversal updates and collects zero or more targets",
-    "render": "TraversalProcess",
-    "shows": {
-      "transform": "hof"
-    },
-    "tooltips": {
-      "transform": "Applied to every focused A; there may be zero, one, or many targets."
-    }
-  }
+  ]
 }

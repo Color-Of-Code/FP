@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "ArrowOperations",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Arr",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "f",
               "direction": "in",
               "typeLabel": "B -> C"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "arrow",
               "direction": "out",
               "typeLabel": "A B C"
@@ -26,15 +32,15 @@
         {
           "kind": "actionDef",
           "name": "First",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "arrow",
               "direction": "in",
               "typeLabel": "A B C"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "paired",
               "direction": "out",
               "typeLabel": "A (B,D) (C,D)"
@@ -44,21 +50,21 @@
         {
           "kind": "actionDef",
           "name": "Compose",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "left",
               "direction": "in",
               "typeLabel": "A B C"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "right",
               "direction": "in",
               "typeLabel": "A C D"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "A B D"
@@ -68,15 +74,14 @@
         {
           "kind": "actionDef",
           "name": "ArrowInterface",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ArrowInterface",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "arr",
                 "type": "Arr",
+                "definition": "ArrowOperations::Arr",
                 "role": "function",
                 "tooltip": "arr embeds an ordinary function as an arrow."
               },
@@ -84,6 +89,7 @@
                 "kind": "action",
                 "id": "first",
                 "type": "First",
+                "definition": "ArrowOperations::First",
                 "role": "function",
                 "tooltip": "first applies the arrow to one component and passes the other through unchanged."
               },
@@ -91,13 +97,14 @@
                 "kind": "action",
                 "id": "compose",
                 "type": "Compose",
+                "definition": "ArrowOperations::Compose",
                 "role": "function",
                 "tooltip": ">>> composes arrows sequentially."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "f",
                 "features": [
                   {
@@ -110,7 +117,7 @@
                 "tooltip": "A pure function is embedded into the arrow abstraction."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "arrow",
                 "features": [
                   {
@@ -121,7 +128,7 @@
                 "label": "A B C"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "paired",
                 "features": [
                   {
@@ -132,7 +139,7 @@
                 "label": "A (B,D) (C,D)"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "next",
                 "features": [
                   {
@@ -145,7 +152,7 @@
                 "tooltip": "The next arrow consumes the previous arrow's output type."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "composed",
                 "features": [
                   {
@@ -215,185 +222,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ArrowInterface",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "arr",
-              "type": "Arr",
-              "role": "function",
-              "tooltip": "arr embeds an ordinary function as an arrow."
-            },
-            {
-              "kind": "action",
-              "id": "first",
-              "type": "First",
-              "role": "function",
-              "tooltip": "first applies the arrow to one component and passes the other through unchanged."
-            },
-            {
-              "kind": "action",
-              "id": "compose",
-              "type": "Compose",
-              "role": "function",
-              "tooltip": ">>> composes arrows sequentially."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "f",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "B -> C",
-              "role": "hof",
-              "tooltip": "A pure function is embedded into the arrow abstraction."
-            },
-            {
-              "kind": "object",
-              "id": "arrow",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "inout"
-                }
-              ],
-              "label": "A B C"
-            },
-            {
-              "kind": "object",
-              "id": "paired",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "A (B,D) (C,D)"
-            },
-            {
-              "kind": "object",
-              "id": "next",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "A C D",
-              "role": "hof",
-              "tooltip": "The next arrow consumes the previous arrow's output type."
-            },
-            {
-              "kind": "object",
-              "id": "composed",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "A B D"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "f.value",
-              "to": "arr.f"
-            },
-            {
-              "kind": "flow",
-              "from": "arr.arrow",
-              "to": "arrow.value"
-            },
-            {
-              "kind": "flow",
-              "from": "arrow.value",
-              "to": "first.arrow"
-            },
-            {
-              "kind": "flow",
-              "from": "first.paired",
-              "to": "paired.value"
-            },
-            {
-              "kind": "flow",
-              "from": "arrow.value",
-              "to": "compose.left"
-            },
-            {
-              "kind": "flow",
-              "from": "next.value",
-              "to": "compose.right"
-            },
-            {
-              "kind": "flow",
-              "from": "compose.result",
-              "to": "composed.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "arr": "function",
-            "first": "function",
-            "compose": "function",
-            "f": "hof",
-            "next": "hof"
-          },
-          "tooltips": {
-            "arr": "arr embeds an ordinary function as an arrow.",
-            "first": "first applies the arrow to one component and passes the other through unchanged.",
-            "compose": ">>> composes arrows sequentially.",
-            "f": "A pure function is embedded into the arrow abstraction.",
-            "next": "The next arrow consumes the previous arrow's output type."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "ArrowOperations",
-          "viewType": "FpActivityView",
-          "expose": "ArrowInterface",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "ArrowOperations::ArrowInterface"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "arrows",
           "name": "Arrow",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "arrows",
-    "name": "Arrow",
-    "direction": "LR",
-    "render": "ArrowInterface",
-    "shows": {
-      "arr": "function",
-      "first": "function",
-      "compose": "function",
-      "f": "hof",
-      "next": "hof"
-    },
-    "tooltips": {
-      "arr": "arr embeds an ordinary function as an arrow.",
-      "first": "first applies the arrow to one component and passes the other through unchanged.",
-      "compose": ">>> composes arrows sequentially.",
-      "f": "A pure function is embedded into the arrow abstraction.",
-      "next": "The next arrow consumes the previous arrow's output type."
-    }
-  }
+  ]
 }

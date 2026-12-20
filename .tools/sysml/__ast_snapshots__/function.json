@@ -2,20 +2,24 @@
   "packages": [
     {
       "name": "FunctionMapping",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "Mapping",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "Mapping",
+          "parameters": [],
+          "body": {
             "actions": [],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "zero",
                 "features": [
                   {
@@ -31,7 +35,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "twiceZero",
                 "features": [
                   {
@@ -47,7 +51,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "unusedOne",
                 "label": "1",
                 "role": "value",
@@ -57,7 +61,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "one",
                 "features": [
                   {
@@ -73,7 +77,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "twiceOne",
                 "features": [
                   {
@@ -89,7 +93,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "unusedThree",
                 "label": "3",
                 "role": "value",
@@ -99,7 +103,7 @@
                 "laneMemberOrder": 1
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "two",
                 "features": [
                   {
@@ -115,7 +119,7 @@
                 "laneMemberOrder": 0
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "twiceTwo",
                 "features": [
                   {
@@ -220,245 +224,19 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "Mapping",
-          "actions": [],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "zero",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "0",
-              "role": "value",
-              "laneId": "target0",
-              "laneLabel": "codomain 0",
-              "laneOrder": 0,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "twiceZero",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "0",
-              "role": "value",
-              "laneId": "target0",
-              "laneLabel": "codomain 0",
-              "laneOrder": 0,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "unusedOne",
-              "label": "1",
-              "role": "value",
-              "laneId": "target1",
-              "laneLabel": "codomain 1",
-              "laneOrder": 1,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "one",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "1",
-              "role": "value",
-              "laneId": "target2",
-              "laneLabel": "codomain 2",
-              "laneOrder": 2,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "twiceOne",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "2",
-              "role": "value",
-              "laneId": "target2",
-              "laneLabel": "codomain 2",
-              "laneOrder": 2,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "unusedThree",
-              "label": "3",
-              "role": "value",
-              "laneId": "target3",
-              "laneLabel": "codomain 3",
-              "laneOrder": 3,
-              "laneMemberOrder": 1
-            },
-            {
-              "kind": "object",
-              "id": "two",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "2",
-              "role": "value",
-              "laneId": "target4",
-              "laneLabel": "codomain 4",
-              "laneOrder": 4,
-              "laneMemberOrder": 0
-            },
-            {
-              "kind": "object",
-              "id": "twiceTwo",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "4",
-              "role": "value",
-              "laneId": "target4",
-              "laneLabel": "codomain 4",
-              "laneOrder": 4,
-              "laneMemberOrder": 1
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "zero.value",
-              "to": "twiceZero.value",
-              "label": "double"
-            },
-            {
-              "kind": "flow",
-              "from": "one.value",
-              "to": "twiceOne.value",
-              "label": "double"
-            },
-            {
-              "kind": "flow",
-              "from": "two.value",
-              "to": "twiceTwo.value",
-              "label": "double"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [
-            {
-              "kind": "lane",
-              "id": "target0",
-              "label": "codomain 0",
-              "members": [
-                "zero",
-                "twiceZero"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "target1",
-              "label": "codomain 1",
-              "members": [
-                "unusedOne"
-              ],
-              "memberOrders": [
-                1
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "target2",
-              "label": "codomain 2",
-              "members": [
-                "one",
-                "twiceOne"
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "target3",
-              "label": "codomain 3",
-              "members": [
-                "unusedThree"
-              ],
-              "memberOrders": [
-                1
-              ]
-            },
-            {
-              "kind": "lane",
-              "id": "target4",
-              "label": "codomain 4",
-              "members": [
-                "two",
-                "twiceTwo"
-              ]
-            }
-          ],
-          "shows": {
-            "zero": "value",
-            "twiceZero": "value",
-            "unusedOne": "value",
-            "one": "value",
-            "twiceOne": "value",
-            "unusedThree": "value",
-            "two": "value",
-            "twiceTwo": "value"
-          },
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "FunctionMapping",
-          "viewType": "FpActivityView",
-          "expose": "Mapping",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "FunctionMapping::Mapping"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " double: image versus codomain ",
           "alignLaneColumns": true
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " double: image versus codomain ",
-    "alignLaneColumns": true,
-    "render": "Mapping",
-    "shows": {
-      "zero": "value",
-      "twiceZero": "value",
-      "unusedOne": "value",
-      "one": "value",
-      "twiceOne": "value",
-      "unusedThree": "value",
-      "two": "value",
-      "twiceTwo": "value"
-    },
-    "tooltips": {}
-  }
+  ]
 }

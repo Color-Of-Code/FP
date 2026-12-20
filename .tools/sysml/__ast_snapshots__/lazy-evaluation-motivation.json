@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "LazyEvaluationMotivation",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "MaterializeFilter",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "N records"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -27,15 +33,15 @@
         {
           "kind": "actionDef",
           "name": "MaterializeMap",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "filtered list"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -46,15 +52,15 @@
         {
           "kind": "actionDef",
           "name": "EagerTake",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "mapped list"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -65,15 +71,15 @@
         {
           "kind": "actionDef",
           "name": "LazyFilter",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "source"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -84,15 +90,15 @@
         {
           "kind": "actionDef",
           "name": "LazyMap",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "filtered values"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -103,15 +109,15 @@
         {
           "kind": "actionDef",
           "name": "LazyTake",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "values",
               "direction": "in",
               "typeLabel": "mapped values"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "_",
               "direction": "out",
               "label": "",
@@ -122,45 +128,49 @@
         {
           "kind": "actionDef",
           "name": "SequenceProcessing",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "SequenceProcessing",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "eagerFilter",
-                "type": "MaterializeFilter"
+                "type": "MaterializeFilter",
+                "definition": "LazyEvaluationMotivation::MaterializeFilter"
               },
               {
                 "kind": "action",
                 "id": "eagerMap",
-                "type": "MaterializeMap"
+                "type": "MaterializeMap",
+                "definition": "LazyEvaluationMotivation::MaterializeMap"
               },
               {
                 "kind": "action",
                 "id": "eagerTake",
-                "type": "EagerTake"
+                "type": "EagerTake",
+                "definition": "LazyEvaluationMotivation::EagerTake"
               },
               {
                 "kind": "action",
                 "id": "filter",
-                "type": "LazyFilter"
+                "type": "LazyFilter",
+                "definition": "LazyEvaluationMotivation::LazyFilter"
               },
               {
                 "kind": "action",
                 "id": "map",
-                "type": "LazyMap"
+                "type": "LazyMap",
+                "definition": "LazyEvaluationMotivation::LazyMap"
               },
               {
                 "kind": "action",
                 "id": "take",
-                "type": "LazyTake"
+                "type": "LazyTake",
+                "definition": "LazyEvaluationMotivation::LazyTake"
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "eagerSource",
                 "features": [
                   {
@@ -171,7 +181,7 @@
                 "label": "load N records"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "lazySource",
                 "features": [
                   {
@@ -224,124 +234,18 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "SequenceProcessing",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "eagerFilter",
-              "type": "MaterializeFilter"
-            },
-            {
-              "kind": "action",
-              "id": "eagerMap",
-              "type": "MaterializeMap"
-            },
-            {
-              "kind": "action",
-              "id": "eagerTake",
-              "type": "EagerTake"
-            },
-            {
-              "kind": "action",
-              "id": "filter",
-              "type": "LazyFilter"
-            },
-            {
-              "kind": "action",
-              "id": "map",
-              "type": "LazyMap"
-            },
-            {
-              "kind": "action",
-              "id": "take",
-              "type": "LazyTake"
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "eagerSource",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "load N records"
-            },
-            {
-              "kind": "object",
-              "id": "lazySource",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "source (possibly infinite)"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "eagerSource.value",
-              "to": "eagerFilter.values"
-            },
-            {
-              "kind": "flow",
-              "from": "eagerFilter._",
-              "to": "eagerMap.values"
-            },
-            {
-              "kind": "flow",
-              "from": "eagerMap._",
-              "to": "eagerTake.values"
-            },
-            {
-              "kind": "flow",
-              "from": "lazySource.value",
-              "to": "filter.values"
-            },
-            {
-              "kind": "flow",
-              "from": "filter._",
-              "to": "map.values"
-            },
-            {
-              "kind": "flow",
-              "from": "map._",
-              "to": "take.values"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {},
-          "tooltips": {}
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "LazyEvaluationMotivation",
-          "viewType": "FpActivityView",
-          "expose": "SequenceProcessing",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "LazyEvaluationMotivation::SequenceProcessing"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": " Lazy pipelines stop when enough results are demanded "
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": " Lazy pipelines stop when enough results are demanded ",
-    "render": "SequenceProcessing",
-    "shows": {},
-    "tooltips": {}
-  }
+  ]
 }

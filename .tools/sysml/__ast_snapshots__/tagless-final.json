@@ -2,21 +2,27 @@
   "packages": [
     {
       "name": "TaglessFinal",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
       "portDefs": [],
       "partDefs": [],
       "actionDefs": [
         {
           "kind": "actionDef",
           "name": "InterpretProduction",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "program",
               "direction": "in",
               "typeLabel": "forall F. Algebra F => F Result"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "IO Result"
@@ -26,15 +32,15 @@
         {
           "kind": "actionDef",
           "name": "InterpretTest",
-          "pins": [
+          "parameters": [
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "program",
               "direction": "in",
               "typeLabel": "forall F. Algebra F => F Result"
             },
             {
-              "kind": "port",
+              "kind": "parameter",
               "id": "result",
               "direction": "out",
               "typeLabel": "State Log Result"
@@ -44,15 +50,14 @@
         {
           "kind": "actionDef",
           "name": "ProgramInterpretations",
-          "pins": [],
-          "activity": {
-            "kind": "activityDef",
-            "name": "ProgramInterpretations",
+          "parameters": [],
+          "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "production",
                 "type": "InterpretProduction",
+                "definition": "TaglessFinal::InterpretProduction",
                 "role": "function",
                 "tooltip": "Choose IO-backed instances for production."
               },
@@ -60,13 +65,14 @@
                 "kind": "action",
                 "id": "test",
                 "type": "InterpretTest",
+                "definition": "TaglessFinal::InterpretTest",
                 "role": "function",
                 "tooltip": "Choose a pure state-backed interpreter for tests."
               }
             ],
-            "objects": [
+            "items": [
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "program",
                 "features": [
                   {
@@ -79,7 +85,7 @@
                 "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "ioResult",
                 "features": [
                   {
@@ -90,7 +96,7 @@
                 "label": "IO Result"
               },
               {
-                "kind": "object",
+                "kind": "item",
                 "id": "testResult",
                 "features": [
                   {
@@ -141,131 +147,20 @@
           }
         }
       ],
-      "activityDefs": [
-        {
-          "kind": "activityDef",
-          "name": "ProgramInterpretations",
-          "actions": [
-            {
-              "kind": "action",
-              "id": "production",
-              "type": "InterpretProduction",
-              "role": "function",
-              "tooltip": "Choose IO-backed instances for production."
-            },
-            {
-              "kind": "action",
-              "id": "test",
-              "type": "InterpretTest",
-              "role": "function",
-              "tooltip": "Choose a pure state-backed interpreter for tests."
-            }
-          ],
-          "objects": [
-            {
-              "kind": "object",
-              "id": "program",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "out"
-                }
-              ],
-              "label": "forall F. Algebra F => F Result",
-              "role": "function",
-              "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
-            },
-            {
-              "kind": "object",
-              "id": "ioResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "IO Result"
-            },
-            {
-              "kind": "object",
-              "id": "testResult",
-              "features": [
-                {
-                  "id": "value",
-                  "direction": "in"
-                }
-              ],
-              "label": "State Log Result"
-            }
-          ],
-          "decisions": [],
-          "merges": [],
-          "flows": [
-            {
-              "kind": "flow",
-              "from": "program.value",
-              "to": "production.program"
-            },
-            {
-              "kind": "flow",
-              "from": "production.result",
-              "to": "ioResult.value"
-            },
-            {
-              "kind": "flow",
-              "from": "program.value",
-              "to": "test.program"
-            },
-            {
-              "kind": "flow",
-              "from": "test.result",
-              "to": "testResult.value"
-            }
-          ],
-          "successions": [],
-          "notes": [],
-          "lanes": [],
-          "shows": {
-            "production": "function",
-            "test": "function",
-            "program": "function"
-          },
-          "tooltips": {
-            "production": "Choose IO-backed instances for production.",
-            "test": "Choose a pure state-backed interpreter for tests.",
-            "program": "One polymorphic program describes the required algebra, not a concrete effect."
-          }
-        }
-      ],
       "views": [
         {
           "id": "diagram",
           "packageName": "TaglessFinal",
-          "viewType": "FpActivityView",
-          "expose": "ProgramInterpretations",
-          "rendering": "fpActivityDiagram",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "TaglessFinal::ProgramInterpretations"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
           "title": "tagless final",
           "name": "tagless final",
           "direction": "LR"
         }
       ]
     }
-  ],
-  "diagram": {
-    "diagType": "activity",
-    "title": "tagless final",
-    "name": "tagless final",
-    "direction": "LR",
-    "render": "ProgramInterpretations",
-    "shows": {
-      "production": "function",
-      "test": "function",
-      "program": "function"
-    },
-    "tooltips": {
-      "production": "Choose IO-backed instances for production.",
-      "test": "Choose a pure state-backed interpreter for tests.",
-      "program": "One polymorphic program describes the required algebra, not a concrete effect."
-    }
-  }
+  ]
 }
