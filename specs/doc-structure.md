@@ -65,6 +65,10 @@ Ask for a prediction using a new input. Connect the remaining problem to the nex
 
 Filename pattern: `docs/monads/name.md` (no number prefix).
 
+Use the Markdown page's sibling `name/` folder for diagram links. The template uses `name` as a
+placeholder; follow the [diagram file conventions](diagrams.md#file-locations) and use each view's
+`doc` text as its image alt text.
+
 ### Required section order
 
 ````markdown
@@ -72,13 +76,13 @@ Filename pattern: `docs/monads/name.md` (no number prefix).
 
 Short definition sentence.
 
-![concept diagram](diagrams/concept.svg)
+![concept diagram](name/name.svg)
 
-![bind type signature](diagrams/concept-ibd.svg)
+![bind type signature](name/name-ibd.svg)
 
-![pure implementation](diagrams/concept-pure.svg)
+![pure implementation](name/name-pure.svg)
 
-![bind implementation](diagrams/concept-bind.svg)
+![bind implementation](name/name-bind.svg)
 
 ## Type
 
@@ -96,7 +100,7 @@ Short definition sentence.
 
 (two ```text fences: without-bind pain, then with-bind relief)
 
-![motivation diagram](diagrams/concept-motivation.svg)
+![motivation diagram](name/name-motivation.svg)
 
 ## Examples
 
@@ -118,12 +122,8 @@ Short definition sentence.
 ## Adding a new monad detail page
 
 1. Create `docs/monads/name.md` following the monad template above.
-2. Create the following SysML diagram sources in `docs/monads/name/` where they add clarity:
-   - `name.sysml` — concept overview (type constructors, flow)
-   - `name-motivation.sysml` — before/after motivation
-   - `name-pure.sysml` — activity diagram: `pure :: a ⟶ Maybe a` (wrap into context)
-   - `name-bind.sysml` — activity diagram: `bind` (pattern match, apply f, short-circuit)
-   - `name-ibd.sysml` — IBD: structural type signature for `bind`
+2. Add diagrams where they clarify the monad, following the
+   [diagram spec](diagrams.md#file-locations) for locations and filenames.
 3. Add a row to the monad catalogue in [the monad chapter](../docs/19-monad.md) and in
    [README](../README.md).
 4. Follow the [snapshot workflow](tooling.md#snapshot-workflow) for its SysML sources and the

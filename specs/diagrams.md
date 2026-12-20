@@ -94,37 +94,14 @@ Follow it when writing new `.sysml` files.
 quoted strings in the SysML source: `item f : "a → Mb"`. The renderer strips the quotes and displays
 the math notation verbatim.
 
-### Which diagrams use SysML v2
+### Representative examples
 
-#### Activity diagrams (behavioral — token flow)
+- **Activity:** [squaring a list with `map`](../docs/05-higher-order-functions/map-example.sysml).
+- **IBD:** [`map`'s type signature](../docs/05-higher-order-functions/map-ibd.sysml).
+- **Concrete monad activity:** [`Maybe` bind](../docs/monads/maybe/maybe-bind.sysml).
 
-| SysML source                              | SVG output                              | Chapter                   |
-| ----------------------------------------- | --------------------------------------- | ------------------------- |
-| `docs/16-fold/fold.sysml`                 | `docs/16-fold/fold.svg`                 | ch 16 Fold                |
-| `docs/15-applicative/applicative.sysml`   | `docs/15-applicative/applicative.svg`   | ch 15 Applicative         |
-| `docs/15-applicative/applicative-2.sysml` | `docs/15-applicative/applicative-2.svg` | ch 15 Applicative (fmap)  |
-| `docs/17-traversable/traversable.sysml`   | `docs/17-traversable/traversable.svg`   | ch 17 Traversable         |
-| `docs/17-traversable/traversable-2.sysml` | `docs/17-traversable/traversable-2.svg` | ch 17 Traversable (seq)   |
-| `docs/19-monad/monad.sysml`               | `docs/19-monad/monad.svg`               | ch 19 Monad (chain)       |
-| `docs/19-monad/monad-2.sysml`             | `docs/19-monad/monad-2.svg`             | ch 19 Monad (bind/pure)   |
-| `docs/19-monad/monad-3.sysml`             | `docs/19-monad/monad-3.svg`             | ch 19 Monad (Maybe)       |
-| `docs/19-monad/monad-4.sysml`             | `docs/19-monad/monad-4.svg`             | ch 19 Monad (List)        |
-| `docs/06-currying/function2.sysml`        | `docs/06-currying/function2.svg`        | ch 06 Currying/partial    |
-| `docs/06-currying/function2-2.sysml`      | `docs/06-currying/function2-2.svg`      | ch 06 Currying            |
-| `docs/monads/maybe/maybe-pure.sysml`      | `docs/monads/maybe/maybe-pure.svg`      | Maybe monad detail (pure) |
-| `docs/monads/maybe/maybe-bind.sysml`      | `docs/monads/maybe/maybe-bind.svg`      | Maybe monad detail (bind) |
-
-#### IBD diagrams (structural — type signatures)
-
-| SysML source                                | SVG output                                | Chapter                       |
-| ------------------------------------------- | ----------------------------------------- | ----------------------------- |
-| `docs/13-functor/functor-ibd.sysml`         | `docs/13-functor/functor-ibd.svg`         | ch 13 Functor                 |
-| `docs/04-composition/composition-ibd.sysml` | `docs/04-composition/composition-ibd.svg` | ch 04 Composition             |
-| `docs/15-applicative/applicative-ibd.sysml` | `docs/15-applicative/applicative-ibd.svg` | ch 15 Applicative             |
-| `docs/17-traversable/traversable-ibd.sysml` | `docs/17-traversable/traversable-ibd.svg` | ch 17 Traversable             |
-| `docs/19-monad/monad-ibd.sysml`             | `docs/19-monad/monad-ibd.svg`             | ch 19 Monad                   |
-| `docs/16-fold/fold-ibd.sysml`               | `docs/16-fold/fold-ibd.svg`               | ch 16 Fold                    |
-| `docs/monads/maybe/maybe-ibd.sysml`         | `docs/monads/maybe/maybe-ibd.svg`         | Maybe monad detail (bind sig) |
+The [authoring guide](../.tools/docs/authoring-sysml.md#4-worked-examples-map-and-bind) walks
+through what to look for in these diagrams.
 
 ### SysML v2 subset and project metadata
 
@@ -231,6 +208,9 @@ Each source has one `view`. `expose` selects the definition and `render` selects
 renderer. The view's `doc` comment supplies the SVG title. The legacy `#diagram` extension is not
 supported.
 
+For an activity showing a type-class operation, use its canonical name in the frame tab (such as
+`bind`, not `>>=` or `flatMap`). Put operator and language aliases in the view's `doc` text.
+
 In monad motivation diagrams, set lane and member order explicitly and keep member order aligned
 with the flow order so higher-order function inputs sit above their combinators. Lanes are
 decorative: the flows, not the lanes, express direction and semantics.
@@ -268,25 +248,6 @@ inside the block), as in the partial-application diagram in
 `part def` frame whose boundary ports are its whole call interface, and show the simpler operations
 as internal parts wired together. Intermediate types that never leave the block (`M (M b)`,
 `T (F b)`, `F ((a ⟶ b), a)`) appear only on the internal wire, labelled `(internal only)`.
-
-| Combinator                | Internal decomposition                                           | Diagram                                                 |
-| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
-| `(∘)` compose             | `f x` → `g b`                                                    | `docs/04-composition/composition-ibd.sysml`             |
-| `fold`                    | case split → `f acc x` → recursive `fold`                        | `docs/16-fold/fold-ibd.sysml`                           |
-| `toCps f`                 | `f x` → `k b`                                                    | `docs/18-cps/cps-ibd.sysml`                             |
-| `first` (arrow)           | split pair → `arrow b` ∥ bypass → re-pair                        | `docs/26-arrows/arrows-ibd.sysml`                       |
-| `over` (lens)             | `get` → `f` → `set`, `s` bypasses `f`                            | `docs/optics/lens/lens-ibd.sysml`                       |
-| `cata alg`                | `unFix` → `fmap (cata alg)` → `alg`                              | `docs/28-recursion-schemes/recursion-schemes-ibd.sysml` |
-| `dimap` (functions)       | `f x` → `h a` → `g b`                                            | `docs/25-profunctor/profunctor-ibd.sysml`               |
-| `const`                   | `y` wired to a dead end; `x` captured                            | `docs/05-higher-order-functions/const-ibd.sysml`        |
-| `map`                     | split elements + shape → `f a_i`; shape bypasses                 | `docs/05-higher-order-functions/map-ibd.sysml`          |
-| `curry` / `uncurry`       | pack pair → `f (a, b)` / unpair → `g a` → `(g a) b`              | `docs/06-currying/curry-ibd.sysml`, `uncurry-ibd.sysml` |
-| `bind` (a transformer)    | `runExceptT` → inner monad's `>>=` with the layer's continuation | `docs/21-transformer/transformer-ibd.sysml`             |
-| a tagless-final program   | every operation, even `>>=`, read from the instance              | `docs/23-tagless-final/tagless-final-ibd.sysml`         |
-| `bind` (generic)          | `fmap f` → `join`                                                | `docs/19-monad/monad-ibd.sysml`                         |
-| `bind` (a concrete monad) | the instance's own mechanism (see below)                         | `docs/monads/<name>/<name>-ibd.sysml`                   |
-| `traverse f`              | `fmap f` → `sequence`                                            | `docs/17-traversable/traversable-ibd.sysml`             |
-| `<*>`                     | `pair` → `fmap apply`                                            | `docs/15-applicative/applicative-ibd.sysml`             |
 
 - **Generic vs. concrete.** A generic combinator shows the shared decomposition. A concrete instance
   must NOT repeat it: fuse `fmap` and `join` into the instance's real mechanism so the diagrams
@@ -349,10 +310,6 @@ renderer code; semantic tokens keep diagrams consistent and allow contrast to be
 | Activity frame   | rounded rect + pentagon name tab   | `frameFill`, `frameStroke`, `frameTabFill` | Encloses the activity, tab shows `«activity» Name`         |
 | Pins             | small squares on action boundary   | `pinFill`, `pinStroke`                     | Input pins (left) / output pins (right) from action def    |
 
-**Canvas auto-sizing**: the SVG dimensions are computed from actual node widths and edge gaps —
-there is no fixed canvas size. The layout engine uses Sugiyama-style layered placement (left→right)
-with barycentric ordering to reduce edge crossings.
-
 **Routing takes priority over fixed sizes and pin positions.** Prefer straight horizontal and
 vertical wires with no avoidable crossings. Reorder physical pins if that untangles a route, but
 preserve which named pin each wire connects to. Widen or enlarge blocks, or add spacing, only where
@@ -360,24 +317,8 @@ it keeps ports aligned, removes bends, or provides necessary clearance. Use symm
 improves routing or makes parallel paths easier to compare. Keep the space below lane headers as
 small as the labels, pins, and routes allow. Avoid global padding increases to fix a local problem.
 A small semicircular line jump marks a crossing of independent wires, not a junction. At a mixed
-crossing the dashed wire jumps over the solid one; for matching styles the renderer prefers the
-horizontal wire. Shared starts, endpoints, and overlapping runs are not marked. In left-to-right
-views without lanes, parallel actions in the same column match widths when they share at least two
-source objects, or every source of the action with fewer inputs (for example, two single-input
-actions fed by the same object). Their input pins follow the sources' vertical order without
-changing their named connections. The renderer can extend an existing horizontal branch to its
-receiving pin and grow the action vertically, eliminating bends near the action without moving the
-branch point. In left-to-right IBDs without lanes, outputs that each feed a downstream input can
-follow their destinations' vertical order. The renderer tries ordering inputs by source height in
-those IBDs and by source column in top-to-bottom views without lanes. It keeps the new order only if
-rerouting reduces crossings. It can also align a receiving pin with its source and centre the
-receiving block around its inputs. It keeps the original route if the change would crowd
-neighbouring pins, wires, or blocks. When a straight connection bypasses a block, its label uses a
-clear span of the wire if the midpoint is obstructed. A label beside a vertical wire moves along
-that wire to the longest stretch clear of lane headers and blocks. In left-to-right views without
-lanes, blocks of the same kind that share a column take the column's widest width, unless that would
-make the diagram wider. When such a view consists of several chains of similar depth and no isolated
-nodes, the chains share the same columns instead of being packed independently.
+crossing the dashed wire jumps over the solid one. For how the renderer computes sizes, pin order,
+and routes, see [layout architecture](../.tools/docs/architecture.md#layout).
 
 An `item` node with role `hof` renders as a rectangle with `«function»` stereotype above the label.
 Its fill, label, and flow use the HOF palette tokens in both color schemes.
