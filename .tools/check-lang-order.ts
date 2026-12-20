@@ -28,6 +28,15 @@ export const REQUIRED: readonly string[] = [
   "Go",
 ];
 
+const HEADING_PREFIX = /^###\s/;
+const LANGUAGE_MATCHERS = REQUIRED.map(language => {
+  const escaped = language.replace(/[+#]/g, "\\$&");
+  return {
+    language,
+    pattern: new RegExp(`^###\\s+${escaped}(\\s|$)`),
+  };
+});
+
 // Files that deliberately have no language-example sections
 // (discussion/comparison chapters rather than 9-language tutorials)
 export const SKIP_FILES: ReadonlySet<string> = new Set([
@@ -36,14 +45,10 @@ export const SKIP_FILES: ReadonlySet<string> = new Set([
 
 /** Return the language key if the heading line matches one of REQUIRED, else null. */
 export function matchLang(line: string): string | null {
+  if (!HEADING_PREFIX.test(line)) return null;
   // Normalise markdown-escaped special chars (e.g. "C\#" → "C#", "C\+\+" → "C++")
   const normalised = line.replace(/\\([#+()\[\]{}*!])/g, "$1");
-  const match = REQUIRED.find(lang => {
-    const escaped = lang.replace(/[+#]/g, "\\$&");
-    const re = new RegExp(`^###\\s+${escaped}(\\s|$)`);
-    return re.test(normalised);
-  });
-  return match ?? null;
+  return LANGUAGE_MATCHERS.find(({ pattern }) => pattern.test(normalised))?.language ?? null;
 }
 
 interface LanguageAnalysis {

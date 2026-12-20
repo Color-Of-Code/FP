@@ -24,6 +24,10 @@ describe("matchLang", () => {
     expect(matchLang("### Overview")).toBeNull();
   });
 
+  it("does not match a language name that continues into another word", () => {
+    expect(matchLang("### Goose")).toBeNull();
+  });
+
   it("returns null for wrong heading level", () => {
     expect(matchLang("## Haskell")).toBeNull();
   });
