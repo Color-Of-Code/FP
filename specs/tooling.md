@@ -26,7 +26,7 @@ inside `.tools/`.
 | Target          | What it does                                                               |
 | --------------- | -------------------------------------------------------------------------- |
 | `install`       | `pnpm install` in `.tools/` (recursively across the workspace)             |
-| `svgs`          | Incrementally compile each SysML source to a sibling SVG                   |
+| `svgs`          | Batch-compile stale SysML sources to sibling SVGs in one CLI process       |
 | `sysml`         | Compile all SysML SVGs                                                     |
 | `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size   |
 | `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                      |
@@ -45,6 +45,9 @@ Run `make -C .tools check` to verify the current files against their snapshots. 
 or changed snapshots without writing them. Use `svgs` to generate SVGs and `test-update` to accept
 intentional snapshot changes. Do not use `all` to detect stale SVGs: it regenerates them before
 checking.
+
+`svgs` keeps per-source incremental behavior: Make triggers the batch when any output is stale, and
+the batch CLI renders only outputs older than their source or shared generator inputs.
 
 **Minimum after any Markdown edit:** `make -C .tools fmt-md lint-md lint-langs`
 

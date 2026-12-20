@@ -91,7 +91,9 @@ Everything goes through `make -C .tools`. The Makefile targets fall into four gr
 - **Setup**: `install`, `vscode-ext-link`.
 
 `make -C .tools check` verifies the current files without regenerating SVGs or updating snapshots.
-`make -C .tools all` generates SVGs and formats Markdown before running `check`.
+`make -C .tools all` generates SVGs and formats Markdown before running `check`. The grouped SVG
+targets invoke one CLI batch; it checks each source/output pair against its source and shared
+generator inputs, so changing one diagram only rerenders its sibling SVG.
 
 Detailed table in [tooling spec](../../specs/tooling.md).
 

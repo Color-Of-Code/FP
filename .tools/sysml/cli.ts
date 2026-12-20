@@ -4,6 +4,7 @@
  *
  * Usage:
  *   node --experimental-strip-types .tools/sysml/cli.ts <input.sysml> <output.svg>
+ *   node --experimental-strip-types .tools/sysml/cli.ts --batch --tools <tool.ts...> --pairs <input.sysml> <output.svg> [...]
  */
 
 import fs from "node:fs";
@@ -11,15 +12,69 @@ import path from "node:path";
 import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
 
-const [, , inFile, outFile] = process.argv;
-if (!inFile || !outFile) {
-  console.error("Usage: sysml-to-svg <input.sysml> <output.svg>");
-  process.exit(1);
+async function generate(inFile: string, outFile: string): Promise<void> {
+  const src = fs.readFileSync(inFile, "utf8");
+  const model = parse(src);
+  const baseName = path.basename(inFile, ".sysml");
+  const svg = await modelToSvg(model, baseName);
+  fs.writeFileSync(outFile, svg, "utf8");
+  console.log(`  generated ${outFile}`);
 }
 
-const src = fs.readFileSync(inFile, "utf8");
-const model = parse(src);
-const baseName = path.basename(inFile, ".sysml");
-const svg = await modelToSvg(model, baseName);
-fs.writeFileSync(outFile, svg, "utf8");
-console.log(`  generated ${outFile}`);
+async function generateBatch(
+  pairs: readonly (readonly [string, string])[],
+  tools: readonly string[],
+): Promise<void> {
+  const toolsMtime = Math.max(...tools.map(tool => fs.statSync(tool).mtimeMs));
+  await pairs.reduce<Promise<void>>(
+    (previous, [inFile, outFile]) => previous.then(async () => {
+      try {
+        const sourceMtime = fs.statSync(inFile).mtimeMs;
+        const outputMtime = fs.existsSync(outFile) ? fs.statSync(outFile).mtimeMs : -1;
+        if (outputMtime >= Math.max(sourceMtime, toolsMtime)) return;
+        await generate(inFile, outFile);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        throw new Error(`Failed to generate '${inFile}': ${message}`, { cause: error });
+      }
+    }),
+    Promise.resolve(),
+  );
+}
+
+function batchArguments(args: string[]): {
+  tools: string[];
+  pairs: [string, string][];
+} {
+  const pairsIndex = args.indexOf("--pairs");
+  const pairArgs = args.slice(pairsIndex + 1);
+  if (
+    args[0] !== "--batch" ||
+    args[1] !== "--tools" ||
+    pairsIndex < 3 ||
+    pairArgs.length === 0 ||
+    pairArgs.length % 2 !== 0
+  ) {
+    throw new Error(
+      "Usage: sysml-to-svg --batch --tools <tool.ts...> --pairs <input.sysml> <output.svg> [...]",
+    );
+  }
+  const pairs = Array.from({ length: pairArgs.length / 2 }, (_, index) => [
+    pairArgs[index * 2] ?? "",
+    pairArgs[index * 2 + 1] ?? "",
+  ] as [string, string]);
+  return { tools: args.slice(2, pairsIndex), pairs };
+}
+
+const args = process.argv.slice(2);
+if (args[0] === "--batch") {
+  const { tools, pairs } = batchArguments(args);
+  await generateBatch(pairs, tools);
+} else {
+  const [inFile, outFile] = args;
+  if (!inFile || !outFile || args.length !== 2) {
+    console.error("Usage: sysml-to-svg <input.sysml> <output.svg>");
+    process.exit(1);
+  }
+  await generate(inFile, outFile);
+}

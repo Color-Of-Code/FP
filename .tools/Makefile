@@ -17,6 +17,8 @@ SYSML_SVGS  := $(SYSML_FILES:.sysml=.svg)
 # Two wildcard patterns cover the whole tree (root + one subdir level).
 # Pure make built-in — no shell-out — so it's effectively free.
 SYSML_TOOL_SRCS := $(filter-out %.test.ts $(REPO_ROOT)/.tools/sysml/test-utils/%.ts,$(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts))
+SYSML_BATCH_TOOL_ARGS := $(foreach source,$(SYSML_TOOL_SRCS),"$(source)")
+SYSML_BATCH_FILE_ARGS := $(foreach source,$(SYSML_FILES),"$(source)" "$(source:.sysml=.svg)")
 
 .PHONY: all check svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
 
@@ -29,7 +31,7 @@ help:
 	@echo ""
 	@echo "  check       Verify formatting, lint, types, and snapshots without rewriting files"
 	@echo "  install     Install dev dependencies via pnpm"
-	@echo "  svgs        Regenerate all SysML SVG diagrams"
+	@echo "  svgs        Build stale SysML SVG diagrams in one CLI batch"
 	@echo "  lint-diagrams  Check diagram sources, embeds, accessibility text, and size budget"
 	@echo "  fmt-md      Format all Markdown files with prettier"
 	@echo "  lint-md     Lint all Markdown files with markdownlint-cli2"
@@ -58,10 +60,10 @@ sysml: $(SYSML_SVGS)
 ## Regenerate all SysML SVG diagrams
 svgs: $(SYSML_SVGS)
 
-# Static pattern rule: each .svg is built from its sibling .sysml.
-# Works regardless of which directory the source lives in.
-$(SYSML_SVGS): %.svg: %.sysml $(SYSML_TOOL_SRCS)
-	node --experimental-strip-types $(REPO_ROOT)/.tools/sysml/cli.ts "$<" "$@"
+# One grouped recipe keeps Make's output/prerequisite checks while allowing the
+# CLI to rebuild only stale source/output pairs in a shared Node process.
+$(SYSML_SVGS) &: $(SYSML_FILES) $(SYSML_TOOL_SRCS)
+	node --experimental-strip-types $(REPO_ROOT)/.tools/sysml/cli.ts --batch --tools $(SYSML_BATCH_TOOL_ARGS) --pairs $(SYSML_BATCH_FILE_ARGS)
 
 ## Format Markdown files
 fmt-md: $(NODE_BIN)/prettier
