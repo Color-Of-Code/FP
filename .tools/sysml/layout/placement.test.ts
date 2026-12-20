@@ -30,14 +30,28 @@ it.each([
   expect(layout).toHaveBeenCalledTimes(2);
 });
 
-function inputFixture() {
-  const narrow = node("lower", { y: 40 });
+function inputFixture(rankdir: "LR" | "TB" = "LR") {
+  const horizontal = rankdir === "LR";
+  const narrow = node("lower", horizontal ? { y: 40 } : { x: 40 });
   const wide = node("upper", { w: 80 });
-  const action = node("combine", { kind: "action", x: 120, inPins: ["bottom", "top"] });
-  const nodes = [narrow, wide, action, node("output", { x: 200, boundaryPort: "out" })];
+  const action = node("combine", {
+    kind: "action",
+    x: horizontal ? 120 : 0,
+    y: horizontal ? 0 : 120,
+    inPins: ["bottom", "top"],
+  });
+  const output = node("output", horizontal ? { x: 200, boundaryPort: "out" } : { y: 200 });
+  const nodes = [narrow, wide, action, output];
+  const inputSide = horizontal ? ("W" as const) : ("N" as const);
   const positioned = nodes.map(n => n === action ? {
     ...n,
-    pinBoxes: { in: { bottom: { side: "W" as const, x: 0, y: 0 }, top: { side: "W" as const, x: 0, y: 10 } }, out: {} },
+    pinBoxes: {
+      in: {
+        bottom: { side: inputSide, x: 0, y: 0 },
+        top: { side: inputSide, x: 0, y: 10 },
+      },
+      out: {},
+    },
   } : n);
   const lower: ObjectFlowEdge = { kind: "objectFlow", isHof: false, from: narrow.id, to: action.id, dstPin: "bottom" };
   const upper: ObjectFlowEdge = { kind: "objectFlow", isHof: false, from: wide.id, to: action.id, dstPin: "top" };
@@ -51,8 +65,29 @@ function inputFixture() {
     { edge: upper, path: [[0, 0], [120, 0]] },
   ];
   const first: PlacementCandidate = { width: 240, positioned, routedEdges: crossing };
-  return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first, clear };
+  return { nodes, edges, ctx: buildContext(nodes, edges, rankdir, []), first, clear, lower, upper };
 }
+
+it.each([
+  { rankdir: "LR" as const, connectivity: "unconnected" as const },
+  { rankdir: "LR" as const, connectivity: "multiply connected" as const },
+  { rankdir: "TB" as const, connectivity: "unconnected" as const },
+  { rankdir: "TB" as const, connectivity: "multiply connected" as const },
+])("preserves input pin order for $connectivity pins in $rankdir layout", async ({ rankdir, connectivity }) => {
+  const { nodes, lower, upper, first } = inputFixture(rankdir);
+  const edges = connectivity === "unconnected" ? [lower] : [lower, upper, lower];
+  const ctx = buildContext(nodes, edges, rankdir, []);
+  layout.mockResolvedValue(first).mockResolvedValueOnce(first);
+  if (rankdir === "LR") layout.mockResolvedValueOnce({ ...first, width: 240.5 });
+
+  const result = await optimizePlacement(nodes, edges, ctx);
+
+  expect(layout.mock.calls.map(([candidate]) =>
+    candidate.find(n => n.id === "combine")?.inPins,
+  )).not.toContainEqual(["top", "bottom"]);
+  expect(layout).toHaveBeenCalledTimes(rankdir === "LR" ? 2 : 1);
+  expect(result.positioned.find(n => n.id === "combine")?.inPins).toEqual(["bottom", "top"]);
+});
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {
   const { nodes, edges, ctx, first } = inputFixture();

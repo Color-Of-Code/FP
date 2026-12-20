@@ -1,19 +1,42 @@
-import { indexBy, requireAt, sortBy } from "../lib/fp.ts";
+import { groupBy, indexBy, requireAt, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
-import { isBlock, isObjectFlow, PIN_SZ, type GEdge, type GNode } from "../types.ts";
+import {
+  isBlock,
+  isObjectFlow,
+  PIN_SZ,
+  type GEdge,
+  type GNode,
+  type ObjectFlowEdge,
+} from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { RoutedEdge } from "./types.ts";
 
-function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[]) {
+interface FlowLookups {
+  allIncoming: ReadonlyMap<string, readonly GEdge[]>;
+  objectIncoming: ReadonlyMap<string, readonly ObjectFlowEdge[]>;
+  objectOutgoing: ReadonlyMap<string, readonly ObjectFlowEdge[]>;
+}
+
+function indexFlows(edges: readonly GEdge[]): FlowLookups {
+  const objectFlows = edges.filter(isObjectFlow);
+  return {
+    allIncoming: new Map(Object.entries(groupBy(edges, edge => edge.to))),
+    objectIncoming: new Map(Object.entries(groupBy(objectFlows, edge => edge.to))),
+    objectOutgoing: new Map(Object.entries(groupBy(objectFlows, edge => edge.from))),
+  };
+}
+
+function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
   const byId = indexBy(nodes, n => n.id);
   const targets = new Set(edges.map(e => e.to));
   const branches = nodes.flatMap(node => {
     if (node.kind !== "action" || node.inPins.length === 0) return [];
-    const incoming = edges.filter(e => e.to === node.id);
+    const incoming = flows.allIncoming.get(node.id) ?? [];
+    const objectIncoming = flows.objectIncoming.get(node.id) ?? [];
     const inputs = node.inPins.flatMap(pin => {
-      const feeds = incoming.filter(e => isObjectFlow(e) && e.dstPin === pin);
+      const feeds = objectIncoming.filter(e => e.dstPin === pin);
       const feed = feeds[0];
       const source = feed && byId.get(feed.from);
       return feeds.length === 1 && source?.kind === "object" && !targets.has(source.id)
@@ -46,13 +69,14 @@ function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
   }));
 }
 
-function outputOrders(nodes: readonly GNode[], edges: readonly GEdge[]): ReadonlyMap<string, string[]> {
+function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   return new Map(nodes.flatMap(node => {
     if (node.outPins.length < 2) return [];
+    const outgoing = flows.objectOutgoing.get(node.id) ?? [];
     const outputs = node.outPins.flatMap(pin => {
       if (node.pinBoxes?.out[pin]?.side !== "E") return [];
-      const feeds = edges.filter(isObjectFlow).filter(e => e.from === node.id && e.srcPin === pin);
+      const feeds = outgoing.filter(edge => edge.srcPin === pin);
       const feed = feeds[0];
       const target = feed && byId.get(feed.to);
       const input = feed?.dstPin === undefined ? undefined : target?.pinBoxes?.in[feed.dstPin];
@@ -65,7 +89,11 @@ function outputOrders(nodes: readonly GNode[], edges: readonly GEdge[]): Readonl
   }));
 }
 
-function inputOrders(nodes: readonly GNode[], edges: readonly GEdge[], rankdir: "LR" | "TB"): ReadonlyMap<string, string[]> {
+function inputOrders(
+  nodes: readonly GNode[],
+  flows: FlowLookups,
+  rankdir: "LR" | "TB",
+): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   const horizontal = rankdir === "LR";
   const forward = horizontal ? "x" : "y";
@@ -75,7 +103,7 @@ function inputOrders(nodes: readonly GNode[], edges: readonly GEdge[], rankdir: 
   const outputSide = defaultPinSide("out", rankdir);
   return new Map(nodes.flatMap(node => {
     if (node.inPins.length < 2) return [];
-    const incoming = edges.filter(isObjectFlow).filter(edge => edge.to === node.id);
+    const incoming = flows.objectIncoming.get(node.id) ?? [];
     if (incoming.length !== node.inPins.length) return [];
     const sources = node.inPins.flatMap(pin => {
       const feeds = incoming.filter(edge => edge.dstPin === pin);
@@ -114,11 +142,16 @@ export async function optimizePlacement(
   ctx: LayoutContext,
 ) {
   const { rankdir, useLanes } = ctx;
+  const flows = indexFlows(edges);
   const first = await runElk(sizedNodes, edges, ctx);
-  const parallel = rankdir === "LR" && !useLanes ? parallelActionLayout(first.positioned, edges) : [];
+  const parallel = rankdir === "LR" && !useLanes
+    ? parallelActionLayout(first.positioned, edges, flows)
+    : [];
   const byId = indexBy(parallel, branch => branch.id);
   const canOrderIbdPins = rankdir === "LR" && !useLanes && sizedNodes.some(n => n.boundaryPort);
-  const outputs = canOrderIbdPins ? outputOrders(first.positioned, edges) : new Map<string, string[]>();
+  const outputs = canOrderIbdPins
+    ? outputOrders(first.positioned, flows)
+    : new Map<string, string[]>();
   const orderedNodes = sizedNodes.map(n => ({
     ...n, inPins: byId.get(n.id)?.inPins ?? n.inPins, outPins: outputs.get(n.id) ?? n.outPins,
   }));
@@ -139,7 +172,8 @@ export async function optimizePlacement(
   const baseline = aligned && (aligned.result.width ?? 0) <= (unaligned.result.width ?? 0) + 0.5
     ? aligned : unaligned;
   const inputs = canOrderIbdPins || (rankdir === "TB" && !useLanes)
-    ? inputOrders(baseline.result.positioned, edges, rankdir) : new Map<string, string[]>();
+    ? inputOrders(baseline.result.positioned, flows, rankdir)
+    : new Map<string, string[]>();
   const reordered = inputs.size > 0
     ? await runElk(
       baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })),
