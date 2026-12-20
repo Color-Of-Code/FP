@@ -87,7 +87,7 @@ Everything goes through `make -C .tools`. The Makefile targets fall into four gr
 
 - **Generation**: `svgs`, `sysml`, `langium-gen`, `vscode-ext`.
 - **Quality**: `check`, `lint-diagrams`, `test`, `typecheck`, `lint`, `lint-md`, `lint-langs`,
-  `check-md`. Use `test-update` only to accept intentional snapshot changes.
+  `check-md`. Follow the [snapshot workflow](../../specs/tooling.md#snapshot-workflow) for updates.
 - **Formatting**: `fmt-md`, `fmt`.
 - **Setup**: `install`, `vscode-ext-link`.
 
@@ -213,8 +213,8 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   validation stay outside the load-error boundary.
 - Each discovered fixture is checked by [parser.test.ts](../sysml/parser.test.ts) for an AST JSON
   snapshot and by [render.test.ts](../sysml/render.test.ts) for its sibling SVG.
-- Snapshot counts follow the discovered fixture set; refresh them with `make -C .tools test-update`
-  only after intentional changes.
+- Snapshot counts follow the discovered fixture set. Follow the
+  [snapshot workflow](../../specs/tooling.md#snapshot-workflow) before updating snapshots.
 - See [decisions/0002-snapshot-tests.md](decisions/0002-snapshot-tests.md).
 
 ## VS Code extension

@@ -28,6 +28,7 @@ inside `.tools/`.
 | `install`       | `pnpm install` in `.tools/` (recursively across the workspace)                       |
 | `svgs`          | Batch-compile stale SysML sources to sibling SVGs in one CLI process                 |
 | `sysml`         | Compile all SysML SVGs                                                               |
+| `langium-gen`   | Regenerate the Langium parser, AST, and TextMate grammar from `sysml.langium`        |
 | `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size             |
 | `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                                |
 | `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                                     |

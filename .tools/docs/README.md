@@ -14,8 +14,7 @@ the repo root.
   to keep diagrams honest about the runtime, how to name operations, common pitfalls, and a
   pre-commit checklist. Read this before adding or substantially editing a SysML diagram. Pairs with
   [`specs/diagrams.md`](../../specs/diagrams.md), which is the mechanical syntax reference.
-- [state.md](state.md) — current snapshot: what is built, what is tested, what works well, what
-  doesn't. Update on any non-trivial structural change.
+- [state.md](state.md) — verified tooling limitations and open work; not a full inventory.
 - [decisions/](decisions/README.md) — Architecture Decision Records (ADRs). One file per significant
   choice. Superseded ADRs stay in place for history.
 
@@ -27,7 +26,7 @@ here.
 
 1. [architecture.md](architecture.md) for the big picture.
 2. [authoring-sysml.md](authoring-sysml.md) before authoring or editing any `.sysml` diagram.
-3. [state.md](state.md) for what works today and the open issues.
+3. [state.md](state.md) for verified limitations and open work.
 4. Individual [decisions/](decisions/README.md) entries when you need the _why_ behind a specific
    choice.
 
@@ -37,5 +36,5 @@ here.
   [decisions/README.md](decisions/README.md).
 - Decision becomes obsolete → set `Status: Superseded by NNNN` at the top of the old ADR and link
   forward; do **not** delete it.
-- After any non-trivial structural change, update [state.md](state.md) in the same commit.
+- Update [state.md](state.md) when verified tooling limitations or open work change.
 - Run `make -C .tools fmt-md lint-md` after editing.
