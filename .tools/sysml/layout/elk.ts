@@ -353,7 +353,9 @@ function buildElkGraph(
   const anchoredChildren = useLanes
     ? children.map(c => {
         const r = ctx.laneRankOf.get(c.id);
-        return r !== undefined ? { ...c, y: LANE_TOP + r * LANE_ROW } : c;
+        if (r === undefined) return c;
+        const offset = LANE_TOP + r * LANE_ROW;
+        return ctx.rankdir === "TB" ? { ...c, x: offset } : { ...c, y: offset };
       })
     : children;
 
@@ -392,9 +394,12 @@ export function applyElkPositions(
         }
         // Grid rows route again after placement. Keep solitary side pins on the row
         // baseline even if ELK offsets them to leave room for a perpendicular pin.
-        const centre = ctx.laneColumnOf.has(n.id) && (side === "W" || side === "E")
-          && slots.filter(slot => slot.side === side).length === 1;
-        return [[pin, { side, x: port.x, y: centre ? (n.h - PIN_SZ) / 2 : port.y }]];
+        const vertical = ctx.useLanes && ctx.rankdir === "TB";
+        const solitary = slots.filter(slot => slot.side === side).length === 1;
+        const sidePin = side === "W" || side === "E";
+        const x = solitary && vertical && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
+        const y = solitary && (vertical || ctx.laneColumnOf.has(n.id)) && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
+        return [[pin, { side, x, y }]];
       }));
     return {
       ...n,

@@ -358,6 +358,51 @@ describe("lanes", () => {
     expect(lowerTop).toBeGreaterThan(upperBottom);
   });
 
+  it("places vertical lanes side by side and routes a function into the matching row", async () => {
+    const columns = [
+      { id: "functions", members: ["h"], memberOrders: [1] },
+      { id: "list", members: ["x", "bind", "result"], memberOrders: [0, 1, 2] },
+    ];
+    const layout = await layoutGraph([...nodes, node("result", "object")],
+      [...edges, flow("bind", "result", { srcPin: "_" })], "TB", columns);
+    const [left, right] = layout.lanes;
+    close(left!.x + left!.w, right!.x);
+    close(left!.h, right!.h);
+    const bind = byId(layout.nodes, "bind");
+    close(byId(layout.nodes, "h").y, bind.y);
+    columns.forEach((lane, i) => {
+      const box = requireAt(layout.lanes, i);
+      lane.members.forEach(id => {
+        const n = byId(layout.nodes, id);
+        expect(n.x - n.w / 2).toBeGreaterThan(box.x);
+        expect(n.x + n.w / 2).toBeLessThan(box.x + box.w);
+        expect(n.y - n.h / 2).toBeGreaterThanOrEqual(box.y + 18 + 8);
+        expect(n.y + n.h / 2).toBeLessThan(box.y + box.h);
+      });
+    });
+    const fn = findPinAnchor(bind, "in", "f", "TB")!;
+    const side = requireAt(layout.routedEdges, 1).path;
+    close(last(side)[0], fn.x);
+    close(last(side)[1], fn.y);
+    expect(first(side)[0]).toBeLessThan(fn.x);
+    close(first(side)[1], fn.y);
+    [0, 2].forEach(i => {
+      const wire = requireAt(layout.routedEdges, i).path;
+      expect(wire).toHaveLength(2);
+      close(first(wire)[0], last(wire)[0]);
+      expect(first(wire)[1]).toBeLessThan(last(wire)[1]);
+    });
+  });
+
+  it("reattaches control flow after moving actions into a vertical lane", async () => {
+    const result = await layoutGraph([node("a", "action"), node("b", "action")],
+      [control("a", "b")], "TB", [{ id: "steps", members: ["a", "b"] }]);
+    const a = byId(result.nodes, "a"), b = byId(result.nodes, "b");
+    const path = requireAt(result.routedEdges, 0).path;
+    expect(first(path)).toEqual([a.x, a.y + a.h / 2]);
+    expect(last(path)).toEqual([b.x, b.y - b.h / 2]);
+  });
+
   it("keeps a plain-lane result beside the HOF, not between it and the action", async () => {
     const defaultLanes: LaneSpec[] = [
       { id: "plain", members: ["h", "result"] },

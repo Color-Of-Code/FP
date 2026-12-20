@@ -186,9 +186,8 @@ function attachPorts(
 /**
  * Rewrite edge polylines for lane diagrams, where layout moves nodes after
  * ELK has routed:
- * - Object flows between actions and objects → rebuilt between the real pin /
- *   border points (arriving along the pin's outward axis) and routed around
- *   other nodes.
+ * Horizontal lanes rebuild object flows between blocks. Vertical lanes
+ * reposition every row, so control flows also need new border points.
  *
  * Only called when `ctx.useLanes` is true.
  */
@@ -197,19 +196,20 @@ export function straightenLaneEdges(
   ctx: LayoutContext,
 ): RoutedEdge[] {
   const { rankdir, nodeIndex } = ctx;
-  const obstacles = [...nodeIndex.values()].filter(isBlock);
+  const obstacles = [...nodeIndex.values()].filter(n => rankdir === "TB" || isBlock(n));
 
   return wires.map(wire => {
     const { edge, path } = wire;
-    if (!isObjectFlow(edge) || path.length < 2) return wire;
+    if (path.length < 2 || isNoteAttachment(edge)) return wire;
+    if (rankdir === "LR" && !isObjectFlow(edge)) return wire;
     const src = nodeIndex.get(edge.from);
     const tgt = nodeIndex.get(edge.to);
-    if (!src || !tgt || !isBlock(src) || !isBlock(tgt)) return wire;
+    if (!src || !tgt || (rankdir === "LR" && (!isBlock(src) || !isBlock(tgt)))) return wire;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);
-    const targets = attachPorts(tgt, "in", edge.dstPin, [src.x, src.y], rankdir);
-    const sources = attachPorts(src, "out", edge.srcPin, targets[0]!, rankdir);
+    const targets = attachPorts(tgt, "in", isObjectFlow(edge) ? edge.dstPin : undefined, [src.x, src.y], rankdir);
+    const sources = attachPorts(src, "out", isObjectFlow(edge) ? edge.srcPin : undefined, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));
     const clearRoute = options.reduce<Point[] | undefined>(
       (found, [s, t]) => found ?? findClearRoute(s, t, others, LANE_WIRE_CLEARANCE),

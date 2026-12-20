@@ -21,7 +21,7 @@ export interface LaneSpec {
   id:      string;
   label?:  string;
   members: string[];
-  /** Shared column numbers for views that opt in; otherwise members are only ordered. */
+  /** Shared columns (LR) or rows (TB) for aligned views; otherwise members are only ordered. */
   memberOrders?: number[];
 }
 

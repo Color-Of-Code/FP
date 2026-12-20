@@ -314,6 +314,50 @@ interface CanvasAndLanes {
   laneGeoms: LaneGeom[];
 }
 
+/** In a top-down view each lane is a column. Shared member orders leave
+ * empty cells where a step has no corresponding input in another lane. */
+export function verticalLaneLayout(
+  nodes: readonly GNode[],
+  ctx: LayoutContext,
+): CanvasAndLanes & { nodes: GNode[] } {
+  const index = indexNodes(nodes);
+  const columns = ctx.lanes.map(lane => {
+    const members = lane.members.map((id, i) => {
+      const node = index.get(id);
+      if (!node) throw new Error(`Unknown member '${id}' in lane '${lane.id}'`);
+      return { node, row: lane.memberOrders?.[i] ?? i };
+    });
+    const width = Math.max((lane.label?.length ?? 0) * 7, ...members.map(m => m.node.w))
+      + LANE_COLUMN_GAP;
+    return { lane, members, width };
+  });
+  const cells = columns.flatMap(column => column.members);
+  const rows = [...new Set(cells.map(cell => cell.row))].sort((a, b) => a - b);
+  const heights = rows.map(row => Math.max(...cells.filter(c => c.row === row).map(c => c.node.h)));
+  const tops = pipe(heights, RA.scanLeft(LANE_HEADER_H + ALIGNED_HEADER_GAP, (y, h) => y + h + LANE_COLUMN_GAP));
+  const rowY = new Map(rows.map((row, i) => [row, requireAt(tops, i) + requireAt(heights, i) / 2]));
+  const totalH = requireAt(tops, rows.length) - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
+  const lefts = pipe(columns, RA.scanLeft(0, (x, column) => x + column.width));
+  const totalW = requireAt(lefts, columns.length);
+  const laneGeoms = columns.map(({ lane, width }, i) => ({
+    id: lane.id, label: lane.label, w: width, h: totalH, y: 0,
+    x: requireAt(lefts, i),
+  }));
+  const positions = new Map(columns.flatMap(({ lane, members, width }, i) => {
+    if (new Set(members.map(m => m.row)).size !== members.length) {
+      throw new Error(`Vertical lane '${lane.id}' needs distinct member orders`);
+    }
+    const x = requireAt(laneGeoms, i).x + width / 2;
+    return members.map(({ node, row }) => [node.id, { x, y: rowY.get(row)! }] as const);
+  }));
+  const placed = nodes.map(node => {
+    const position = positions.get(node.id);
+    if (!position) throw new Error(`Missing vertical lane for '${node.id}'`);
+    return { ...node, ...position };
+  });
+  return { nodes: placed, totalW, totalH, laneGeoms };
+}
+
 /** Compute final canvas size and lane band geometry from positioned nodes. */
 export function computeCanvasAndLanes(
   nodes: readonly GNode[],

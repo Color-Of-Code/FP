@@ -5,7 +5,7 @@ import {
   attachNotes, ensureArrowApproach, snapDecisionMergeEdges,
   straightenHorizontalInputs, straightenLaneEdges,
 } from "./edge-paths.ts";
-import { adjustLanePositions, computeCanvasAndLanes } from "./lanes.ts";
+import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./lanes.ts";
 import { optimizePlacement } from "./placement.ts";
 import type { LaneSpec, LayoutResult, RoutedEdge } from "./types.ts";
 
@@ -83,14 +83,16 @@ async function positionGraph(prepared: PreparedGraph): Promise<PositionedGraph> 
 function routeGraph(positioned: PositionedGraph): RoutedGraph {
   const { context } = positioned;
   const edges = positioned.routedEdges.map(wire => wire.edge);
-  const adjustedNodes = context.useLanes
+  const vertical = context.useLanes && context.rankdir === "TB"
+    ? verticalLaneLayout(positioned.nodes, context) : undefined;
+  const adjustedNodes = vertical?.nodes ?? (context.useLanes
     ? adjustLanePositions(positioned.nodes, edges, context)
-    : positioned.nodes;
+    : positioned.nodes);
   const adjustedContext = {
     ...context,
     nodeIndex: indexBy(adjustedNodes, node => node.id),
   };
-  const { totalW, totalH, laneGeoms } = computeCanvasAndLanes(
+  const { totalW, totalH, laneGeoms } = vertical ?? computeCanvasAndLanes(
     adjustedNodes,
     adjustedContext,
     positioned.width,
