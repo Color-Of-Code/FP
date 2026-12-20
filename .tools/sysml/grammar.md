@@ -83,9 +83,12 @@ package Example {
 }
 ```
 
-Each source has one `view`. Its `expose` target selects the action or part definition to render.
-`FpActivityView` and `FpIbdView` select the activity and IBD renderers respectively. The view's
-documentation supplies the SVG title; node tooltips and visual roles come from `FpNodePresentation`.
+Each source has one `view`. Its `expose` target selects the action or part definition to render. An
+unqualified target resolves in the view's package; `Package::Definition` selects a definition in the
+named package. An invalid explicit target is an error. If `expose` is omitted, the first definition
+of the appropriate kind in source order is used. `FpActivityView` and `FpIbdView` select the
+activity and IBD renderers respectively. The view's documentation supplies the SVG title; node
+tooltips and visual roles come from `FpNodePresentation`.
 
 ## Practical constraints
 

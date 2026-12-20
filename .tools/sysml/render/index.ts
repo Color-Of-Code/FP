@@ -8,40 +8,36 @@
  */
 
 import type { DiagramMeta, DiagramType, Model } from "../types.ts";
+import { resolveDiagram } from "../model/resolve.ts";
 import { renderActivity } from "./activity.ts";
 import { renderIbd } from "./ibd.ts";
 import { createSvgDocument, statusMessage, type RenderPlan } from "./title.ts";
 
+type ResolvedDiagram = ReturnType<typeof resolveDiagram>;
+
 interface DiagramRenderer {
   /** Build a render plan for the given model + diagram metadata. */
-  plan(model: Model, diag: DiagramMeta): Promise<RenderPlan | null>;
+  plan(model: Model, diag: DiagramMeta, match: ResolvedDiagram["match"]): Promise<RenderPlan | null>;
   /** Message displayed when nothing matching is found. */
   notFoundMessage: string;
 }
 
 const ibdRenderer: DiagramRenderer = {
   notFoundMessage: "No part def found",
-  async plan(model, diag) {
-    const all = model.packages.flatMap(p => p.partDefs);
-    const pd  = diag.render
-      ? all.find(d => d.name === diag.render) ?? all[0]
-      : all[0];
-    return pd ? renderIbd(pd, diag) : null;
+  async plan(_model, diag, match) {
+    return match?.definition.kind === "partDef" ? renderIbd(match.definition, diag) : null;
   },
 };
 
 const activityRenderer: DiagramRenderer = {
   notFoundMessage: "No activity def found",
-  async plan(model, diag) {
-    const all = model.packages.flatMap(p => p.activityDefs);
-    const act = diag.render
-      ? all.find(d => d.name === diag.render) ?? all[0]
-      : all[0];
-    if (!act) return null;
+  async plan(model, diag, match) {
+    if (match?.definition.kind !== "activityDef") return null;
+    const { definition, pkg } = match;
     const actionDefs = new Map(
-      model.packages.flatMap(p => p.actionDefs).map(a => [a.name, a]),
+      [...model.packages.filter(p => p !== pkg), pkg].flatMap(p => p.actionDefs).map(a => [a.name, a]),
     );
-    return renderActivity(act, diag, actionDefs);
+    return renderActivity(definition, diag, actionDefs);
   },
 };
 
@@ -58,7 +54,11 @@ export async function modelToSvg(model: Model, baseName: string): Promise<string
   const diag     = model.diagram;
   const title    = diag.title ?? baseName;
   const renderer = renderers[diag.diagType];
-  const plan     = await renderer.plan(model, diag);
+  const { view, match } = resolveDiagram(model.packages);
+  if (!match && view?.expose !== undefined) {
+    throw new Error(`Exposed definition '${view.expose}' was not found for view '${view.packageName}::${view.id}'`);
+  }
+  const plan     = await renderer.plan(model, diag, match);
   return createSvgDocument(
     title,
     plan?.width ?? 400,

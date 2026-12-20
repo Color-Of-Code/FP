@@ -6,11 +6,12 @@
 import * as G from "../generated/ast.ts";
 import { fromPairs, groupBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
-  ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta, DiagramType,
+  ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta,
   DecisionNode, FlowUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage, ObjectNode,
   PackageDecl, PartDef, PartUsage, PortDef, PortUsage, PresentationMaps, PresentedNode, Role,
   ViewUsage,
 } from "../types.ts";
+import { diagramTypeOf } from "../model/resolve.ts";
 
 const stripQuotes = (value: string | undefined): string =>
   value?.startsWith('"') ? value.slice(1, -1).replace(/\\"/g, '"') : (value ?? "");
@@ -294,15 +295,13 @@ export function adaptDiagramMeta(
   graph: PartDef | ActivityDef | undefined,
 ): DiagramMeta {
   if (!view) return { diagType: "activity", shows: {}, tooltips: {} };
-  const diagType: DiagramType = view.viewType === "FpIbdView" ? "ibd" : "activity";
-  const exposeTarget = view.expose?.split("::").at(-1);
   return {
-    diagType,
+    diagType: diagramTypeOf(view),
     title: view.title,
     name: view.name,
     direction: view.direction,
     ...(view.alignLaneColumns ? { alignLaneColumns: true } : {}),
-    render: exposeTarget,
+    render: view.expose,
     shows: graph?.shows ?? {},
     tooltips: graph?.tooltips ?? {},
   };

@@ -18,6 +18,7 @@ import { createDefaultCoreModule, createDefaultSharedCoreModule } from "langium"
 import { SysmlGeneratedModule, SysmlGeneratedSharedModule } from "./generated/module.ts";
 import type * as G from "./generated/ast.ts";
 import type { Model } from "./types.ts";
+import { resolveDiagram } from "./model/resolve.ts";
 import { adaptDiagramMeta, adaptPackage } from "./parser/adapters.ts";
 
 // ── Langium services bootstrap ──────────────────────────────────────────────
@@ -83,13 +84,9 @@ export function parse(src: string): Model {
   }
   const m = result.value;
   const packages = m.packages.map(adaptPackage);
-  const view = packages.flatMap(pkg => pkg.views)[0];
-  const viewPackage = packages.find(pkg => pkg.name === view?.packageName);
-  const graph = view?.viewType === "FpIbdView"
-    ? viewPackage?.partDefs.find(def => def.name === view.expose?.split("::").at(-1))
-    : viewPackage?.activityDefs.find(def => def.name === view?.expose?.split("::").at(-1));
+  const { view, match } = resolveDiagram(packages);
   return {
     packages,
-    diagram: adaptDiagramMeta(view, graph),
+    diagram: adaptDiagramMeta(view, match?.definition),
   };
 }

@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
 
 const NODE_BUDGET = 20;
@@ -38,24 +39,13 @@ function parseImages(markdown: string): MarkdownImage[] {
 }
 
 function nodeCount(model: ReturnType<typeof parse>): number | undefined {
-  const diagram = model.diagram;
-  if (diagram.diagType === "activity") {
-    const definition = model.packages
-      .flatMap((pkg) => pkg.activityDefs)
-      .find((candidate) => candidate.name === diagram.render);
-    return definition
-      ? definition.actions.length +
-          definition.objects.length +
-          definition.decisions.length +
-          definition.merges.length +
-          definition.notes.length
-      : undefined;
-  }
-
-  const definition = model.packages
-    .flatMap((pkg) => pkg.partDefs)
-    .find((candidate) => candidate.name === diagram.render);
-  return definition ? definition.parts.length + definition.notes.length : undefined;
+  const { match } = resolveDiagram(model.packages);
+  const definition = match?.definition;
+  if (!definition) return undefined;
+  return definition.kind === "activityDef"
+    ? definition.actions.length + definition.objects.length + definition.decisions.length +
+        definition.merges.length + definition.notes.length
+    : definition.parts.length + definition.notes.length;
 }
 
 type SourceParse =
@@ -122,7 +112,9 @@ function analyzeSysmlSource(
           ? [`${relativeSource}: view documentation must provide a title`]
           : []),
         ...(count === undefined
-          ? [`${relativeSource}: exposed definition was not found`]
+          ? [`${relativeSource}: ${model.diagram.render === undefined
+            ? "no definition available to render"
+            : `exposed definition '${model.diagram.render}' was not found`}`]
           : count > NODE_BUDGET
             ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
             : []),
