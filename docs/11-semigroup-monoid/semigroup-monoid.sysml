@@ -1,6 +1,8 @@
 package SemigroupMonoid {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Combine {
         in left : a;
         in right : a;

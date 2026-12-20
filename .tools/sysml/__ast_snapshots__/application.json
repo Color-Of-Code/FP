@@ -23,6 +23,11 @@
               "kind": "parameter",
               "id": "inputValue",
               "type": "Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "in",
               "label": ""
             },
@@ -30,6 +35,11 @@
               "kind": "parameter",
               "id": "outputValue",
               "type": "Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "out",
               "label": ""
             }
@@ -54,10 +64,20 @@
                 "kind": "attribute",
                 "id": "argument",
                 "type": "Integer",
+                "typeDefinition": {
+                  "name": "Integer",
+                  "kind": "dataType",
+                  "qualifiedName": "ScalarValues::Integer"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Integer",
+                    "typeDefinition": {
+                      "name": "Integer",
+                      "kind": "dataType",
+                      "qualifiedName": "ScalarValues::Integer"
+                    },
                     "direction": "out",
                     "value": "argument"
                   }
@@ -79,10 +99,20 @@
                 "kind": "attribute",
                 "id": "result",
                 "type": "Integer",
+                "typeDefinition": {
+                  "name": "Integer",
+                  "kind": "dataType",
+                  "qualifiedName": "ScalarValues::Integer"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Integer",
+                    "typeDefinition": {
+                      "name": "Integer",
+                      "kind": "dataType",
+                      "qualifiedName": "ScalarValues::Integer"
+                    },
                     "direction": "in"
                   }
                 ],

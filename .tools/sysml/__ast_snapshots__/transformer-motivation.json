@@ -19,18 +19,33 @@
               "kind": "parameter",
               "id": "input",
               "type": "Input",
+              "typeDefinition": {
+                "name": "Input",
+                "kind": "itemDef",
+                "qualifiedName": "TransformerMotivation::Input"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "state",
               "type": "State",
+              "typeDefinition": {
+                "name": "State",
+                "kind": "itemDef",
+                "qualifiedName": "TransformerMotivation::State"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "log",
               "type": "Log",
+              "typeDefinition": {
+                "name": "Log",
+                "kind": "itemDef",
+                "qualifiedName": "TransformerMotivation::Log"
+              },
               "direction": "in"
             },
             {
@@ -49,12 +64,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Value",
+              "typeDefinition": {
+                "name": "Value",
+                "kind": "itemDef",
+                "qualifiedName": "TransformerMotivation::Value"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "result",
               "type": "Value",
+              "typeDefinition": {
+                "name": "Value",
+                "kind": "itemDef",
+                "qualifiedName": "TransformerMotivation::Value"
+              },
               "direction": "out"
             }
           ]
@@ -135,10 +160,20 @@
                 "kind": "item",
                 "id": "input",
                 "type": "Input",
+                "typeDefinition": {
+                  "name": "Input",
+                  "kind": "itemDef",
+                  "qualifiedName": "TransformerMotivation::Input"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Input",
+                    "typeDefinition": {
+                      "name": "Input",
+                      "kind": "itemDef",
+                      "qualifiedName": "TransformerMotivation::Input"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -147,10 +182,20 @@
                 "kind": "item",
                 "id": "state",
                 "type": "State",
+                "typeDefinition": {
+                  "name": "State",
+                  "kind": "itemDef",
+                  "qualifiedName": "TransformerMotivation::State"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "State",
+                    "typeDefinition": {
+                      "name": "State",
+                      "kind": "itemDef",
+                      "qualifiedName": "TransformerMotivation::State"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -159,10 +204,20 @@
                 "kind": "item",
                 "id": "log",
                 "type": "Log",
+                "typeDefinition": {
+                  "name": "Log",
+                  "kind": "itemDef",
+                  "qualifiedName": "TransformerMotivation::Log"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Log",
+                    "typeDefinition": {
+                      "name": "Log",
+                      "kind": "itemDef",
+                      "qualifiedName": "TransformerMotivation::Log"
+                    },
                     "direction": "out"
                   }
                 ]

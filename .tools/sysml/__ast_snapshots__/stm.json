@@ -12,6 +12,46 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Atomically",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "ReadTVar",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "WriteTVar",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "a",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "TransactionContext",
           "parts": [
             {
@@ -26,6 +66,11 @@
               "kind": "part",
               "id": "read",
               "type": "ReadTVar",
+              "typeDefinition": {
+                "name": "ReadTVar",
+                "kind": "partDef",
+                "qualifiedName": "STMOverview::ReadTVar"
+              },
               "ports": [],
               "role": "function",
               "tooltip": "readTVar :: TVar a ⟶ STM a — read the cell value inside a transaction."
@@ -34,6 +79,11 @@
               "kind": "part",
               "id": "newValue",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "partDef",
+                "qualifiedName": "STMOverview::a"
+              },
               "ports": [],
               "role": "value",
               "tooltip": "A value to be written tentatively inside the transaction."
@@ -42,6 +92,11 @@
               "kind": "part",
               "id": "write",
               "type": "WriteTVar",
+              "typeDefinition": {
+                "name": "WriteTVar",
+                "kind": "partDef",
+                "qualifiedName": "STMOverview::WriteTVar"
+              },
               "ports": [],
               "role": "function",
               "tooltip": "writeTVar :: TVar a ⟶ a ⟶ STM () — record a tentative write."
@@ -58,6 +113,11 @@
               "kind": "part",
               "id": "commit",
               "type": "Atomically",
+              "typeDefinition": {
+                "name": "Atomically",
+                "kind": "partDef",
+                "qualifiedName": "STMOverview::Atomically"
+              },
               "ports": [],
               "role": "function",
               "tooltip": "atomically :: STM a ⟶ IO a — commit all writes together or retry the whole transaction."

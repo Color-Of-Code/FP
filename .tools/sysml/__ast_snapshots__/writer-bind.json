@@ -25,12 +25,22 @@
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::a"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "w1",
               "type": "w",
+              "typeDefinition": {
+                "name": "w",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::w"
+              },
               "direction": "out"
             }
           ]
@@ -43,6 +53,11 @@
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -55,12 +70,22 @@
               "kind": "parameter",
               "id": "b_val",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::b"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "w2",
               "type": "w",
+              "typeDefinition": {
+                "name": "w",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::w"
+              },
               "direction": "out"
             }
           ]
@@ -73,18 +98,33 @@
               "kind": "parameter",
               "id": "b_val",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::b"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "w1",
               "type": "w",
+              "typeDefinition": {
+                "name": "w",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::w"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "w2",
               "type": "w",
+              "typeDefinition": {
+                "name": "w",
+                "kind": "itemDef",
+                "qualifiedName": "WriterBindImpl::w"
+              },
               "direction": "in"
             },
             {
@@ -157,10 +197,20 @@
                 "kind": "item",
                 "id": "a_val",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "WriterBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "WriterBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -171,10 +221,20 @@
                 "kind": "item",
                 "id": "w1",
                 "type": "w",
+                "typeDefinition": {
+                  "name": "w",
+                  "kind": "itemDef",
+                  "qualifiedName": "WriterBindImpl::w"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "w",
+                    "typeDefinition": {
+                      "name": "w",
+                      "kind": "itemDef",
+                      "qualifiedName": "WriterBindImpl::w"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -185,10 +245,20 @@
                 "kind": "item",
                 "id": "b_val",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "WriterBindImpl::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "WriterBindImpl::b"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -199,10 +269,20 @@
                 "kind": "item",
                 "id": "w2",
                 "type": "w",
+                "typeDefinition": {
+                  "name": "w",
+                  "kind": "itemDef",
+                  "qualifiedName": "WriterBindImpl::w"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "w",
+                    "typeDefinition": {
+                      "name": "w",
+                      "kind": "itemDef",
+                      "qualifiedName": "WriterBindImpl::w"
+                    },
                     "direction": "inout"
                   }
                 ],

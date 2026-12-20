@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureGeneric::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "Ma",
               "type": "Ma",
+              "typeDefinition": {
+                "name": "Ma",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureGeneric::Ma"
+              },
               "direction": "out"
             }
           ]
@@ -49,10 +59,20 @@
                 "kind": "item",
                 "id": "a0",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureGeneric::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureGeneric::a"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -63,10 +83,20 @@
                 "kind": "item",
                 "id": "Ma",
                 "type": "Ma",
+                "typeDefinition": {
+                  "name": "Ma",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureGeneric::Ma"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Ma",
+                    "typeDefinition": {
+                      "name": "Ma",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureGeneric::Ma"
+                    },
                     "direction": "in"
                   }
                 ],

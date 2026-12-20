@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ProbBindImpl::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "pa",
               "type": "Double",
+              "typeDefinition": {
+                "name": "Double",
+                "kind": "itemDef",
+                "qualifiedName": "ProbBindImpl::Double"
+              },
               "direction": "in"
             },
             {
@@ -55,6 +65,11 @@
               "kind": "parameter",
               "id": "pa",
               "type": "Double",
+              "typeDefinition": {
+                "name": "Double",
+                "kind": "itemDef",
+                "qualifiedName": "ProbBindImpl::Double"
+              },
               "direction": "in"
             },
             {
@@ -167,10 +182,20 @@
                 "kind": "item",
                 "id": "a1",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ProbBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ProbBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -181,10 +206,20 @@
                 "kind": "item",
                 "id": "pa1",
                 "type": "Double",
+                "typeDefinition": {
+                  "name": "Double",
+                  "kind": "itemDef",
+                  "qualifiedName": "ProbBindImpl::Double"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Double",
+                    "typeDefinition": {
+                      "name": "Double",
+                      "kind": "itemDef",
+                      "qualifiedName": "ProbBindImpl::Double"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -195,10 +230,20 @@
                 "kind": "item",
                 "id": "a2",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ProbBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ProbBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -209,10 +254,20 @@
                 "kind": "item",
                 "id": "pa2",
                 "type": "Double",
+                "typeDefinition": {
+                  "name": "Double",
+                  "kind": "itemDef",
+                  "qualifiedName": "ProbBindImpl::Double"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Double",
+                    "typeDefinition": {
+                      "name": "Double",
+                      "kind": "itemDef",
+                      "qualifiedName": "ProbBindImpl::Double"
+                    },
                     "direction": "inout"
                   }
                 ],

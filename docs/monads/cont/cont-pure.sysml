@@ -8,6 +8,8 @@
 package ContPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def ApplyK {
         in  a  : a;
         out ca {   // = \k -> k a

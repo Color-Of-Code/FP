@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "A",
+              "typeDefinition": {
+                "name": "A",
+                "kind": "itemDef",
+                "qualifiedName": "StateMotivationWithout::A"
+              },
               "direction": "in"
             },
             {
@@ -44,6 +49,11 @@
               "kind": "parameter",
               "id": "b",
               "type": "B",
+              "typeDefinition": {
+                "name": "B",
+                "kind": "itemDef",
+                "qualifiedName": "StateMotivationWithout::B"
+              },
               "direction": "in"
             },
             {
@@ -69,6 +79,11 @@
               "kind": "parameter",
               "id": "c",
               "type": "C",
+              "typeDefinition": {
+                "name": "C",
+                "kind": "itemDef",
+                "qualifiedName": "StateMotivationWithout::C"
+              },
               "direction": "in"
             },
             {
@@ -122,10 +137,20 @@
                 "kind": "item",
                 "id": "a0",
                 "type": "A",
+                "typeDefinition": {
+                  "name": "A",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateMotivationWithout::A"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "A",
+                    "typeDefinition": {
+                      "name": "A",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateMotivationWithout::A"
+                    },
                     "direction": "out"
                   }
                 ],

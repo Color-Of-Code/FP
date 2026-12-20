@@ -12,12 +12,57 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Age",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Int",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Kg",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Year",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "WrappedMeasures",
           "parts": [
             {
               "kind": "part",
               "id": "raw",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "partDef",
+                "qualifiedName": "Newtype::Int"
+              },
               "ports": [],
               "role": "type",
               "tooltip": "All wrappers share the same runtime representation."
@@ -26,6 +71,11 @@
               "kind": "part",
               "id": "age",
               "type": "Age",
+              "typeDefinition": {
+                "name": "Age",
+                "kind": "partDef",
+                "qualifiedName": "Newtype::Age"
+              },
               "ports": [],
               "role": "type",
               "tooltip": "Distinct from Year and Kg at compile time."
@@ -34,12 +84,22 @@
               "kind": "part",
               "id": "year",
               "type": "Year",
+              "typeDefinition": {
+                "name": "Year",
+                "kind": "partDef",
+                "qualifiedName": "Newtype::Year"
+              },
               "ports": []
             },
             {
               "kind": "part",
               "id": "kg",
               "type": "Kg",
+              "typeDefinition": {
+                "name": "Kg",
+                "kind": "partDef",
+                "qualifiedName": "Newtype::Kg"
+              },
               "ports": []
             }
           ],

@@ -12,6 +12,26 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "City",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Person",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "ComposedLens",
           "parts": [
             {
@@ -42,6 +62,11 @@
               "kind": "part",
               "id": "person",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "partDef",
+                "qualifiedName": "LensOptic::Person"
+              },
               "ports": []
             },
             {
@@ -54,12 +79,22 @@
               "kind": "part",
               "id": "city",
               "type": "City",
+              "typeDefinition": {
+                "name": "City",
+                "kind": "partDef",
+                "qualifiedName": "LensOptic::City"
+              },
               "ports": []
             },
             {
               "kind": "part",
               "id": "replacementCity",
               "type": "City",
+              "typeDefinition": {
+                "name": "City",
+                "kind": "partDef",
+                "qualifiedName": "LensOptic::City"
+              },
               "ports": []
             },
             {
@@ -72,6 +107,11 @@
               "kind": "part",
               "id": "updatedPerson",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "partDef",
+                "qualifiedName": "LensOptic::Person"
+              },
               "ports": []
             }
           ],

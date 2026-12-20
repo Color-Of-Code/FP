@@ -1,6 +1,11 @@
 package STMOverview {
     private import FpDiagram::*;
 
+    part def Atomically;
+    part def ReadTVar;
+    part def WriteTVar;
+    part def a;
+
     part def TransactionContext {
         part cell {
             @FpNodePresentation {

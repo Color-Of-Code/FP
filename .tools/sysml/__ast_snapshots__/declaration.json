@@ -22,6 +22,11 @@
                   "kind": "port",
                   "id": "_",
                   "type": "ScalarValues::Integer",
+                  "typeDefinition": {
+                    "name": "Integer",
+                    "kind": "dataType",
+                    "qualifiedName": "ScalarValues::Integer"
+                  },
                   "direction": "in",
                   "label": "",
                   "typeLabel": "Integer"
@@ -30,6 +35,11 @@
                   "kind": "port",
                   "id": "y",
                   "type": "ScalarValues::Integer",
+                  "typeDefinition": {
+                    "name": "Integer",
+                    "kind": "dataType",
+                    "qualifiedName": "ScalarValues::Integer"
+                  },
                   "direction": "out",
                   "typeLabel": "Integer"
                 }
@@ -43,6 +53,11 @@
               "kind": "port",
               "id": "x",
               "type": "ScalarValues::Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "in",
               "typeLabel": "Integer"
             },
@@ -50,6 +65,11 @@
               "kind": "port",
               "id": "result",
               "type": "ScalarValues::Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "out",
               "typeLabel": "Integer"
             }

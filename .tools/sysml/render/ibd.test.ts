@@ -5,6 +5,7 @@ import { modelToSvg } from "./index.ts";
 const source = (target: string, source = "b"): string => `
 package P {
     private import FpDiagram::*;
+    item def Int;
     part def add5 {
         port b { in value : Int; }
         port result { out value : Int; }

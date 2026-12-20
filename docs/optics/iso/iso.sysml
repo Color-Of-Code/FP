@@ -1,6 +1,9 @@
 package IsoOptic {
     private import FpDiagram::*;
 
+    part def Email;
+    part def String;
+
     part def EmailIso {
         part email : Email;
         part iso {

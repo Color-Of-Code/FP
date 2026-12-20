@@ -1,6 +1,8 @@
 package SemigroupMonoidMotivation {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Mconcat {
         in combine {
             @FpNodePresentation {

@@ -25,12 +25,22 @@
               "kind": "parameter",
               "id": "env",
               "type": "r",
+              "typeDefinition": {
+                "name": "r",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderBindImpl::r"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderBindImpl::a"
+              },
               "direction": "out"
             }
           ]
@@ -43,6 +53,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -73,12 +88,22 @@
               "kind": "parameter",
               "id": "env",
               "type": "r",
+              "typeDefinition": {
+                "name": "r",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderBindImpl::r"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderBindImpl::b"
+              },
               "direction": "out"
             }
           ]
@@ -145,10 +170,20 @@
                 "kind": "item",
                 "id": "env",
                 "type": "r",
+                "typeDefinition": {
+                  "name": "r",
+                  "kind": "itemDef",
+                  "qualifiedName": "ReaderBindImpl::r"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "r",
+                    "typeDefinition": {
+                      "name": "r",
+                      "kind": "itemDef",
+                      "qualifiedName": "ReaderBindImpl::r"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -172,10 +207,20 @@
                 "kind": "item",
                 "id": "b",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "ReaderBindImpl::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "ReaderBindImpl::b"
+                    },
                     "direction": "in"
                   }
                 ],

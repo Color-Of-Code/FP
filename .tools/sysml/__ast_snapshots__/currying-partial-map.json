@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CurryingPartialMap::Int"
+              },
               "direction": "in"
             },
             {
@@ -44,12 +49,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CurryingPartialMap::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CurryingPartialMap::Int"
+              },
               "direction": "out",
               "label": ""
             }

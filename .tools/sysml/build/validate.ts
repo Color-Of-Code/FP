@@ -58,7 +58,8 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
       const decision = def.decisions.find(candidate => candidate.id === from);
       const [id, feature, ...rest] = featureChain(guard.condition);
       const condition = decision?.features?.find(candidate => candidate.id === feature);
-      const isBoolean = condition?.type === "Boolean" || condition?.type === "ScalarValues::Boolean";
+      const type = condition?.typeDefinition;
+      const isBoolean = type?.kind === "dataType" && type.qualifiedName === "ScalarValues::Boolean";
       return id === from && rest.length === 0 && condition && isBoolean && permits(condition.direction, "out")
         ? undefined
         : `guard '${guard.condition}' must name a Boolean output of decision '${from}'`;

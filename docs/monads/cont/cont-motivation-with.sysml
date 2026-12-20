@@ -17,6 +17,10 @@
 package ContMotivationWith {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+    item def c;
+
     action def CallCC {
         in  body {
             @FpNodePresentation {

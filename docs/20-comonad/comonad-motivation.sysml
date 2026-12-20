@@ -1,6 +1,8 @@
 package ComonadMotivation {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Pure {
         in  a : a;
         out ma {

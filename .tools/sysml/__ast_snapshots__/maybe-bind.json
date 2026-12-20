@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "a0",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "MaybeBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -111,6 +116,11 @@
                   {
                     "id": "hasValue",
                     "type": "ScalarValues::Boolean",
+                    "typeDefinition": {
+                      "name": "Boolean",
+                      "kind": "dataType",
+                      "qualifiedName": "ScalarValues::Boolean"
+                    },
                     "direction": "out"
                   }
                 ],

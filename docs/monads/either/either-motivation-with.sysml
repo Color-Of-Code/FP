@@ -17,6 +17,11 @@
 package EitherMotivationWith {
     private import FpDiagram::*;
 
+    item def Parsed;
+    item def String;
+    item def Valid;
+    item def a;
+
     action def Parse {
         in  raw    : String;
         out _ {

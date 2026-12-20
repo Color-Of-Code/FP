@@ -6,6 +6,9 @@
 package STMBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+
     action def RunSA {
         in  sa {  // atomic action — reads/writes TVars
             @FpNodePresentation {

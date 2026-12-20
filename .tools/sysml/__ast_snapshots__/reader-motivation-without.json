@@ -6,6 +6,10 @@
         {
           "path": "FpDiagram::*",
           "visibility": "private"
+        },
+        {
+          "path": "ScalarValues::String",
+          "visibility": "private"
         }
       ],
       "portDefs": [],
@@ -19,12 +23,22 @@
               "kind": "parameter",
               "id": "cfg",
               "type": "Config",
+              "typeDefinition": {
+                "name": "Config",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWithout::Config"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::String"
+              },
               "direction": "out",
               "label": ""
             }
@@ -38,12 +52,22 @@
               "kind": "parameter",
               "id": "cfg",
               "type": "Config",
+              "typeDefinition": {
+                "name": "Config",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWithout::Config"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWithout::Int"
+              },
               "direction": "out",
               "label": ""
             }
@@ -57,18 +81,33 @@
               "kind": "parameter",
               "id": "cfg",
               "type": "Config",
+              "typeDefinition": {
+                "name": "Config",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWithout::Config"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "host",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "portNum",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWithout::Int"
+              },
               "direction": "in"
             },
             {
@@ -116,10 +155,20 @@
                 "kind": "item",
                 "id": "cfg",
                 "type": "Config",
+                "typeDefinition": {
+                  "name": "Config",
+                  "kind": "itemDef",
+                  "qualifiedName": "ReaderMotivationWithout::Config"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Config",
+                    "typeDefinition": {
+                      "name": "Config",
+                      "kind": "itemDef",
+                      "qualifiedName": "ReaderMotivationWithout::Config"
+                    },
                     "direction": "out"
                   }
                 ],

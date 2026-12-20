@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "seed",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CodataMotivation::Int"
+              },
               "direction": "in"
             },
             {
@@ -43,6 +48,11 @@
               "kind": "parameter",
               "id": "head",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CodataMotivation::Int"
+              },
               "direction": "out"
             }
           ]
@@ -99,10 +109,20 @@
                 "kind": "item",
                 "id": "seed",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "CodataMotivation::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CodataMotivation::Int"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -124,10 +144,20 @@
                 "kind": "item",
                 "id": "value",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "CodataMotivation::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CodataMotivation::Int"
+                    },
                     "direction": "in"
                   }
                 ]

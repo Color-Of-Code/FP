@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "sum",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "FoldMotivation::Int"
+              },
               "direction": "out"
             }
           ]
@@ -49,12 +54,22 @@
               "kind": "parameter",
               "id": "z",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "FoldMotivation::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "sum",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "FoldMotivation::Int"
+              },
               "direction": "out"
             }
           ]
@@ -99,10 +114,20 @@
                 "kind": "item",
                 "id": "manualSum",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldMotivation::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldMotivation::Int"
+                    },
                     "direction": "in"
                   }
                 ]
@@ -124,10 +149,20 @@
                 "kind": "item",
                 "id": "zero",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldMotivation::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldMotivation::Int"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -137,10 +172,20 @@
                 "kind": "item",
                 "id": "foldSum",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldMotivation::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldMotivation::Int"
+                    },
                     "direction": "in"
                   }
                 ]

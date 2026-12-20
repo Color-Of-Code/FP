@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ComonadOperations::a"
+              },
               "direction": "out"
             }
           ]
@@ -94,10 +99,20 @@
                 "kind": "item",
                 "id": "a",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ComonadOperations::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ComonadOperations::a"
+                    },
                     "direction": "in"
                   }
                 ]

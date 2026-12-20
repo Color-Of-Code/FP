@@ -9,6 +9,9 @@
 package MonadPureGeneric {
     private import FpDiagram::*;
 
+    item def Ma;
+    item def a;
+
     action def Lift {
         in  a  : a;
         out Ma : Ma;

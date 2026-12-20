@@ -38,6 +38,11 @@
               "kind": "part",
               "id": "f",
               "type": "FunctionAB",
+              "typeDefinition": {
+                "name": "FunctionAB",
+                "kind": "partDef",
+                "qualifiedName": "CompositionSignature::FunctionAB"
+              },
               "ports": [],
               "typeLabel": "A ⟶ B — captured",
               "role": "hof",
@@ -51,6 +56,11 @@
               "kind": "part",
               "id": "g",
               "type": "FunctionBC",
+              "typeDefinition": {
+                "name": "FunctionBC",
+                "kind": "partDef",
+                "qualifiedName": "CompositionSignature::FunctionBC"
+              },
               "ports": [],
               "typeLabel": "B ⟶ C — captured",
               "role": "hof",
@@ -68,6 +78,11 @@
                   "kind": "port",
                   "id": "f",
                   "type": "FunctionAB",
+                  "typeDefinition": {
+                    "name": "FunctionAB",
+                    "kind": "partDef",
+                    "qualifiedName": "CompositionSignature::FunctionAB"
+                  },
                   "direction": "in",
                   "typeLabel": "A ⟶ B"
                 },
@@ -75,6 +90,11 @@
                   "kind": "port",
                   "id": "x",
                   "type": "A",
+                  "typeDefinition": {
+                    "name": "A",
+                    "kind": "itemDef",
+                    "qualifiedName": "CompositionSignature::A"
+                  },
                   "direction": "in",
                   "typeLabel": "A"
                 },
@@ -82,6 +102,11 @@
                   "kind": "port",
                   "id": "_",
                   "type": "B",
+                  "typeDefinition": {
+                    "name": "B",
+                    "kind": "itemDef",
+                    "qualifiedName": "CompositionSignature::B"
+                  },
                   "direction": "out",
                   "label": "",
                   "typeLabel": "B"
@@ -103,6 +128,11 @@
                   "kind": "port",
                   "id": "g",
                   "type": "FunctionBC",
+                  "typeDefinition": {
+                    "name": "FunctionBC",
+                    "kind": "partDef",
+                    "qualifiedName": "CompositionSignature::FunctionBC"
+                  },
                   "direction": "in",
                   "typeLabel": "B ⟶ C"
                 },
@@ -110,6 +140,11 @@
                   "kind": "port",
                   "id": "b",
                   "type": "B",
+                  "typeDefinition": {
+                    "name": "B",
+                    "kind": "itemDef",
+                    "qualifiedName": "CompositionSignature::B"
+                  },
                   "direction": "in",
                   "typeLabel": "B"
                 },
@@ -117,6 +152,11 @@
                   "kind": "port",
                   "id": "_",
                   "type": "C",
+                  "typeDefinition": {
+                    "name": "C",
+                    "kind": "itemDef",
+                    "qualifiedName": "CompositionSignature::C"
+                  },
                   "direction": "out",
                   "label": "",
                   "typeLabel": "C"
@@ -136,6 +176,11 @@
               "kind": "port",
               "id": "x",
               "type": "A",
+              "typeDefinition": {
+                "name": "A",
+                "kind": "itemDef",
+                "qualifiedName": "CompositionSignature::A"
+              },
               "direction": "in",
               "typeLabel": "A",
               "tooltip": "x : A — actual parameter, supplied on every call: h x",
@@ -148,6 +193,11 @@
               "kind": "port",
               "id": "result",
               "type": "C",
+              "typeDefinition": {
+                "name": "C",
+                "kind": "itemDef",
+                "qualifiedName": "CompositionSignature::C"
+              },
               "direction": "out",
               "typeLabel": "C",
               "tooltip": "result : C — what each call returns: h x = g (f x)",

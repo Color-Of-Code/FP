@@ -6,6 +6,10 @@
         {
           "path": "FpDiagram::*",
           "visibility": "private"
+        },
+        {
+          "path": "ScalarValues::String",
+          "visibility": "private"
         }
       ],
       "portDefs": [],
@@ -45,12 +49,22 @@
               "kind": "parameter",
               "id": "host",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "portNum",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWith::Int"
+              },
               "direction": "in"
             },
             {
@@ -70,6 +84,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderMotivationWith::a"
+              },
               "direction": "in"
             },
             {

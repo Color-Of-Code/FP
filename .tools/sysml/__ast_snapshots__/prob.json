@@ -49,6 +49,11 @@
               "kind": "parameter",
               "id": "p",
               "type": "Double",
+              "typeDefinition": {
+                "name": "Double",
+                "kind": "itemDef",
+                "qualifiedName": "ProbabilityOverview::Double"
+              },
               "direction": "out"
             }
           ]
@@ -120,10 +125,20 @@
                 "kind": "item",
                 "id": "p",
                 "type": "Double",
+                "typeDefinition": {
+                  "name": "Double",
+                  "kind": "itemDef",
+                  "qualifiedName": "ProbabilityOverview::Double"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Double",
+                    "typeDefinition": {
+                      "name": "Double",
+                      "kind": "itemDef",
+                      "qualifiedName": "ProbabilityOverview::Double"
+                    },
                     "direction": "in"
                   }
                 ],

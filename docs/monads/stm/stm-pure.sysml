@@ -8,6 +8,8 @@
 package STMPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def WrapAsSTM {
         in  a  : a;
         out sa {   // empty transaction yielding a

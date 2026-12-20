@@ -1,6 +1,11 @@
 package ReaderOverview {
     private import FpDiagram::*;
 
+    item def Config;
+    item def String;
+    item def a;
+    item def r;
+
     action def RunReader {
         in  reader {
             @FpNodePresentation {

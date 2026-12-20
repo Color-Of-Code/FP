@@ -8,6 +8,8 @@
 package ProbPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Dirac {
         in  a   : a;
         out da {   // [(a, 1.0)]

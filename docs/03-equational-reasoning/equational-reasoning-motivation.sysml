@@ -1,6 +1,9 @@
 package EquationalReasoningMotivation {
     private import FpDiagram::*;
 
+    item def Counter;
+    item def Int;
+
     action def Tick {
         in before : Counter;
         out 'after' : Counter;

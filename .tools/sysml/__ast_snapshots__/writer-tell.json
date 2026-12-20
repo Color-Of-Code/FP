@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "w0",
               "type": "w",
+              "typeDefinition": {
+                "name": "w",
+                "kind": "itemDef",
+                "qualifiedName": "WriterTellImpl::w"
+              },
               "direction": "in"
             },
             {
@@ -49,10 +54,20 @@
                 "kind": "item",
                 "id": "w0",
                 "type": "w",
+                "typeDefinition": {
+                  "name": "w",
+                  "kind": "itemDef",
+                  "qualifiedName": "WriterTellImpl::w"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "w",
+                    "typeDefinition": {
+                      "name": "w",
+                      "kind": "itemDef",
+                      "qualifiedName": "WriterTellImpl::w"
+                    },
                     "direction": "out"
                   }
                 ],

@@ -1,6 +1,8 @@
 package ObservableEffectsMotivation {
     private import FpDiagram::*;
 
+    item def Boolean;
+
     action def NaiveCompare {
         in  pairs {
             @FpNodePresentation {

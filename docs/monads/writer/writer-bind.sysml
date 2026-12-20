@@ -5,6 +5,10 @@
 package WriterBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+    item def w;
+
     action def ExtractPair {
         in  wa {
             @FpNodePresentation {

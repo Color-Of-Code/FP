@@ -32,6 +32,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ParserMotivationWith::a"
+              },
               "direction": "in"
             },
             {

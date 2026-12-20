@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "source",
               "type": "S",
+              "typeDefinition": {
+                "name": "S",
+                "kind": "itemDef",
+                "qualifiedName": "TraversalOptic::S"
+              },
               "direction": "in"
             },
             {
@@ -56,12 +61,22 @@
               "kind": "parameter",
               "id": "source",
               "type": "S",
+              "typeDefinition": {
+                "name": "S",
+                "kind": "itemDef",
+                "qualifiedName": "TraversalOptic::S"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "S",
+              "typeDefinition": {
+                "name": "S",
+                "kind": "itemDef",
+                "qualifiedName": "TraversalOptic::S"
+              },
               "direction": "out",
               "label": ""
             }
@@ -91,10 +106,20 @@
                 "kind": "item",
                 "id": "source",
                 "type": "S",
+                "typeDefinition": {
+                  "name": "S",
+                  "kind": "itemDef",
+                  "qualifiedName": "TraversalOptic::S"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "S",
+                    "typeDefinition": {
+                      "name": "S",
+                      "kind": "itemDef",
+                      "qualifiedName": "TraversalOptic::S"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -138,10 +163,20 @@
                 "kind": "item",
                 "id": "updated",
                 "type": "S",
+                "typeDefinition": {
+                  "name": "S",
+                  "kind": "itemDef",
+                  "qualifiedName": "TraversalOptic::S"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "S",
+                    "typeDefinition": {
+                      "name": "S",
+                      "kind": "itemDef",
+                      "qualifiedName": "TraversalOptic::S"
+                    },
                     "direction": "in"
                   }
                 ]

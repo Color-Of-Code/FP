@@ -6,6 +6,10 @@
 package ReaderBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+    item def r;
+
     action def RunRA {
         in  ra {  // r ⟶ a
             @FpNodePresentation {

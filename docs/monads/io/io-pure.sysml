@@ -8,6 +8,8 @@
 package IOPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def WrapAsIO {
         in  a  : a;
         out ia {   // a no-op recipe that yields a

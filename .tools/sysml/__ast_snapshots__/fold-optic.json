@@ -12,6 +12,26 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Cart",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "toListOf",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "FoldComposition",
           "parts": [
             {
@@ -42,12 +62,22 @@
               "kind": "part",
               "id": "cart",
               "type": "Cart",
+              "typeDefinition": {
+                "name": "Cart",
+                "kind": "partDef",
+                "qualifiedName": "FoldOptic::Cart"
+              },
               "ports": []
             },
             {
               "kind": "part",
               "id": "collect",
               "type": "toListOf",
+              "typeDefinition": {
+                "name": "toListOf",
+                "kind": "partDef",
+                "qualifiedName": "FoldOptic::toListOf"
+              },
               "ports": []
             },
             {

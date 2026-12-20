@@ -5,6 +5,10 @@
 package ApplicativeActivity {
     private import FpDiagram::*;
 
+    item def Fa;
+    item def Fb;
+    item def a;
+
     action def ApplyWrapped {
         in  fff {  // wrapped function, HOF input
             @FpNodePresentation {

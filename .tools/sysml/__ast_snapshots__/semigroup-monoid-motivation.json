@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "identity",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "SemigroupMonoidMotivation::a"
+              },
               "direction": "in"
             },
             {
@@ -37,6 +42,11 @@
               "kind": "parameter",
               "id": "_",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "SemigroupMonoidMotivation::a"
+              },
               "direction": "out",
               "label": ""
             }

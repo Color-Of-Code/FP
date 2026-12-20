@@ -8,6 +8,8 @@
 package StatePureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def IdentityState {
         in  a  : a;
         out sa {   // = \s -> (a, s)

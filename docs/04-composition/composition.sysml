@@ -1,6 +1,8 @@
 package Composition {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def Add1 {
         in value : Int;
         out _ : Int {

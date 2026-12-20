@@ -5,6 +5,10 @@
 package FoldActivity {
     private import FpDiagram::*;
 
+    item def B;
+    item def a;
+    item def b;
+
     // ── action signatures ──────────────────────────────────────────────────
     action def ApplyStep {
         in  b    : b;               // accumulator

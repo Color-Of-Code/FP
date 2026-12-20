@@ -3,6 +3,9 @@
 package MaybeMonadExample {
     private import FpDiagram::*;
 
+    item def MaybeA;
+    item def MaybeB;
+
     action def MaybeBindOp {
         in  ma : MaybeA;           // Maybe a — Just a or Nothing
         in  f {  // effectful fn, HOF input

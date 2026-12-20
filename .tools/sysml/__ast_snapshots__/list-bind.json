@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ListBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -135,10 +140,20 @@
                 "kind": "item",
                 "id": "a1",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ListBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ListBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -149,10 +164,20 @@
                 "kind": "item",
                 "id": "a2",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ListBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ListBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -163,10 +188,20 @@
                 "kind": "item",
                 "id": "a3",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ListBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ListBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],

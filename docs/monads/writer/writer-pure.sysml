@@ -9,6 +9,8 @@
 package WriterPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def PairWithMempty {
         in  a   : a;
         out wa {

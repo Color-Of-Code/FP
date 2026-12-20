@@ -106,10 +106,9 @@ through what to look for in these diagrams.
 ### SysML v2 subset and project metadata
 
 The local parser supports a narrow SysML v2 textual subset plus project-defined presentation
-metadata. It resolves definition references with namespace visibility, imports, and qualification,
-and checks that relationship ends name declared features, but it does not resolve feature, item,
-part, or port types. See [name resolution](../.tools/sysml/grammar.md#name-resolution).
-Relationships name their ends explicitly; see
+metadata. It resolves definition references and declared types with namespace visibility, imports,
+and qualification. See [name resolution](../.tools/sysml/grammar.md#name-resolution). Relationships
+name their ends explicitly, and those ends must name declared features; see
 [relationships](../.tools/sysml/grammar.md#relationships).
 
 #### Activity view syntax

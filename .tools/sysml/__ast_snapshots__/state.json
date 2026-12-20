@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "initial",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StateOverview::s"
+              },
               "direction": "in"
             },
             {
@@ -68,10 +73,20 @@
                 "kind": "item",
                 "id": "initial",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateOverview::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateOverview::Int"
+                    },
                     "direction": "out"
                   }
                 ],

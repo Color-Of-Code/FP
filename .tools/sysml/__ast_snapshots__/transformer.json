@@ -12,6 +12,16 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Identity",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "AppStack",
           "parts": [
             {
@@ -42,6 +52,11 @@
               "kind": "part",
               "id": "base",
               "type": "Identity",
+              "typeDefinition": {
+                "name": "Identity",
+                "kind": "partDef",
+                "qualifiedName": "TransformerStack::Identity"
+              },
               "ports": [],
               "role": "type",
               "tooltip": "The base monad supplies the final interpretation."

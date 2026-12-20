@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureBind::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "Ma",
               "type": "Ma",
+              "typeDefinition": {
+                "name": "Ma",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureBind::Ma"
+              },
               "direction": "out"
             }
           ]
@@ -37,6 +47,11 @@
               "kind": "parameter",
               "id": "ma",
               "type": "Ma",
+              "typeDefinition": {
+                "name": "Ma",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureBind::Ma"
+              },
               "direction": "in"
             },
             {
@@ -49,6 +64,11 @@
               "kind": "parameter",
               "id": "mb",
               "type": "Mb",
+              "typeDefinition": {
+                "name": "Mb",
+                "kind": "itemDef",
+                "qualifiedName": "MonadPureBind::Mb"
+              },
               "direction": "out"
             }
           ]
@@ -71,10 +91,20 @@
                 "kind": "item",
                 "id": "a",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureBind::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureBind::a"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -83,10 +113,20 @@
                 "kind": "item",
                 "id": "Ma",
                 "type": "Ma",
+                "typeDefinition": {
+                  "name": "Ma",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureBind::Ma"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Ma",
+                    "typeDefinition": {
+                      "name": "Ma",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureBind::Ma"
+                    },
                     "direction": "in"
                   }
                 ],
@@ -139,10 +179,20 @@
                 "kind": "item",
                 "id": "Ma",
                 "type": "Ma",
+                "typeDefinition": {
+                  "name": "Ma",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureBind::Ma"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Ma",
+                    "typeDefinition": {
+                      "name": "Ma",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureBind::Ma"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -166,10 +216,20 @@
                 "kind": "item",
                 "id": "Mb",
                 "type": "Mb",
+                "typeDefinition": {
+                  "name": "Mb",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadPureBind::Mb"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Mb",
+                    "typeDefinition": {
+                      "name": "Mb",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadPureBind::Mb"
+                    },
                     "direction": "in"
                   }
                 ],

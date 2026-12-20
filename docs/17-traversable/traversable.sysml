@@ -5,6 +5,10 @@
 package TraversableActivity {
     private import FpDiagram::*;
 
+    item def ContainerFA;
+    item def EffectContA;
+    item def Ta;
+
     action def TraverseOp {
         in  f {  // effectful mapping fn, HOF input
             @FpNodePresentation {

@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "ta",
               "type": "Ta",
+              "typeDefinition": {
+                "name": "Ta",
+                "kind": "itemDef",
+                "qualifiedName": "TraversableActivity::Ta"
+              },
               "direction": "in"
             },
             {
@@ -43,12 +48,22 @@
               "kind": "parameter",
               "id": "tfa",
               "type": "ContainerFA",
+              "typeDefinition": {
+                "name": "ContainerFA",
+                "kind": "itemDef",
+                "qualifiedName": "TraversableActivity::ContainerFA"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "fta",
               "type": "EffectContA",
+              "typeDefinition": {
+                "name": "EffectContA",
+                "kind": "itemDef",
+                "qualifiedName": "TraversableActivity::EffectContA"
+              },
               "direction": "out"
             }
           ]
@@ -86,10 +101,20 @@
                 "kind": "item",
                 "id": "ta",
                 "type": "Ta",
+                "typeDefinition": {
+                  "name": "Ta",
+                  "kind": "itemDef",
+                  "qualifiedName": "TraversableActivity::Ta"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Ta",
+                    "typeDefinition": {
+                      "name": "Ta",
+                      "kind": "itemDef",
+                      "qualifiedName": "TraversableActivity::Ta"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -164,10 +189,20 @@
                 "kind": "item",
                 "id": "tfa",
                 "type": "ContainerFA",
+                "typeDefinition": {
+                  "name": "ContainerFA",
+                  "kind": "itemDef",
+                  "qualifiedName": "TraversableActivity::ContainerFA"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "ContainerFA",
+                    "typeDefinition": {
+                      "name": "ContainerFA",
+                      "kind": "itemDef",
+                      "qualifiedName": "TraversableActivity::ContainerFA"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -176,10 +211,20 @@
                 "kind": "item",
                 "id": "fta",
                 "type": "EffectContA",
+                "typeDefinition": {
+                  "name": "EffectContA",
+                  "kind": "itemDef",
+                  "qualifiedName": "TraversableActivity::EffectContA"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "EffectContA",
+                    "typeDefinition": {
+                      "name": "EffectContA",
+                      "kind": "itemDef",
+                      "qualifiedName": "TraversableActivity::EffectContA"
+                    },
                     "direction": "in"
                   }
                 ]

@@ -8,6 +8,8 @@
 package ListPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Singleton {
         in  a    : a;
         out list {   // exactly one element

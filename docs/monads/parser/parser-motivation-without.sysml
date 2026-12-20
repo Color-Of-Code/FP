@@ -14,6 +14,8 @@
 package ParserMotivationWithout {
     private import FpDiagram::*;
 
+    item def String;
+
     action def ParseDigit {
         in  input  : String;
         out _ {

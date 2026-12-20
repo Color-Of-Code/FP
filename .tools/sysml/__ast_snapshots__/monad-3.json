@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "ma",
               "type": "MaybeA",
+              "typeDefinition": {
+                "name": "MaybeA",
+                "kind": "itemDef",
+                "qualifiedName": "MaybeMonadExample::MaybeA"
+              },
               "direction": "in"
             },
             {
@@ -31,6 +36,11 @@
               "kind": "parameter",
               "id": "mb",
               "type": "MaybeB",
+              "typeDefinition": {
+                "name": "MaybeB",
+                "kind": "itemDef",
+                "qualifiedName": "MaybeMonadExample::MaybeB"
+              },
               "direction": "out"
             }
           ]
@@ -55,10 +65,20 @@
                 "kind": "item",
                 "id": "Ma",
                 "type": "MaybeA",
+                "typeDefinition": {
+                  "name": "MaybeA",
+                  "kind": "itemDef",
+                  "qualifiedName": "MaybeMonadExample::MaybeA"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "MaybeA",
+                    "typeDefinition": {
+                      "name": "MaybeA",
+                      "kind": "itemDef",
+                      "qualifiedName": "MaybeMonadExample::MaybeA"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -82,10 +102,20 @@
                 "kind": "item",
                 "id": "Mb",
                 "type": "MaybeB",
+                "typeDefinition": {
+                  "name": "MaybeB",
+                  "kind": "itemDef",
+                  "qualifiedName": "MaybeMonadExample::MaybeB"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "MaybeB",
+                    "typeDefinition": {
+                      "name": "MaybeB",
+                      "kind": "itemDef",
+                      "qualifiedName": "MaybeMonadExample::MaybeB"
+                    },
                     "direction": "in"
                   }
                 ],

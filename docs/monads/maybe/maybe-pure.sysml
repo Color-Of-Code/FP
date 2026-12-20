@@ -9,6 +9,8 @@
 package MaybePureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def WrapInJust {
         in  a      : a;
         out maybe_a {

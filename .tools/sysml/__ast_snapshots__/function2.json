@@ -34,6 +34,11 @@
                   "kind": "port",
                   "id": "b",
                   "type": "ScalarValues::Integer",
+                  "typeDefinition": {
+                    "name": "Integer",
+                    "kind": "dataType",
+                    "qualifiedName": "ScalarValues::Integer"
+                  },
                   "direction": "in",
                   "typeLabel": "Int"
                 },
@@ -41,6 +46,11 @@
                   "kind": "port",
                   "id": "a",
                   "type": "ScalarValues::Integer",
+                  "typeDefinition": {
+                    "name": "Integer",
+                    "kind": "dataType",
+                    "qualifiedName": "ScalarValues::Integer"
+                  },
                   "direction": "in",
                   "typeLabel": "Int"
                 },
@@ -48,6 +58,11 @@
                   "kind": "port",
                   "id": "_",
                   "type": "ScalarValues::Integer",
+                  "typeDefinition": {
+                    "name": "Integer",
+                    "kind": "dataType",
+                    "qualifiedName": "ScalarValues::Integer"
+                  },
                   "direction": "out",
                   "label": "",
                   "typeLabel": "Int"
@@ -67,6 +82,11 @@
               "kind": "port",
               "id": "b",
               "type": "ScalarValues::Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "in",
               "typeLabel": "Int",
               "tooltip": "b : Int — actual parameter, supplied on every call: add5(3)",
@@ -79,6 +99,11 @@
               "kind": "port",
               "id": "result",
               "type": "ScalarValues::Integer",
+              "typeDefinition": {
+                "name": "Integer",
+                "kind": "dataType",
+                "qualifiedName": "ScalarValues::Integer"
+              },
               "direction": "out",
               "typeLabel": "Int",
               "tooltip": "result : Int — what each call returns: add5(3) = 8",

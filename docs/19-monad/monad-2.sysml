@@ -3,6 +3,10 @@
 package MonadPureBind {
     private import FpDiagram::*;
 
+    item def Ma;
+    item def Mb;
+    item def a;
+
     action def PureLift {
         in  a  : a;   // plain value
         out Ma : Ma;  // lifted into monad

@@ -6,6 +6,9 @@
 package ProbBindImpl {
     private import FpDiagram::*;
 
+    item def Double;
+    item def a;
+
     action def ApplyBranch {
         in  a_val  : a;
         in  pa     : Double;          // probability of this a outcome

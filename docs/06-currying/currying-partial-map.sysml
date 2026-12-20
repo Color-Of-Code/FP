@@ -1,6 +1,8 @@
 package CurryingPartialMap {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def ApplyFirst {
         in value : Int;
         out _ {

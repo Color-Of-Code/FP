@@ -17,6 +17,8 @@
 package ParserMotivationWith {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Digit {
         out _ {
             @FpNodePresentation {

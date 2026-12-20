@@ -6,6 +6,9 @@
 package IOBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+
     action def ExecA {
         in  ia {  // a description of an effect
             @FpNodePresentation {

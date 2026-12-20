@@ -7,10 +7,9 @@ with `make -C .tools langium-gen`.
 
 The parser links definition references before anything is rendered; see
 [Name resolution](#name-resolution). The renderer checks that relationship ends name declared
-features, but it does not resolve feature, item, part, or port types. The FP library and the
-[interop fixtures](test-utils/interop/) were validated with the OMG SysML v2 Pilot Implementation
-release `2026-09.1` and its bundled standard library. This does not establish portability for the
-lesson corpus.
+features. The FP library and the [interop fixtures](test-utils/interop/) were validated with the OMG
+SysML v2 Pilot Implementation release `2026-09.1` and its bundled standard library. This does not
+establish portability for the lesson corpus.
 
 ## Supported constructs
 
@@ -18,7 +17,7 @@ lesson corpus.
   imports.
 - `action def` definitions with parameters, actions, items, integer-valued attributes, decisions,
   merges, flows, and successions.
-- `part def` definitions with parts, ports, and connections.
+- `item def` declarations and `part def` definitions with parts, ports, and connections.
 - Comments with an optional `about` target.
 - User-defined metadata definitions and annotations.
 - View definitions, view usages, documentation comments, `expose`, and `render`.
@@ -65,8 +64,8 @@ local parser supports `about` presentation targets only for comments.
 
 ## Name resolution
 
-The parser resolves view and rendering types, `expose` and `render` targets, metadata annotations,
-metadata attribute types, and `action` usage types. A name resolves in this order:
+The parser resolves view and rendering types, `expose` and `render` targets, metadata annotations
+and their attribute types, and declared usage and feature types. A name resolves in this order:
 
 1. A member of the referring package.
 2. A member made visible by that package's imports. An import without visibility is `public`; a
@@ -90,8 +89,9 @@ proximity.
   parameters does not change which pin a flow reaches.
 - **Succession:** `first a then b;` orders two nodes and draws a dashed control flow. Write
   `first test if test.ok then toNext;` or `first test if not test.ok then toOther;` to guard a named
-  flow that leaves decision `test`. The guard must name a `Boolean` `out` feature of that decision,
-  and each flow takes at most one controlling succession.
+  flow that leaves decision `test`. The guard must name an `out` or `inout` feature of that decision
+  whose type resolves to `ScalarValues::Boolean`, and each flow takes at most one controlling
+  succession.
 - **Connection:** `connection [name] connect a to b;` wires an IBD boundary port or a `part.port`. A
   source must be able to send and a target to receive: an input boundary port or a part's `out` port
   can be a source.
@@ -110,11 +110,17 @@ unrestricted names, including keywords used as identifiers. Use `::` for qualifi
 declaration with `;` when it has no body. Parameter names must be unique within an action
 definition, regardless of direction.
 
-The colon introduces a type reference, not a string caption. Use a literal value for data, such as
-`attribute input : ScalarValues::Integer = 3;`, or `:>> label = "3 + 3";` in the item's presentation
-metadata for display-only text. For parts and boundary ports, `typeLabel` supplies the type-caption
-portion of `name : caption` without assigning a model type. `label` overrides the whole caption. On
-a pin, `label = ""` hides its caption without changing its identity. `_` is an ordinary identifier.
+The colon introduces a type reference, not a string caption. In this subset, attributes require data
+types, items require item or part definitions, and parts require part definitions. Action parameters
+and other directed features (including inline port features) can reference data types, item
+definitions, or part definitions. Linking checks declared types even in definitions no view exposes.
+The written type reference remains available for display.
+
+Use a literal value for data, such as `attribute input : ScalarValues::Integer = 3;`, or
+`:>> label = "3 + 3";` in the item's presentation metadata for display-only text. For parts and
+boundary ports, `typeLabel` supplies the type-caption portion of `name : caption` without assigning
+a model type. `label` overrides the whole caption. On a pin, `label = ""` hides its caption without
+changing its identity. `_` is an ordinary identifier.
 
 ## Rendering theme
 

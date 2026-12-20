@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "_",
               "type": "A",
+              "typeDefinition": {
+                "name": "A",
+                "kind": "itemDef",
+                "qualifiedName": "ListMotivationWithout::A"
+              },
               "direction": "out",
               "label": ""
             }
@@ -44,6 +49,11 @@
               "kind": "parameter",
               "id": "_",
               "type": "B",
+              "typeDefinition": {
+                "name": "B",
+                "kind": "itemDef",
+                "qualifiedName": "ListMotivationWithout::B"
+              },
               "direction": "out",
               "label": ""
             }
@@ -57,12 +67,22 @@
               "kind": "parameter",
               "id": "x",
               "type": "A",
+              "typeDefinition": {
+                "name": "A",
+                "kind": "itemDef",
+                "qualifiedName": "ListMotivationWithout::A"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "y",
               "type": "B",
+              "typeDefinition": {
+                "name": "B",
+                "kind": "itemDef",
+                "qualifiedName": "ListMotivationWithout::B"
+              },
               "direction": "in"
             },
             {

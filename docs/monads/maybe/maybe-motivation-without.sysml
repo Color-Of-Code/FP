@@ -17,6 +17,10 @@
 package MaybeMotivationWithout {
     private import FpDiagram::*;
 
+    item def Address;
+    item def User;
+    item def UserId;
+
     action def FindUser {
         in  userId  : UserId;
         out _ {

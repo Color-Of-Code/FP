@@ -1,6 +1,8 @@
 package RecursionSchemesMotivation {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def Cata {
         in  expr {
             @FpNodePresentation {

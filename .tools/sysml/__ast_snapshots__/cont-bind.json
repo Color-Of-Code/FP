@@ -55,6 +55,11 @@
               "kind": "parameter",
               "id": "r",
               "type": "r",
+              "typeDefinition": {
+                "name": "r",
+                "kind": "itemDef",
+                "qualifiedName": "ContBindImpl::r"
+              },
               "direction": "out"
             }
           ]
@@ -139,10 +144,20 @@
                 "kind": "item",
                 "id": "r",
                 "type": "r",
+                "typeDefinition": {
+                  "name": "r",
+                  "kind": "itemDef",
+                  "qualifiedName": "ContBindImpl::r"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "r",
+                    "typeDefinition": {
+                      "name": "r",
+                      "kind": "itemDef",
+                      "qualifiedName": "ContBindImpl::r"
+                    },
                     "direction": "in"
                   }
                 ],

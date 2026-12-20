@@ -5,6 +5,10 @@
 package MonadActivity {
     private import FpDiagram::*;
 
+    item def Ma;
+    item def Mb;
+    item def Mc;
+
     action def BindOp {
         in  ma : Ma;             // monadic value
         in  f {  // effectful fn, HOF input

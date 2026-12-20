@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::b"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::a"
+              },
               "direction": "in"
             },
             {
@@ -37,6 +47,11 @@
               "kind": "parameter",
               "id": "bOut",
               "type": "B",
+              "typeDefinition": {
+                "name": "B",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::B"
+              },
               "direction": "out"
             }
           ]
@@ -49,12 +64,22 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::b"
+              },
               "direction": "in"
             },
             {
@@ -67,6 +92,11 @@
               "kind": "parameter",
               "id": "bOut",
               "type": "B",
+              "typeDefinition": {
+                "name": "B",
+                "kind": "itemDef",
+                "qualifiedName": "FoldActivity::B"
+              },
               "direction": "out"
             }
           ]
@@ -120,10 +150,20 @@
                 "kind": "item",
                 "id": "b0",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::b"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -133,10 +173,20 @@
                 "kind": "item",
                 "id": "a1",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::a"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -146,10 +196,20 @@
                 "kind": "item",
                 "id": "a2",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::a"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -159,10 +219,20 @@
                 "kind": "item",
                 "id": "a3",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::a"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -172,10 +242,20 @@
                 "kind": "item",
                 "id": "b1",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::b"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -185,10 +265,20 @@
                 "kind": "item",
                 "id": "b2",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::b"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -198,10 +288,20 @@
                 "kind": "item",
                 "id": "b3",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "FoldActivity::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "FoldActivity::b"
+                    },
                     "direction": "in"
                   }
                 ],

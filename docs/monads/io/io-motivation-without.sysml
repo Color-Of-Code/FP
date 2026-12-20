@@ -9,6 +9,8 @@
 package IOMotivationWithout {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def Compute {
         in  x : Int;
         out _ : Int {

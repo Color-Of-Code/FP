@@ -16,6 +16,10 @@
 
 package ReaderMotivationWith {
     private import FpDiagram::*;
+    private import ScalarValues::String;
+
+    item def Int;
+    item def a;
 
     action def AsksHost {
         out _ {

@@ -18,6 +18,9 @@
 package EitherBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def e;
+
     action def ApplyF {
         in  a0 : a;
         in  f {

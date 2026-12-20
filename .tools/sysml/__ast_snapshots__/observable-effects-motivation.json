@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "equal",
               "type": "Boolean",
+              "typeDefinition": {
+                "name": "Boolean",
+                "kind": "itemDef",
+                "qualifiedName": "ObservableEffectsMotivation::Boolean"
+              },
               "direction": "out"
             }
           ]
@@ -43,6 +48,11 @@
               "kind": "parameter",
               "id": "equal",
               "type": "Boolean",
+              "typeDefinition": {
+                "name": "Boolean",
+                "kind": "itemDef",
+                "qualifiedName": "ObservableEffectsMotivation::Boolean"
+              },
               "direction": "out"
             }
           ]
@@ -86,10 +96,20 @@
                 "kind": "item",
                 "id": "naiveResult",
                 "type": "Boolean",
+                "typeDefinition": {
+                  "name": "Boolean",
+                  "kind": "itemDef",
+                  "qualifiedName": "ObservableEffectsMotivation::Boolean"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Boolean",
+                    "typeDefinition": {
+                      "name": "Boolean",
+                      "kind": "itemDef",
+                      "qualifiedName": "ObservableEffectsMotivation::Boolean"
+                    },
                     "direction": "in"
                   }
                 ]
@@ -98,10 +118,20 @@
                 "kind": "item",
                 "id": "constantResult",
                 "type": "Boolean",
+                "typeDefinition": {
+                  "name": "Boolean",
+                  "kind": "itemDef",
+                  "qualifiedName": "ObservableEffectsMotivation::Boolean"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Boolean",
+                    "typeDefinition": {
+                      "name": "Boolean",
+                      "kind": "itemDef",
+                      "qualifiedName": "ObservableEffectsMotivation::Boolean"
+                    },
                     "direction": "in"
                   }
                 ]

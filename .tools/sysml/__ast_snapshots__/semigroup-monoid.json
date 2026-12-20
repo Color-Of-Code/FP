@@ -19,18 +19,33 @@
               "kind": "parameter",
               "id": "left",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "SemigroupMonoid::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "right",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "SemigroupMonoid::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "SemigroupMonoid::a"
+              },
               "direction": "out",
               "label": ""
             }
@@ -78,10 +93,20 @@
                 "kind": "item",
                 "id": "x",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "SemigroupMonoid::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "SemigroupMonoid::a"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -90,10 +115,20 @@
                 "kind": "item",
                 "id": "y",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "SemigroupMonoid::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "SemigroupMonoid::a"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -102,10 +137,20 @@
                 "kind": "item",
                 "id": "z",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "SemigroupMonoid::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "SemigroupMonoid::a"
+                    },
                     "direction": "out"
                   }
                 ]

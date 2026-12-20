@@ -19,18 +19,33 @@
               "kind": "parameter",
               "id": "before",
               "type": "Counter",
+              "typeDefinition": {
+                "name": "Counter",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Counter"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "after",
               "type": "Counter",
+              "typeDefinition": {
+                "name": "Counter",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Counter"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "result",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Int"
+              },
               "direction": "out"
             }
           ]
@@ -43,18 +58,33 @@
               "kind": "parameter",
               "id": "right",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "left",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "EquationalReasoningMotivation::Int"
+              },
               "direction": "out",
               "label": ""
             }

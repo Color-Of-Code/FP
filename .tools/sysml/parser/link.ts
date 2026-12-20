@@ -2,8 +2,7 @@
  * Link the references the renderer depends on before any projection.
  *
  * Linked: imports, view types and specializations, render references, rendering and metadata
- * attribute types, metadata names, exposures, and action usage types. Feature types such as
- * `item x : Integer` remain unlinked display text; use the independent validator for those.
+ * attribute types, metadata names, exposures, and declared usage and feature types.
  */
 
 import { AstUtils, type AstNode } from "langium";
@@ -24,6 +23,9 @@ const ALL_KINDS: readonly MemberKind[] = [
   "package", "actionDef", "partDef", "portDef", "itemDef", "metadataDef",
   "viewDef", "renderingDef", "rendering", "view", "dataType",
 ];
+
+const ITEM_TYPES = ["itemDef", "partDef"] as const;
+const FEATURE_TYPES = ["dataType", ...ITEM_TYPES] as const;
 
 function memberOf(member: G.PackageMember): Member[] {
   if (G.isActionDef(member)) return [{ name: member.name, kind: "actionDef" }];
@@ -66,6 +68,13 @@ function referencesOf(node: AstNode): Reference[] {
   if (G.isRenderUsage(node)) return one(node.rendering, ["rendering"], "render reference");
   if (G.isMetadataUsage(node)) return one(node.name, ["metadataDef"], "metadata");
   if (G.isActionUsage(node)) return one(node.type, ["actionDef"], "action type");
+  if (G.isPinDeclaration(node)) {
+    const role = G.isActionDef(node.$container) ? "parameter type" : "directed feature type";
+    return one(node.type, FEATURE_TYPES, role);
+  }
+  if (G.isAttributeUsage(node)) return one(node.type, ["dataType"], "attribute type");
+  if (G.isItemUsage(node)) return one(node.type, ITEM_TYPES, "item type");
+  if (G.isPartUsage(node)) return one(node.type, ["partDef"], "part type");
   return [];
 }
 

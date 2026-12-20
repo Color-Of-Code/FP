@@ -1,6 +1,8 @@
 package TransformerStack {
     private import FpDiagram::*;
 
+    part def Identity;
+
     part def AppStack {
         part reader {
             @FpNodePresentation {

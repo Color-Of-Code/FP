@@ -8,6 +8,8 @@
 package ReaderPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def ConstReader {
         in  a  : a;
         out ra {   // = \r -> a

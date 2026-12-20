@@ -19,18 +19,33 @@
               "kind": "parameter",
               "id": "person",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::Person"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "city",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "updated",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::Person"
+              },
               "direction": "out"
             }
           ]
@@ -43,6 +58,11 @@
               "kind": "parameter",
               "id": "person",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::Person"
+              },
               "direction": "in"
             },
             {
@@ -55,12 +75,22 @@
               "kind": "parameter",
               "id": "city",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "updated",
               "type": "Person",
+              "typeDefinition": {
+                "name": "Person",
+                "kind": "itemDef",
+                "qualifiedName": "OpticsMotivation::Person"
+              },
               "direction": "out"
             }
           ]
@@ -93,10 +123,20 @@
                 "kind": "item",
                 "id": "person",
                 "type": "Person",
+                "typeDefinition": {
+                  "name": "Person",
+                  "kind": "itemDef",
+                  "qualifiedName": "OpticsMotivation::Person"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Person",
+                    "typeDefinition": {
+                      "name": "Person",
+                      "kind": "itemDef",
+                      "qualifiedName": "OpticsMotivation::Person"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -105,10 +145,20 @@
                 "kind": "item",
                 "id": "city",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "OpticsMotivation::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "OpticsMotivation::String"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -117,10 +167,20 @@
                 "kind": "item",
                 "id": "rebuilt",
                 "type": "Person",
+                "typeDefinition": {
+                  "name": "Person",
+                  "kind": "itemDef",
+                  "qualifiedName": "OpticsMotivation::Person"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Person",
+                    "typeDefinition": {
+                      "name": "Person",
+                      "kind": "itemDef",
+                      "qualifiedName": "OpticsMotivation::Person"
+                    },
                     "direction": "in"
                   }
                 ]
@@ -142,10 +202,20 @@
                 "kind": "item",
                 "id": "updated",
                 "type": "Person",
+                "typeDefinition": {
+                  "name": "Person",
+                  "kind": "itemDef",
+                  "qualifiedName": "OpticsMotivation::Person"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Person",
+                    "typeDefinition": {
+                      "name": "Person",
+                      "kind": "itemDef",
+                      "qualifiedName": "OpticsMotivation::Person"
+                    },
                     "direction": "in"
                   }
                 ]

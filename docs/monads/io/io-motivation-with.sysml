@@ -19,6 +19,9 @@
 package IOMotivationWith {
     private import FpDiagram::*;
 
+    item def Config;
+    item def a;
+
     action def ReadFile {
         in  path {
             @FpNodePresentation {

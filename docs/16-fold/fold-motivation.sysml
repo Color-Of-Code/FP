@@ -1,6 +1,8 @@
 package FoldMotivation {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def HandWrittenSum {
         in  xs {
             @FpNodePresentation {

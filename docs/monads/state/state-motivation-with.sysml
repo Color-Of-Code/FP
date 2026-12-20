@@ -17,6 +17,11 @@
 package StateMotivationWith {
     private import FpDiagram::*;
 
+    item def A;
+    item def B;
+    item def C;
+    item def a;
+
     action def Step1 {
         in  a : A;
         out _ {

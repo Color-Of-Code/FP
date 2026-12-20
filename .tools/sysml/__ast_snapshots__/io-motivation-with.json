@@ -38,6 +38,11 @@
               "kind": "parameter",
               "id": "cfg",
               "type": "Config",
+              "typeDefinition": {
+                "name": "Config",
+                "kind": "itemDef",
+                "qualifiedName": "IOMotivationWith::Config"
+              },
               "direction": "in"
             },
             {
@@ -57,6 +62,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "IOMotivationWith::a"
+              },
               "direction": "in"
             },
             {

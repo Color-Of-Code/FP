@@ -8,6 +8,8 @@
 package MaybeBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def ApplyF {
         in  a0 : a;
         in  f {

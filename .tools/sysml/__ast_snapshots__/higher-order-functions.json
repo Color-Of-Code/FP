@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "n",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "HigherOrderFunctions::Int"
+              },
               "direction": "in"
             },
             {
@@ -44,12 +49,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "HigherOrderFunctions::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "HigherOrderFunctions::Int"
+              },
               "direction": "out",
               "label": ""
             }

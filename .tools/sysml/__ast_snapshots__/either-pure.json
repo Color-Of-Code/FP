@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "EitherPureImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -49,10 +54,20 @@
                 "kind": "item",
                 "id": "a0",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "EitherPureImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "EitherPureImpl::a"
+                    },
                     "direction": "out"
                   }
                 ],

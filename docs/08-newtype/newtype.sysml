@@ -1,6 +1,11 @@
 package Newtype {
     private import FpDiagram::*;
 
+    part def Age;
+    part def Int;
+    part def Kg;
+    part def Year;
+
     part def WrappedMeasures {
         part raw : Int {
             @FpNodePresentation {

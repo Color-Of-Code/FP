@@ -1,6 +1,9 @@
 package OpticsMotivation {
     private import FpDiagram::*;
 
+    item def Person;
+    item def String;
+
     action def RebuildPerson {
         in  person : Person;
         in  city : String;

@@ -18,6 +18,11 @@
               "kind": "part",
               "id": "True",
               "type": "Bool",
+              "typeDefinition": {
+                "name": "Bool",
+                "kind": "partDef",
+                "qualifiedName": "BooleanType::Bool"
+              },
               "ports": [],
               "role": "value"
             },
@@ -25,6 +30,11 @@
               "kind": "part",
               "id": "False",
               "type": "Bool",
+              "typeDefinition": {
+                "name": "Bool",
+                "kind": "partDef",
+                "qualifiedName": "BooleanType::Bool"
+              },
               "ports": [],
               "role": "value"
             }

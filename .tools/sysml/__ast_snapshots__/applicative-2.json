@@ -25,12 +25,22 @@
               "kind": "parameter",
               "id": "fa",
               "type": "Fa",
+              "typeDefinition": {
+                "name": "Fa",
+                "kind": "itemDef",
+                "qualifiedName": "ApplicativeFmapPure::Fa"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "fb",
               "type": "Fb",
+              "typeDefinition": {
+                "name": "Fb",
+                "kind": "itemDef",
+                "qualifiedName": "ApplicativeFmapPure::Fb"
+              },
               "direction": "out"
             }
           ]
@@ -43,12 +53,22 @@
               "kind": "parameter",
               "id": "x",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ApplicativeFmapPure::a"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "fa",
               "type": "Fa",
+              "typeDefinition": {
+                "name": "Fa",
+                "kind": "itemDef",
+                "qualifiedName": "ApplicativeFmapPure::Fa"
+              },
               "direction": "out"
             }
           ]
@@ -86,10 +106,20 @@
                 "kind": "item",
                 "id": "Fa",
                 "type": "Fa",
+                "typeDefinition": {
+                  "name": "Fa",
+                  "kind": "itemDef",
+                  "qualifiedName": "ApplicativeFmapPure::Fa"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Fa",
+                    "typeDefinition": {
+                      "name": "Fa",
+                      "kind": "itemDef",
+                      "qualifiedName": "ApplicativeFmapPure::Fa"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -100,10 +130,20 @@
                 "kind": "item",
                 "id": "Fb",
                 "type": "Fb",
+                "typeDefinition": {
+                  "name": "Fb",
+                  "kind": "itemDef",
+                  "qualifiedName": "ApplicativeFmapPure::Fb"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Fb",
+                    "typeDefinition": {
+                      "name": "Fb",
+                      "kind": "itemDef",
+                      "qualifiedName": "ApplicativeFmapPure::Fb"
+                    },
                     "direction": "in"
                   }
                 ],
@@ -165,10 +205,20 @@
                 "kind": "item",
                 "id": "x",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ApplicativeFmapPure::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ApplicativeFmapPure::a"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -177,10 +227,20 @@
                 "kind": "item",
                 "id": "Fa",
                 "type": "Fa",
+                "typeDefinition": {
+                  "name": "Fa",
+                  "kind": "itemDef",
+                  "qualifiedName": "ApplicativeFmapPure::Fa"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Fa",
+                    "typeDefinition": {
+                      "name": "Fa",
+                      "kind": "itemDef",
+                      "qualifiedName": "ApplicativeFmapPure::Fa"
+                    },
                     "direction": "in"
                   }
                 ],

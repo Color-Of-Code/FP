@@ -3,6 +3,10 @@
 package ApplicativeFmapPure {
     private import FpDiagram::*;
 
+    item def Fa;
+    item def Fb;
+    item def a;
+
     action def FmapOp {
         in  f {  // plain function, HOF input
             @FpNodePresentation {

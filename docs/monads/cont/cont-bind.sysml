@@ -11,6 +11,8 @@
 package ContBindImpl {
     private import FpDiagram::*;
 
+    item def r;
+
     action def BuildInnerK {
         in  f {
             @FpNodePresentation {

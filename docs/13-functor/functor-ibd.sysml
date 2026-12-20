@@ -4,6 +4,10 @@
 package FunctorSignature {
     private import FpDiagram::*;
 
+    part def Fa;
+    part def Fb;
+    part def FmapOp;
+
     part def FmapContext {
         // inputs
         part f_val {  // plain function, HOF argument

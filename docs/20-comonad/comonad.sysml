@@ -1,6 +1,8 @@
 package ComonadOperations {
     private import FpDiagram::*;
 
+    item def a;
+
     action def Extract {
         in  wa {
             @FpNodePresentation {

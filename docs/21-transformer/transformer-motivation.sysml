@@ -1,6 +1,11 @@
 package TransformerMotivation {
     private import FpDiagram::*;
 
+    item def Input;
+    item def Log;
+    item def State;
+    item def Value;
+
     action def ManualProcess {
         in  input : Input;
         in  'state' : State;

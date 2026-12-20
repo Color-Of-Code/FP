@@ -25,12 +25,22 @@
               "kind": "parameter",
               "id": "env",
               "type": "r",
+              "typeDefinition": {
+                "name": "r",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderOverview::r"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "result",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ReaderOverview::a"
+              },
               "direction": "out"
             }
           ]
@@ -68,10 +78,20 @@
                 "kind": "item",
                 "id": "env",
                 "type": "Config",
+                "typeDefinition": {
+                  "name": "Config",
+                  "kind": "itemDef",
+                  "qualifiedName": "ReaderOverview::Config"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Config",
+                    "typeDefinition": {
+                      "name": "Config",
+                      "kind": "itemDef",
+                      "qualifiedName": "ReaderOverview::Config"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -82,10 +102,20 @@
                 "kind": "item",
                 "id": "result",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "ReaderOverview::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "ReaderOverview::String"
+                    },
                     "direction": "in"
                   }
                 ],

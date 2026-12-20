@@ -1,6 +1,9 @@
 package PrismOptic {
     private import FpDiagram::*;
 
+    part def Double;
+    part def Shape;
+
     part def CirclePrism {
         part shape : Shape;
         part circle {

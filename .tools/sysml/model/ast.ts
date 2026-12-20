@@ -5,6 +5,8 @@
  * builders. No rendering or layout code belongs here.
  */
 
+import type { Resolved } from "./namespace.ts";
+
 // ── Shared ─────────────────────────────────────────────────────────────────
 
 export type Role       = "hof" | "type" | "value" | "function" | "initial" | "final" | "decision" | "merge" | "note";
@@ -39,6 +41,12 @@ export interface Endpoints {
   to: string;
 }
 
+interface TypedFeature {
+  /** The type reference as written, used for display. */
+  type?: string;
+  typeDefinition?: Resolved;
+}
+
 // ── IBD AST ────────────────────────────────────────────────────────────────
 
 export interface PortDef {
@@ -46,22 +54,19 @@ export interface PortDef {
   name: string;
 }
 
-export interface DirectedFeature {
+export interface DirectedFeature extends TypedFeature {
   id: string;
   direction: "in" | "out" | "inout";
-  type?: string;
   value?: string;
 }
 
-export interface PortUsage extends PresentedNode {
+export interface PortUsage extends PresentedNode, TypedFeature {
   kind: "port";
-  type?: string;
   direction?: "in" | "out" | "inout";
 }
 
-export interface PartUsage extends PresentedNode {
+export interface PartUsage extends PresentedNode, TypedFeature {
   kind: "part";
-  type?: string;
   ports: PortUsage[];
 }
 
@@ -104,15 +109,13 @@ export interface ActionUsage extends PresentedNode {
   definition?: string;
 }
 
-export interface ItemUsage extends PresentedNode {
+export interface ItemUsage extends PresentedNode, TypedFeature {
   kind: "item";
-  type?: string;
   features?: DirectedFeature[];
 }
 
-export interface AttributeUsage extends PresentedNode {
+export interface AttributeUsage extends PresentedNode, TypedFeature {
   kind: "attribute";
-  type?: string;
   /** Decimal literal text, preserved without number conversion. */
   value: string;
   features?: DirectedFeature[];

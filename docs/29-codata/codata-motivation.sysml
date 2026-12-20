@@ -1,6 +1,8 @@
 package CodataMotivation {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def UnfoldStream {
         in  seed : Int;
         out stream {

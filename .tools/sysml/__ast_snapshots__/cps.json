@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CpsStructure::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "result",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CpsStructure::Int"
+              },
               "direction": "out"
             }
           ]
@@ -37,6 +47,11 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CpsStructure::Int"
+              },
               "direction": "in"
             },
             {
@@ -49,6 +64,11 @@
               "kind": "parameter",
               "id": "result",
               "type": "Result",
+              "typeDefinition": {
+                "name": "Result",
+                "kind": "itemDef",
+                "qualifiedName": "CpsStructure::Result"
+              },
               "direction": "out"
             }
           ]
@@ -91,10 +111,20 @@
                 "kind": "item",
                 "id": "x",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "CpsStructure::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CpsStructure::Int"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -103,10 +133,20 @@
                 "kind": "item",
                 "id": "directResult",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "CpsStructure::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CpsStructure::Int"
+                    },
                     "direction": "in"
                   }
                 ]
@@ -128,10 +168,20 @@
                 "kind": "item",
                 "id": "cpsResult",
                 "type": "Result",
+                "typeDefinition": {
+                  "name": "Result",
+                  "kind": "itemDef",
+                  "qualifiedName": "CpsStructure::Result"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Result",
+                    "typeDefinition": {
+                      "name": "Result",
+                      "kind": "itemDef",
+                      "qualifiedName": "CpsStructure::Result"
+                    },
                     "direction": "in"
                   }
                 ]

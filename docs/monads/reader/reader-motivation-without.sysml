@@ -7,6 +7,10 @@
 
 package ReaderMotivationWithout {
     private import FpDiagram::*;
+    private import ScalarValues::String;
+
+    item def Config;
+    item def Int;
 
     action def GetHost {
         in  cfg  : Config;

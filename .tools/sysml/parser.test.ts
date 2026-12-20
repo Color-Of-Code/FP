@@ -343,6 +343,34 @@ describe("SysML → AST snapshots", () => {
         );
       });
 
+      it.each([
+        ["ScalarValues::Boolean", ""],
+        ["Boolean", "private import ScalarValues::Boolean;"],
+      ])("validates a guard using the linked type of %s", (type, imports) => {
+        const source = relationships
+          .replace("package PortableRelationships {", `package PortableRelationships { ${imports}`)
+          .replace("out isValid : ScalarValues::Boolean;", `out isValid : ${type};`);
+        const condition = activityOf(parse(source)).body.decisions[0]?.features?.find(f => f.id === "isValid");
+        expect(condition).toMatchObject({
+          type,
+          typeDefinition: { qualifiedName: "ScalarValues::Boolean", kind: "dataType" },
+        });
+        expect(build(source).edges).toContainEqual(expect.objectContaining({ to: "check", label: "valid" }));
+      });
+
+      it("rejects a same-named item as a guard type even when the scalar is imported", () => {
+        const source = relationships
+          .replace("package PortableRelationships {", `
+            package PortableRelationships { private import ScalarValues::Boolean; item def Boolean;`)
+          .replace("out isValid : ScalarValues::Boolean;", "out isValid : Boolean;");
+        expect(() => build(source)).toThrow("guard 'test.isValid' must name a Boolean output");
+      });
+
+      it("rejects an unimported Boolean before building the graph", () => {
+        const source = relationships.replace("out isValid : ScalarValues::Boolean;", "out isValid : Boolean;");
+        expect(() => parse(source)).toThrow("Unresolved directed feature type 'Boolean'");
+      });
+
       it("links flow ends by feature name, not parameter order", () => {
         const extra = "in extra : ScalarValues::Integer;";
         const before = relationships.replace("in candidate", `${extra}\n        in candidate`);
@@ -443,7 +471,10 @@ describe("SysML → AST snapshots", () => {
         definition: "TypeLibrary::'evaluate value'",
       }]);
       expect(calculation?.items).toMatchObject([
-        { kind: "attribute", id: "'starting value'", type: "ScalarValues::Integer", value: "-3" },
+        {
+          kind: "attribute", id: "'starting value'", type: "ScalarValues::Integer", value: "-3",
+          typeDefinition: { qualifiedName: "ScalarValues::Integer", kind: "dataType" },
+        },
         { kind: "item", id: "expression", type: undefined, label: "3 + 3" },
       ]);
 
@@ -455,6 +486,19 @@ describe("SysML → AST snapshots", () => {
       expect(svg).toContain(">3 + 3</text>");
     });
 
+    it.each([
+      ["action def Hidden { item x : Missing; }", "Unresolved item type 'Missing'"],
+      ["part def Hidden { part x : Missing; }", "Unresolved part type 'Missing'"],
+      ["action def Hidden { in x : Wrong; }", "Parameter type 'Wrong' in package 'Other' resolves to action definition"],
+      ["action def Hidden { item x : Wrong; }", "Item type 'Wrong' in package 'Other' resolves to action definition"],
+      ["action def Hidden { attribute x : Payload = 1; }",
+        "Attribute type 'Payload' in package 'Other' resolves to item definition"],
+      ["part def Hidden { part x : Payload; }", "Part type 'Payload' in package 'Other' resolves to item definition"],
+    ])("rejects invalid types outside the exposed root: %s", (definition, diagnostic) => {
+      expect(() => parse(`${typing} package Other { action def Wrong; item def Payload; ${definition} }`))
+        .toThrow(diagnostic);
+    });
+
     it("resolves quoted and unquoted spellings of the same identifier", () => {
       const model = parse(typing.replace("expose Compute;", "expose 'Compute';"));
       expect(requireAt(requireAt(model.packages, 1).views, 0).exposes).toEqual(["PortableValues::Compute"]);
@@ -464,7 +508,7 @@ describe("SysML → AST snapshots", () => {
       ["in _ : Integer; out _ : Integer;", "_"],
       ["in arg : Integer; out 'arg' : Integer;", "arg"],
     ])("rejects duplicate parameter names across directions: %s", (parameters, name) => {
-      expect(() => parse(`package P { action def Double { ${parameters} } }`)).toThrow(
+      expect(() => parse(`package P { private import ScalarValues::Integer; action def Double { ${parameters} } }`)).toThrow(
         `Duplicate parameter name '${name}' in action definition 'Double'`,
       );
     });

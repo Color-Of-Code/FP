@@ -1,6 +1,9 @@
 package StateOverview {
     private import FpDiagram::*;
 
+    item def Int;
+    item def s;
+
     action def RunState {
         in  computation {
             @FpNodePresentation {

@@ -38,6 +38,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ContMotivationWith::a"
+              },
               "direction": "in"
             },
             {
@@ -57,6 +62,11 @@
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "ContMotivationWith::b"
+              },
               "direction": "in"
             },
             {
@@ -76,6 +86,11 @@
               "kind": "parameter",
               "id": "c",
               "type": "c",
+              "typeDefinition": {
+                "name": "c",
+                "kind": "itemDef",
+                "qualifiedName": "ContMotivationWith::c"
+              },
               "direction": "in"
             },
             {

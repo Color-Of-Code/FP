@@ -1,6 +1,8 @@
 package HigherOrderFunctions {
     private import FpDiagram::*;
 
+    item def Int;
+
     action def Adder {
         in n : Int;
         out _ {

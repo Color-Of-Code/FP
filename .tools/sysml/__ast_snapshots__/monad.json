@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "ma",
               "type": "Ma",
+              "typeDefinition": {
+                "name": "Ma",
+                "kind": "itemDef",
+                "qualifiedName": "MonadActivity::Ma"
+              },
               "direction": "in"
             },
             {
@@ -31,6 +36,11 @@
               "kind": "parameter",
               "id": "mb",
               "type": "Mb",
+              "typeDefinition": {
+                "name": "Mb",
+                "kind": "itemDef",
+                "qualifiedName": "MonadActivity::Mb"
+              },
               "direction": "out"
             }
           ]
@@ -63,10 +73,20 @@
                 "kind": "item",
                 "id": "Ma",
                 "type": "Ma",
+                "typeDefinition": {
+                  "name": "Ma",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadActivity::Ma"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Ma",
+                    "typeDefinition": {
+                      "name": "Ma",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadActivity::Ma"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -103,10 +123,20 @@
                 "kind": "item",
                 "id": "Mb",
                 "type": "Mb",
+                "typeDefinition": {
+                  "name": "Mb",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadActivity::Mb"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Mb",
+                    "typeDefinition": {
+                      "name": "Mb",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadActivity::Mb"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -116,10 +146,20 @@
                 "kind": "item",
                 "id": "Mc",
                 "type": "Mc",
+                "typeDefinition": {
+                  "name": "Mc",
+                  "kind": "itemDef",
+                  "qualifiedName": "MonadActivity::Mc"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Mc",
+                    "typeDefinition": {
+                      "name": "Mc",
+                      "kind": "itemDef",
+                      "qualifiedName": "MonadActivity::Mc"
+                    },
                     "direction": "in"
                   }
                 ],

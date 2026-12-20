@@ -25,18 +25,33 @@
               "kind": "parameter",
               "id": "s0",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::s"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::a"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "s1",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::s"
+              },
               "direction": "out"
             }
           ]
@@ -49,6 +64,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -79,18 +99,33 @@
               "kind": "parameter",
               "id": "s1",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::s"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::b"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "s2",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StateBindImpl::s"
+              },
               "direction": "out"
             }
           ]
@@ -157,10 +192,20 @@
                 "kind": "item",
                 "id": "s0",
                 "type": "s",
+                "typeDefinition": {
+                  "name": "s",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateBindImpl::s"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "s",
+                    "typeDefinition": {
+                      "name": "s",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateBindImpl::s"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -171,10 +216,20 @@
                 "kind": "item",
                 "id": "s1",
                 "type": "s",
+                "typeDefinition": {
+                  "name": "s",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateBindImpl::s"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "s",
+                    "typeDefinition": {
+                      "name": "s",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateBindImpl::s"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -185,10 +240,20 @@
                 "kind": "item",
                 "id": "b",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateBindImpl::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateBindImpl::b"
+                    },
                     "direction": "in"
                   }
                 ],
@@ -199,10 +264,20 @@
                 "kind": "item",
                 "id": "s2",
                 "type": "s",
+                "typeDefinition": {
+                  "name": "s",
+                  "kind": "itemDef",
+                  "qualifiedName": "StateBindImpl::s"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "s",
+                    "typeDefinition": {
+                      "name": "s",
+                      "kind": "itemDef",
+                      "qualifiedName": "StateBindImpl::s"
+                    },
                     "direction": "in"
                   }
                 ],

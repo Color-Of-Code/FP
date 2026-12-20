@@ -5,6 +5,10 @@
 package StateBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+    item def b;
+    item def s;
+
     action def RunSA {
         in  sa {  // s ⟶ (a, s)
             @FpNodePresentation {

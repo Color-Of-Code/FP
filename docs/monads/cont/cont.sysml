@@ -1,6 +1,8 @@
 package ContOverview {
     private import FpDiagram::*;
 
+    item def r;
+
     action def RunCont {
         in  computation {
             @FpNodePresentation {

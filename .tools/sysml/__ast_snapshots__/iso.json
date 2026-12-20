@@ -12,12 +12,37 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Email",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "String",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "EmailIso",
           "parts": [
             {
               "kind": "part",
               "id": "email",
               "type": "Email",
+              "typeDefinition": {
+                "name": "Email",
+                "kind": "partDef",
+                "qualifiedName": "IsoOptic::Email"
+              },
               "ports": []
             },
             {
@@ -36,6 +61,11 @@
               "kind": "part",
               "id": "text",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "partDef",
+                "qualifiedName": "IsoOptic::String"
+              },
               "ports": []
             },
             {
@@ -48,6 +78,11 @@
               "kind": "part",
               "id": "rebuiltEmail",
               "type": "Email",
+              "typeDefinition": {
+                "name": "Email",
+                "kind": "partDef",
+                "qualifiedName": "IsoOptic::Email"
+              },
               "ports": []
             }
           ],

@@ -1,6 +1,8 @@
 package ProbabilityOverview {
     private import FpDiagram::*;
 
+    item def Double;
+
     action def Uniform {
         in  values {
             @FpNodePresentation {

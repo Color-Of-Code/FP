@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "sNew",
               "type": "s",
+              "typeDefinition": {
+                "name": "s",
+                "kind": "itemDef",
+                "qualifiedName": "StatePutImpl::s"
+              },
               "direction": "in"
             },
             {
@@ -49,10 +54,20 @@
                 "kind": "item",
                 "id": "sNew",
                 "type": "s",
+                "typeDefinition": {
+                  "name": "s",
+                  "kind": "itemDef",
+                  "qualifiedName": "StatePutImpl::s"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "s",
+                    "typeDefinition": {
+                      "name": "s",
+                      "kind": "itemDef",
+                      "qualifiedName": "StatePutImpl::s"
+                    },
                     "direction": "out"
                   }
                 ],

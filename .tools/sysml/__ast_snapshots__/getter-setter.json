@@ -12,12 +12,37 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "A",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "S",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "GetterSetterOperations",
           "parts": [
             {
               "kind": "part",
               "id": "source",
               "type": "S",
+              "typeDefinition": {
+                "name": "S",
+                "kind": "partDef",
+                "qualifiedName": "GetterSetterOptics::S"
+              },
               "ports": []
             },
             {
@@ -36,6 +61,11 @@
               "kind": "part",
               "id": "focused",
               "type": "A",
+              "typeDefinition": {
+                "name": "A",
+                "kind": "partDef",
+                "qualifiedName": "GetterSetterOptics::A"
+              },
               "ports": []
             },
             {
@@ -60,6 +90,11 @@
               "kind": "part",
               "id": "updated",
               "type": "S",
+              "typeDefinition": {
+                "name": "S",
+                "kind": "partDef",
+                "qualifiedName": "GetterSetterOptics::S"
+              },
               "ports": []
             }
           ],

@@ -7,6 +7,8 @@
 package StatePutImpl {
     private import FpDiagram::*;
 
+    item def s;
+
     action def Put {
         in  sNew : s;
         out su {   // = \_ -> ((), sNew)

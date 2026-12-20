@@ -12,6 +12,10 @@
 package EitherMotivationWithout {
     private import FpDiagram::*;
 
+    item def Parsed;
+    item def String;
+    item def Valid;
+
     action def Parse {
         in  raw    : String;
         out _ {

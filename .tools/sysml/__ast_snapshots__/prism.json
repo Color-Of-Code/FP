@@ -12,12 +12,37 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Double",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Shape",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "CirclePrism",
           "parts": [
             {
               "kind": "part",
               "id": "shape",
               "type": "Shape",
+              "typeDefinition": {
+                "name": "Shape",
+                "kind": "partDef",
+                "qualifiedName": "PrismOptic::Shape"
+              },
               "ports": []
             },
             {
@@ -42,6 +67,11 @@
               "kind": "part",
               "id": "radius",
               "type": "Double",
+              "typeDefinition": {
+                "name": "Double",
+                "kind": "partDef",
+                "qualifiedName": "PrismOptic::Double"
+              },
               "ports": []
             },
             {
@@ -54,6 +84,11 @@
               "kind": "part",
               "id": "constructedShape",
               "type": "Shape",
+              "typeDefinition": {
+                "name": "Shape",
+                "kind": "partDef",
+                "qualifiedName": "PrismOptic::Shape"
+              },
               "ports": []
             }
           ],

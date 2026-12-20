@@ -17,6 +17,11 @@
 package WriterMotivationWith {
     private import FpDiagram::*;
 
+    item def A;
+    item def R1;
+    item def R2;
+    item def a;
+
     action def Step1 {
         in  x  : A;
         out _ {

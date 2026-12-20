@@ -18,6 +18,8 @@
 package ListMotivationWith {
     private import FpDiagram::*;
 
+    item def a;
+
     // pure : a → [a]
     action def Pure {
         in  a : a;

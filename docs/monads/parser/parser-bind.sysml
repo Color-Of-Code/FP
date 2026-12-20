@@ -6,6 +6,11 @@
 package ParserBindImpl {
     private import FpDiagram::*;
 
+    item def Nothing;
+    item def String;
+    item def a;
+    item def b;
+
     action def RunPA {
         in  pa {  // String ⟶ Maybe (a, String)
             @FpNodePresentation {

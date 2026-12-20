@@ -8,6 +8,8 @@
 package ParserPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def NullParse {
         in  a  : a;
         out pa {   // = \input -> Just (a, input)

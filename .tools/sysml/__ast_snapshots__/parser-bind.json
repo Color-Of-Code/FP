@@ -25,24 +25,44 @@
               "kind": "parameter",
               "id": "input",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::a"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "rest",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::String"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "fail",
               "type": "Nothing",
+              "typeDefinition": {
+                "name": "Nothing",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::Nothing"
+              },
               "direction": "out"
             }
           ]
@@ -55,6 +75,11 @@
               "kind": "parameter",
               "id": "a_val",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -85,18 +110,33 @@
               "kind": "parameter",
               "id": "rest",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::String"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::b"
+              },
               "direction": "out"
             },
             {
               "kind": "parameter",
               "id": "rest2",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "ParserBindImpl::String"
+              },
               "direction": "out"
             }
           ]
@@ -163,10 +203,20 @@
                 "kind": "item",
                 "id": "input",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::String"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -177,10 +227,20 @@
                 "kind": "item",
                 "id": "a_val",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::a"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -191,10 +251,20 @@
                 "kind": "item",
                 "id": "rest",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::String"
+                    },
                     "direction": "inout"
                   }
                 ],
@@ -218,10 +288,20 @@
                 "kind": "item",
                 "id": "b",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::b"
+                    },
                     "direction": "in"
                   }
                 ],
@@ -232,10 +312,20 @@
                 "kind": "item",
                 "id": "rest2",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::String"
+                    },
                     "direction": "in"
                   }
                 ],
@@ -246,10 +336,20 @@
                 "kind": "item",
                 "id": "fail_in",
                 "type": "Nothing",
+                "typeDefinition": {
+                  "name": "Nothing",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::Nothing"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Nothing",
+                    "typeDefinition": {
+                      "name": "Nothing",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::Nothing"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -260,10 +360,20 @@
                 "kind": "item",
                 "id": "fail_out",
                 "type": "Nothing",
+                "typeDefinition": {
+                  "name": "Nothing",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserBindImpl::Nothing"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Nothing",
+                    "typeDefinition": {
+                      "name": "Nothing",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserBindImpl::Nothing"
+                    },
                     "direction": "in"
                   }
                 ],

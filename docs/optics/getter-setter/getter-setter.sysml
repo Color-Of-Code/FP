@@ -1,6 +1,9 @@
 package GetterSetterOptics {
     private import FpDiagram::*;
 
+    part def A;
+    part def S;
+
     part def GetterSetterOperations {
         part source : S;
 

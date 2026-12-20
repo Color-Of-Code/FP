@@ -5,6 +5,8 @@
 package ListBindImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def ApplyToElem {
         in  a_val : a;
         in  f {

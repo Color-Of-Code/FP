@@ -8,6 +8,9 @@
 package ListMotivationWithout {
     private import FpDiagram::*;
 
+    item def A;
+    item def B;
+
     action def OuterLoop {
         in  xs {
             @FpNodePresentation {

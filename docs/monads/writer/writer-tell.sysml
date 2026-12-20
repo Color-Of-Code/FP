@@ -8,6 +8,8 @@
 package WriterTellImpl {
     private import FpDiagram::*;
 
+    item def w;
+
     action def Tell {
         in  w0  : w;
         out wu {   // = ((), w0)

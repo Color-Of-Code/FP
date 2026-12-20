@@ -1,6 +1,9 @@
 package LensOptic {
     private import FpDiagram::*;
 
+    part def City;
+    part def Person;
+
     part def ComposedLens {
         part addressL {
             @FpNodePresentation {

@@ -1,6 +1,8 @@
 package TraversalOptic {
     private import FpDiagram::*;
 
+    item def S;
+
     action def CollectTargets {
         in  optic {
             @FpNodePresentation {

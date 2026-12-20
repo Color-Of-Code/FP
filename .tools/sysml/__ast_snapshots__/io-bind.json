@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "IOBindImpl::a"
+              },
               "direction": "out"
             }
           ]
@@ -37,6 +42,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "IOBindImpl::a"
+              },
               "direction": "in"
             },
             {
@@ -67,6 +77,11 @@
               "kind": "parameter",
               "id": "b",
               "type": "b",
+              "typeDefinition": {
+                "name": "b",
+                "kind": "itemDef",
+                "qualifiedName": "IOBindImpl::b"
+              },
               "direction": "out"
             }
           ]
@@ -133,10 +148,20 @@
                 "kind": "item",
                 "id": "b",
                 "type": "b",
+                "typeDefinition": {
+                  "name": "b",
+                  "kind": "itemDef",
+                  "qualifiedName": "IOBindImpl::b"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "b",
+                    "typeDefinition": {
+                      "name": "b",
+                      "kind": "itemDef",
+                      "qualifiedName": "IOBindImpl::b"
+                    },
                     "direction": "in"
                   }
                 ],

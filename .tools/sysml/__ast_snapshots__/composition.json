@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "Composition::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "Composition::Int"
+              },
               "direction": "out",
               "label": ""
             }
@@ -38,12 +48,22 @@
               "kind": "parameter",
               "id": "value",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "Composition::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "Composition::Int"
+              },
               "direction": "out",
               "label": ""
             }

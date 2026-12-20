@@ -60,13 +60,18 @@ function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = [
   };
 }
 
-function adaptFeature(g: G.PinDeclaration): DirectedFeature {
-  return { id: g.id, type: g.type, direction: g.direction, value: g.value };
+function featureType(links: Links, node: AstNode & { type?: string }) {
+  const typeDefinition = links.get(node);
+  return { type: node.type, ...(typeDefinition && { typeDefinition }) };
 }
+
+const adaptFeature = (links: Links) => (g: G.PinDeclaration): DirectedFeature => ({
+  id: g.id, ...featureType(links, g), direction: g.direction, value: g.value,
+});
 
 const adaptParameter = (links: Links) => (g: G.PinDeclaration): Parameter => ({
   kind: "parameter",
-  ...adaptFeature(g),
+  ...adaptFeature(links)(g),
   ...nodePresentation(links, g.metadata),
 });
 
@@ -81,7 +86,7 @@ const adaptPort = (links: Links) => (port: G.InlinePort): PortUsage => {
     throw new Error(`Port '${port.id}' must own exactly one 'in' or 'out' feature.`);
   }
   return {
-    kind: "port", id: port.id, type: feature.type, direction: feature.direction,
+    kind: "port", id: port.id, ...featureType(links, feature), direction: feature.direction,
     ...nodePresentation(links, port.metadata),
   };
 };
@@ -91,7 +96,7 @@ const adaptPartUsage = (links: Links) => (g: G.PartUsage): PartUsage => {
   return {
     kind: "part",
     id,
-    type: g.type,
+    ...featureType(links, g),
     ports: g.ports.map(adaptPort(links)),
     ...nodePresentation(links, g.metadata),
   };
@@ -144,8 +149,8 @@ const adaptActionUsage = (links: Links) => (g: G.ActionUsage): ActionUsage => ({
 const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsage | AttributeUsage => {
   const common = {
     id: g.id,
-    type: g.type,
-    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+    ...featureType(links, g),
+    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
     ...nodePresentation(links, g.metadata),
   };
   return G.isAttributeUsage(g)
@@ -156,14 +161,14 @@ const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsa
 const adaptDecisionNode = (links: Links) => (g: G.DecisionNode): DecisionNode => ({
   kind: "decision",
   id: g.id,
-  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
   ...nodePresentation(links, g.metadata),
 });
 
 const adaptMergeNode = (links: Links) => (g: G.MergeNode): MergeNode => ({
   kind: "merge",
   id: g.id,
-  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
   ...nodePresentation(links, g.metadata),
 });
 

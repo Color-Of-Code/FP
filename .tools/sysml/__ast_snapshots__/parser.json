@@ -25,6 +25,11 @@
               "kind": "parameter",
               "id": "input",
               "type": "String",
+              "typeDefinition": {
+                "name": "String",
+                "kind": "itemDef",
+                "qualifiedName": "ParserOverview::String"
+              },
               "direction": "in"
             },
             {
@@ -55,10 +60,20 @@
                 "kind": "item",
                 "id": "input",
                 "type": "String",
+                "typeDefinition": {
+                  "name": "String",
+                  "kind": "itemDef",
+                  "qualifiedName": "ParserOverview::String"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "String",
+                    "typeDefinition": {
+                      "name": "String",
+                      "kind": "itemDef",
+                      "qualifiedName": "ParserOverview::String"
+                    },
                     "direction": "out"
                   }
                 ],

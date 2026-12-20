@@ -9,6 +9,8 @@
 package EitherPureImpl {
     private import FpDiagram::*;
 
+    item def a;
+
     action def WrapInRight {
         in  a       : a;
         out either_a {

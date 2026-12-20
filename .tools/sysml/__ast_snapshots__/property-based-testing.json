@@ -170,6 +170,11 @@
                   {
                     "id": "allPassed",
                     "type": "ScalarValues::Boolean",
+                    "typeDefinition": {
+                      "name": "Boolean",
+                      "kind": "dataType",
+                      "qualifiedName": "ScalarValues::Boolean"
+                    },
                     "direction": "out"
                   }
                 ]

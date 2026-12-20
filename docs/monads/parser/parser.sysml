@@ -1,6 +1,8 @@
 package ParserOverview {
     private import FpDiagram::*;
 
+    item def String;
+
     action def RunParser {
         in  parser {
             @FpNodePresentation {

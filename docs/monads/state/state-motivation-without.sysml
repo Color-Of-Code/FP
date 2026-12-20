@@ -12,6 +12,10 @@
 package StateMotivationWithout {
     private import FpDiagram::*;
 
+    item def A;
+    item def B;
+    item def C;
+
     action def Step1 {
         in  a    : A;
         in  sIn {

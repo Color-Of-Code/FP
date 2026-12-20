@@ -29,6 +29,7 @@ const sourceWithTitle = (title?: string): string => `package Example {
 const duplicateDefinitions = (expose?: string): string => `
 package GraphLibrary {
     private import FpDiagram::*;
+    item def Int;
     action def Calculation {
         item input {
             @FpNodePresentation { :>> label = "Library value"; :>> tooltip = "Library input"; }
@@ -117,6 +118,7 @@ describe("checkDiagrams", () => {
   it("reports independent title, node-budget and graph errors in rule order", () => {
     const extraItems = Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n");
     const source = sourceWithTitle()
+      .replace("action def Calculation", "item def Int;\n    action def Calculation")
       .replace("item output { in value; }", `item output { in value; }\n        ${extraItems}`)
       .replace("flow from input.value to output.value;", "flow from input.value to absent.value;");
 
@@ -144,6 +146,7 @@ describe("checkDiagrams", () => {
     const source = `
 package Example {
     private import FpDiagram::*;
+    item def Int;
     part def Calculation {
         port input { in value : Int; }
         connection connect input to absent;

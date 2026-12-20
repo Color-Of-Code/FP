@@ -1,6 +1,9 @@
 package CpsStructure {
     private import FpDiagram::*;
 
+    item def Int;
+    item def Result;
+
     action def DirectStep {
         in  value : Int;
         out result : Int;

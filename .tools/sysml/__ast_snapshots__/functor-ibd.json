@@ -12,6 +12,36 @@
       "partDefs": [
         {
           "kind": "partDef",
+          "name": "Fa",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "Fb",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
+          "name": "FmapOp",
+          "parts": [],
+          "ports": [],
+          "connections": [],
+          "notes": [],
+          "shows": {},
+          "tooltips": {}
+        },
+        {
+          "kind": "partDef",
           "name": "FmapContext",
           "parts": [
             {
@@ -26,6 +56,11 @@
               "kind": "part",
               "id": "fa_val",
               "type": "Fa",
+              "typeDefinition": {
+                "name": "Fa",
+                "kind": "partDef",
+                "qualifiedName": "FunctorSignature::Fa"
+              },
               "ports": [],
               "role": "type",
               "tooltip": "Fa — value inside the functor context"
@@ -34,6 +69,11 @@
               "kind": "part",
               "id": "fmap",
               "type": "FmapOp",
+              "typeDefinition": {
+                "name": "FmapOp",
+                "kind": "partDef",
+                "qualifiedName": "FunctorSignature::FmapOp"
+              },
               "ports": [],
               "role": "function",
               "tooltip": "fmap: lifts a plain function to operate inside the functor"
@@ -42,6 +82,11 @@
               "kind": "part",
               "id": "fb_val",
               "type": "Fb",
+              "typeDefinition": {
+                "name": "Fb",
+                "kind": "partDef",
+                "qualifiedName": "FunctorSignature::Fb"
+              },
               "ports": [],
               "role": "type",
               "tooltip": "Fb — result inside the same functor context"

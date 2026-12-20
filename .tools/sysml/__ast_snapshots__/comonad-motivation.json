@@ -19,6 +19,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ComonadMotivation::a"
+              },
               "direction": "in"
             },
             {
@@ -67,6 +72,11 @@
               "kind": "parameter",
               "id": "a",
               "type": "a",
+              "typeDefinition": {
+                "name": "a",
+                "kind": "itemDef",
+                "qualifiedName": "ComonadMotivation::a"
+              },
               "direction": "out"
             }
           ]
@@ -131,10 +141,20 @@
                 "kind": "item",
                 "id": "a",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ComonadMotivation::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ComonadMotivation::a"
+                    },
                     "direction": "out"
                   }
                 ]
@@ -188,10 +208,20 @@
                 "kind": "item",
                 "id": "focused",
                 "type": "a",
+                "typeDefinition": {
+                  "name": "a",
+                  "kind": "itemDef",
+                  "qualifiedName": "ComonadMotivation::a"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "a",
+                    "typeDefinition": {
+                      "name": "a",
+                      "kind": "itemDef",
+                      "qualifiedName": "ComonadMotivation::a"
+                    },
                     "direction": "in"
                   }
                 ]

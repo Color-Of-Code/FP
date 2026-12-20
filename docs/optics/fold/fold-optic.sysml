@@ -1,6 +1,9 @@
 package FoldOptic {
     private import FpDiagram::*;
 
+    part def Cart;
+    part def toListOf;
+
     part def FoldComposition {
         part orders {
             @FpNodePresentation {

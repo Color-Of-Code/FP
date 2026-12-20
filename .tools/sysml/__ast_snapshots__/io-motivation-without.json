@@ -19,12 +19,22 @@
               "kind": "parameter",
               "id": "x",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "IOMotivationWithout::Int"
+              },
               "direction": "in"
             },
             {
               "kind": "parameter",
               "id": "_",
               "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "IOMotivationWithout::Int"
+              },
               "direction": "out",
               "label": ""
             }
@@ -64,10 +74,20 @@
                 "kind": "item",
                 "id": "x",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "IOMotivationWithout::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "IOMotivationWithout::Int"
+                    },
                     "direction": "out"
                   }
                 ],
@@ -78,10 +98,20 @@
                 "kind": "item",
                 "id": "result",
                 "type": "Int",
+                "typeDefinition": {
+                  "name": "Int",
+                  "kind": "itemDef",
+                  "qualifiedName": "IOMotivationWithout::Int"
+                },
                 "features": [
                   {
                     "id": "value",
                     "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "IOMotivationWithout::Int"
+                    },
                     "direction": "in"
                   }
                 ],
