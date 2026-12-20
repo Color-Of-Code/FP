@@ -41,6 +41,8 @@ inside `.tools/`.
 | `check`         | Check formatting, lint, types, and tests without rewriting files           |
 | `all`           | Generate SVGs and format Markdown, then run `check`                        |
 
+## Verification workflow
+
 Run `make -C .tools check` to verify the current files against their snapshots. It fails on missing
 or changed snapshots without writing them. Use `svgs` to generate SVGs and `test-update` to accept
 intentional snapshot changes. Do not use `all` to detect stale SVGs: it regenerates them before
@@ -49,9 +51,14 @@ checking.
 `svgs` keeps per-source incremental behavior: Make triggers the batch when any output is stale, and
 the batch CLI renders only outputs older than their source or shared generator inputs.
 
-**Minimum after any Markdown edit:** `make -C .tools fmt-md lint-md lint-langs`
-
-**Minimum after any SysML diagram edit:** `make -C .tools svgs lint-diagrams`
+- **After an edit:** run `make -C .tools fmt-md lint-md lint-langs`. For changes only to `ct/`
+  pages, run `make -C .tools fmt-md lint-md`; `lint-langs` only checks the FP track.
+- **SysML diagram changes:** also run `make -C .tools svgs lint-diagrams`.
+- **SysML layout, parser, or renderer changes:** run `make -C .tools test-update`, review any JSON
+  or SVG snapshot changes, then run `make -C .tools test` to verify them without writing.
+- **Visual changes:** inspect affected SVGs using the
+  [layout skill](../.github/skills/fp-layout/SKILL.md#visual-acceptance). Lint and snapshots do not
+  establish readability or correct routing.
 
 ## Linting rules (`.markdownlint.json`)
 
@@ -83,27 +90,11 @@ the batch CLI renders only outputs older than their source or shared generator i
 Prettier rewraps prose to 100 characters and uses 2-space indentation. It does **not** touch code
 fences. Run `fmt-md` after every prose edit to keep diffs clean.
 
-## Language-order checker (`.tools/check-lang-order.js`)
+## Language-order checker
 
-Validates that every `docs/*.md`, `docs/monads/*.md`, and `docs/optics/*.md` file (except
-SKIP_FILES) contains:
-
-- Exactly **one** `### <Lang>` heading per language
-- All nine languages present
-- Languages appear in the required order (C# → F# → Ruby → C++ → JavaScript → Python → Haskell →
-  Rust → Go)
-
-The checker normalises `C\#` → `C#` and `C\+\+` → `C++` before matching, so the escaped Markdown
-forms are accepted.
-
-**When the checker fails:**
-
-- `Missing language X` — add the missing `### X` section with a code example.
-- `Wrong order` — reorder the `###` sections to match the required sequence.
-- `Duplicate heading` — remove or merge the duplicate `###` section.
-
-Do not add a file to `SKIP_FILES` to silence the check. Only discussion chapters with no per-
-language tutorial code belong there.
+`lint-langs` runs [check-lang-order.ts](../.tools/check-lang-order.ts). If it reports a missing,
+misordered, or duplicate language heading, correct the examples according to the
+[language spec](languages.md).
 
 ## SysML SVG compilation
 

@@ -165,6 +165,15 @@ package <Name> {
 annotated with `#FpNodePresentation { role = "hof"; }`; it flows into the combinator action as an
 argument while the main chain remains on the combinator nodes.
 
+- **Monadic chains:** draw `bind`, `ap`, and `fmap` as actions, not edge labels. For `bind`, the
+  continuation has type `a ⟶ m b`, so it is a side input, not a step that consumes `m a`. Label the
+  main flows with the types they carry, such as `Maybe User` and `Maybe Address`.
+- **Pins:** the type constrains what flows; the pin name identifies the value's role. Put type
+  information on the flow label without repeating it in the pin name. Use `_` for an unlabeled
+  square when the purpose is clear from the flow, for example `out _ : "Maybe b"`.
+- **Monad motivation pairs:** use the same type names in the “without” and “with” diagrams so the
+  comparison shows a change in how the steps are handled, not a change in types.
+
 #### IBD syntax (for structural/signature diagrams)
 
 ```sysml
@@ -221,6 +230,10 @@ view diagram : FpActivityView {
 Each source has one `view`. `expose` selects the definition and `render` selects the activity or IBD
 renderer. The view's `doc` comment supplies the SVG title. The legacy `#diagram` extension is not
 supported.
+
+In monad motivation diagrams, set lane and member order explicitly and keep member order aligned
+with the flow order so higher-order function inputs sit above their combinators. Lanes are
+decorative: the flows, not the lanes, express direction and semantics.
 
 #### Multiplicity and cardinality
 

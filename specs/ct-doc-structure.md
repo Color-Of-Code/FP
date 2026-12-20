@@ -43,7 +43,7 @@ What the CT concept becomes in a programming context. Explain the mapping (e.g. 
 morphisms = functions"_) and link to the corresponding FP track chapter:
 
 ```markdown
-→ FP track: [11. Functor](../docs/11-functor.md)
+→ FP track: [13. Functor](../docs/13-functor.md)
 ```
 
 ### 6. `## CTFP Reference`
@@ -76,8 +76,9 @@ No numeric prefix — CT pages are navigated via `ct/README.md`, not by sequenti
 
 - `ct/` → `docs/`: use relative path `../docs/NN-name.md`
 - `docs/` → `ct/`: add a one-line note near the top of the `docs/` file:
-  `> Mathematical background: [CT concept](../ct/concept.md)`
+  `> Mathematical background: [CT concept](../ct/concept.md) — one-line description`
 - `ct/` → `ct/`: use relative path `./other-concept.md`
+- Add each new CT page to the [CT catalogue](../ct/README.md).
 
 ## What does NOT belong in `ct/`
 
@@ -87,15 +88,8 @@ No numeric prefix — CT pages are navigated via `ct/README.md`, not by sequenti
 
 ## Tooling
 
-`ct/` pages are formatted and linted with the same Markdown tooling:
-
-```sh
-make -C .tools fmt-md lint-md
-```
-
-The `lint-langs` check does **not** apply to `ct/` pages (they have no per-language sections). Do
-not add `ct/` files to `SKIP_FILES` in `.tools/check-lang-order.js` — the checker only scans `docs/`
-and `docs/monads/`.
+Follow the [verification workflow](tooling.md#verification-workflow) for CT-only changes. The
+language checker does not scan `ct/`, so CT pages do not belong in `SKIP_FILES`.
 
 ## CTFP chapter coverage
 

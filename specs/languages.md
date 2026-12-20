@@ -2,8 +2,8 @@
 
 ## The nine languages
 
-Every `docs/*.md` and `docs/monads/*.md` (except SKIP_FILES) must contain **exactly one `###`
-section heading per language, in this exact order**:
+Every `docs/*.md`, `docs/monads/*.md`, and `docs/optics/*.md` file (except `SKIP_FILES`) must
+contain **exactly one `###` section heading per language, in this exact order**:
 
 | #   | Language   | `###` heading to use |
 | --- | ---------- | -------------------- |
@@ -17,17 +17,16 @@ section heading per language, in this exact order**:
 | 8   | Rust       | `### Rust`           |
 | 9   | Go         | `### Go`             |
 
-`check-lang-order.js` enforces this. It normalises `C\#` → `C#` and `C\+\+` → `C++` when matching,
-so write the escaped forms in Markdown headings.
+[check-lang-order.ts](../.tools/check-lang-order.ts) enforces this. It normalises `C\#` → `C#` and
+`C\+\+` → `C++` when matching, so write the escaped forms in Markdown headings.
 
 ## SKIP_FILES
 
 Only discussion chapters listed in [`SKIP_FILES`](../.tools/check-lang-order.ts) are exempt. The
 introductory function chapter includes examples and follows the standard order.
 
-**Do not add a file to SKIP_FILES to silence an error.** Fix the content instead. A file belongs in
-SKIP*FILES only when it is a \_discussion* document that deliberately does not have per-language
-tutorial code.
+**Do not add a file to `SKIP_FILES` to silence an error.** Fix the content instead. A file belongs
+there only when it is a discussion document that deliberately has no per-language tutorial code.
 
 ## Per-language style rules
 

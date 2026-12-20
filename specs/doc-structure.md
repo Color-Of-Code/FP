@@ -3,7 +3,8 @@
 ## Top-level learning-track docs (`docs/NN-name.md`)
 
 Filename pattern: `docs/NN-kebab-case-name.md` where `NN` is a zero-padded two-digit number. The
-number determines the position in the README learning-track table and must be unique.
+number determines the position in the README learning-track table and must be unique. When inserting
+a chapter, renumber all higher chapters and update their cross-links and README entries.
 
 ### Suggested section order
 
@@ -56,7 +57,7 @@ Ask for a prediction using a new input. Connect the remaining problem to the nex
   in all renderers and do not trigger language-specific linters.
 - Each language section is exactly one `###` heading; no sub-headings underneath it.
 - Tables: align pipes; no trailing whitespace. `MD013` allows long table rows.
-- Cross-links to other docs use relative paths: `[10. Monad](./10-monad.md)`.
+- Cross-links to other docs use relative paths: `[19. Monad](./19-monad.md)`.
 - Cross-links to monad detail pages use: `[maybe.md](monads/maybe.md)` (from `docs/`).
 - Do not use raw HTML (`MD033` is off but keeping Markdown-only keeps diffs clean).
 
@@ -124,7 +125,8 @@ Short definition sentence.
    - `name-bind.sysml` — activity diagram: `bind` (pattern match, apply f, short-circuit)
    - `name-ibd.sysml` — IBD: structural type signature for `bind`
 3. Compile SVGs: `make -C .tools svgs`.
-4. Add a row to the monad catalogue in `docs/10-monad.md` and in `README.md`.
+4. Add a row to the monad catalogue in [the monad chapter](../docs/19-monad.md) and in
+   [README](../README.md).
 5. Run `make -C .tools fmt-md lint-md lint-langs`.
 
 ## Optic detail docs (`docs/optics/name.md`)
@@ -178,7 +180,8 @@ Short definition sentence. State the optic's position in the hierarchy (stronger
 2. Add SysML `.sysml` sources with `view` / `render` where they clarify the optic; use a table,
    code, or prose when that is clearer.
 3. Compile SVGs: `make -C .tools svgs`.
-4. Add a row to the optics catalogue table in `docs/13-optics.md` and in `README.md`.
+4. Add a row to the optics catalogue in [the optics chapter](../docs/27-optics.md) and in
+   [README](../README.md).
 5. Run `make -C .tools fmt-md lint-md lint-langs`.
 
 ## Renaming or renumbering docs

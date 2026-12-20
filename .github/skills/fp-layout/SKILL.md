@@ -38,5 +38,5 @@ the rendered endpoints before diagnosing a layout defect.
   a compact control such as `map-example`. Check `higher-order-functions` for pin contact, `map-ibd`
   for bypasses, `composition-motivation` for symmetry, and `currying-partial-map` for scale.
 - Regenerate SVGs, inspect changed snapshots, and run the
-  [required checks](../../../AGENTS.md#build-system). Do not accept a snapshot update as proof of
-  visual correctness.
+  [required checks](../../../specs/tooling.md#verification-workflow). Do not accept a snapshot
+  update as proof of visual correctness.

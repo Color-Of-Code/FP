@@ -158,6 +158,11 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   Lower-lane compaction measures each gap from the adjusted predecessor, accounting for edge labels
   and incoming higher-order function widths without moving members to the right.
   [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
+- **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
+  merging edges sends horizontal links through the inter-row routing channel. After placement,
+  eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with
+  topological layering and compressed columns when used to align HOF inputs. Instead the lane pass
+  aligns each cross-lane HOF with its action's x-coordinate, then the routing pass redraws the drop.
 - Action nodes expose real ELK ports for input/output pins (`portConstraints: FIXED_ORDER`, side
   derived from the diagram's rank direction). Edges that connect a known pin reference the port id
   in `sources` / `targets`; other edges connect to node centres.
@@ -169,8 +174,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   width `text.length × 5 + 4 px` and height `14 px`, so layers expand to fit their labels and layers
   without labels stay tight.
 - **Topological layer pinning.** Object/final nodes that are pure sinks (no outgoing edges) are
-  given `elk.layered.layering.layerConstraint = LAST`; pure sources get `FIRST`. This aligns
-  independent end-points (happy-path output and failure-path output) in a single column.
+  given `elk.layered.layering.layerConstraint = LAST`, keeping independent happy-path and
+  failure-path outputs in one column. Eligible object/initial sources get `FIRST`, excluding HOF
+  inputs so they do not displace the chain's entry point.
 - **Post-layout polyline rewrite for decision→merge edges.** ELK routes each alt-exit independently
   and pushes them to distinct rails to avoid edge-edge overlap, which produces visual zig-zags.
   After ELK runs, those polylines are rewritten to a clean two-bend L: drop straight from the
