@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
 import type { ActivityDef, PartDef } from "./sysml/model/ast.ts";
@@ -185,7 +186,7 @@ function checkDiagramFiles(
   const sourceBySvg = new Map(analyses.map((analysis) => [analysis.svg, analysis]));
   const markdownResults = markdown.flatMap((file) => {
     const contents = fs.readFileSync(file, "utf8");
-    return parseImages(contents).map((image) =>
+    return parseImages(maskFencedCodeBlocks(contents)).map((image) =>
       checkMarkdownImage(repoRoot, file, image, sourceBySvg),
     );
   });

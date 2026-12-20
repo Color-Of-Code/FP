@@ -42,6 +42,21 @@ describe("checkFile", () => {
     expect(checkFile(allLangs, "test.md")).toEqual([]);
   });
 
+  it("ignores language headings inside backtick and tilde code fences", () => {
+    const content = [
+      "````markdown",
+      "```",
+      ...REQUIRED.map(language => `### ${language}`),
+      "````",
+      "~~~markdown",
+      ...REQUIRED.map(language => `### ${language}`),
+      "~~~",
+      allLangs,
+    ].join("\n");
+
+    expect(checkFile(content, "test.md")).toEqual([]);
+  });
+
   it("reports missing languages", () => {
     const content = "### C#\n\n### Ruby\n\n### Haskell\n";
     const errors = checkFile(content, "test.md");

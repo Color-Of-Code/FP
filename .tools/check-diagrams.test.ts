@@ -253,4 +253,23 @@ package Example {
       },
     );
   });
+
+  it("ignores fenced SVG examples and reports the real image's original line", () => {
+    const markdown = [
+      "~~~markdown",
+      "![Missing](./example/missing.svg)",
+      "~~~",
+      "````markdown",
+      "```",
+      "![Orphan](./example/orphan.svg)",
+      "````",
+      "![Wrong title](./example/diagram.svg)",
+    ].join("\n");
+
+    withRepo(sourceWithTitle("Expected title"), markdown, (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/page.md:8: alt text must match view documentation in docs/example/diagram.sysml",
+      ]);
+    });
+  });
 });

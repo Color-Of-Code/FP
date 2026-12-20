@@ -13,6 +13,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { countBy, identity } from "./sysml/lib/fp.ts";
 
 // Languages in required order
@@ -57,7 +58,7 @@ interface LanguageAnalysis {
 }
 
 function analyzeLanguages(content: string): LanguageAnalysis {
-  const lines = content.split("\n");
+  const lines = maskFencedCodeBlocks(content).split("\n");
   const found = lines.map(matchLang).filter((l): l is string => l !== null);
   return { found, counts: countBy(found, identity) };
 }
