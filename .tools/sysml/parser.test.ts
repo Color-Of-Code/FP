@@ -8,6 +8,7 @@
  */
 
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -18,10 +19,12 @@ import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotDir = path.join(here, "__ast_snapshots__");
 
+const snapshotName = (file: string): string => `${path.basename(file, ".sysml")}.json`;
+
 const snapshotCollisions = (files: readonly string[]): string[] =>
   Object.entries(
     files.reduce<Record<string, string[]>>((destinations, file) => {
-      const destination = `${path.basename(file, ".sysml")}.json`;
+      const destination = snapshotName(file);
       return {
         ...destinations,
         [destination]: [...(destinations[destination] ?? []), file],
@@ -42,6 +45,16 @@ const assertUniqueSnapshotDestinations = (files: readonly string[]): void => {
     throw new Error(`AST snapshot destination collisions:\n${collisions.join("\n")}`);
   }
 };
+
+function assertNoObsoleteSnapshots(files: readonly string[], directory: string): void {
+  const expected = new Set(files.map(snapshotName));
+  const obsolete = fs.readdirSync(directory)
+    .filter(name => name.endsWith(".json") && !expected.has(name))
+    .toSorted();
+  if (obsolete.length > 0) {
+    throw new Error(`Obsolete AST snapshots:\n${obsolete.map(name => `  ${name}`).join("\n")}`);
+  }
+}
 
 describe("SysML → AST snapshots", () => {
   const files = findSysmlFiles();
@@ -67,6 +80,48 @@ describe("SysML → AST snapshots", () => {
     );
   });
 
+  it("reports obsolete snapshots left by a renamed fixture without deleting files", () => {
+    const temporaryRoot = fs.mkdtempSync(path.join(tmpdir(), "fp-obsolete-ast-snapshot-"));
+    const docsDirectory = path.join(temporaryRoot, "docs");
+    const snapshotDirectory = path.join(temporaryRoot, "snapshots");
+    const fixtureDirectory = path.join(docsDirectory, "chapter");
+    const oldSnapshot = path.join(snapshotDirectory, "old-name.json");
+    const newSnapshot = path.join(snapshotDirectory, "new-name.json");
+    try {
+      fs.mkdirSync(fixtureDirectory, { recursive: true });
+      fs.mkdirSync(snapshotDirectory, { recursive: true });
+      fs.writeFileSync(path.join(fixtureDirectory, "new-name.sysml"), "");
+      fs.writeFileSync(oldSnapshot, '{"old":true}');
+      fs.writeFileSync(newSnapshot, '{"new":true}');
+
+      expect(() => {
+        assertNoObsoleteSnapshots(findSysmlFiles(docsDirectory), snapshotDirectory);
+      })
+        .toThrow("Obsolete AST snapshots:\n  old-name.json");
+      expect(fs.existsSync(oldSnapshot)).toBe(true);
+      expect(fs.existsSync(newSnapshot)).toBe(true);
+    } finally {
+      fs.rmSync(temporaryRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts the current snapshot corpus without modifying its files", () => {
+    const before = fs.readdirSync(snapshotDir)
+      .filter(name => name.endsWith(".json"))
+      .toSorted()
+      .map(name => [name, fs.statSync(path.join(snapshotDir, name)).mtimeMs]);
+
+    expect(() => {
+      assertNoObsoleteSnapshots(files, snapshotDir);
+    }).not.toThrow();
+
+    const after = fs.readdirSync(snapshotDir)
+      .filter(name => name.endsWith(".json"))
+      .toSorted()
+      .map(name => [name, fs.statSync(path.join(snapshotDir, name)).mtimeMs]);
+    expect(after).toEqual(before);
+  });
+
   assertUniqueSnapshotDestinations(files);
   files.forEach((file) => {
     const rel = path.relative(repoRoot, file);
@@ -74,8 +129,7 @@ describe("SysML → AST snapshots", () => {
       const src = fs.readFileSync(file, "utf8");
       const model = parse(src);
       const json = JSON.stringify(model, null, 2) + "\n";
-      const base = path.basename(file, ".sysml");
-      await expect(json).toMatchFileSnapshot(path.join(snapshotDir, `${base}.json`));
+      await expect(json).toMatchFileSnapshot(path.join(snapshotDir, snapshotName(file)));
     });
   });
 
