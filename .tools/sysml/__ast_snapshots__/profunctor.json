@@ -11,32 +11,32 @@
             {
               "kind": "part",
               "id": "focused",
-              "type": "P a b",
               "ports": [],
+              "typeLabel": "P a b",
               "role": "type",
               "tooltip": "A profunctor with the optic's focused input and output types."
             },
             {
               "kind": "part",
               "id": "whole",
-              "type": "P s t",
               "ports": [],
+              "typeLabel": "P s t",
               "role": "type",
               "tooltip": "The whole structure's input and output types."
             },
             {
               "kind": "part",
               "id": "constraint",
-              "type": "forall P. C P",
               "ports": [],
+              "typeLabel": "forall P. C P",
               "role": "type",
               "tooltip": "The optic is polymorphic in P, subject to a constraint such as Strong or Choice."
             },
             {
               "kind": "part",
               "id": "optic",
-              "type": "Optic C s t a b",
               "ports": [],
+              "typeLabel": "Optic C s t a b",
               "role": "function",
               "tooltip": "An optic transforms the focused profunctor into the whole-structure profunctor."
             }

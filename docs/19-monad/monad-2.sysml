@@ -10,7 +10,11 @@ package MonadPureBind {
 
     action def BindStep {
         in  ma : Ma;             // monadic value
-        in  f  : "a ⟶ Mb";  // effectful fn, HOF input
+        in  f {  // effectful fn, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Mb";
+            }
+        }
         out mb : Mb;
     }
 
@@ -35,13 +39,14 @@ package MonadPureBind {
                 :>> tooltip = "Ma — the monadic value to unwrap";
             }
         }
-        item f    : "a ⟶ Mb" {  // effectful function, HOF input
+        item f {  // effectful function, HOF input
             @FpNodePresentation {
+                :>> label = "a ⟶ Mb";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Mb) — effectful function, passed as a data token (HOF)";
             }
         }
-        action bind : BindStep {
+        action 'bind' : BindStep {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "bind: unwraps a from Ma, applies f, returns Mb. Per-language aliases: flatMap, andThen / and_then, SelectMany, .then, >>=.";
@@ -54,9 +59,9 @@ package MonadPureBind {
             }
         }
 
-        flow from Ma to bind;
-        flow from f  to bind;
-        flow from bind to Mb;
+        flow from Ma to 'bind';
+        flow from f  to 'bind';
+        flow from 'bind' to Mb;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

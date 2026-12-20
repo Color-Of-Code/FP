@@ -11,8 +11,8 @@ const sourceWithTitle = (title?: string): string => `package Example {
     private import FpDiagram::*;
 
     action def Calculation {
-        item input : "1";
-        item output : "1";
+        item input;
+        item output;
         flow from input to output;
     }
 
@@ -25,11 +25,11 @@ const sourceWithTitle = (title?: string): string => `package Example {
 `;
 
 const duplicateDefinitions = (expose?: string): string => `
-package Library::Graphs {
+package GraphLibrary {
     private import FpDiagram::*;
     action def Calculation {
-        item input : "Library value" {
-            @FpNodePresentation { :>> tooltip = "Library input"; }
+        item input {
+            @FpNodePresentation { :>> label = "Library value"; :>> tooltip = "Library input"; }
         }
         ${Array.from({ length: 20 }, (_, i) => `item extra${i} : Int;`).join("\n")}
     }
@@ -37,8 +37,8 @@ package Library::Graphs {
 package Example {
     private import FpDiagram::*;
     action def Calculation {
-        item input : "Local value" {
-            @FpNodePresentation { :>> tooltip = "Local input"; }
+        item input {
+            @FpNodePresentation { :>> label = "Local value"; :>> tooltip = "Local input"; }
         }
     }
     view diagram : FpActivityView {
@@ -86,8 +86,8 @@ describe("checkDiagrams", () => {
 
   it("reports duplicate nodes, dangling flows and missing note attachments with the source path", async () => {
     const source = sourceWithTitle("Expected title").replace(
-      'item output : "1";',
-      'item input : "2";\n        note warning on absent : "Warning";',
+      "item output;",
+      'item input;\n        note warning on absent : "Warning";',
     );
     const errors = [
       "duplicate ID 'input' in graph nodes",
@@ -103,7 +103,7 @@ describe("checkDiagrams", () => {
   it("reports independent title, node-budget and graph errors in rule order", () => {
     const extraItems = Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n");
     const source = sourceWithTitle()
-      .replace("item output : \"1\";", `item output : "1";\n        ${extraItems}`)
+      .replace("item output;", `item output;\n        ${extraItems}`)
       .replace("flow from input to output;", "flow from input to absent;");
 
     withRepo(source, "![Diagram](./example/diagram.svg)\n", (repoRoot) => {
@@ -149,7 +149,7 @@ package Example {
 
   it.each([
     { target: "Calculation", origin: "Local", overBudget: false },
-    { target: "Library::Graphs::Calculation", origin: "Library", overBudget: true },
+    { target: "GraphLibrary::Calculation", origin: "Library", overBudget: true },
     { target: undefined, origin: "Library", overBudget: true },
   ])("agrees with parser metadata and rendering for expose $target", async ({ target, origin, overBudget }) => {
     const source = duplicateDefinitions(target);
@@ -214,7 +214,7 @@ package Example {
     private import FpDiagram::*;
     action def Calculation {
         ${Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n")}
-        action first : Shared;
+        action 'first' : Shared;
         action second : Shared;
     }
     view diagram : FpActivityView {

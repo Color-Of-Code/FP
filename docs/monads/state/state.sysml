@@ -2,14 +2,23 @@ package StateOverview {
     private import FpDiagram::*;
 
     action def RunState {
-        in  computation : "State s a";
+        in  computation {
+            @FpNodePresentation {
+                :>> typeLabel = "State s a";
+            }
+        }
         in  initial     : s;
-        out resultState : "(a, s)";
+        out resultState {
+            @FpNodePresentation {
+                :>> typeLabel = "(a, s)";
+            }
+        }
     }
 
     action def StateProcess {
-        item computation : "State Int Int" {
+        item computation {
             @FpNodePresentation {
+                :>> label = "State Int Int";
                 :>> role = "function";
                 :>> tooltip = "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it.";
             }
@@ -26,8 +35,9 @@ package StateOverview {
                 :>> tooltip = "Run the computation with s₀. The output pair contains both the result and final state.";
             }
         }
-        item result : "(Int, Int)" {
+        item result {
             @FpNodePresentation {
+                :>> label = "(Int, Int)";
                 :>> role = "value";
                 :>> tooltip = "(result = 1, final state = 1)";
             }

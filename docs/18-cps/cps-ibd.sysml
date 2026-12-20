@@ -12,46 +12,78 @@ package CpsSignature {
     private import FpDiagram::*;
 
     part def cps_f {
-        port in  x      : "a" {
+        port in  x {
             @FpNodePresentation {
+                :>> typeLabel = "a";
                 :>> tooltip = "x : a — the argument, supplied on every call";
             }
         }
-        port in  k      : "b ⟶ r" {
+        port in  k {
             @FpNodePresentation {
+                :>> typeLabel = "b ⟶ r";
                 :>> tooltip = "k : b ⟶ r — the continuation: what to do with the result, i.e. the rest of the computation. Supplied on every call.";
             }
         }
-        port out result : "r" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "r";
                 :>> tooltip = "result : r — the answer, produced by k. The function never returns b.";
             }
         }
 
-        part f : "a ⟶ b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ b — an ordinary function that returns its result; fixed when toCps was applied";
             }
         }
 
-        part run_f : "f x" {
+        part run_f {
             @FpNodePresentation {
+                :>> typeLabel = "f x";
                 :>> role = "function";
                 :>> tooltip = "The original computation: f x produces b.";
             }
-            port in  f : "a ⟶ b";
-            port in  a : "a";
-            port out _ : "b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
-        part call_k : "k b" {
+        part call_k {
             @FpNodePresentation {
+                :>> typeLabel = "k b";
                 :>> role = "function";
                 :>> tooltip = "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here.";
             }
-            port in  k : "b ⟶ r";
-            port in  b : "b";
-            port out _ : "r";
+            port in  k {
+                @FpNodePresentation {
+                    :>> typeLabel = "b ⟶ r";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "r";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect f       to run_f.f : "captured";

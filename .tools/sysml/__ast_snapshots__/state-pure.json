@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "sa",
-              "type": "State s a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "State s a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "sa",
-                "type": "State s a",
+                "label": "State s a",
                 "role": "type",
                 "tooltip": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "sa",
-              "type": "State s a",
+              "label": "State s a",
               "role": "type",
               "tooltip": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
             }

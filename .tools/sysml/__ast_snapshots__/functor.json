@@ -12,20 +12,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
               "id": "values",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "List Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
             }
           ]
         },
@@ -49,19 +50,19 @@
               {
                 "kind": "object",
                 "id": "double",
-                "type": "double :: Int ⟶ Int",
+                "label": "double :: Int ⟶ Int",
                 "role": "hof",
                 "tooltip": "An ordinary function is supplied to fmap."
               },
               {
                 "kind": "object",
                 "id": "values",
-                "type": "[1, 2, 3]"
+                "label": "[1, 2, 3]"
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "[2, 4, 6]"
+                "label": "[2, 4, 6]"
               }
             ],
             "decisions": [],
@@ -114,19 +115,19 @@
             {
               "kind": "object",
               "id": "double",
-              "type": "double :: Int ⟶ Int",
+              "label": "double :: Int ⟶ Int",
               "role": "hof",
               "tooltip": "An ordinary function is supplied to fmap."
             },
             {
               "kind": "object",
               "id": "values",
-              "type": "[1, 2, 3]"
+              "label": "[1, 2, 3]"
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "[2, 4, 6]"
+              "label": "[2, 4, 6]"
             }
           ],
           "decisions": [],

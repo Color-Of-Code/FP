@@ -2,31 +2,77 @@ package NaturalTransformations {
     private import FpDiagram::*;
 
     action def MapF {
-        in function : "a ⟶ b";
-        in value : "F a";
-        out _ : "F b";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b";
+            }
+        }
+        in value {
+            @FpNodePresentation {
+                :>> typeLabel = "F a";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "F b";
+                :>> label = "";
+            }
+        }
     }
     action def AlphaB {
-        in value : "F b";
-        out _ : "G b";
+        in value {
+            @FpNodePresentation {
+                :>> typeLabel = "F b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "G b";
+                :>> label = "";
+            }
+        }
     }
     action def AlphaA {
-        in value : "F a";
-        out _ : "G a";
+        in value {
+            @FpNodePresentation {
+                :>> typeLabel = "F a";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "G a";
+                :>> label = "";
+            }
+        }
     }
     action def MapG {
-        in function : "a ⟶ b";
-        in value : "G a";
-        out _ : "G b";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b";
+            }
+        }
+        in value {
+            @FpNodePresentation {
+                :>> typeLabel = "G a";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "G b";
+                :>> label = "";
+            }
+        }
     }
     action def NaturalitySquare {
-        item fa : "F a" {
+        item fa {
             @FpNodePresentation {
+                :>> label = "F a";
                 :>> role = "value";
             }
         }
-        item f : "f :: a ⟶ b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "f :: a ⟶ b";
                 :>> role = "hof";
                 :>> tooltip = "The same ordinary function is used on both routes.";
             }
@@ -35,8 +81,9 @@ package NaturalTransformations {
         action alphaB : AlphaB;
         action alphaA : AlphaA;
         action fmapG : MapG;
-        item equals : "=" {
+        item equals {
             @FpNodePresentation {
+                :>> label = "=";
                 :>> role = "function";
                 :>> tooltip = "Both routes produce the same G b.";
             }

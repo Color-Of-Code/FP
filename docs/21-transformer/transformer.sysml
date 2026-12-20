@@ -2,20 +2,23 @@ package TransformerStack {
     private import FpDiagram::*;
 
     part def AppStack {
-        part reader : "ReaderT r" {
+        part reader {
             @FpNodePresentation {
+                :>> typeLabel = "ReaderT r";
                 :>> role = "type";
                 :>> tooltip = "The outer layer provides the environment.";
             }
         }
-        part except : "ExceptT e" {
+        part except {
             @FpNodePresentation {
+                :>> typeLabel = "ExceptT e";
                 :>> role = "type";
                 :>> tooltip = "The next layer adds typed failure.";
             }
         }
-        part writer : "WriterT w" {
+        part writer {
             @FpNodePresentation {
+                :>> typeLabel = "WriterT w";
                 :>> role = "type";
                 :>> tooltip = "The inner effect accumulates a log.";
             }

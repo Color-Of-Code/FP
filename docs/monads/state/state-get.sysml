@@ -8,7 +8,11 @@ package StateGetImpl {
     private import FpDiagram::*;
 
     action def Get {
-        out gs : "State s s";   // = \s -> (s, s)
+        out gs {   // = \s -> (s, s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s s";
+            }
+        }
     }
 
     action def StateGetProcess {
@@ -18,8 +22,9 @@ package StateGetImpl {
                 :>> tooltip = "Get: build \\s -> (s, s) — value and outgoing state are both the incoming state.";
             }
         }
-        item gs  : "State s s" {
+        item gs {
             @FpNodePresentation {
+                :>> label = "State s s";
                 :>> role = "type";
                 :>> tooltip = "State s s — a stateful computation that observes s without modifying it.";
             }

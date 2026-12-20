@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Maybe a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Maybe b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Maybe b"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "Maybe b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe b"
             }
           ]
         },
@@ -63,35 +63,35 @@
               {
                 "kind": "object",
                 "id": "input",
-                "type": "Maybe Int",
+                "label": "Maybe Int",
                 "role": "value",
                 "tooltip": "Just 10"
               },
               {
                 "kind": "object",
                 "id": "divideByTwo",
-                "type": "Int ⟶ Maybe Int",
+                "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "divideByZero",
-                "type": "Int ⟶ Maybe Int",
+                "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "divideByOne",
-                "type": "Int ⟶ Maybe Int",
+                "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "Maybe Int",
+                "label": "Maybe Int",
                 "role": "type",
                 "tooltip": "Nothing — the first failed step short-circuits the remaining chain."
               }
@@ -210,35 +210,35 @@
             {
               "kind": "object",
               "id": "input",
-              "type": "Maybe Int",
+              "label": "Maybe Int",
               "role": "value",
               "tooltip": "Just 10"
             },
             {
               "kind": "object",
               "id": "divideByTwo",
-              "type": "Int ⟶ Maybe Int",
+              "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
             },
             {
               "kind": "object",
               "id": "divideByZero",
-              "type": "Int ⟶ Maybe Int",
+              "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
             },
             {
               "kind": "object",
               "id": "divideByOne",
-              "type": "Int ⟶ Maybe Int",
+              "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "Maybe Int",
+              "label": "Maybe Int",
               "role": "type",
               "tooltip": "Nothing — the first failed step short-circuits the remaining chain."
             }

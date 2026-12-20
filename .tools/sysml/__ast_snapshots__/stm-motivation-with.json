@@ -12,8 +12,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "STM Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "STM Int"
             }
           ]
         },
@@ -24,8 +25,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "STM Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "STM Int"
             }
           ]
         },
@@ -36,20 +38,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "STM a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "STM a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ STM b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ STM b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "STM b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "STM b"
             }
           ]
         },
@@ -99,7 +102,7 @@
               {
                 "kind": "object",
                 "id": "writeAThenFn",
-                "type": "Int ⟶ STM Int",
+                "label": "Int ⟶ STM Int",
                 "role": "hof",
                 "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
                 "laneId": "plain",
@@ -110,7 +113,7 @@
               {
                 "kind": "object",
                 "id": "writeBFn",
-                "type": "Int ⟶ STM ()",
+                "label": "Int ⟶ STM ()",
                 "role": "hof",
                 "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
                 "laneId": "plain",
@@ -121,7 +124,7 @@
               {
                 "kind": "object",
                 "id": "commit",
-                "type": "IO ()",
+                "label": "IO ()",
                 "role": "type",
                 "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
                 "laneId": "plain",
@@ -248,7 +251,7 @@
             {
               "kind": "object",
               "id": "writeAThenFn",
-              "type": "Int ⟶ STM Int",
+              "label": "Int ⟶ STM Int",
               "role": "hof",
               "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
               "laneId": "plain",
@@ -259,7 +262,7 @@
             {
               "kind": "object",
               "id": "writeBFn",
-              "type": "Int ⟶ STM ()",
+              "label": "Int ⟶ STM ()",
               "role": "hof",
               "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
               "laneId": "plain",
@@ -270,7 +273,7 @@
             {
               "kind": "object",
               "id": "commit",
-              "type": "IO ()",
+              "label": "IO ()",
               "role": "type",
               "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
               "laneId": "plain",

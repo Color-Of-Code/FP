@@ -24,14 +24,14 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Prob b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Prob b"
             },
             {
               "kind": "port",
               "id": "sub_b",
-              "type": "Prob b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Prob b"
             }
           ]
         },
@@ -42,8 +42,8 @@
             {
               "kind": "port",
               "id": "sub_b",
-              "type": "Prob b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Prob b"
             },
             {
               "kind": "port",
@@ -54,8 +54,8 @@
             {
               "kind": "port",
               "id": "weighted",
-              "type": "[(b, pa·pb)]",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "[(b, pa·pb)]"
             }
           ]
         },
@@ -66,20 +66,20 @@
             {
               "kind": "port",
               "id": "w1",
-              "type": "[(b, pa·pb)]",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "[(b, pa·pb)]"
             },
             {
               "kind": "port",
               "id": "w2",
-              "type": "[(b, pa·pb)]",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "[(b, pa·pb)]"
             },
             {
               "kind": "port",
               "id": "dist_b",
-              "type": "Prob b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Prob b"
             }
           ]
         },
@@ -131,14 +131,14 @@
               {
                 "kind": "object",
                 "id": "dist_a",
-                "type": "Prob a",
+                "label": "Prob a",
                 "role": "type",
                 "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ Prob b",
+                "label": "a ⟶ Prob b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
               },
@@ -173,35 +173,35 @@
               {
                 "kind": "object",
                 "id": "sub1",
-                "type": "Prob b",
+                "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — conditional distribution for branch a1"
               },
               {
                 "kind": "object",
                 "id": "sub2",
-                "type": "Prob b",
+                "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — conditional distribution for branch a2"
               },
               {
                 "kind": "object",
                 "id": "w1",
-                "type": "[(b, pa1·pb)]",
+                "label": "[(b, pa1·pb)]",
                 "role": "value",
                 "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
               },
               {
                 "kind": "object",
                 "id": "w2",
-                "type": "[(b, pa2·pb)]",
+                "label": "[(b, pa2·pb)]",
                 "role": "value",
                 "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
               },
               {
                 "kind": "object",
                 "id": "dist_b",
-                "type": "Prob b",
+                "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
               }
@@ -427,14 +427,14 @@
             {
               "kind": "object",
               "id": "dist_a",
-              "type": "Prob a",
+              "label": "Prob a",
               "role": "type",
               "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ Prob b",
+              "label": "a ⟶ Prob b",
               "role": "hof",
               "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
             },
@@ -469,35 +469,35 @@
             {
               "kind": "object",
               "id": "sub1",
-              "type": "Prob b",
+              "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — conditional distribution for branch a1"
             },
             {
               "kind": "object",
               "id": "sub2",
-              "type": "Prob b",
+              "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — conditional distribution for branch a2"
             },
             {
               "kind": "object",
               "id": "w1",
-              "type": "[(b, pa1·pb)]",
+              "label": "[(b, pa1·pb)]",
               "role": "value",
               "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
             },
             {
               "kind": "object",
               "id": "w2",
-              "type": "[(b, pa2·pb)]",
+              "label": "[(b, pa2·pb)]",
               "role": "value",
               "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
             },
             {
               "kind": "object",
               "id": "dist_b",
-              "type": "Prob b",
+              "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
             }

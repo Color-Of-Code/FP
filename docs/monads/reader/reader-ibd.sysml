@@ -12,56 +12,102 @@ package ReaderSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  r      : "r" {
+        port in  r {
             @FpNodePresentation {
+                :>> typeLabel = "r";
                 :>> tooltip = "r — the read-only environment, supplied each time the Reader is run";
             }
         }
-        port out result : "b" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "result : b — the result of running the composed Reader with r";
             }
         }
 
-        part ma : "Reader r a — captured" {
+        part ma {
             @FpNodePresentation {
+                :>> typeLabel = "Reader r a — captured";
                 :>> role = "hof";
                 :>> tooltip = "ma : Reader r a — a computation waiting for env r; fixed when bind was applied";
             }
         }
-        part f : "a ⟶ Reader r b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Reader r b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ Reader r b — user code; given a, produces a new computation waiting for r; fixed when bind was applied";
             }
         }
 
-        part run_ma : "ma r" {
+        part run_ma {
             @FpNodePresentation {
+                :>> typeLabel = "ma r";
                 :>> role = "function";
                 :>> tooltip = "Run the first computation with the environment: ma r.";
             }
-            port in  m : "Reader r a";
-            port in  r : "r";
-            port out _ : "a";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "Reader r a";
+                }
+            }
+            port in  r {
+                @FpNodePresentation {
+                    :>> typeLabel = "r";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next Reader, not yet run.";
             }
-            port in  f : "a ⟶ Reader r b";
-            port in  a : "a";
-            port out _ : "Reader r b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ Reader r b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Reader r b";
+                    :>> label = "";
+                }
+            }
         }
-        part run_next : "(f a) r" {
+        part run_next {
             @FpNodePresentation {
+                :>> typeLabel = "(f a) r";
                 :>> role = "function";
                 :>> tooltip = "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r.";
             }
-            port in  m : "Reader r b";
-            port in  r : "r";
-            port out _ : "b";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "Reader r b";
+                }
+            }
+            port in  r {
+                @FpNodePresentation {
+                    :>> typeLabel = "r";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma         to run_ma.m : "captured";

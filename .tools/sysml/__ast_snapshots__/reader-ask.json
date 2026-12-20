@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "ra",
-              "type": "Reader r r",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Reader r r"
             }
           ]
         },
@@ -37,7 +37,7 @@
               {
                 "kind": "object",
                 "id": "ra",
-                "type": "Reader r r",
+                "label": "Reader r r",
                 "role": "type",
                 "tooltip": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
               }
@@ -83,7 +83,7 @@
             {
               "kind": "object",
               "id": "ra",
-              "type": "Reader r r",
+              "label": "Reader r r",
               "role": "type",
               "tooltip": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
             }

@@ -2,14 +2,27 @@ package IOOverview {
     private import FpDiagram::*;
 
     action def IOBind {
-        in  ia : "IO a";
-        in  f  : "a ⟶ IO b";
-        out ib : "IO b";
+        in  ia {
+            @FpNodePresentation {
+                :>> typeLabel = "IO a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ IO b";
+            }
+        }
+        out ib {
+            @FpNodePresentation {
+                :>> typeLabel = "IO b";
+            }
+        }
     }
 
     action def IOProcess {
-        item readLine : "IO String" {
+        item readLine {
             @FpNodePresentation {
+                :>> label = "IO String";
                 :>> role = "type";
                 :>> tooltip = "getLine : IO String — a description of reading a line, not an already-read string.";
             }
@@ -20,8 +33,9 @@ package IOOverview {
                 :>> tooltip = "Sequence the read action, then construct the next IO action from its result.";
             }
         }
-        item greet : "String ⟶ IO Unit" {
+        item greet {
             @FpNodePresentation {
+                :>> label = "String ⟶ IO Unit";
                 :>> role = "hof";
                 :>> tooltip = "greet : String ⟶ IO Unit — constructs an output action using the name.";
             }
@@ -32,14 +46,16 @@ package IOOverview {
                 :>> tooltip = "Sequence the greeting action with the confirmation action.";
             }
         }
-        item confirm : "Unit ⟶ IO Unit" {
+        item confirm {
             @FpNodePresentation {
+                :>> label = "Unit ⟶ IO Unit";
                 :>> role = "hof";
                 :>> tooltip = "confirm : Unit ⟶ IO Unit — constructs the final output action.";
             }
         }
-        item program : "IO Unit" {
+        item program {
             @FpNodePresentation {
+                :>> label = "IO Unit";
                 :>> role = "type";
                 :>> tooltip = "The complete description of the sequenced effects; running it performs them in order.";
             }

@@ -6,8 +6,9 @@ package FunctorSignature {
 
     part def FmapContext {
         // inputs
-        part f_val  : "a ⟶ b" {  // plain function, HOF argument
+        part f_val {  // plain function, HOF argument
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ b) — plain function, flowing in as a structural argument";
             }

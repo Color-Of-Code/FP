@@ -7,30 +7,48 @@ package IOBindImpl {
     private import FpDiagram::*;
 
     action def ExecA {
-        in  ia  : "IO a";  // a description of an effect
+        in  ia {  // a description of an effect
+            @FpNodePresentation {
+                :>> typeLabel = "IO a";
+            }
+        }
         out a   : a;       // the value produced when the effect actually runs
     }
 
     action def BuildNext {
         in  a   : a;
-        in  f   : "a ⟶ IO b";
-        out ib  : "IO b";  // the next effect description, built from a
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ IO b";
+            }
+        }
+        out ib {  // the next effect description, built from a
+            @FpNodePresentation {
+                :>> typeLabel = "IO b";
+            }
+        }
     }
 
     action def ExecB {
-        in  ib  : "IO b";
+        in  ib {
+            @FpNodePresentation {
+                :>> typeLabel = "IO b";
+            }
+        }
         out b   : b;
     }
 
     action def IOBindProcess {
-        item ia     : "IO a" {
+        item ia {
             @FpNodePresentation {
+                :>> label = "IO a";
                 :>> role = "type";
                 :>> tooltip = "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet.";
             }
         }
-        item f      : "a ⟶ IO b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ IO b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ IO b) — given result a, constructs the next IO action description";
             }

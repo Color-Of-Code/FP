@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "path",
-              "type": "FilePath",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "FilePath"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "IO Config",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "IO Config"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "IO Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "IO Int"
             }
           ]
         },
@@ -54,8 +56,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "IO a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "IO a"
             }
           ]
         },
@@ -66,20 +69,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "IO a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "IO a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ IO b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ IO b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "IO b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "IO b"
             }
           ]
         },
@@ -129,7 +133,7 @@
               {
                 "kind": "object",
                 "id": "path",
-                "type": "FilePath",
+                "label": "FilePath",
                 "role": "value",
                 "tooltip": "FilePath — plain input. Pure callers see only this in the API.",
                 "laneId": "plain",
@@ -140,7 +144,7 @@
               {
                 "kind": "object",
                 "id": "readFileFn",
-                "type": "FilePath ⟶ IO Config",
+                "label": "FilePath ⟶ IO Config",
                 "role": "hof",
                 "tooltip": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
                 "laneId": "plain",
@@ -151,7 +155,7 @@
               {
                 "kind": "object",
                 "id": "logCompFn",
-                "type": "Config ⟶ IO Int",
+                "label": "Config ⟶ IO Int",
                 "role": "hof",
                 "tooltip": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
                 "laneId": "plain",
@@ -162,7 +166,7 @@
               {
                 "kind": "object",
                 "id": "ioResult",
-                "type": "IO Int",
+                "label": "IO Int",
                 "role": "type",
                 "tooltip": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.",
                 "laneId": "plain",
@@ -297,7 +301,7 @@
             {
               "kind": "object",
               "id": "path",
-              "type": "FilePath",
+              "label": "FilePath",
               "role": "value",
               "tooltip": "FilePath — plain input. Pure callers see only this in the API.",
               "laneId": "plain",
@@ -308,7 +312,7 @@
             {
               "kind": "object",
               "id": "readFileFn",
-              "type": "FilePath ⟶ IO Config",
+              "label": "FilePath ⟶ IO Config",
               "role": "hof",
               "tooltip": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
               "laneId": "plain",
@@ -319,7 +323,7 @@
             {
               "kind": "object",
               "id": "logCompFn",
-              "type": "Config ⟶ IO Int",
+              "label": "Config ⟶ IO Int",
               "role": "hof",
               "tooltip": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
               "laneId": "plain",
@@ -330,7 +334,7 @@
             {
               "kind": "object",
               "id": "ioResult",
-              "type": "IO Int",
+              "label": "IO Int",
               "role": "type",
               "tooltip": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.",
               "laneId": "plain",

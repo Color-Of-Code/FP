@@ -12,20 +12,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "a ⟶ b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ b"
             },
             {
               "kind": "port",
               "id": "value",
-              "type": "F a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "F a"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "F b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "F b"
             }
           ]
         },
@@ -36,14 +37,15 @@
             {
               "kind": "port",
               "id": "value",
-              "type": "F b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "F b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "G b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "G b"
             }
           ]
         },
@@ -54,14 +56,15 @@
             {
               "kind": "port",
               "id": "value",
-              "type": "F a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "F a"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "G a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "G a"
             }
           ]
         },
@@ -72,20 +75,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "a ⟶ b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ b"
             },
             {
               "kind": "port",
               "id": "value",
-              "type": "G a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "G a"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "G b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "G b"
             }
           ]
         },
@@ -122,20 +126,20 @@
               {
                 "kind": "object",
                 "id": "fa",
-                "type": "F a",
+                "label": "F a",
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "f :: a ⟶ b",
+                "label": "f :: a ⟶ b",
                 "role": "hof",
                 "tooltip": "The same ordinary function is used on both routes."
               },
               {
                 "kind": "object",
                 "id": "equals",
-                "type": "=",
+                "label": "=",
                 "role": "function",
                 "tooltip": "Both routes produce the same G b."
               }
@@ -229,20 +233,20 @@
             {
               "kind": "object",
               "id": "fa",
-              "type": "F a",
+              "label": "F a",
               "role": "value"
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "f :: a ⟶ b",
+              "label": "f :: a ⟶ b",
               "role": "hof",
               "tooltip": "The same ordinary function is used on both routes."
             },
             {
               "kind": "object",
               "id": "equals",
-              "type": "=",
+              "label": "=",
               "role": "function",
               "tooltip": "Both routes produce the same G b."
             }

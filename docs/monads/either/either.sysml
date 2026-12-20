@@ -2,20 +2,34 @@ package EitherOverview {
     private import FpDiagram::*;
 
     action def EitherBind {
-        in  ma : "Either Error a";
-        in  f  : "a ⟶ Either Error b";
-        out mb : "Either Error b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Either Error a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Either Error b";
+            }
+        }
+        out mb {
+            @FpNodePresentation {
+                :>> typeLabel = "Either Error b";
+            }
+        }
     }
 
     action def EitherProcess {
-        item input : "Either Error String" {
+        item input {
             @FpNodePresentation {
+                :>> label = "Either Error String";
                 :>> role = "value";
                 :>> tooltip = "Right \"abc\" — begin by parsing text that is not a number.";
             }
         }
-        item parseAge : "String ⟶ Either Error Int" {
+        item parseAge {
             @FpNodePresentation {
+                :>> label = "String ⟶ Either Error Int";
                 :>> role = "hof";
                 :>> tooltip = "parseAge: String ⟶ Either Error Int";
             }
@@ -26,8 +40,9 @@ package EitherOverview {
                 :>> tooltip = "bind calls parseAge for Right; it propagates Left without calling the function.";
             }
         }
-        item validateAge : "Int ⟶ Either Error Int" {
+        item validateAge {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Either Error Int";
                 :>> role = "hof";
                 :>> tooltip = "validateAge: Int ⟶ Either Error Int; skipped after a Left.";
             }
@@ -38,8 +53,9 @@ package EitherOverview {
                 :>> tooltip = "The Left parse error passes through unchanged; validateAge is not called.";
             }
         }
-        item formatAge : "Int ⟶ Either Error String" {
+        item formatAge {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Either Error String";
                 :>> role = "hof";
                 :>> tooltip = "formatAge: Int ⟶ Either Error String; skipped after a Left.";
             }
@@ -50,8 +66,9 @@ package EitherOverview {
                 :>> tooltip = "bind propagates the same Left error and does not call formatAge.";
             }
         }
-        item result : "Either Error String" {
+        item result {
             @FpNodePresentation {
+                :>> label = "Either Error String";
                 :>> role = "type";
                 :>> tooltip = "Left \"not a number\" — the first error is preserved.";
             }

@@ -11,48 +11,52 @@
             {
               "kind": "part",
               "id": "fmap",
-              "type": "M a ⟶ M (M b)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ M b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ M b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "M a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "M a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "M (M b)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "M (M b)"
                 }
               ],
+              "typeLabel": "M a ⟶ M (M b)",
               "role": "function",
               "tooltip": "fmap :: (a ⟶ M b) ⟶ M a ⟶ M (M b) — from Functor. Applies f under the outer context without removing it: Maybe 0 or 1 times, List once per element, Reader/State once the environment/state is supplied."
             },
             {
               "kind": "part",
               "id": "join",
-              "type": "M (M b) ⟶ M b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "M (M b)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "M (M b)"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "M b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "M b"
                 }
               ],
+              "typeLabel": "M (M b) ⟶ M b",
               "role": "function",
               "tooltip": "join :: M (M b) ⟶ M b — the monad-specific part. Merges outer and inner context: Maybe drops Nothing, List concatenates, Writer appends logs, State runs the outer then the inner computation."
             }
@@ -61,22 +65,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "M a",
               "direction": "in",
+              "typeLabel": "M a",
               "tooltip": "M a — the wrapped input"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ M b",
               "direction": "in",
+              "typeLabel": "a ⟶ M b",
               "tooltip": "f : a ⟶ M b — user code; returns a new wrapped value"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "M b",
               "direction": "out",
+              "typeLabel": "M b",
               "tooltip": "M b — the flat result; never M (M b)"
             }
           ],

@@ -2,8 +2,9 @@ package FunctionMapping {
     private import FpDiagram::*;
 
     action def Mapping {
-        item zero : "0" {
+        item zero {
             @FpNodePresentation {
+                :>> label = "0";
                 :>> role = "value";
                 :>> laneId = "target0";
                 :>> laneLabel = "codomain 0";
@@ -11,8 +12,9 @@ package FunctionMapping {
                 :>> laneMemberOrder = "0";
             }
         }
-        item twiceZero : "0" {
+        item twiceZero {
             @FpNodePresentation {
+                :>> label = "0";
                 :>> role = "value";
                 :>> laneId = "target0";
                 :>> laneLabel = "codomain 0";
@@ -21,8 +23,9 @@ package FunctionMapping {
             }
         }
 
-        item unusedOne : "1" {
+        item unusedOne {
             @FpNodePresentation {
+                :>> label = "1";
                 :>> role = "value";
                 :>> laneId = "target1";
                 :>> laneLabel = "codomain 1";
@@ -31,8 +34,9 @@ package FunctionMapping {
             }
         }
 
-        item one : "1" {
+        item one {
             @FpNodePresentation {
+                :>> label = "1";
                 :>> role = "value";
                 :>> laneId = "target2";
                 :>> laneLabel = "codomain 2";
@@ -40,8 +44,9 @@ package FunctionMapping {
                 :>> laneMemberOrder = "0";
             }
         }
-        item twiceOne : "2" {
+        item twiceOne {
             @FpNodePresentation {
+                :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "target2";
                 :>> laneLabel = "codomain 2";
@@ -50,8 +55,9 @@ package FunctionMapping {
             }
         }
 
-        item unusedThree : "3" {
+        item unusedThree {
             @FpNodePresentation {
+                :>> label = "3";
                 :>> role = "value";
                 :>> laneId = "target3";
                 :>> laneLabel = "codomain 3";
@@ -60,8 +66,9 @@ package FunctionMapping {
             }
         }
 
-        item two : "2" {
+        item two {
             @FpNodePresentation {
+                :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "target4";
                 :>> laneLabel = "codomain 4";
@@ -69,8 +76,9 @@ package FunctionMapping {
                 :>> laneMemberOrder = "0";
             }
         }
-        item twiceTwo : "4" {
+        item twiceTwo {
             @FpNodePresentation {
+                :>> label = "4";
                 :>> role = "value";
                 :>> laneId = "target4";
                 :>> laneLabel = "codomain 4";

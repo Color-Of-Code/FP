@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser.ts";
+import { modelToSvg } from "./render/index.ts";
 import { requireAt } from "./lib/fp.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
 
@@ -231,8 +232,9 @@ describe("SysML → AST snapshots", () => {
     private import FpDiagram::*;
 
     action def Chain {
-      item f : "a ⟶ b" {
+      item f {
         @FpNodePresentation {
+          :>> label = "a ⟶ b";
           :>> role = "hof";
           :>> tooltip = "Function argument";
           :>> laneId = "plain";
@@ -293,6 +295,56 @@ describe("SysML → AST snapshots", () => {
           "Parse error: Expecting token of type '}' but found `nonsense`. (token 'nonsense')",
         );
       });
+    });
+  });
+
+  describe("model names, types, and display text", () => {
+    const typing = fs.readFileSync(new URL("./test-utils/interop/typing.sysml", import.meta.url), "utf8");
+
+    it("links a qualified action type and renders literals and captions independently of identity", async () => {
+      const model = parse(typing);
+      const values = requireAt(model.packages, 1);
+      const calculation = requireAt(values.activityDefs, 0);
+      expect(calculation.actions).toMatchObject([{ id: "evaluate", type: "TypeLibrary::'evaluate value'" }]);
+      expect(calculation.objects).toMatchObject([
+        { id: "'starting value'", type: "ScalarValues::Integer", value: "-3" },
+        { id: "expression", type: undefined, label: "3 + 3" },
+      ]);
+
+      const svg = await modelToSvg(model, "typed values");
+      expect(svg).toContain(">_</text>");
+      expect(svg).not.toContain(">result</text>");
+      expect(svg).toContain('class="pin pin-out"');
+      expect(svg).toContain(">-3</text>");
+      expect(svg).toContain(">3 + 3</text>");
+    });
+
+    it("resolves quoted and unquoted spellings of the same identifier", () => {
+      const model = parse(typing.replace("expose Compute;", "expose 'Compute';"));
+      expect(model.diagram.render).toBe("Compute");
+    });
+
+    it.each([
+      ["in _ : Integer; out _ : Integer;", "_"],
+      ["in arg : Integer; out 'arg' : Integer;", "arg"],
+    ])("rejects duplicate parameter names across directions: %s", (parameters, name) => {
+      expect(() => parse(`package P { action def Double { ${parameters} } }`)).toThrow(
+        `Duplicate parameter name '${name}' in action definition 'Double'`,
+      );
+    });
+
+    it.each([
+      ["quoted string type", 'package P { action def Work { item x : "Display"; } }'],
+      ["generic-like type", "package P { action def Work { item x : T<A>; } }"],
+      ["unclosed generic-like type", "package P { action def Work { item x : T<A; } }"],
+      ["feature chain in a type", "package P { action def Work { item x : P.A; } }"],
+      ["qualified declaration", "package P { action def P::Work; }"],
+      ["reserved keyword as an identifier", "package P { action def Work { item state; } }"],
+      ["missing parameter terminator", "package P { action def Work { in x : Int } }"],
+      ["missing value terminator", "package P { action def Work { attribute x : Int = 3 } }"],
+      ["missing usage terminator", "package P { part def Board { part component } }"],
+    ])("rejects %s", (_description, source) => {
+      expect(() => parse(source)).toThrow(/^(Parse|Lexer) error/);
     });
   });
 });

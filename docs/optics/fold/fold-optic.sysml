@@ -2,14 +2,34 @@ package FoldOptic {
     private import FpDiagram::*;
 
     part def FoldComposition {
-        part orders : "Fold Cart Order";
-        part price  : "Fold Order Double";
-        part compose : "optic composition";
-        part prices : "Fold Cart Double";
+        part orders {
+            @FpNodePresentation {
+                :>> typeLabel = "Fold Cart Order";
+            }
+        }
+        part price {
+            @FpNodePresentation {
+                :>> typeLabel = "Fold Order Double";
+            }
+        }
+        part compose {
+            @FpNodePresentation {
+                :>> typeLabel = "optic composition";
+            }
+        }
+        part prices {
+            @FpNodePresentation {
+                :>> typeLabel = "Fold Cart Double";
+            }
+        }
 
         part cart : Cart;
         part collect : toListOf;
-        part allPrices : "[Double]";
+        part allPrices {
+            @FpNodePresentation {
+                :>> typeLabel = "[Double]";
+            }
+        }
 
         connection connect orders to compose;
         connection connect price to compose;

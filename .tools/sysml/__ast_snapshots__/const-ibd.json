@@ -12,22 +12,22 @@
             {
               "kind": "port",
               "id": "x",
-              "type": "a",
               "direction": "in",
+              "typeLabel": "a",
               "tooltip": "x : a — the value const returns"
             },
             {
               "kind": "port",
               "id": "y",
-              "type": "b",
               "direction": "in",
+              "typeLabel": "b",
               "tooltip": "y : b — accepted as an argument but not used"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "a",
               "direction": "out",
+              "typeLabel": "a",
               "tooltip": "result : a — the original x value"
             }
           ],

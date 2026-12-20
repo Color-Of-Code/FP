@@ -19,30 +19,63 @@ package WriterMotivationWith {
 
     action def Step1 {
         in  x  : A;
-        out _  : "Writer w R1";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w R1";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  r1 : R1;
-        out _  : "Writer w R2";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w R2";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  r2 : R2;
-        out _  : "Writer w R3";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w R3";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → Writer w a (with mempty log)
     action def Pure {
         in  a : a;
-        out _ : "Writer w a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Writer w a → (a → Writer w b) → Writer w b
     action def Bind {
-        in  ma : "Writer w a";
-        in  f  : "a ⟶ Writer w b";
-        out _  : "Writer w b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Writer w b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w b";
+                :>> label = "";
+            }
+        }
     }
 
     action def WriterChainWith {
@@ -71,8 +104,9 @@ package WriterMotivationWith {
         }
 
         // each subsequent step is bind + a producing function (HOF argument)
-        item step1Fn   : "A ⟶ Writer w R1" {
+        item step1Fn {
             @FpNodePresentation {
+                :>> label = "A ⟶ Writer w R1";
                 :>> role = "hof";
                 :>> tooltip = "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
@@ -92,8 +126,9 @@ package WriterMotivationWith {
             }
         }
 
-        item step2Fn   : "R1 ⟶ Writer w R2" {
+        item step2Fn {
             @FpNodePresentation {
+                :>> label = "R1 ⟶ Writer w R2";
                 :>> role = "hof";
                 :>> tooltip = "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -113,8 +148,9 @@ package WriterMotivationWith {
             }
         }
 
-        item step3Fn   : "R2 ⟶ Writer w R3" {
+        item step3Fn {
             @FpNodePresentation {
+                :>> label = "R2 ⟶ Writer w R3";
                 :>> role = "hof";
                 :>> tooltip = "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -135,8 +171,9 @@ package WriterMotivationWith {
         }
 
         // output
-        item outResult : "(R3, log123)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "(R3, log123)";
                 :>> role = "type";
                 :>> tooltip = "runWriter returns the final value and the combined log.";
                 :>> laneId = "plain";

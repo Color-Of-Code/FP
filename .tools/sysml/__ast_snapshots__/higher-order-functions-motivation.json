@@ -12,20 +12,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
               "id": "values",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "List Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
             }
           ]
         },
@@ -36,20 +37,21 @@
             {
               "kind": "port",
               "id": "predicate",
-              "type": "Int ⟶ Bool",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Bool"
             },
             {
               "kind": "port",
               "id": "values",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "List Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
             }
           ]
         },
@@ -88,7 +90,7 @@
               {
                 "kind": "object",
                 "id": "mapValues",
-                "type": "[1, 2, 3, 4]",
+                "label": "[1, 2, 3, 4]",
                 "role": "value",
                 "laneId": "map",
                 "laneLabel": "Map",
@@ -98,7 +100,7 @@
               {
                 "kind": "object",
                 "id": "square",
-                "type": "x ↦ x * x",
+                "label": "x ↦ x * x",
                 "role": "hof",
                 "tooltip": "Square transforms each input value.",
                 "laneId": "transform",
@@ -109,7 +111,7 @@
               {
                 "kind": "object",
                 "id": "squares",
-                "type": "[1, 4, 9, 16]",
+                "label": "[1, 4, 9, 16]",
                 "role": "value",
                 "laneId": "map",
                 "laneLabel": "Map",
@@ -119,7 +121,7 @@
               {
                 "kind": "object",
                 "id": "filterValues",
-                "type": "[1, 2, 3, 4]",
+                "label": "[1, 2, 3, 4]",
                 "role": "value",
                 "laneId": "filter",
                 "laneLabel": "Filter",
@@ -129,7 +131,7 @@
               {
                 "kind": "object",
                 "id": "even",
-                "type": "x ↦ x is even",
+                "label": "x ↦ x is even",
                 "role": "hof",
                 "tooltip": "even returns true only for even inputs.",
                 "laneId": "predicate",
@@ -140,7 +142,7 @@
               {
                 "kind": "object",
                 "id": "evens",
-                "type": "[2, 4]",
+                "label": "[2, 4]",
                 "role": "value",
                 "laneId": "filter",
                 "laneLabel": "Filter",
@@ -279,7 +281,7 @@
             {
               "kind": "object",
               "id": "mapValues",
-              "type": "[1, 2, 3, 4]",
+              "label": "[1, 2, 3, 4]",
               "role": "value",
               "laneId": "map",
               "laneLabel": "Map",
@@ -289,7 +291,7 @@
             {
               "kind": "object",
               "id": "square",
-              "type": "x ↦ x * x",
+              "label": "x ↦ x * x",
               "role": "hof",
               "tooltip": "Square transforms each input value.",
               "laneId": "transform",
@@ -300,7 +302,7 @@
             {
               "kind": "object",
               "id": "squares",
-              "type": "[1, 4, 9, 16]",
+              "label": "[1, 4, 9, 16]",
               "role": "value",
               "laneId": "map",
               "laneLabel": "Map",
@@ -310,7 +312,7 @@
             {
               "kind": "object",
               "id": "filterValues",
-              "type": "[1, 2, 3, 4]",
+              "label": "[1, 2, 3, 4]",
               "role": "value",
               "laneId": "filter",
               "laneLabel": "Filter",
@@ -320,7 +322,7 @@
             {
               "kind": "object",
               "id": "even",
-              "type": "x ↦ x is even",
+              "label": "x ↦ x is even",
               "role": "hof",
               "tooltip": "even returns true only for even inputs.",
               "laneId": "predicate",
@@ -331,7 +333,7 @@
             {
               "kind": "object",
               "id": "evens",
-              "type": "[2, 4]",
+              "label": "[2, 4]",
               "role": "value",
               "laneId": "filter",
               "laneLabel": "Filter",

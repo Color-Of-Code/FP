@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "program",
-              "type": "forall F. Algebra F => F Result",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "forall F. Algebra F => F Result"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "IO Result",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "IO Result"
             }
           ]
         },
@@ -30,14 +30,14 @@
             {
               "kind": "port",
               "id": "program",
-              "type": "forall F. Algebra F => F Result",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "forall F. Algebra F => F Result"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "State Log Result",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "State Log Result"
             }
           ]
         },
@@ -68,19 +68,19 @@
               {
                 "kind": "object",
                 "id": "program",
-                "type": "forall F. Algebra F => F Result",
+                "label": "forall F. Algebra F => F Result",
                 "role": "function",
                 "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
               },
               {
                 "kind": "object",
                 "id": "ioResult",
-                "type": "IO Result"
+                "label": "IO Result"
               },
               {
                 "kind": "object",
                 "id": "testResult",
-                "type": "State Log Result"
+                "label": "State Log Result"
               }
             ],
             "decisions": [],
@@ -147,19 +147,19 @@
             {
               "kind": "object",
               "id": "program",
-              "type": "forall F. Algebra F => F Result",
+              "label": "forall F. Algebra F => F Result",
               "role": "function",
               "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
             },
             {
               "kind": "object",
               "id": "ioResult",
-              "type": "IO Result"
+              "label": "IO Result"
             },
             {
               "kind": "object",
               "id": "testResult",
-              "type": "State Log Result"
+              "label": "State Log Result"
             }
           ],
           "decisions": [],

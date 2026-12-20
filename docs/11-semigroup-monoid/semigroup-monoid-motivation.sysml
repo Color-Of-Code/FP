@@ -2,26 +2,44 @@ package SemigroupMonoidMotivation {
     private import FpDiagram::*;
 
     action def Mconcat {
-        in combine : "a ⟶ a ⟶ a";
+        in combine {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ a ⟶ a";
+            }
+        }
         in identity : a;
-        in values : "List a";
-        out _ : a;
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "List a";
+            }
+        }
+        out _ : a {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def GenericAggregation {
-        item combine : "(<>) :: a ⟶ a ⟶ a" {
+        item combine {
             @FpNodePresentation {
+                :>> label = "(<>) :: a ⟶ a ⟶ a";
                 :>> role = "hof";
                 :>> tooltip = "The type's associative operation is supplied as a value.";
             }
         }
-        item identity : "mempty :: a" {
+        item identity {
             @FpNodePresentation {
+                :>> label = "mempty :: a";
                 :>> role = "value";
                 :>> tooltip = "The monoid identity starts the fold.";
             }
         }
-        item values : "values :: List a";
+        item values {
+            @FpNodePresentation {
+                :>> label = "values :: List a";
+            }
+        }
         action mconcat : Mconcat {
             @FpNodePresentation {
                 :>> role = "function";

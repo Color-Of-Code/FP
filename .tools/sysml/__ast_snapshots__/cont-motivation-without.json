@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "B | ABORT",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "B | ABORT"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "C | ABORT",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "C | ABORT"
             }
           ]
         },
@@ -54,8 +56,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "D | ABORT",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "D | ABORT"
             }
           ]
         },
@@ -100,14 +103,14 @@
               {
                 "kind": "object",
                 "id": "aborted",
-                "type": "ABORT",
+                "label": "ABORT",
                 "role": "type",
                 "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
               },
               {
                 "kind": "object",
                 "id": "final",
-                "type": "D",
+                "label": "D",
                 "role": "value",
                 "tooltip": "D — the happy-path output; reached only when no step aborted."
               }
@@ -267,14 +270,14 @@
             {
               "kind": "object",
               "id": "aborted",
-              "type": "ABORT",
+              "label": "ABORT",
               "role": "type",
               "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
             },
             {
               "kind": "object",
               "id": "final",
-              "type": "D",
+              "label": "D",
               "role": "value",
               "tooltip": "D — the happy-path output; reached only when no step aborted."
             }

@@ -2,26 +2,48 @@ package Functor {
     private import FpDiagram::*;
 
     action def MapList {
-        in function : "Int ⟶ Int";
-        in values : "List Int";
-        out _ : "List Int";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
+            }
+        }
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+                :>> label = "";
+            }
+        }
     }
 
     action def Mapping {
-        item double : "double :: Int ⟶ Int" {
+        item double {
             @FpNodePresentation {
+                :>> label = "double :: Int ⟶ Int";
                 :>> role = "hof";
                 :>> tooltip = "An ordinary function is supplied to fmap.";
             }
         }
-        item values : "[1, 2, 3]";
+        item values {
+            @FpNodePresentation {
+                :>> label = "[1, 2, 3]";
+            }
+        }
         action fmap : MapList {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "fmap applies the function to elements while preserving list shape.";
             }
         }
-        item result : "[2, 4, 6]";
+        item result {
+            @FpNodePresentation {
+                :>> label = "[2, 4, 6]";
+            }
+        }
 
         flow from double to fmap;
         flow from values to fmap;

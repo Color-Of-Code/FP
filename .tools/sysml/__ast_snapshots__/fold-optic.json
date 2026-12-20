@@ -11,26 +11,26 @@
             {
               "kind": "part",
               "id": "orders",
-              "type": "Fold Cart Order",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Fold Cart Order"
             },
             {
               "kind": "part",
               "id": "price",
-              "type": "Fold Order Double",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Fold Order Double"
             },
             {
               "kind": "part",
               "id": "compose",
-              "type": "optic composition",
-              "ports": []
+              "ports": [],
+              "typeLabel": "optic composition"
             },
             {
               "kind": "part",
               "id": "prices",
-              "type": "Fold Cart Double",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Fold Cart Double"
             },
             {
               "kind": "part",
@@ -47,8 +47,8 @@
             {
               "kind": "part",
               "id": "allPrices",
-              "type": "[Double]",
-              "ports": []
+              "ports": [],
+              "typeLabel": "[Double]"
             }
           ],
           "ports": [],

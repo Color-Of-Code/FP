@@ -3,9 +3,13 @@ package TransformerMotivation {
 
     action def ManualProcess {
         in  input : Input;
-        in  state : State;
+        in  'state' : State;
         in  log : Log;
-        out result : "Either Error (Value, State, Log)";
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Either Error (Value, State, Log)";
+            }
+        }
     }
 
     action def Step {
@@ -14,19 +18,39 @@ package TransformerMotivation {
     }
 
     action def Bind {
-        in  ma : "App a";
-        in  f  : "a -> App b";
-        out mb : "App b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "App a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a -> App b";
+            }
+        }
+        out mb {
+            @FpNodePresentation {
+                :>> typeLabel = "App b";
+            }
+        }
     }
 
     action def RunStack {
-        in  computation : "App b";
-        out result : "Either Error (Value, State, Log)";
+        in  computation {
+            @FpNodePresentation {
+                :>> typeLabel = "App b";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Either Error (Value, State, Log)";
+            }
+        }
     }
 
     action def ThreadingComparison {
         item input : Input;
-        item state : State;
+        item 'state' : State;
         item log : Log;
         action manual : ManualProcess {
             @FpNodePresentation {
@@ -34,32 +58,49 @@ package TransformerMotivation {
                 :>> tooltip = "Manual code threads state and log and checks for failure at every step.";
             }
         }
-        item manualResult : "Either Error (Value, State, Log)";
-
-        item first : "App a";
-        item step : "Value -> App Value" {
+        item manualResult {
             @FpNodePresentation {
+                :>> label = "Either Error (Value, State, Log)";
+            }
+        }
+
+        item 'first' {
+            @FpNodePresentation {
+                :>> label = "App a";
+            }
+        }
+        item step {
+            @FpNodePresentation {
+                :>> label = "Value -> App Value";
                 :>> role = "hof";
                 :>> tooltip = "Each step returns the same combined effect stack.";
             }
         }
-        action bind : Bind {
+        action 'bind' : Bind {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "bind threads the configured effects and short-circuits on failure.";
             }
         }
-        item combined : "App Value";
+        item combined {
+            @FpNodePresentation {
+                :>> label = "App Value";
+            }
+        }
         action run : RunStack;
-        item stackResult : "Either Error (Value, State, Log)";
+        item stackResult {
+            @FpNodePresentation {
+                :>> label = "Either Error (Value, State, Log)";
+            }
+        }
 
         flow from input to manual;
-        flow from state to manual;
+        flow from 'state' to manual;
         flow from log to manual;
         flow from manual to manualResult;
-        flow from first to bind;
-        flow from step to bind;
-        flow from bind to combined;
+        flow from 'first' to 'bind';
+        flow from step to 'bind';
+        flow from 'bind' to combined;
         flow from combined to run;
         flow from run to stackResult;
     }

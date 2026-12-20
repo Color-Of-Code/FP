@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "(a, mempty)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "(a, mempty)"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "wa",
-                "type": "(a, mempty)",
+                "label": "(a, mempty)",
                 "role": "type",
                 "tooltip": "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."
               }
@@ -109,7 +109,7 @@
             {
               "kind": "object",
               "id": "wa",
-              "type": "(a, mempty)",
+              "label": "(a, mempty)",
               "role": "type",
               "tooltip": "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."
             }

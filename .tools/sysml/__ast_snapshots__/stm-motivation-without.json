@@ -12,8 +12,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Lock",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Lock"
             }
           ]
         },
@@ -24,8 +25,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Lock",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Lock"
             }
           ]
         },
@@ -36,8 +38,8 @@
             {
               "kind": "port",
               "id": "amt",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             }
           ]
         },
@@ -48,8 +50,8 @@
             {
               "kind": "port",
               "id": "amt",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             }
           ]
         },
@@ -60,8 +62,8 @@
             {
               "kind": "port",
               "id": "token",
-              "type": "Lock",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Lock"
             }
           ]
         },
@@ -72,8 +74,8 @@
             {
               "kind": "port",
               "id": "token",
-              "type": "Lock",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Lock"
             }
           ]
         },

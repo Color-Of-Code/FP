@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "List a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List a"
             },
             {
               "kind": "port",
               "id": "dist",
-              "type": "Prob a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Prob a"
             }
           ]
         },
@@ -30,14 +30,14 @@
             {
               "kind": "port",
               "id": "dist",
-              "type": "Prob a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Prob a"
             },
             {
               "kind": "port",
               "id": "pred",
-              "type": "a ⟶ Bool",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Bool"
             },
             {
               "kind": "port",
@@ -74,21 +74,21 @@
               {
                 "kind": "object",
                 "id": "values",
-                "type": "List Outcome",
+                "label": "List Outcome",
                 "role": "value",
                 "tooltip": "[Heads, Tails]"
               },
               {
                 "kind": "object",
                 "id": "dist",
-                "type": "Prob Outcome",
+                "label": "Prob Outcome",
                 "role": "type",
                 "tooltip": "A distribution of outcomes with probabilities that sum to 1."
               },
               {
                 "kind": "object",
                 "id": "predicate",
-                "type": "Outcome ⟶ Bool",
+                "label": "Outcome ⟶ Bool",
                 "role": "hof",
                 "tooltip": "isHeads : Outcome ⟶ Bool"
               },
@@ -186,21 +186,21 @@
             {
               "kind": "object",
               "id": "values",
-              "type": "List Outcome",
+              "label": "List Outcome",
               "role": "value",
               "tooltip": "[Heads, Tails]"
             },
             {
               "kind": "object",
               "id": "dist",
-              "type": "Prob Outcome",
+              "label": "Prob Outcome",
               "role": "type",
               "tooltip": "A distribution of outcomes with probabilities that sum to 1."
             },
             {
               "kind": "object",
               "id": "predicate",
-              "type": "Outcome ⟶ Bool",
+              "label": "Outcome ⟶ Bool",
               "role": "hof",
               "tooltip": "isHeads : Outcome ⟶ Bool"
             },

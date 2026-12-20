@@ -20,35 +20,73 @@ package MaybeMotivationWith {
 
     action def FindUser {
         in  userId  : UserId;
-        out _       : "Maybe User";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe User";
+                :>> label = "";
+            }
+        }
     }
 
     action def FindAddress {
         in  user    : User;
-        out _       : "Maybe Address";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe Address";
+                :>> label = "";
+            }
+        }
     }
 
     action def FindCity {
         in  address : Address;
-        out _       : "Maybe City";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe City";
+                :>> label = "";
+            }
+        }
     }
 
     action def LiftName {
         in  city    : City;
-        out _       : "Maybe String";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe String";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → Maybe a
     action def Pure {
         in  a : a;
-        out _ : "Maybe a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Maybe a → (a → Maybe b) → Maybe b
     action def Bind {
-        in  ma : "Maybe a";
-        in  f  : "a ⟶ Maybe b";
-        out _  : "Maybe b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Maybe b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
+                :>> label = "";
+            }
+        }
     }
 
     action def LookupUserCityWith {
@@ -78,8 +116,9 @@ package MaybeMotivationWith {
 
         // every subsequent step is bind applied to the previous Maybe
         // and the next fallible function (passed in as an HOF value).
-        item findUserFn   : "UserId ⟶ Maybe User" {
+        item findUserFn {
             @FpNodePresentation {
+                :>> label = "UserId ⟶ Maybe User";
                 :>> role = "hof";
                 :>> tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
@@ -99,8 +138,9 @@ package MaybeMotivationWith {
             }
         }
 
-        item findAddrFn   : "User ⟶ Maybe Address" {
+        item findAddrFn {
             @FpNodePresentation {
+                :>> label = "User ⟶ Maybe Address";
                 :>> role = "hof";
                 :>> tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -120,8 +160,9 @@ package MaybeMotivationWith {
             }
         }
 
-        item findCityFn   : "Address ⟶ Maybe City" {
+        item findCityFn {
             @FpNodePresentation {
+                :>> label = "Address ⟶ Maybe City";
                 :>> role = "hof";
                 :>> tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -141,8 +182,9 @@ package MaybeMotivationWith {
             }
         }
 
-        item liftNameFn   : "City ⟶ Maybe String" {
+        item liftNameFn {
             @FpNodePresentation {
+                :>> label = "City ⟶ Maybe String";
                 :>> role = "hof";
                 :>> tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.";
                 :>> laneId = "plain";
@@ -163,8 +205,9 @@ package MaybeMotivationWith {
         }
 
         // output
-        item cityName     : "Maybe String" {
+        item cityName {
             @FpNodePresentation {
+                :>> label = "Maybe String";
                 :>> role = "type";
                 :>> tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.";
                 :>> laneId = "plain";

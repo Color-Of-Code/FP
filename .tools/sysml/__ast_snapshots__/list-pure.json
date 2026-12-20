@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "list",
-              "type": "List a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "List a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "listOut",
-                "type": "List a",
+                "label": "List a",
                 "role": "type",
                 "tooltip": "[a0] : List a — exactly one element. List pure is NOT the empty list."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "listOut",
-              "type": "List a",
+              "label": "List a",
               "role": "type",
               "tooltip": "[a0] : List a — exactly one element. List pure is NOT the empty list."
             }

@@ -2,27 +2,79 @@ package AdtMotivation {
     private import FpDiagram::*;
 
     action def SafeDivide {
-        in numerator : "Int";
-        in denominator : "Int";
-        out _ : "Maybe Int";
+        in numerator {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+        in denominator {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe Int";
+                :>> label = "";
+            }
+        }
     }
     action def MatchMaybe {
-        in result : "Maybe Int";
-        out _ : "handled result";
+        in result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "handled result";
+                :>> label = "";
+            }
+        }
     }
     action def NullableDivide {
-        in numerator : "Int";
-        in denominator : "Int";
-        out _ : "Int or null";
+        in numerator {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+        in denominator {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Int or null";
+                :>> label = "";
+            }
+        }
     }
     action def UncheckedUse {
-        in result : "Int or null";
-        out _ : "runtime failure if null";
+        in result {
+            @FpNodePresentation {
+                :>> typeLabel = "Int or null";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "runtime failure if null";
+                :>> label = "";
+            }
+        }
     }
 
     action def AbsenceHandling {
-        item numerator : "10";
-        item denominator : "0";
+        item numerator {
+            @FpNodePresentation {
+                :>> label = "10";
+            }
+        }
+        item denominator {
+            @FpNodePresentation {
+                :>> label = "0";
+            }
+        }
         action divide : SafeDivide;
         decide outcome;
         action match : MatchMaybe;

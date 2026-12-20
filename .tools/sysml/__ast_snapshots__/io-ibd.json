@@ -11,85 +11,90 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "IO a — captured",
               "ports": [],
+              "typeLabel": "IO a — captured",
               "role": "hof",
               "tooltip": "ma : IO a — a description of a side-effectful computation. Nothing runs yet; fixed when bind was applied."
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ IO b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ IO b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ IO b — user code; given the result of running ma, returns the next IO action; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "run_ma",
-              "type": "execute ma",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "IO a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "IO a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "execute ma",
               "role": "function",
               "tooltip": "Execute the first recipe: its side effects happen now, producing a."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ IO b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ IO b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "IO b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "IO b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the result: yields the next recipe, not yet executed. The choice of the next effect can depend on a."
             },
             {
               "kind": "part",
               "id": "run_next",
-              "type": "execute (f a)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "IO b",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "IO b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "execute (f a)",
               "role": "function",
               "tooltip": "The IO-specific join: execute the recipe f built. Its effects happen strictly after those of ma — order of effects = order of binds."
             }
@@ -98,8 +103,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "b",
               "direction": "out",
+              "typeLabel": "b",
               "tooltip": "b — the result once the whole composed recipe has been executed by the runtime"
             }
           ],

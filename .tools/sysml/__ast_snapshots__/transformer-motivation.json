@@ -30,8 +30,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Either Error (Value, State, Log)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Either Error (Value, State, Log)"
             }
           ]
         },
@@ -60,20 +60,20 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "App a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "App a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a -> App b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a -> App b"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "App b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "App b"
             }
           ]
         },
@@ -84,14 +84,14 @@
             {
               "kind": "port",
               "id": "computation",
-              "type": "App b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "App b"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Either Error (Value, State, Log)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Either Error (Value, State, Log)"
             }
           ]
         },
@@ -142,29 +142,29 @@
               {
                 "kind": "object",
                 "id": "manualResult",
-                "type": "Either Error (Value, State, Log)"
+                "label": "Either Error (Value, State, Log)"
               },
               {
                 "kind": "object",
                 "id": "first",
-                "type": "App a"
+                "label": "App a"
               },
               {
                 "kind": "object",
                 "id": "step",
-                "type": "Value -> App Value",
+                "label": "Value -> App Value",
                 "role": "hof",
                 "tooltip": "Each step returns the same combined effect stack."
               },
               {
                 "kind": "object",
                 "id": "combined",
-                "type": "App Value"
+                "label": "App Value"
               },
               {
                 "kind": "object",
                 "id": "stackResult",
-                "type": "Either Error (Value, State, Log)"
+                "label": "Either Error (Value, State, Log)"
               }
             ],
             "decisions": [],
@@ -276,29 +276,29 @@
             {
               "kind": "object",
               "id": "manualResult",
-              "type": "Either Error (Value, State, Log)"
+              "label": "Either Error (Value, State, Log)"
             },
             {
               "kind": "object",
               "id": "first",
-              "type": "App a"
+              "label": "App a"
             },
             {
               "kind": "object",
               "id": "step",
-              "type": "Value -> App Value",
+              "label": "Value -> App Value",
               "role": "hof",
               "tooltip": "Each step returns the same combined effect stack."
             },
             {
               "kind": "object",
               "id": "combined",
-              "type": "App Value"
+              "label": "App Value"
             },
             {
               "kind": "object",
               "id": "stackResult",
-              "type": "Either Error (Value, State, Log)"
+              "label": "Either Error (Value, State, Log)"
             }
           ],
           "decisions": [],

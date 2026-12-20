@@ -10,7 +10,11 @@ package IOPureImpl {
 
     action def WrapAsIO {
         in  a  : a;
-        out ia : "IO a";   // a no-op recipe that yields a
+        out ia {   // a no-op recipe that yields a
+            @FpNodePresentation {
+                :>> typeLabel = "IO a";
+            }
+        }
     }
 
     action def IOPureProcess {
@@ -26,8 +30,9 @@ package IOPureImpl {
                 :>> tooltip = "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution.";
             }
         }
-        item ia  : "IO a" {
+        item ia {
             @FpNodePresentation {
+                :>> label = "IO a";
                 :>> role = "type";
                 :>> tooltip = "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity).";
             }

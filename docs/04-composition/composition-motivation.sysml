@@ -2,8 +2,9 @@ package CompositionLaws {
     private import FpDiagram::*;
 
     action def Associativity {
-        item leftInput : "3" {
+        item leftInput {
             @FpNodePresentation {
+                :>> label = "3";
                 :>> role = "value";
                 :>> laneId = "left";
                 :>> laneLabel = "(square ∘ double) ∘ add1";
@@ -11,8 +12,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "0";
             }
         }
-        item leftFour : "4" {
+        item leftFour {
             @FpNodePresentation {
+                :>> label = "4";
                 :>> role = "value";
                 :>> laneId = "left";
                 :>> laneLabel = "(square ∘ double) ∘ add1";
@@ -20,8 +22,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "1";
             }
         }
-        item leftEight : "8" {
+        item leftEight {
             @FpNodePresentation {
+                :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "left";
                 :>> laneLabel = "(square ∘ double) ∘ add1";
@@ -29,8 +32,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "2";
             }
         }
-        item leftSixtyFour : "64" {
+        item leftSixtyFour {
             @FpNodePresentation {
+                :>> label = "64";
                 :>> role = "value";
                 :>> laneId = "left";
                 :>> laneLabel = "(square ∘ double) ∘ add1";
@@ -39,8 +43,9 @@ package CompositionLaws {
             }
         }
 
-        item equal : "=" {
+        item equal {
             @FpNodePresentation {
+                :>> label = "=";
                 :>> role = "function";
                 :>> tooltip = "The results of the two groupings are equal.";
                 :>> laneId = "equality";
@@ -50,8 +55,9 @@ package CompositionLaws {
             }
         }
 
-        item rightInput : "3" {
+        item rightInput {
             @FpNodePresentation {
+                :>> label = "3";
                 :>> role = "value";
                 :>> laneId = "right";
                 :>> laneLabel = "square ∘ (double ∘ add1)";
@@ -59,8 +65,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "0";
             }
         }
-        item rightFour : "4" {
+        item rightFour {
             @FpNodePresentation {
+                :>> label = "4";
                 :>> role = "value";
                 :>> laneId = "right";
                 :>> laneLabel = "square ∘ (double ∘ add1)";
@@ -68,8 +75,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "1";
             }
         }
-        item rightEight : "8" {
+        item rightEight {
             @FpNodePresentation {
+                :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "right";
                 :>> laneLabel = "square ∘ (double ∘ add1)";
@@ -77,8 +85,9 @@ package CompositionLaws {
                 :>> laneMemberOrder = "2";
             }
         }
-        item rightSixtyFour : "64" {
+        item rightSixtyFour {
             @FpNodePresentation {
+                :>> label = "64";
                 :>> role = "value";
                 :>> laneId = "right";
                 :>> laneLabel = "square ∘ (double ∘ add1)";

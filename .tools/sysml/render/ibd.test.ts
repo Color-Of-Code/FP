@@ -8,11 +8,16 @@ package P {
     part def add5 {
         port in  b      : Int;
         port out result : Int;
-        part a : "Int = 5";
-        part add : "(Int, Int) ⟶ Int" {
+        part a {
+            @FpNodePresentation { :>> typeLabel = "Int = 5"; }
+        }
+        part add {
+            @FpNodePresentation { :>> typeLabel = "(Int, Int) ⟶ Int"; }
             port in  a : Int;
             port in  b : Int;
-            port out _ : Int;
+            port out _ : Int {
+                @FpNodePresentation { :>> label = ""; }
+            }
         }
         connection connect a to add.a;
         connection connect b to ${target};
@@ -41,5 +46,17 @@ describe("renderIbd ports", () => {
     await expect(modelToSvg(parse(source("add._")), "t")).rejects.toThrow(
       "connection 'b' -> 'add._': port 'add._' is not an input port",
     );
+  });
+
+  it("links quoted feature-chain segments that contain dots", async () => {
+    const quoted = source("add.b")
+      .replace("part add {", "part 'add.block' {")
+      .replace("port in  b : Int;", "port in 'right.value' : Int;")
+      .replaceAll(/add\.(?:a|b|_)\b/g, path =>
+        `'add.block' . ${path === "add.b" ? "'right.value'" : path.slice(4)}`,
+      );
+    const svg = await modelToSvg(parse(quoted), "t");
+    expect(svg.match(/class="edge"/g)).toHaveLength(3);
+    expect(svg).toContain(">right.value</text>");
   });
 });

@@ -10,7 +10,11 @@ package WriterTellImpl {
 
     action def Tell {
         in  w0  : w;
-        out wu  : "Writer w ()";   // = ((), w0)
+        out wu {   // = ((), w0)
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w ()";
+            }
+        }
     }
 
     action def WriterTellProcess {
@@ -26,8 +30,9 @@ package WriterTellImpl {
                 :>> tooltip = "Tell: emit w0 into the Writer log. The value component is unit ().";
             }
         }
-        item wu : "Writer w ()" {
+        item wu {
             @FpNodePresentation {
+                :>> label = "Writer w ()";
                 :>> role = "type";
                 :>> tooltip = "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>.";
             }

@@ -14,65 +14,122 @@ package STMSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port out result : "b" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "b — the result once atomically has committed the whole transaction";
             }
         }
 
-        part ma : "STM a — captured" {
+        part ma {
             @FpNodePresentation {
+                :>> typeLabel = "STM a — captured";
                 :>> role = "hof";
                 :>> tooltip = "ma : STM a — an atomic action on TVars (transactional variables). Not yet committed; fixed when bind was applied.";
             }
         }
-        part f : "a ⟶ STM b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ STM b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ STM b — user code; given result a of the first action, constructs the next atomic step; fixed when bind was applied";
             }
         }
-        part log : "transaction log" {
+        part log {
             @FpNodePresentation {
+                :>> typeLabel = "transaction log";
                 :>> role = "value";
                 :>> tooltip = "The transaction log: TVar reads and tentative writes are recorded here, not applied. One log is shared by both steps.";
             }
         }
 
-        part run_ma : "run ma" {
+        part run_ma {
             @FpNodePresentation {
+                :>> typeLabel = "run ma";
                 :>> role = "function";
                 :>> tooltip = "Run the first action against the log, producing a.";
             }
-            port in  m   : "STM a";
-            port in  log : "log";
-            port out _   : "a";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "STM a";
+                }
+            }
+            port in  log {
+                @FpNodePresentation {
+                    :>> typeLabel = "log";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next atomic action, not yet run.";
             }
-            port in  f : "a ⟶ STM b";
-            port in  a : "a";
-            port out _ : "STM b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ STM b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "STM b";
+                    :>> label = "";
+                }
+            }
         }
-        part run_next : "run (f a)" {
+        part run_next {
             @FpNodePresentation {
+                :>> typeLabel = "run (f a)";
                 :>> role = "function";
                 :>> tooltip = "The STM-specific join: run the action f built against the SAME log, so both steps form one atomic unit.";
             }
-            port in  m   : "STM b";
-            port in  log : "log";
-            port out _   : "b";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "STM b";
+                }
+            }
+            port in  log {
+                @FpNodePresentation {
+                    :>> typeLabel = "log";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
-        part commit : "commit or retry" {
+        part commit {
             @FpNodePresentation {
+                :>> typeLabel = "commit or retry";
                 :>> role = "function";
                 :>> tooltip = "atomically: validate the log against the current TVar values. If nothing conflicts, publish all writes at once; otherwise (or on retry) discard the log and start over.";
             }
-            port in  _ : "b";
-            port out _ : "b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma         to run_ma.m : "captured";

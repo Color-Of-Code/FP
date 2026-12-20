@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "(a, b) ⟶ c",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "(a, b) ⟶ c"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "a ⟶ (b ⟶ c)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "a ⟶ (b ⟶ c)"
             }
           ]
         },
@@ -30,20 +31,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "a ⟶ (b ⟶ c)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ (b ⟶ c)"
             },
             {
               "kind": "port",
               "id": "a",
-              "type": "a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "b ⟶ c",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "b ⟶ c"
             }
           ]
         },
@@ -54,20 +56,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "b ⟶ c",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "b ⟶ c"
             },
             {
               "kind": "port",
               "id": "b",
-              "type": "b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "c",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "c"
             }
           ]
         },
@@ -117,7 +120,7 @@
               {
                 "kind": "object",
                 "id": "pairFunction",
-                "type": "f : (a, b) ⟶ c",
+                "label": "f : (a, b) ⟶ c",
                 "role": "hof",
                 "tooltip": "One argument: the input is a pair.",
                 "laneId": "build",
@@ -128,7 +131,7 @@
               {
                 "kind": "object",
                 "id": "curriedFunction",
-                "type": "curry(f) : a ⟶ (b ⟶ c)",
+                "label": "curry(f) : a ⟶ (b ⟶ c)",
                 "role": "hof",
                 "tooltip": "The curried function takes a first, then returns a function for b.",
                 "laneId": "build",
@@ -139,7 +142,7 @@
               {
                 "kind": "object",
                 "id": "a",
-                "type": "a",
+                "label": "a",
                 "role": "value",
                 "laneId": "first",
                 "laneLabel": "Call 1",
@@ -149,7 +152,7 @@
               {
                 "kind": "object",
                 "id": "partialFunction",
-                "type": "b ⟶ c",
+                "label": "b ⟶ c",
                 "role": "hof",
                 "tooltip": "The first call returns this function for the second call.",
                 "laneId": "first",
@@ -160,7 +163,7 @@
               {
                 "kind": "object",
                 "id": "b",
-                "type": "b",
+                "label": "b",
                 "role": "value",
                 "laneId": "second",
                 "laneLabel": "Call 2",
@@ -170,7 +173,7 @@
               {
                 "kind": "object",
                 "id": "result",
-                "type": "c",
+                "label": "c",
                 "role": "value",
                 "laneId": "second",
                 "laneLabel": "Call 2",
@@ -331,7 +334,7 @@
             {
               "kind": "object",
               "id": "pairFunction",
-              "type": "f : (a, b) ⟶ c",
+              "label": "f : (a, b) ⟶ c",
               "role": "hof",
               "tooltip": "One argument: the input is a pair.",
               "laneId": "build",
@@ -342,7 +345,7 @@
             {
               "kind": "object",
               "id": "curriedFunction",
-              "type": "curry(f) : a ⟶ (b ⟶ c)",
+              "label": "curry(f) : a ⟶ (b ⟶ c)",
               "role": "hof",
               "tooltip": "The curried function takes a first, then returns a function for b.",
               "laneId": "build",
@@ -353,7 +356,7 @@
             {
               "kind": "object",
               "id": "a",
-              "type": "a",
+              "label": "a",
               "role": "value",
               "laneId": "first",
               "laneLabel": "Call 1",
@@ -363,7 +366,7 @@
             {
               "kind": "object",
               "id": "partialFunction",
-              "type": "b ⟶ c",
+              "label": "b ⟶ c",
               "role": "hof",
               "tooltip": "The first call returns this function for the second call.",
               "laneId": "first",
@@ -374,7 +377,7 @@
             {
               "kind": "object",
               "id": "b",
-              "type": "b",
+              "label": "b",
               "role": "value",
               "laneId": "second",
               "laneLabel": "Call 2",
@@ -384,7 +387,7 @@
             {
               "kind": "object",
               "id": "result",
-              "type": "c",
+              "label": "c",
               "role": "value",
               "laneId": "second",
               "laneLabel": "Call 2",

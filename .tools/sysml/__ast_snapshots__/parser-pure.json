@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "pa",
-              "type": "Parser a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Parser a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "pa",
-                "type": "Parser a",
+                "label": "Parser a",
                 "role": "type",
                 "tooltip": "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "pa",
-              "type": "Parser a",
+              "label": "Parser a",
               "role": "type",
               "tooltip": "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."
             }

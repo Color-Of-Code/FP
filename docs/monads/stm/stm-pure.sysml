@@ -10,7 +10,11 @@ package STMPureImpl {
 
     action def WrapAsSTM {
         in  a  : a;
-        out sa : "STM a";   // empty transaction yielding a
+        out sa {   // empty transaction yielding a
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
     }
 
     action def STMPureProcess {
@@ -26,8 +30,9 @@ package STMPureImpl {
                 :>> tooltip = "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits.";
             }
         }
-        item sa   : "STM a" {
+        item sa {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "type";
                 :>> tooltip = "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict.";
             }

@@ -15,20 +15,47 @@ package WriterMotivationWithout {
 
     action def Step1 {
         in  x    : A;
-        in  log0 : "Log";
-        out _    : "(R1, Log)";
+        in  log0 {
+            @FpNodePresentation {
+                :>> typeLabel = "Log";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(R1, Log)";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  r1   : R1;
-        in  log1 : "Log";
-        out _    : "(R2, Log)";
+        in  log1 {
+            @FpNodePresentation {
+                :>> typeLabel = "Log";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(R2, Log)";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  r2   : R2;
-        in  log2 : "Log";
-        out _    : "(R3, Log)";
+        in  log2 {
+            @FpNodePresentation {
+                :>> typeLabel = "Log";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(R3, Log)";
+                :>> label = "";
+            }
+        }
     }
 
     action def WriterChainWithout {
@@ -39,8 +66,9 @@ package WriterMotivationWithout {
                 :>> tooltip = "Plain input value of type A.";
             }
         }
-        item emptyLog  : "Log = []" {
+        item emptyLog {
             @FpNodePresentation {
+                :>> label = "Log = []";
                 :>> role = "type";
                 :>> tooltip = "Initial empty log — caller must pass it in.";
             }
@@ -67,8 +95,9 @@ package WriterMotivationWithout {
         }
 
         // output
-        item outResult : "(R3, log123)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "(R3, log123)";
                 :>> role = "type";
                 :>> tooltip = "(r3, log123) — caller unpacks both.";
             }

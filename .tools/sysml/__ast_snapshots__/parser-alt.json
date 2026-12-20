@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "p1",
-              "type": "Parser a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Parser a"
             },
             {
               "kind": "port",
               "id": "p2",
-              "type": "Parser a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Parser a"
             },
             {
               "kind": "port",
               "id": "pr",
-              "type": "Parser a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Parser a"
             }
           ]
         },
@@ -49,21 +49,21 @@
               {
                 "kind": "object",
                 "id": "p1",
-                "type": "Parser a",
+                "label": "Parser a",
                 "role": "value",
                 "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
               },
               {
                 "kind": "object",
                 "id": "p2",
-                "type": "Parser a",
+                "label": "Parser a",
                 "role": "value",
                 "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
               },
               {
                 "kind": "object",
                 "id": "pr",
-                "type": "Parser a",
+                "label": "Parser a",
                 "role": "type",
                 "tooltip": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
               }
@@ -123,21 +123,21 @@
             {
               "kind": "object",
               "id": "p1",
-              "type": "Parser a",
+              "label": "Parser a",
               "role": "value",
               "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
             },
             {
               "kind": "object",
               "id": "p2",
-              "type": "Parser a",
+              "label": "Parser a",
               "role": "value",
               "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
             },
             {
               "kind": "object",
               "id": "pr",
-              "type": "Parser a",
+              "label": "Parser a",
               "role": "type",
               "tooltip": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
             }

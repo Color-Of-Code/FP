@@ -2,16 +2,40 @@ package LensOptic {
     private import FpDiagram::*;
 
     part def ComposedLens {
-        part addressL : "Lens Person Address";
-        part cityL : "Lens Address City";
-        part compose : "lens composition";
-        part personCityL : "Lens Person City";
+        part addressL {
+            @FpNodePresentation {
+                :>> typeLabel = "Lens Person Address";
+            }
+        }
+        part cityL {
+            @FpNodePresentation {
+                :>> typeLabel = "Lens Address City";
+            }
+        }
+        part compose {
+            @FpNodePresentation {
+                :>> typeLabel = "lens composition";
+            }
+        }
+        part personCityL {
+            @FpNodePresentation {
+                :>> typeLabel = "Lens Person City";
+            }
+        }
 
         part person : Person;
-        part getOp : "get";
+        part getOp {
+            @FpNodePresentation {
+                :>> typeLabel = "get";
+            }
+        }
         part city : City;
         part replacementCity : City;
-        part setOp : "set";
+        part setOp {
+            @FpNodePresentation {
+                :>> typeLabel = "set";
+            }
+        }
         part updatedPerson : Person;
 
         connection connect addressL to compose;

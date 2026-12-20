@@ -11,36 +11,36 @@
             {
               "kind": "part",
               "id": "listMap",
-              "type": "map_list :: List a ⟶ List b",
               "ports": [],
+              "typeLabel": "map_list :: List a ⟶ List b",
               "role": "function",
               "tooltip": "The same mapping logic is duplicated for each container."
             },
             {
               "kind": "part",
               "id": "maybeMap",
-              "type": "map_maybe :: Maybe a ⟶ Maybe b",
-              "ports": []
+              "ports": [],
+              "typeLabel": "map_maybe :: Maybe a ⟶ Maybe b"
             },
             {
               "kind": "part",
               "id": "treeMap",
-              "type": "map_tree :: Tree a ⟶ Tree b",
-              "ports": []
+              "ports": [],
+              "typeLabel": "map_tree :: Tree a ⟶ Tree b"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ b",
               "ports": [],
+              "typeLabel": "a ⟶ b",
               "role": "hof",
               "tooltip": "One plain function is reused inside every functor."
             },
             {
               "kind": "part",
               "id": "fmap",
-              "type": "fmap :: (a ⟶ b) ⟶ F a ⟶ F b",
               "ports": [],
+              "typeLabel": "fmap :: (a ⟶ b) ⟶ F a ⟶ F b",
               "role": "function",
               "tooltip": "fmap lifts f according to the container's structure."
             }

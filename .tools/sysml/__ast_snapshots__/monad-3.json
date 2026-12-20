@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Maybe b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Maybe b"
             },
             {
               "kind": "port",
@@ -56,7 +56,7 @@
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ Maybe b",
+                "label": "a ⟶ Maybe b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
               },
@@ -129,7 +129,7 @@
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ Maybe b",
+              "label": "a ⟶ Maybe b",
               "role": "hof",
               "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
             },

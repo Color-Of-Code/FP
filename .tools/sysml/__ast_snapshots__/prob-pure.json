@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "da",
-              "type": "Dist a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Dist a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "da",
-                "type": "Dist a",
+                "label": "Dist a",
                 "role": "type",
                 "tooltip": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "da",
-              "type": "Dist a",
+              "label": "Dist a",
               "role": "type",
               "tooltip": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
             }

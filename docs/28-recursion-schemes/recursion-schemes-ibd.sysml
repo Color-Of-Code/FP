@@ -15,49 +15,93 @@ package RecursionSchemesSignature {
     private import FpDiagram::*;
 
     part def reducer {
-        port in  t      : "Fix F" {
+        port in  t {
             @FpNodePresentation {
+                :>> typeLabel = "Fix F";
                 :>> tooltip = "t : Fix F — the structure to reduce, supplied on every call";
             }
         }
-        port out result : "a" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "a";
                 :>> tooltip = "result : a — the whole structure reduced to a single value";
             }
         }
 
-        part alg : "F a ⟶ a — captured" {
+        part alg {
             @FpNodePresentation {
+                :>> typeLabel = "F a ⟶ a — captured";
                 :>> role = "hof";
                 :>> tooltip = "alg : F a ⟶ a — the algebra: what to do at one node, given its already-reduced children; fixed when cata was applied";
             }
         }
 
-        part unfix : "unFix" {
+        part unfix {
             @FpNodePresentation {
+                :>> typeLabel = "unFix";
                 :>> role = "function";
                 :>> tooltip = "unFix :: Fix F ⟶ F (Fix F) — peel one layer: the node's constructor with its children still unreduced.";
             }
-            port in  _ : "Fix F";
-            port out _ : "F (Fix F)";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Fix F";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F (Fix F)";
+                    :>> label = "";
+                }
+            }
         }
-        part recurse : "fmap (cata alg)" {
+        part recurse {
             @FpNodePresentation {
+                :>> typeLabel = "fmap (cata alg)";
                 :>> role = "function";
                 :>> tooltip = "fmap (cata alg) :: F (Fix F) ⟶ F a — the recursion. cata alg is this very block, applied to every child under F; the shape of the layer is kept.";
             }
-            port in  alg : "F a ⟶ a";
-            port in  _   : "F (Fix F)";
-            port out _   : "F a";
+            port in  alg {
+                @FpNodePresentation {
+                    :>> typeLabel = "F a ⟶ a";
+                }
+            }
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F (Fix F)";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F a";
+                    :>> label = "";
+                }
+            }
         }
-        part apply : "alg" {
+        part apply {
             @FpNodePresentation {
+                :>> typeLabel = "alg";
                 :>> role = "function";
                 :>> tooltip = "alg :: F a ⟶ a — applied exactly once per node, on a layer whose children are already reduced.";
             }
-            port in  alg : "F a ⟶ a";
-            port in  _   : "F a";
-            port out _   : "a";
+            port in  alg {
+                @FpNodePresentation {
+                    :>> typeLabel = "F a ⟶ a";
+                }
+            }
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F a";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect t          to unfix._ : "structure";

@@ -24,8 +24,8 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "b ⟶ a ⟶ b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "b ⟶ a ⟶ b"
             },
             {
               "kind": "port",
@@ -54,8 +54,8 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "b ⟶ a ⟶ b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "b ⟶ a ⟶ b"
             },
             {
               "kind": "port",
@@ -99,7 +99,7 @@
               {
                 "kind": "object",
                 "id": "f",
-                "type": "b ⟶ a ⟶ b",
+                "label": "b ⟶ a ⟶ b",
                 "role": "hof",
                 "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
               },
@@ -277,7 +277,7 @@
             {
               "kind": "object",
               "id": "f",
-              "type": "b ⟶ a ⟶ b",
+              "label": "b ⟶ a ⟶ b",
               "role": "hof",
               "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
             },

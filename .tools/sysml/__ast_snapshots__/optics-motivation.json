@@ -42,8 +42,8 @@
             {
               "kind": "port",
               "id": "lens",
-              "type": "Lens Person String",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Lens Person String"
             },
             {
               "kind": "port",
@@ -101,7 +101,7 @@
               {
                 "kind": "object",
                 "id": "path",
-                "type": "Lens Person String",
+                "label": "Lens Person String",
                 "role": "hof",
                 "tooltip": "A composed lens focuses from Person through Address to the city name."
               },
@@ -205,7 +205,7 @@
             {
               "kind": "object",
               "id": "path",
-              "type": "Lens Person String",
+              "label": "Lens Person String",
               "role": "hof",
               "tooltip": "A composed lens focuses from Person through Address to the city name."
             },

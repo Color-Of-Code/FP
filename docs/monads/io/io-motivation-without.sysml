@@ -11,7 +11,11 @@ package IOMotivationWithout {
 
     action def Compute {
         in  x : Int;
-        out _ : Int;
+        out _ : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def ComputeWithout {
@@ -41,14 +45,16 @@ package IOMotivationWithout {
 
         // hidden side effects — same compute action, but its body
         // performs IO that the type signature does not advertise
-        action hiddenReadConfig  : "reads config.txt" {
+        action hiddenReadConfig {
             @FpNodePresentation {
+                :>> typeLabel = "reads config.txt";
                 :>> role = "function";
                 :>> tooltip = "Hidden effect: reads config.txt during execution. Not visible in the type.";
             }
         }
-        action hiddenWriteLog    : "writes to log" {
+        action hiddenWriteLog {
             @FpNodePresentation {
+                :>> typeLabel = "writes to log";
                 :>> role = "function";
                 :>> tooltip = "Hidden effect: writes to a log during execution. Not visible in the type.";
             }

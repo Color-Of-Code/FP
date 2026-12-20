@@ -14,55 +14,104 @@
 package TransformerSignature {
     private import FpDiagram::*;
 
-    part def bind {
-        port in  ma : "ExceptT e m a" {
+    part def 'bind' {
+        port in  ma {
             @FpNodePresentation {
+                :>> typeLabel = "ExceptT e m a";
                 :>> tooltip = "ExceptT e m a ≅ m (Either e a) — an m-computation that may fail with e";
             }
         }
-        port in  f  : "a ⟶ ExceptT e m b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ ExceptT e m b";
                 :>> tooltip = "f : a ⟶ ExceptT e m b — user code; may itself fail";
             }
         }
-        port out mb : "ExceptT e m b" {
+        port out mb {
             @FpNodePresentation {
+                :>> typeLabel = "ExceptT e m b";
                 :>> tooltip = "ExceptT e m b — the composed computation";
             }
         }
 
-        part unwrap : "runExceptT" {
+        part unwrap {
             @FpNodePresentation {
+                :>> typeLabel = "runExceptT";
                 :>> role = "function";
                 :>> tooltip = "runExceptT: look through the newtype at the m (Either e a) it wraps.";
             }
-            port in  _ : "ExceptT e m a";
-            port out _ : "m (Either e a)";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "ExceptT e m a";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "m (Either e a)";
+                    :>> label = "";
+                }
+            }
         }
-        part next : "λr → case r of …" {
+        part next {
             @FpNodePresentation {
+                :>> typeLabel = "λr → case r of …";
                 :>> role = "function";
                 :>> tooltip = "Build the continuation for m's bind.\n\\r -> case r of\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\n  Right a -> runExceptT (f a)  -- run the next step";
             }
-            port in  f : "a ⟶ ExceptT e m b";
-            port out _ : "Either e a ⟶ m (Either e b)";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ ExceptT e m b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Either e a ⟶ m (Either e b)";
+                    :>> label = "";
+                }
+            }
         }
-        part bind_m : ">>= of m" {
+        part bind_m {
             @FpNodePresentation {
+                :>> typeLabel = ">>= of m";
                 :>> role = "function";
                 :>> tooltip = "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …).";
             }
-            port in  m : "m (Either e a)";
-            port in  k : "Either e a ⟶ m (Either e b)";
-            port out _ : "m (Either e b)";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "m (Either e a)";
+                }
+            }
+            port in  k {
+                @FpNodePresentation {
+                    :>> typeLabel = "Either e a ⟶ m (Either e b)";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "m (Either e b)";
+                    :>> label = "";
+                }
+            }
         }
-        part wrap : "ExceptT" {
+        part wrap {
             @FpNodePresentation {
+                :>> typeLabel = "ExceptT";
                 :>> role = "function";
                 :>> tooltip = "ExceptT: put the newtype back around the result.";
             }
-            port in  _ : "m (Either e b)";
-            port out _ : "ExceptT e m b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "m (Either e b)";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "ExceptT e m b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma        to unwrap._ : "wrapped";
@@ -78,7 +127,7 @@ package TransformerSignature {
             :>> name = "bind (ExceptT)";
         }
         doc /*bind :: ExceptT e m a ⟶ (a ⟶ ExceptT e m b) ⟶ ExceptT e m b — inside bind: the layer's continuation is sequenced by the bind of the monad m below*/
-        expose bind;
+        expose 'bind';
         render fpIbdDiagram;
     }
 }

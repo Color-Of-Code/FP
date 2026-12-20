@@ -12,46 +12,78 @@ package CurrySignature {
     private import FpDiagram::*;
 
     part def curried {
-        port in  a      : "a" {
+        port in  a {
             @FpNodePresentation {
+                :>> typeLabel = "a";
                 :>> tooltip = "a : first argument — actual parameter of the 1st call: (curry f) a";
             }
         }
-        port in  b      : "b" {
+        port in  b {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "b : second argument — actual parameter of the 2nd call: ((curry f) a) b";
             }
         }
-        port out result : "c" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "c";
                 :>> tooltip = "result : c — available only after both calls";
             }
         }
 
-        part f : "(a, b) ⟶ c — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "(a, b) ⟶ c — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : (a, b) ⟶ c — fixed when curry was applied; takes both arguments at once, as a pair";
             }
         }
 
-        part pack : "(a, b)" {
+        part pack {
             @FpNodePresentation {
+                :>> typeLabel = "(a, b)";
                 :>> role = "function";
                 :>> tooltip = "Pack the two separately delivered arguments into the pair that f expects.";
             }
-            port in  a : "a";
-            port in  b : "b";
-            port out _ : "(a, b)";
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(a, b)";
+                    :>> label = "";
+                }
+            }
         }
-        part run : "f (a, b)" {
+        part run {
             @FpNodePresentation {
+                :>> typeLabel = "f (a, b)";
                 :>> role = "function";
                 :>> tooltip = "The original function, applied to the pair.";
             }
-            port in  f : "(a, b) ⟶ c";
-            port in  p : "(a, b)";
-            port out _ : "c";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "(a, b) ⟶ c";
+                }
+            }
+            port in  p {
+                @FpNodePresentation {
+                    :>> typeLabel = "(a, b)";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "c";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect a       to pack.a : "1st call";

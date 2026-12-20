@@ -11,13 +11,13 @@
             {
               "kind": "part",
               "id": "double",
-              "type": "Integer ⟶ Integer",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
                   "type": "Integer",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": ""
                 },
                 {
                   "kind": "port",
@@ -26,6 +26,7 @@
                   "direction": "out"
                 }
               ],
+              "typeLabel": "Integer ⟶ Integer",
               "role": "function"
             }
           ],

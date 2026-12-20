@@ -9,48 +9,93 @@ package MapSignature {
     private import FpDiagram::*;
 
     part def map {
-        port in  f  : "a ⟶ b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b";
                 :>> tooltip = "f : a ⟶ b — plain function applied to every element";
             }
         }
-        port in  xs : "List a" {
+        port in  xs {
             @FpNodePresentation {
+                :>> typeLabel = "List a";
                 :>> tooltip = "xs : List a — the input list";
             }
         }
-        port out ys : "List b" {
+        port out ys {
             @FpNodePresentation {
+                :>> typeLabel = "List b";
                 :>> tooltip = "ys : List b — one mapped result for each input element";
             }
         }
 
-        part split : "items + shape" {
+        part split {
             @FpNodePresentation {
+                :>> typeLabel = "items + shape";
                 :>> role = "function";
                 :>> tooltip = "Conceptually separate list elements from their order and length.";
             }
-            port in  _     : "List a";
-            port out a_i   : "a";
-            port out shape : "shape";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "List a";
+                    :>> label = "";
+                }
+            }
+            port out a_i {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out shape {
+                @FpNodePresentation {
+                    :>> typeLabel = "shape";
+                }
+            }
         }
-        part call : "f a_i" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a_i";
                 :>> role = "function";
                 :>> tooltip = "Conceptually apply f to each element.";
             }
-            port in  f : "a ⟶ b";
-            port in  a : "a";
-            port out _ : "b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
-        part refill : "List b" {
+        part refill {
             @FpNodePresentation {
+                :>> typeLabel = "List b";
                 :>> role = "function";
                 :>> tooltip = "Collect mapped values in their original order.";
             }
-            port in  b_i   : "b";
-            port in  shape : "shape";
-            port out _     : "List b";
+            port in  b_i {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port in  shape {
+                @FpNodePresentation {
+                    :>> typeLabel = "shape";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "List b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect xs          to split._;

@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "ca",
-              "type": "Cont r a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Cont r a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "ca",
-                "type": "Cont r a",
+                "label": "Cont r a",
                 "role": "type",
                 "tooltip": "Cont r a = ((a ⟶ r) ⟶ r). When run with consumer k, evaluates k(a0). Identity element for Cont bind."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "ca",
-              "type": "Cont r a",
+              "label": "Cont r a",
               "role": "type",
               "tooltip": "Cont r a = ((a ⟶ r) ⟶ r). When run with consumer k, evaluates k(a0). Identity element for Cont bind."
             }

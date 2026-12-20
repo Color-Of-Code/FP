@@ -16,65 +16,137 @@ package FoldSignature {
     private import FpDiagram::*;
 
     part def fold {
-        port in  f      : "b ⟶ a ⟶ b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "b ⟶ a ⟶ b";
                 :>> tooltip = "f : b ⟶ a ⟶ b — combining function: takes accumulator and element, returns the new accumulator";
             }
         }
-        port in  init   : "b" {
+        port in  init {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "init : b — initial accumulator, the \"zero\" of the fold";
             }
         }
-        port in  xs     : "[a]" {
+        port in  xs {
             @FpNodePresentation {
+                :>> typeLabel = "[a]";
                 :>> tooltip = "xs : [a] — the input list, consumed one element per round";
             }
         }
-        port out result : "b" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "result : b — the final accumulated value";
             }
         }
 
-        part split : "case xs of" {
+        part split {
             @FpNodePresentation {
+                :>> typeLabel = "case xs of";
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the list.\n[]      → the 'nil' exit fires: nothing left to combine\nx : rest → head x and tail rest leave separately";
             }
-            port in  _    : "[a]";
-            port out nil  : "[]";
-            port out x    : "a";
-            port out rest : "[a]";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "[a]";
+                    :>> label = "";
+                }
+            }
+            port out nil {
+                @FpNodePresentation {
+                    :>> typeLabel = "[]";
+                }
+            }
+            port out x {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out rest {
+                @FpNodePresentation {
+                    :>> typeLabel = "[a]";
+                }
+            }
         }
-        part step : "f acc x" {
+        part step {
             @FpNodePresentation {
+                :>> typeLabel = "f acc x";
                 :>> role = "function";
                 :>> tooltip = "Combine the accumulator with the head: f acc x gives the next accumulator.";
             }
-            port in  f   : "b ⟶ a ⟶ b";
-            port in  acc : "b";
-            port in  x   : "a";
-            port out _   : "b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "b ⟶ a ⟶ b";
+                }
+            }
+            port in  acc {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port in  x {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
-        part again : "fold f acc' rest" {
+        part again {
             @FpNodePresentation {
+                :>> typeLabel = "fold f acc' rest";
                 :>> role = "function";
                 :>> tooltip = "The recursive call: fold itself, with the same f, the new accumulator and the shorter tail.";
             }
-            port in  f    : "b ⟶ a ⟶ b";
-            port in  acc  : "b";
-            port in  rest : "[a]";
-            port out _    : "b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "b ⟶ a ⟶ b";
+                }
+            }
+            port in  acc {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port in  rest {
+                @FpNodePresentation {
+                    :>> typeLabel = "[a]";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
-        part stop : "return acc" {
+        part stop {
             @FpNodePresentation {
+                :>> typeLabel = "return acc";
                 :>> role = "function";
                 :>> tooltip = "Base case: the list is exhausted, the accumulator is the result.";
             }
-            port in  nil : "[]";
-            port in  acc : "b";
-            port out _   : "b";
+            port in  nil {
+                @FpNodePresentation {
+                    :>> typeLabel = "[]";
+                }
+            }
+            port in  acc {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect xs        to split._ : "list";

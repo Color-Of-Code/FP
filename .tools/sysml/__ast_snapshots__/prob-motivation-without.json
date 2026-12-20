@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "coin",
-              "type": "Prob CoinFace",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Prob CoinFace"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "(CoinFace, p_coin)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "(CoinFace, p_coin)"
             }
           ]
         },
@@ -30,20 +31,21 @@
             {
               "kind": "port",
               "id": "pCoin",
-              "type": "Float",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Float"
             },
             {
               "kind": "port",
               "id": "pScore",
-              "type": "Float",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Float"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Float",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Float"
             }
           ]
         },
@@ -54,14 +56,15 @@
             {
               "kind": "port",
               "id": "nested",
-              "type": "[[ (Int, Float) ]]",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "[[ (Int, Float) ]]"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "[(Int, Float)]",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "[(Int, Float)]"
             }
           ]
         },
@@ -99,14 +102,14 @@
               {
                 "kind": "object",
                 "id": "coin",
-                "type": "Prob CoinFace",
+                "label": "Prob CoinFace",
                 "role": "type",
                 "tooltip": "Prob CoinFace — the coin distribution as a list of (face, probability) pairs."
               },
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "[(Int, Float)]",
+                "label": "[(Int, Float)]",
                 "role": "type",
                 "tooltip": "[(Int, Float)] — the joint distribution, hand-built."
               }
@@ -188,14 +191,14 @@
             {
               "kind": "object",
               "id": "coin",
-              "type": "Prob CoinFace",
+              "label": "Prob CoinFace",
               "role": "type",
               "tooltip": "Prob CoinFace — the coin distribution as a list of (face, probability) pairs."
             },
             {
               "kind": "object",
               "id": "outResult",
-              "type": "[(Int, Float)]",
+              "label": "[(Int, Float)]",
               "role": "type",
               "tooltip": "[(Int, Float)] — the joint distribution, hand-built."
             }

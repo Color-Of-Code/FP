@@ -14,8 +14,9 @@ import {
 } from "../model/resolve.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
 import { assertValidGraph } from "./validate.ts";
+import { displayName } from "../model/names.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
@@ -35,19 +36,20 @@ const buildActionNode = (
   const pinIds  = (dir: "in" | "out") =>
     actionDef ? actionDef.pins.filter(p => p.direction === dir).map(p => p.id) : [];
   return {
-    id: a.id, label: a.id, stereotype: a.type,
+    id: a.id, label: a.label ?? displayName(a.id), stereotype: a.typeLabel ?? a.type,
     kind: "action", isHof: false,
     hideInPinLabels,
     tooltip: diagram.tooltips[a.id],
     x: 0, y: 0, w: ACTION_W, h: ACTION_H,
     inPins: pinIds("in"), outPins: pinIds("out"),
+    pinLabels: pinLabelOverrides(actionDef?.pins ?? []),
   };
 };
 
 const buildObjectNode = (diagram: DiagramMeta) =>
   (o: ActivityDef["objects"][number]): GNode => {
     const role: GNode = {
-      id: o.id, label: o.type ?? o.id,
+      id: o.id, label: o.label ?? o.value ?? o.typeLabel ?? displayName(o.type ?? o.id),
       kind: "object", isHof: (diagram.shows[o.id] ?? "type") === "hof",
       tooltip: diagram.tooltips[o.id],
       x: 0, y: 0, w: 0, h: 0,

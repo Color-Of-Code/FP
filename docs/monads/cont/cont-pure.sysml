@@ -10,7 +10,11 @@ package ContPureImpl {
 
     action def ApplyK {
         in  a  : a;
-        out ca : "Cont r a";   // = \k -> k a
+        out ca {   // = \k -> k a
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r a";
+            }
+        }
     }
 
     action def ContPureProcess {
@@ -26,8 +30,9 @@ package ContPureImpl {
                 :>> tooltip = "ApplyK: build the function \\k -> k a0. The continuation k is applied directly to a0 — no extra control flow.";
             }
         }
-        item ca   : "Cont r a" {
+        item ca {
             @FpNodePresentation {
+                :>> label = "Cont r a";
                 :>> role = "type";
                 :>> tooltip = "Cont r a = ((a ⟶ r) ⟶ r). When run with consumer k, evaluates k(a0). Identity element for Cont bind.";
             }

@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe User",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe User"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe Address",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe Address"
             }
           ]
         },
@@ -54,8 +56,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe City",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe City"
             }
           ]
         },
@@ -100,14 +103,14 @@
               {
                 "kind": "object",
                 "id": "nothing",
-                "type": "Nothing",
+                "label": "Nothing",
                 "role": "type",
                 "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
               },
               {
                 "kind": "object",
                 "id": "cityName",
-                "type": "String",
+                "label": "String",
                 "role": "value",
                 "tooltip": "city.name — the happy-path result, reached only when all three checks pass."
               }
@@ -269,14 +272,14 @@
             {
               "kind": "object",
               "id": "nothing",
-              "type": "Nothing",
+              "label": "Nothing",
               "role": "type",
               "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
             },
             {
               "kind": "object",
               "id": "cityName",
-              "type": "String",
+              "label": "String",
               "role": "value",
               "tooltip": "city.name — the happy-path result, reached only when all three checks pass."
             }

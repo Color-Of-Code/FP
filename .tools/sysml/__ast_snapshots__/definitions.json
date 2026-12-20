@@ -17,7 +17,7 @@
               {
                 "kind": "object",
                 "id": "zero",
-                "type": "x = 0",
+                "label": "x = 0",
                 "role": "value",
                 "laneId": "input0",
                 "laneLabel": "Input 0",
@@ -27,7 +27,7 @@
               {
                 "kind": "object",
                 "id": "twiceZero",
-                "type": "0",
+                "label": "0",
                 "role": "value",
                 "laneId": "input0",
                 "laneLabel": "Input 0",
@@ -37,7 +37,7 @@
               {
                 "kind": "object",
                 "id": "missing",
-                "type": "undefined",
+                "label": "undefined",
                 "role": "value",
                 "laneId": "input0",
                 "laneLabel": "Input 0",
@@ -47,7 +47,7 @@
               {
                 "kind": "object",
                 "id": "one",
-                "type": "x = 1",
+                "label": "x = 1",
                 "role": "value",
                 "laneId": "input1",
                 "laneLabel": "Input 1",
@@ -57,7 +57,7 @@
               {
                 "kind": "object",
                 "id": "twiceOne",
-                "type": "2",
+                "label": "2",
                 "role": "value",
                 "laneId": "input1",
                 "laneLabel": "Input 1",
@@ -67,7 +67,7 @@
               {
                 "kind": "object",
                 "id": "divideByOne",
-                "type": "2",
+                "label": "2",
                 "role": "value",
                 "laneId": "input1",
                 "laneLabel": "Input 1",
@@ -77,7 +77,7 @@
               {
                 "kind": "object",
                 "id": "two",
-                "type": "x = 2",
+                "label": "x = 2",
                 "role": "value",
                 "laneId": "input2",
                 "laneLabel": "Input 2",
@@ -87,7 +87,7 @@
               {
                 "kind": "object",
                 "id": "twiceTwo",
-                "type": "4",
+                "label": "4",
                 "role": "value",
                 "laneId": "input2",
                 "laneLabel": "Input 2",
@@ -97,7 +97,7 @@
               {
                 "kind": "object",
                 "id": "divideByTwo",
-                "type": "1",
+                "label": "1",
                 "role": "value",
                 "laneId": "input2",
                 "laneLabel": "Input 2",
@@ -203,7 +203,7 @@
             {
               "kind": "object",
               "id": "zero",
-              "type": "x = 0",
+              "label": "x = 0",
               "role": "value",
               "laneId": "input0",
               "laneLabel": "Input 0",
@@ -213,7 +213,7 @@
             {
               "kind": "object",
               "id": "twiceZero",
-              "type": "0",
+              "label": "0",
               "role": "value",
               "laneId": "input0",
               "laneLabel": "Input 0",
@@ -223,7 +223,7 @@
             {
               "kind": "object",
               "id": "missing",
-              "type": "undefined",
+              "label": "undefined",
               "role": "value",
               "laneId": "input0",
               "laneLabel": "Input 0",
@@ -233,7 +233,7 @@
             {
               "kind": "object",
               "id": "one",
-              "type": "x = 1",
+              "label": "x = 1",
               "role": "value",
               "laneId": "input1",
               "laneLabel": "Input 1",
@@ -243,7 +243,7 @@
             {
               "kind": "object",
               "id": "twiceOne",
-              "type": "2",
+              "label": "2",
               "role": "value",
               "laneId": "input1",
               "laneLabel": "Input 1",
@@ -253,7 +253,7 @@
             {
               "kind": "object",
               "id": "divideByOne",
-              "type": "2",
+              "label": "2",
               "role": "value",
               "laneId": "input1",
               "laneLabel": "Input 1",
@@ -263,7 +263,7 @@
             {
               "kind": "object",
               "id": "two",
-              "type": "x = 2",
+              "label": "x = 2",
               "role": "value",
               "laneId": "input2",
               "laneLabel": "Input 2",
@@ -273,7 +273,7 @@
             {
               "kind": "object",
               "id": "twiceTwo",
-              "type": "4",
+              "label": "4",
               "role": "value",
               "laneId": "input2",
               "laneLabel": "Input 2",
@@ -283,7 +283,7 @@
             {
               "kind": "object",
               "id": "divideByTwo",
-              "type": "1",
+              "label": "1",
               "role": "value",
               "laneId": "input2",
               "laneLabel": "Input 2",

@@ -10,49 +10,94 @@
 package WriterSignature {
     private import FpDiagram::*;
 
-    part def bind {
-        port in  ma : "(a, w1)" {
+    part def 'bind' {
+        port in  ma {
             @FpNodePresentation {
+                :>> typeLabel = "(a, w1)";
                 :>> tooltip = "(a, w1) — a result value a paired with a log fragment w1";
             }
         }
-        port in  f  : "a ⟶ (b, w2)" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ (b, w2)";
                 :>> tooltip = "f : a ⟶ (b, w2) — user code; given a, produces result b alongside a new log fragment w2";
             }
         }
-        port out mb : "(b, w1<>w2)" {
+        port out mb {
             @FpNodePresentation {
+                :>> typeLabel = "(b, w1<>w2)";
                 :>> tooltip = "(b, w1<>w2) — result b with the complete log";
             }
         }
 
-        part split : "(a, w1)" {
+        part split {
             @FpNodePresentation {
+                :>> typeLabel = "(a, w1)";
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart: the value a is for f, the log w1 is set aside.";
             }
-            port in  _  : "(a, w1)";
-            port out a  : "a";
-            port out w1 : "w1";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(a, w1)";
+                    :>> label = "";
+                }
+            }
+            port out a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out w1 {
+                @FpNodePresentation {
+                    :>> typeLabel = "w1";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the value only — it never sees the earlier log.";
             }
-            port in  f : "a ⟶ (b, w2)";
-            port in  a : "a";
-            port out _ : "(b, w2)";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ (b, w2)";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(b, w2)";
+                    :>> label = "";
+                }
+            }
         }
-        part combine : "(b, w1 <> w2)" {
+        part combine {
             @FpNodePresentation {
+                :>> typeLabel = "(b, w1 <> w2)";
                 :>> role = "function";
                 :>> tooltip = "The Writer-specific join: keep b, append the logs in execution order — w1 <> w2 (Monoid append, e.g. list concatenation).";
             }
-            port in  w1 : "w1";
-            port in  r  : "(b, w2)";
-            port out _  : "(b, w1<>w2)";
+            port in  w1 {
+                @FpNodePresentation {
+                    :>> typeLabel = "w1";
+                }
+            }
+            port in  r {
+                @FpNodePresentation {
+                    :>> typeLabel = "(b, w2)";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(b, w1<>w2)";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma       to split._ : "wrapped";
@@ -68,7 +113,7 @@ package WriterSignature {
             :>> name = "bind";
         }
         doc /*bind :: (a, w1) ⟶ (a ⟶ (b, w2)) ⟶ (b, w1<>w2) — inside bind: the value goes to f; the two logs bypass it and are appended — also called: flatMap, >>=*/
-        expose bind;
+        expose 'bind';
         render fpIbdDiagram;
     }
 }

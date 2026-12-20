@@ -20,32 +20,65 @@ package IOMotivationWith {
     private import FpDiagram::*;
 
     action def ReadFile {
-        in  path : "FilePath";
-        out _    : "IO Config";
+        in  path {
+            @FpNodePresentation {
+                :>> typeLabel = "FilePath";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "IO Config";
+                :>> label = "";
+            }
+        }
     }
 
     action def LogAndCompute {
         in  cfg  : Config;
-        out _    : "IO Int";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "IO Int";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → IO a
     action def Pure {
         in  a : a;
-        out _ : "IO a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "IO a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : IO a → (a → IO b) → IO b
     action def Bind {
-        in  ma : "IO a";
-        in  f  : "a ⟶ IO b";
-        out _  : "IO b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "IO a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ IO b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "IO b";
+                :>> label = "";
+            }
+        }
     }
 
     action def ComputeWith {
         // input
-        item path        : "FilePath" {
+        item path {
             @FpNodePresentation {
+                :>> label = "FilePath";
                 :>> role = "value";
                 :>> tooltip = "FilePath — plain input. Pure callers see only this in the API.";
                 :>> laneId = "plain";
@@ -68,8 +101,9 @@ package IOMotivationWith {
         }
 
         // bind in readFile
-        item readFileFn  : "FilePath ⟶ IO Config" {
+        item readFileFn {
             @FpNodePresentation {
+                :>> label = "FilePath ⟶ IO Config";
                 :>> role = "hof";
                 :>> tooltip = "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
@@ -91,8 +125,9 @@ package IOMotivationWith {
 
         // bind in the log-then-compute continuation (a single function
         // because both effects need cfg in scope)
-        item logCompFn   : "Config ⟶ IO Int" {
+        item logCompFn {
             @FpNodePresentation {
+                :>> label = "Config ⟶ IO Int";
                 :>> role = "hof";
                 :>> tooltip = "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.";
                 :>> laneId = "plain";
@@ -113,8 +148,9 @@ package IOMotivationWith {
         }
 
         // output
-        item ioResult    : "IO Int" {
+        item ioResult {
             @FpNodePresentation {
+                :>> label = "IO Int";
                 :>> role = "type";
                 :>> tooltip = "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.";
                 :>> laneId = "plain";

@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "W a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a"
             },
             {
               "kind": "port",
@@ -30,20 +30,20 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "W a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "W a -> b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a -> b"
             },
             {
               "kind": "port",
               "id": "wb",
-              "type": "W b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "W b"
             }
           ]
         },
@@ -74,7 +74,7 @@
               {
                 "kind": "object",
                 "id": "wa",
-                "type": "W a",
+                "label": "W a",
                 "role": "type",
                 "tooltip": "A value together with its surrounding context."
               },
@@ -86,14 +86,14 @@
               {
                 "kind": "object",
                 "id": "f",
-                "type": "W a -> b",
+                "label": "W a -> b",
                 "role": "hof",
                 "tooltip": "A computation that can inspect the whole context."
               },
               {
                 "kind": "object",
                 "id": "wb",
-                "type": "W b"
+                "label": "W b"
               }
             ],
             "decisions": [],
@@ -167,7 +167,7 @@
             {
               "kind": "object",
               "id": "wa",
-              "type": "W a",
+              "label": "W a",
               "role": "type",
               "tooltip": "A value together with its surrounding context."
             },
@@ -179,14 +179,14 @@
             {
               "kind": "object",
               "id": "f",
-              "type": "W a -> b",
+              "label": "W a -> b",
               "role": "hof",
               "tooltip": "A computation that can inspect the whole context."
             },
             {
               "kind": "object",
               "id": "wb",
-              "type": "W b"
+              "label": "W b"
             }
           ],
           "decisions": [],

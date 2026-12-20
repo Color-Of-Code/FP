@@ -11,69 +11,73 @@
             {
               "kind": "part",
               "id": "each",
-              "type": "elements of ma",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "List a"
                 },
                 {
                   "kind": "port",
                   "id": "a_i",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "elements of ma",
               "role": "function",
               "tooltip": "Fan-out: emits the elements one at a time. [a1, a2, a3] produces three separate a tokens; [] produces none."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a_i",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ List b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ List b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "List b"
                 }
               ],
+              "typeLabel": "f a_i",
               "role": "function",
               "tooltip": "Applied once per element: f(a1), f(a2), f(a3), …\\nEach call returns its own List b."
             },
             {
               "kind": "part",
               "id": "flatten",
-              "type": "concat",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List b",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "List b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "List b"
                 }
               ],
+              "typeLabel": "concat",
               "role": "function",
               "tooltip": "Fan-in: f(a1) ++ f(a2) ++ f(a3) — the per-element lists are concatenated in order. This is the List-specific join."
             }
@@ -82,22 +86,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "List a",
               "direction": "in",
+              "typeLabel": "List a",
               "tooltip": "List a — zero or more possible values. An empty list means f is never called."
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ List b",
               "direction": "in",
+              "typeLabel": "a ⟶ List b",
               "tooltip": "f : a ⟶ List b — user code; each call may return zero, one, or many results"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "List b",
               "direction": "out",
+              "typeLabel": "List b",
               "tooltip": "List b — all branches expanded and flattened into a single list"
             }
           ],

@@ -11,43 +11,43 @@
             {
               "kind": "part",
               "id": "showInt",
-              "type": "showInt :: Int ⟶ String",
               "ports": [],
+              "typeLabel": "showInt :: Int ⟶ String",
               "role": "function",
               "tooltip": "Manual dispatch requires a separate function for each type."
             },
             {
               "kind": "part",
               "id": "showBool",
-              "type": "showBool :: Bool ⟶ String",
-              "ports": []
+              "ports": [],
+              "typeLabel": "showBool :: Bool ⟶ String"
             },
             {
               "kind": "part",
               "id": "showClass",
-              "type": "class Show a where show :: a ⟶ String",
               "ports": [],
+              "typeLabel": "class Show a where show :: a ⟶ String",
               "role": "type",
               "tooltip": "A type class groups the shared operation behind one contract."
             },
             {
               "kind": "part",
               "id": "intInstance",
-              "type": "instance Show Int",
               "ports": [],
+              "typeLabel": "instance Show Int",
               "role": "function"
             },
             {
               "kind": "part",
               "id": "boolInstance",
-              "type": "instance Show Bool",
-              "ports": []
+              "ports": [],
+              "typeLabel": "instance Show Bool"
             },
             {
               "kind": "part",
               "id": "print",
-              "type": "print :: Show a ⇒ a ⟶ IO ()",
               "ports": [],
+              "typeLabel": "print :: Show a ⇒ a ⟶ IO ()",
               "role": "value",
               "tooltip": "One polymorphic client works with every Show instance."
             }

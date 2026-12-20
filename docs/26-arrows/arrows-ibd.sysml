@@ -13,50 +13,95 @@ package ArrowsSignature {
     private import FpDiagram::*;
 
     part def lifted {
-        port in  p      : "(b, d)" {
+        port in  p {
             @FpNodePresentation {
+                :>> typeLabel = "(b, d)";
                 :>> tooltip = "p : (b, d) — the pair the lifted arrow runs on, supplied on every call";
             }
         }
-        port out result : "(c, d)" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "(c, d)";
                 :>> tooltip = "result : (c, d) — the arrow's output paired with the untouched second component";
             }
         }
 
-        part arrow : "A b c — captured" {
+        part arrow {
             @FpNodePresentation {
+                :>> typeLabel = "A b c — captured";
                 :>> role = "hof";
                 :>> tooltip = "arrow : A b c — an arrow from b to c (for plain functions: b ⟶ c); fixed when first lifted it";
             }
         }
 
-        part split : "(b, d)" {
+        part split {
             @FpNodePresentation {
+                :>> typeLabel = "(b, d)";
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart: b is for the arrow, d is set aside.";
             }
-            port in  _ : "(b, d)";
-            port out b : "b";
-            port out d : "d";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(b, d)";
+                    :>> label = "";
+                }
+            }
+            port out b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out d {
+                @FpNodePresentation {
+                    :>> typeLabel = "d";
+                }
+            }
         }
-        part run : "arrow b" {
+        part run {
             @FpNodePresentation {
+                :>> typeLabel = "arrow b";
                 :>> role = "function";
                 :>> tooltip = "Run the arrow on b only — it never sees d.";
             }
-            port in  arrow : "A b c";
-            port in  b     : "b";
-            port out _     : "c";
+            port in  arrow {
+                @FpNodePresentation {
+                    :>> typeLabel = "A b c";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "c";
+                    :>> label = "";
+                }
+            }
         }
-        part join_pair : "(c, d)" {
+        part join_pair {
             @FpNodePresentation {
+                :>> typeLabel = "(c, d)";
                 :>> role = "function";
                 :>> tooltip = "Put the pair back together: the arrow's result and the untouched d.";
             }
-            port in  c : "c";
-            port in  d : "d";
-            port out _ : "(c, d)";
+            port in  c {
+                @FpNodePresentation {
+                    :>> typeLabel = "c";
+                }
+            }
+            port in  d {
+                @FpNodePresentation {
+                    :>> typeLabel = "d";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(c, d)";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect p         to split._ : "pair";

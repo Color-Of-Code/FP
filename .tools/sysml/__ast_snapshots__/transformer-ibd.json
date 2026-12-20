@@ -11,90 +11,96 @@
             {
               "kind": "part",
               "id": "unwrap",
-              "type": "runExceptT",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "ExceptT e m a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "ExceptT e m a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "m (Either e a)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "m (Either e a)"
                 }
               ],
+              "typeLabel": "runExceptT",
               "role": "function",
               "tooltip": "runExceptT: look through the newtype at the m (Either e a) it wraps."
             },
             {
               "kind": "part",
               "id": "next",
-              "type": "λr → case r of …",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ ExceptT e m b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ ExceptT e m b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Either e a ⟶ m (Either e b)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Either e a ⟶ m (Either e b)"
                 }
               ],
+              "typeLabel": "λr → case r of …",
               "role": "function",
               "tooltip": "Build the continuation for m's bind.\\n\\\\r -> case r of\\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\\n  Right a -> runExceptT (f a)  -- run the next step"
             },
             {
               "kind": "part",
               "id": "bind_m",
-              "type": ">>= of m",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "m (Either e a)",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "m (Either e a)"
                 },
                 {
                   "kind": "port",
                   "id": "k",
-                  "type": "Either e a ⟶ m (Either e b)",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Either e a ⟶ m (Either e b)"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "m (Either e b)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "m (Either e b)"
                 }
               ],
+              "typeLabel": ">>= of m",
               "role": "function",
               "tooltip": "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …)."
             },
             {
               "kind": "part",
               "id": "wrap",
-              "type": "ExceptT",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "m (Either e b)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "m (Either e b)"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "ExceptT e m b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "ExceptT e m b"
                 }
               ],
+              "typeLabel": "ExceptT",
               "role": "function",
               "tooltip": "ExceptT: put the newtype back around the result."
             }
@@ -103,22 +109,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "ExceptT e m a",
               "direction": "in",
+              "typeLabel": "ExceptT e m a",
               "tooltip": "ExceptT e m a ≅ m (Either e a) — an m-computation that may fail with e"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ ExceptT e m b",
               "direction": "in",
+              "typeLabel": "a ⟶ ExceptT e m b",
               "tooltip": "f : a ⟶ ExceptT e m b — user code; may itself fail"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "ExceptT e m b",
               "direction": "out",
+              "typeLabel": "ExceptT e m b",
               "tooltip": "ExceptT e m b — the composed computation"
             }
           ],

@@ -10,17 +10,32 @@ package ContMotivationWithout {
 
     action def Step1 {
         in  a : A;
-        out _ : "B | ABORT";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "B | ABORT";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  b : B;
-        out _ : "C | ABORT";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "C | ABORT";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  c : C;
-        out _ : "D | ABORT";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "D | ABORT";
+                :>> label = "";
+            }
+        }
     }
 
     action def ContChainWithout {
@@ -73,14 +88,16 @@ package ContMotivationWithout {
         merge abortRail;
 
         // outputs
-        item aborted : "ABORT" {
+        item aborted {
             @FpNodePresentation {
+                :>> label = "ABORT";
                 :>> role = "type";
                 :>> tooltip = "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller.";
             }
         }
-        item final   : "D" {
+        item final {
             @FpNodePresentation {
+                :>> label = "D";
                 :>> role = "value";
                 :>> tooltip = "D — the happy-path output; reached only when no step aborted.";
             }

@@ -3,17 +3,33 @@ package CodataMotivation {
 
     action def UnfoldStream {
         in  seed : Int;
-        out stream : "Stream Int";
+        out stream {
+            @FpNodePresentation {
+                :>> typeLabel = "Stream Int";
+            }
+        }
     }
 
     action def ObserveHead {
-        in  stream : "Stream Int";
+        in  stream {
+            @FpNodePresentation {
+                :>> typeLabel = "Stream Int";
+            }
+        }
         out head : Int;
     }
 
     action def ObserveTail {
-        in  stream : "Stream Int";
-        out tail : "Stream Int";
+        in  stream {
+            @FpNodePresentation {
+                :>> typeLabel = "Stream Int";
+            }
+        }
+        out tail {
+            @FpNodePresentation {
+                :>> typeLabel = "Stream Int";
+            }
+        }
     }
 
     action def StreamObservations {
@@ -29,7 +45,11 @@ package CodataMotivation {
                 :>> tooltip = "The anamorphism produces one stream layer and a new seed on demand.";
             }
         }
-        item stream : "Stream Int";
+        item stream {
+            @FpNodePresentation {
+                :>> label = "Stream Int";
+            }
+        }
 
         action head : ObserveHead {
             @FpNodePresentation {
@@ -39,7 +59,11 @@ package CodataMotivation {
         }
         item value : Int;
         action tail : ObserveTail;
-        item rest : "Stream Int";
+        item rest {
+            @FpNodePresentation {
+                :>> label = "Stream Int";
+            }
+        }
 
         flow from seed to ana;
         flow from ana to stream;

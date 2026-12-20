@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe (Char, String)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe (Char, String)"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe (Char, String)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe (Char, String)"
             }
           ]
         },
@@ -75,14 +77,14 @@
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "((d, l), rest2)",
+                "label": "((d, l), rest2)",
                 "role": "type",
                 "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
               },
               {
                 "kind": "object",
                 "id": "failed",
-                "type": "Nothing",
+                "label": "Nothing",
                 "role": "type",
                 "tooltip": "Nothing — a parse failure, indistinguishable from any other Nothing."
               }
@@ -210,14 +212,14 @@
             {
               "kind": "object",
               "id": "outResult",
-              "type": "((d, l), rest2)",
+              "label": "((d, l), rest2)",
               "role": "type",
               "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
             },
             {
               "kind": "object",
               "id": "failed",
-              "type": "Nothing",
+              "label": "Nothing",
               "role": "type",
               "tooltip": "Nothing — a parse failure, indistinguishable from any other Nothing."
             }

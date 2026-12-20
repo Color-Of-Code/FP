@@ -17,19 +17,46 @@ package ProbMotivationWith {
     private import FpDiagram::*;
 
     action def BiasedCoin {
-        out _ : "Prob CoinFace";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob CoinFace";
+                :>> label = "";
+            }
+        }
     }
 
     action def RollDie {
-        in  coin : "CoinFace";
-        out _    : "Prob Int";
+        in  coin {
+            @FpNodePresentation {
+                :>> typeLabel = "CoinFace";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob Int";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Prob a → (a → Prob b) → Prob b
     action def Bind {
-        in  ma : "Prob a";
-        in  f  : "a ⟶ Prob b";
-        out _  : "Prob b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Prob b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob b";
+                :>> label = "";
+            }
+        }
     }
 
     action def CoinThenDieWith {
@@ -46,8 +73,9 @@ package ProbMotivationWith {
         }
 
         // bind in rollDie as the conditional distribution
-        item rollDieFn  : "CoinFace ⟶ Prob Int" {
+        item rollDieFn {
             @FpNodePresentation {
+                :>> label = "CoinFace ⟶ Prob Int";
                 :>> role = "hof";
                 :>> tooltip = "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.";
                 :>> laneId = "plain";
@@ -68,8 +96,9 @@ package ProbMotivationWith {
         }
 
         // output
-        item outResult  : "Prob Int" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "Prob Int";
                 :>> role = "type";
                 :>> tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.";
                 :>> laneId = "plain";

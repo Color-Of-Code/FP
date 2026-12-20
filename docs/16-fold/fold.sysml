@@ -9,7 +9,11 @@ package FoldActivity {
     action def ApplyStep {
         in  b    : b;               // accumulator
         in  a    : a;               // current element
-        in  f    : "b ⟶ a ⟶ b";  // combiner fn, HOF input
+        in  f {  // combiner fn, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "b ⟶ a ⟶ b";
+            }
+        }
         out bOut : B;
     }
 
@@ -17,15 +21,20 @@ package FoldActivity {
     action def ApplyLastStep {
         in  a    : a;
         in  b    : b;
-        in  f    : "b ⟶ a ⟶ b";
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "b ⟶ a ⟶ b";
+            }
+        }
         out bOut : B;
     }
 
     // ── main activity ──────────────────────────────────────────────────────
     action def FoldProcess {
         // HOF input: the combiner function — flows in as a data token
-        item f  : "b ⟶ a ⟶ b" {  // combiner fn, HOF input
+        item f {  // combiner fn, HOF input
             @FpNodePresentation {
+                :>> label = "b ⟶ a ⟶ b";
                 :>> role = "hof";
                 :>> tooltip = "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)";
             }

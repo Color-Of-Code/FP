@@ -9,20 +9,34 @@ package STMOrElseImpl {
     private import FpDiagram::*;
 
     action def OrElse {
-        in  s1 : "STM a";
-        in  s2 : "STM a";
-        out sr : "STM a";
+        in  s1 {
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
+        in  s2 {
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
+        out sr {
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
     }
 
     action def STMOrElseProcess {
-        item s1 : "STM a" {
+        item s1 {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "value";
                 :>> tooltip = "s1 : STM a — primary transaction.  If it commits, sr is its result.";
             }
         }
-        item s2 : "STM a" {
+        item s2 {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "value";
                 :>> tooltip = "s2 : STM a — alternative transaction tried only if s1 calls retry.";
             }
@@ -33,8 +47,9 @@ package STMOrElseImpl {
                 :>> tooltip = "OrElse: a left-biased choice. Reads from s1 are still tracked even when s2 runs, so the combined transaction blocks if both retry.";
             }
         }
-        item sr : "STM a" {
+        item sr {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "type";
                 :>> tooltip = "STM a — result of whichever branch commits.  Never blocks unless both branches retry.";
             }

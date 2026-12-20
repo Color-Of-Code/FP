@@ -19,7 +19,8 @@
               "kind": "port",
               "id": "_",
               "type": "String",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -37,7 +38,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -66,8 +68,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "URL",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "URL"
             }
           ]
         },
@@ -112,7 +115,7 @@
               {
                 "kind": "object",
                 "id": "url",
-                "type": "URL",
+                "label": "URL",
                 "role": "type",
                 "tooltip": "URL — the result. Most of the signatures involved were boilerplate."
               }
@@ -211,7 +214,7 @@
             {
               "kind": "object",
               "id": "url",
-              "type": "URL",
+              "label": "URL",
               "role": "type",
               "tooltip": "URL — the result. Most of the signatures involved were boilerplate."
             }

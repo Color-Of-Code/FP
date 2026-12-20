@@ -12,9 +12,10 @@ import {
 } from "../types.ts";
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
-import { boundaryPortNodeId, buildIbdGraph } from "../build/ibd.ts";
+import { boundaryPortNodeId, buildIbdGraph, structureLabel } from "../build/ibd.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
+import { displayName } from "../model/names.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import type { RenderPlan } from "./title.ts";
 
@@ -23,13 +24,11 @@ import type { RenderPlan } from "./title.ts";
 const PORT_LABEL_CHAR_W = 5.4; // 9pt sans-serif
 const PORT_LABEL_GAP    = 3;
 
-const portLabel = (p: PortUsage): string => `${p.id} : ${p.type}`;
-
 /** Horizontal room needed outside the frame for one side's port labels. */
 const labelRoom = (ports: readonly PortUsage[]): number =>
   ports.length === 0
     ? 0
-    : Math.ceil(Math.max(...ports.map(p => portLabel(p).length)) * PORT_LABEL_CHAR_W)
+    : Math.ceil(Math.max(...ports.map(p => structureLabel(p).length)) * PORT_LABEL_CHAR_W)
       + PIN_SZ / 2 + PORT_LABEL_GAP + 4;
 
 /** Append one boundary-port square straddling the block frame at (cx, cy). */
@@ -39,6 +38,7 @@ function portSquare(
   cx: number,
   cy: number,
 ): SvgChild {
+  const label = structureLabel(p);
   return svgGroup({ class: `port port-${side}` }, [
     p.tooltip ? svgText(p.tooltip, {}, "title") : null,
     svgElement("rect", {
@@ -50,14 +50,14 @@ function portSquare(
       stroke: COL.pinStroke,
       "stroke-width": 1.5,
     }),
-    svgText(portLabel(p), {
+    label ? svgText(label, {
       x: side === "left" ? cx - PIN_SZ / 2 - PORT_LABEL_GAP : cx + PIN_SZ / 2 + PORT_LABEL_GAP,
       y: cy - PIN_SZ / 2 - 2,
       "font-size": 9,
       "font-family": theme.fontFamily,
       "text-anchor": side === "left" ? "end" : "start",
       fill: COL.portLabel,
-    }),
+    }) : null,
   ]);
 }
 
@@ -121,7 +121,7 @@ export async function renderIbd(
     height: frameH,
     draw: (): SvgChild => {
       const block = [
-        diagramFrame("block", partDef.name, frameW, frameH),
+        diagramFrame("block", displayName(partDef.name), frameW, frameH),
         diagramElements(
           shiftedNodes.filter(n => !n.boundaryPort),
           snappedEdges,

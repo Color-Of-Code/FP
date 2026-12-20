@@ -2,6 +2,7 @@ import { AstUtils } from "langium";
 import * as G from "../generated/ast.ts";
 import type { DiagramType } from "../model/ast.ts";
 import { diagramTypeOf } from "../model/resolve.ts";
+import { isQualified } from "../model/names.ts";
 
 function visibleMembers(
   packages: readonly G.Package[],
@@ -9,10 +10,11 @@ function visibleMembers(
   reference: string,
 ): G.PackageMember[] {
   const imports = scope.members.filter(G.isImportDeclaration).map(member => member.path);
+  const qualifiedReference = isQualified(reference);
   return packages.flatMap(pkg => pkg.members.filter(member => {
     if (!("name" in member)) return false;
     const qualified = `${pkg.name}::${member.name}`;
-    return reference.includes("::")
+    return qualifiedReference
       ? reference === qualified
       : member.name === reference &&
         (pkg === scope || imports.includes(qualified) || imports.includes(`${pkg.name}::*`));

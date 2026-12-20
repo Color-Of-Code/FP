@@ -51,7 +51,9 @@ two nodes. In those cases the same information rides cleanly on the **flow edge*
 ```sysml
 // ✗ Cluttered — three boxes carry no information beyond their type.
 action find_user : FindUser;
-item userOrNull : "User | null";
+item userOrNull {
+    @FpNodePresentation { :>> label = "User | null"; }
+}
 decide checkUser : "null?";
 item user : User;
 action find_address : FindAddress;
@@ -94,10 +96,11 @@ The Langium grammar reserves the lowercase keywords used for SysML constructs. C
 - `package`, `part`, `port`, `action`, `item`, `connection`, `def`, `succession`, `then`
 - `view`, `expose`
 
-If you need a node whose conceptual name is one of these, **prefix or suffix** it: `out` →
-`outResult`, `right_a0`, `result_b`. The parse error will be cryptic
-(`Expecting one of these possible Token sequences`) — when you see it, scan the file for any
-identifier matching the list above before suspecting the grammar.
+If a node's conceptual name is a keyword, use an unrestricted name such as `'out'` or choose a
+distinct identifier such as `outResult`. Use `::` to qualify a type reference and `.` to connect to
+a part's port. Both permit unrestricted name segments. Double-quoted strings belong in captions, not
+after a typing colon. See
+[names, types, and captions](../sysml/grammar.md#names-types-and-captions).
 
 ## 4. Worked examples: `map` and `bind`
 

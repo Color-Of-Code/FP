@@ -7,26 +7,52 @@ package ListBindImpl {
 
     action def ApplyToElem {
         in  a_val : a;
-        in  f     : "a ⟶ List b";
-        out sub_b : "List b";  // per-element sub-list (may be empty, one, or many)
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ List b";
+            }
+        }
+        out sub_b {  // per-element sub-list (may be empty, one, or many)
+            @FpNodePresentation {
+                :>> typeLabel = "List b";
+            }
+        }
     }
 
     action def Flatten {
-        in  sub1  : "List b";
-        in  sub2  : "List b";
-        in  sub3  : "List b";
-        out flat  : "List b";  // all sub-lists concatenated
+        in  sub1 {
+            @FpNodePresentation {
+                :>> typeLabel = "List b";
+            }
+        }
+        in  sub2 {
+            @FpNodePresentation {
+                :>> typeLabel = "List b";
+            }
+        }
+        in  sub3 {
+            @FpNodePresentation {
+                :>> typeLabel = "List b";
+            }
+        }
+        out flat {  // all sub-lists concatenated
+            @FpNodePresentation {
+                :>> typeLabel = "List b";
+            }
+        }
     }
 
     action def ListBindProcess {
-        item la    : "List a" {          // input: all elements
+        item la {          // input: all elements
             @FpNodePresentation {
+                :>> label = "List a";
                 :>> role = "type";
                 :>> tooltip = "List a — every element is independently processed. Empty list short-circuits: no elements, no calls.";
             }
         }
-        item f     : "a ⟶ List b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ List b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size.";
             }
@@ -67,20 +93,23 @@ package ListBindImpl {
                 :>> tooltip = "f(a3) — sub-list of b values for the third element (0 or more results)";
             }
         }
-        item sub1  : "List b" {          // results for a1
+        item sub1 {          // results for a1
             @FpNodePresentation {
+                :>> label = "List b";
                 :>> role = "type";
                 :>> tooltip = "List b — all b values produced for a1. May be empty.";
             }
         }
-        item sub2  : "List b" {          // results for a2
+        item sub2 {          // results for a2
             @FpNodePresentation {
+                :>> label = "List b";
                 :>> role = "type";
                 :>> tooltip = "List b — all b values produced for a2. May be empty.";
             }
         }
-        item sub3  : "List b" {          // results for a3
+        item sub3 {          // results for a3
             @FpNodePresentation {
+                :>> label = "List b";
                 :>> role = "type";
                 :>> tooltip = "List b — all b values produced for a3. May be empty.";
             }
@@ -91,8 +120,9 @@ package ListBindImpl {
                 :>> tooltip = "Concatenate: sub1 ++ sub2 ++ sub3. This is the key step: all branches merged into one flat List b.";
             }
         }
-        item lb    : "List b" {          // flattened output
+        item lb {          // flattened output
             @FpNodePresentation {
+                :>> label = "List b";
                 :>> role = "type";
                 :>> tooltip = "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values.";
             }

@@ -4,26 +4,36 @@ package SemigroupMonoid {
     action def Combine {
         in left : a;
         in right : a;
-        out _ : a;
+        out _ : a {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
     action def Laws {
         item x : a;
         item y : a;
         item z : a;
-        item empty : "mempty";
+        item empty {
+            @FpNodePresentation {
+                :>> label = "mempty";
+            }
+        }
         action xy : Combine;
         action leftAssoc : Combine;
         action yz : Combine;
         action rightAssoc : Combine;
         action leftIdentity : Combine;
-        item assocEquals : "=" {
+        item assocEquals {
             @FpNodePresentation {
+                :>> label = "=";
                 :>> role = "function";
                 :>> tooltip = "Both associations produce the same result.";
             }
         }
-        item identityEquals : "=" {
+        item identityEquals {
             @FpNodePresentation {
+                :>> label = "=";
                 :>> role = "function";
                 :>> tooltip = "Combining with mempty leaves x unchanged.";
             }

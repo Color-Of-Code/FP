@@ -12,26 +12,26 @@
             {
               "kind": "port",
               "id": "before",
-              "type": "A' -> A",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "A' -> A"
             },
             {
               "kind": "port",
               "id": "after",
-              "type": "B -> B'",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "B -> B'"
             },
             {
               "kind": "port",
               "id": "pab",
-              "type": "P A B",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "P A B"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "P A' B'",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "P A' B'"
             }
           ]
         },
@@ -55,27 +55,27 @@
               {
                 "kind": "object",
                 "id": "before",
-                "type": "A' -> A",
+                "label": "A' -> A",
                 "role": "hof",
                 "tooltip": "Pre-map converts the new input A' to the input A expected by P."
               },
               {
                 "kind": "object",
                 "id": "after",
-                "type": "B -> B'",
+                "label": "B -> B'",
                 "role": "hof",
                 "tooltip": "Post-map converts P's output B to the new output B'."
               },
               {
                 "kind": "object",
                 "id": "pab",
-                "type": "P A B",
+                "label": "P A B",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "P A' B'"
+                "label": "P A' B'"
               }
             ],
             "decisions": [],
@@ -136,27 +136,27 @@
             {
               "kind": "object",
               "id": "before",
-              "type": "A' -> A",
+              "label": "A' -> A",
               "role": "hof",
               "tooltip": "Pre-map converts the new input A' to the input A expected by P."
             },
             {
               "kind": "object",
               "id": "after",
-              "type": "B -> B'",
+              "label": "B -> B'",
               "role": "hof",
               "tooltip": "Post-map converts P's output B to the new output B'."
             },
             {
               "kind": "object",
               "id": "pab",
-              "type": "P A B",
+              "label": "P A B",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "P A' B'"
+              "label": "P A' B'"
             }
           ],
           "decisions": [],

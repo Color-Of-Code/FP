@@ -2,20 +2,35 @@ package MapExample {
     private import FpDiagram::*;
 
     action def Map {
-        in function : "Int ⟶ Int";
-        in values : "List Int";
-        out _ : "List Int";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
+            }
+        }
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+                :>> label = "";
+            }
+        }
     }
 
     action def MapSquare {
-        item square : "x ↦ x * x" {
+        item square {
             @FpNodePresentation {
+                :>> label = "x ↦ x * x";
                 :>> role = "hof";
                 :>> tooltip = "square is passed to map.";
             }
         }
-        item values : "[1, 2, 3]" {
+        item values {
             @FpNodePresentation {
+                :>> label = "[1, 2, 3]";
                 :>> role = "value";
             }
         }
@@ -25,8 +40,9 @@ package MapExample {
                 :>> tooltip = "map applies square to each list element.";
             }
         }
-        item squares : "[1, 4, 9]" {
+        item squares {
             @FpNodePresentation {
+                :>> label = "[1, 4, 9]";
                 :>> role = "value";
                 :>> tooltip = "One square for each input, in the same order.";
             }

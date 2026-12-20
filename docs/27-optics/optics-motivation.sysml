@@ -9,7 +9,11 @@ package OpticsMotivation {
 
     action def SetCity {
         in  person : Person;
-        in  lens : "Lens Person String";
+        in  lens {
+            @FpNodePresentation {
+                :>> typeLabel = "Lens Person String";
+            }
+        }
         in  city : String;
         out updated : Person;
     }
@@ -25,8 +29,9 @@ package OpticsMotivation {
         }
         item rebuilt : Person;
 
-        item path : "Lens Person String" {
+        item path {
             @FpNodePresentation {
+                :>> label = "Lens Person String";
                 :>> role = "hof";
                 :>> tooltip = "A composed lens focuses from Person through Address to the city name.";
             }

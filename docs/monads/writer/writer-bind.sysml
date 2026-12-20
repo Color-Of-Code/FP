@@ -6,14 +6,22 @@ package WriterBindImpl {
     private import FpDiagram::*;
 
     action def ExtractPair {
-        in  wa    : "(a, w1)";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "(a, w1)";
+            }
+        }
         out a_val : a;
         out w1    : w;         // first log fragment, bypasses apply
     }
 
     action def ApplyF {
         in  a_val : a;
-        in  f     : "a ⟶ (b, w2)";
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ (b, w2)";
+            }
+        }
         out b_val : b;
         out w2    : w;         // second log fragment, produced by f(a)
     }
@@ -22,18 +30,24 @@ package WriterBindImpl {
         in  b_val  : b;
         in  w1     : w;        // from extract — NOT from apply
         in  w2     : w;        // from apply
-        out result : "(b, w1<>w2)";
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "(b, w1<>w2)";
+            }
+        }
     }
 
     action def WriterBindProcess {
-        item wa      : "(a, w1)" {
+        item wa {
             @FpNodePresentation {
+                :>> label = "(a, w1)";
                 :>> role = "type";
                 :>> tooltip = "(a, w1) — result a paired with the first log fragment w1";
             }
         }
-        item f       : "a ⟶ (b, w2)" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ (b, w2)";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2";
             }
@@ -80,8 +94,9 @@ package WriterBindImpl {
                 :>> tooltip = "Return (b, w1 <> w2) — result b with both log fragments combined using monoid append";
             }
         }
-        item result  : "(b, w1<>w2)" {
+        item result {
             @FpNodePresentation {
+                :>> label = "(b, w1<>w2)";
                 :>> role = "type";
                 :>> tooltip = "(b, w1<>w2) — the final result: value b and the complete accumulated log";
             }

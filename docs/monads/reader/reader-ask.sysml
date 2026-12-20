@@ -8,7 +8,11 @@ package ReaderAskImpl {
     private import FpDiagram::*;
 
     action def Ask {
-        out ra : "Reader r r";   // = \r -> r
+        out ra {   // = \r -> r
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r r";
+            }
+        }
     }
 
     action def ReaderAskProcess {
@@ -18,8 +22,9 @@ package ReaderAskImpl {
                 :>> tooltip = "Ask: build the function \\r -> r — when run, returns the environment unchanged.";
             }
         }
-        item ra  : "Reader r r" {
+        item ra {
             @FpNodePresentation {
+                :>> label = "Reader r r";
                 :>> role = "type";
                 :>> tooltip = "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field.";
             }

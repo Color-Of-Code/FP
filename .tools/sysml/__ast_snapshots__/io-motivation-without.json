@@ -19,7 +19,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -41,14 +42,14 @@
               {
                 "kind": "action",
                 "id": "hiddenReadConfig",
-                "type": "reads config.txt",
+                "typeLabel": "reads config.txt",
                 "role": "function",
                 "tooltip": "Hidden effect: reads config.txt during execution. Not visible in the type."
               },
               {
                 "kind": "action",
                 "id": "hiddenWriteLog",
-                "type": "writes to log",
+                "typeLabel": "writes to log",
                 "role": "function",
                 "tooltip": "Hidden effect: writes to a log during execution. Not visible in the type."
               }
@@ -130,14 +131,14 @@
             {
               "kind": "action",
               "id": "hiddenReadConfig",
-              "type": "reads config.txt",
+              "typeLabel": "reads config.txt",
               "role": "function",
               "tooltip": "Hidden effect: reads config.txt during execution. Not visible in the type."
             },
             {
               "kind": "action",
               "id": "hiddenWriteLog",
-              "type": "writes to log",
+              "typeLabel": "writes to log",
               "role": "function",
               "tooltip": "Hidden effect: writes to a log during execution. Not visible in the type."
             }

@@ -11,151 +11,157 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "Parser a — captured",
               "ports": [],
+              "typeLabel": "Parser a — captured",
               "role": "hof",
               "tooltip": "ma : Parser a = String ⟶ Maybe (a, String) — succeeds with (a, rest) or fails with Nothing; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ Parser b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ Parser b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ Parser b — user code; given parsed value a, constructs the next parser; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "run_ma",
-              "type": "ma text",
               "ports": [
                 {
                   "kind": "port",
                   "id": "p",
-                  "type": "Parser a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Parser a"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "String",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "String"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe (a, String)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Maybe (a, String)"
                 }
               ],
+              "typeLabel": "ma text",
               "role": "function",
               "tooltip": "Run the first parser on the text: ma text."
             },
             {
               "kind": "part",
               "id": "match",
-              "type": "case of",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe (a, String)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Maybe (a, String)"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "rest",
-                  "type": "String",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "String"
                 },
                 {
                   "kind": "port",
                   "id": "nothing",
-                  "type": "Nothing",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "Nothing"
                 }
               ],
+              "typeLabel": "case of",
               "role": "function",
               "tooltip": "Pattern match on the outcome.\\nJust (a, rest) → value and unconsumed rest leave separately\\nNothing        → the parse failed"
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ Parser b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ Parser b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Parser b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Parser b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the parsed value: yields the next parser, not yet run."
             },
             {
               "kind": "part",
               "id": "run_next",
-              "type": "(f a) rest",
               "ports": [
                 {
                   "kind": "port",
                   "id": "p",
-                  "type": "Parser b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Parser b"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "String",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "String"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe (b, String)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Maybe (b, String)"
                 }
               ],
+              "typeLabel": "(f a) rest",
               "role": "function",
               "tooltip": "Run the next parser on the remainder: (f a) rest. This is the threading step of the join."
             },
             {
               "kind": "part",
               "id": "fail",
-              "type": "Nothing",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Nothing",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Nothing"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe (b, String)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Maybe (b, String)"
                 }
               ],
+              "typeLabel": "Nothing",
               "role": "function",
               "tooltip": "Short-circuit: failure is propagated, f is skipped."
             }
@@ -164,15 +170,15 @@
             {
               "kind": "port",
               "id": "text",
-              "type": "String",
               "direction": "in",
+              "typeLabel": "String",
               "tooltip": "The text to parse, supplied each time the parser is run"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe (b, String)",
               "direction": "out",
+              "typeLabel": "Maybe (b, String)",
               "tooltip": "Just (b, rest2) where rest2 is what f(a) didn't consume, or Nothing if either parser failed"
             }
           ],

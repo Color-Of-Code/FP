@@ -12,20 +12,21 @@
             {
               "kind": "port",
               "id": "numerator",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             },
             {
               "kind": "port",
               "id": "denominator",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Maybe Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Maybe Int"
             }
           ]
         },
@@ -36,14 +37,15 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "handled result",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "handled result"
             }
           ]
         },
@@ -54,20 +56,21 @@
             {
               "kind": "port",
               "id": "numerator",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             },
             {
               "kind": "port",
               "id": "denominator",
-              "type": "Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Int or null",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Int or null"
             }
           ]
         },
@@ -78,14 +81,15 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Int or null",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int or null"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "runtime failure if null",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "runtime failure if null"
             }
           ]
         },
@@ -122,12 +126,12 @@
               {
                 "kind": "object",
                 "id": "numerator",
-                "type": "10"
+                "label": "10"
               },
               {
                 "kind": "object",
                 "id": "denominator",
-                "type": "0"
+                "label": "0"
               }
             ],
             "decisions": [
@@ -214,12 +218,12 @@
             {
               "kind": "object",
               "id": "numerator",
-              "type": "10"
+              "label": "10"
             },
             {
               "kind": "object",
               "id": "denominator",
-              "type": "0"
+              "label": "0"
             }
           ],
           "decisions": [

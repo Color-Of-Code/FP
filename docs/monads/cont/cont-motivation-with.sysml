@@ -18,30 +18,67 @@ package ContMotivationWith {
     private import FpDiagram::*;
 
     action def CallCC {
-        in  body : "(b ⟶ Cont r b) ⟶ Cont r b";
-        out _    : "Cont r b";
+        in  body {
+            @FpNodePresentation {
+                :>> typeLabel = "(b ⟶ Cont r b) ⟶ Cont r b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r b";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step1 {
         in  a : a;
-        out _ : "Cont r b";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r b";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  b : b;
-        out _ : "Cont r c";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r c";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  c : c;
-        out _ : "Cont r d";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r d";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Cont r a → (a → Cont r b) → Cont r b
     action def Bind {
-        in  ma : "Cont r a";
-        in  f  : "a ⟶ Cont r b";
-        out _  : "Cont r b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Cont r b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r b";
+                :>> label = "";
+            }
+        }
     }
 
     action def ContChainWith {
@@ -59,8 +96,9 @@ package ContMotivationWith {
         }
 
         // each step is bind + a continuation-producing function
-        item step1Fn   : "b ⟶ Cont r c" {
+        item step1Fn {
             @FpNodePresentation {
+                :>> label = "b ⟶ Cont r c";
                 :>> role = "hof";
                 :>> tooltip = "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.";
                 :>> laneId = "plain";
@@ -80,8 +118,9 @@ package ContMotivationWith {
             }
         }
 
-        item step2Fn   : "c ⟶ Cont r d" {
+        item step2Fn {
             @FpNodePresentation {
+                :>> label = "c ⟶ Cont r d";
                 :>> role = "hof";
                 :>> tooltip = "step2 : c → Cont r d. HOF argument.";
                 :>> laneId = "plain";
@@ -101,8 +140,9 @@ package ContMotivationWith {
             }
         }
 
-        item step3Fn   : "d ⟶ Cont r e" {
+        item step3Fn {
             @FpNodePresentation {
+                :>> label = "d ⟶ Cont r e";
                 :>> role = "hof";
                 :>> tooltip = "step3 : d → Cont r e. HOF argument.";
                 :>> laneId = "plain";
@@ -123,8 +163,9 @@ package ContMotivationWith {
         }
 
         // output
-        item outVal    : "r" {
+        item outVal {
             @FpNodePresentation {
+                :>> label = "r";
                 :>> role = "type";
                 :>> tooltip = "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.";
                 :>> laneId = "plain";

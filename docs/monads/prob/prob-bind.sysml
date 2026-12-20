@@ -9,31 +9,61 @@ package ProbBindImpl {
     action def ApplyBranch {
         in  a_val  : a;
         in  pa     : Double;          // probability of this a outcome
-        in  f      : "a ⟶ Prob b";
-        out sub_b  : "Prob b";        // conditional distribution for this branch
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Prob b";
+            }
+        }
+        out sub_b {        // conditional distribution for this branch
+            @FpNodePresentation {
+                :>> typeLabel = "Prob b";
+            }
+        }
     }
 
     action def WeightBranch {
-        in  sub_b    : "Prob b";
+        in  sub_b {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob b";
+            }
+        }
         in  pa       : Double;
-        out weighted : "[(b, pa·pb)]"; // each (b, pb) scaled by pa
+        out weighted { // each (b, pb) scaled by pa
+            @FpNodePresentation {
+                :>> typeLabel = "[(b, pa·pb)]";
+            }
+        }
     }
 
     action def Merge {
-        in  w1     : "[(b, pa·pb)]";
-        in  w2     : "[(b, pa·pb)]";
-        out dist_b : "Prob b";         // marginal distribution over b
+        in  w1 {
+            @FpNodePresentation {
+                :>> typeLabel = "[(b, pa·pb)]";
+            }
+        }
+        in  w2 {
+            @FpNodePresentation {
+                :>> typeLabel = "[(b, pa·pb)]";
+            }
+        }
+        out dist_b {         // marginal distribution over b
+            @FpNodePresentation {
+                :>> typeLabel = "Prob b";
+            }
+        }
     }
 
     action def ProbBindProcess {
-        item dist_a  : "Prob a" {
+        item dist_a {
             @FpNodePresentation {
+                :>> label = "Prob a";
                 :>> role = "type";
                 :>> tooltip = "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a).";
             }
         }
-        item f       : "a ⟶ Prob b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Prob b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b";
             }
@@ -75,14 +105,16 @@ package ProbBindImpl {
                 :>> tooltip = "Apply f(a2): get the conditional distribution Prob b given A = a2";
             }
         }
-        item sub1    : "Prob b" {
+        item sub1 {
             @FpNodePresentation {
+                :>> label = "Prob b";
                 :>> role = "type";
                 :>> tooltip = "Prob b — conditional distribution for branch a1";
             }
         }
-        item sub2    : "Prob b" {
+        item sub2 {
             @FpNodePresentation {
+                :>> label = "Prob b";
                 :>> role = "type";
                 :>> tooltip = "Prob b — conditional distribution for branch a2";
             }
@@ -99,26 +131,29 @@ package ProbBindImpl {
                 :>> tooltip = "Scale: each (b, pb) in sub2 gets weight pa2 * pb — P(B=b | A=a2) * P(A=a2)";
             }
         }
-        item w1      : "[(b, pa1·pb)]" {
+        item w1 {
             @FpNodePresentation {
+                :>> label = "[(b, pa1·pb)]";
                 :>> role = "value";
                 :>> tooltip = "[(b, pa1·pb)] — weighted outcomes for branch a1";
             }
         }
-        item w2      : "[(b, pa2·pb)]" {
+        item w2 {
             @FpNodePresentation {
+                :>> label = "[(b, pa2·pb)]";
                 :>> role = "value";
                 :>> tooltip = "[(b, pa2·pb)] — weighted outcomes for branch a2";
             }
         }
-        action merge   : Merge {
+        action 'merge'   : Merge {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "Concatenate: w1 ++ w2 (and repeat for all other branches). Result is the marginal distribution P(B).";
             }
         }
-        item dist_b  : "Prob b" {
+        item dist_b {
             @FpNodePresentation {
+                :>> label = "Prob b";
                 :>> role = "type";
                 :>> tooltip = "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)";
             }
@@ -145,14 +180,14 @@ package ProbBindImpl {
         flow from pa2  to weight2;
         flow from weight2 to w2;
 
-        flow from w1 to merge;
-        flow from w2 to merge;
-        flow from merge to dist_b;
+        flow from w1 to 'merge';
+        flow from w2 to 'merge';
+        flow from 'merge' to dist_b;
 
         succession branch1 then weight1;
         succession branch2 then weight2;
-        succession weight1 then merge;
-        succession weight2 then merge;
+        succession weight1 then 'merge';
+        succession weight2 then 'merge';
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

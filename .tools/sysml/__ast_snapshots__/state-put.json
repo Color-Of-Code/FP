@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "su",
-              "type": "State s ()",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "State s ()"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "su",
-                "type": "State s ()",
+                "label": "State s ()",
                 "role": "type",
                 "tooltip": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "su",
-              "type": "State s ()",
+              "label": "State s ()",
               "role": "type",
               "tooltip": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
             }

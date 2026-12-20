@@ -11,70 +11,71 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "Cont r a — captured",
               "ports": [],
+              "typeLabel": "Cont r a — captured",
               "role": "hof",
               "tooltip": "ma : Cont r a = (a ⟶ r) ⟶ r — a suspended computation waiting for its continuation; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ Cont r b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ Cont r b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ Cont r b — user code; given result a, builds the next continuation-based step; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "bridge",
-              "type": "λa → (f a) k",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ Cont r b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ Cont r b"
                 },
                 {
                   "kind": "port",
                   "id": "k",
-                  "type": "b ⟶ r",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b ⟶ r"
                 },
                 {
                   "kind": "port",
                   "id": "k2",
-                  "type": "a ⟶ r",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a ⟶ r"
                 }
               ],
+              "typeLabel": "λa → (f a) k",
               "role": "function",
               "tooltip": "Builds the new continuation k' = \\\\a -> f a k.\\nWhen k' receives a, it runs f a and hands it the ORIGINAL continuation k — this is the Cont-specific join."
             },
             {
               "kind": "part",
               "id": "run",
-              "type": "ma k'",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "Cont r a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Cont r a"
                 },
                 {
                   "kind": "port",
                   "id": "k2",
-                  "type": "a ⟶ r",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ r"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "r",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "r"
                 }
               ],
+              "typeLabel": "ma k'",
               "role": "function",
               "tooltip": "Run the original computation, handing it k' instead of k. It decides if and when to call k' (once, many times, or never — callCC, early exit)."
             }
@@ -83,15 +84,15 @@
             {
               "kind": "port",
               "id": "k",
-              "type": "b ⟶ r",
               "direction": "in",
+              "typeLabel": "b ⟶ r",
               "tooltip": "k : b ⟶ r — the final continuation: what to do with b once everything is done. Supplied each time the Cont is run."
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "r",
               "direction": "out",
+              "typeLabel": "r",
               "tooltip": "r — the final answer of the whole computation; callCC can capture k to exit early"
             }
           ],

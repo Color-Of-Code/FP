@@ -17,7 +17,7 @@
               {
                 "kind": "object",
                 "id": "mutA",
-                "type": "a",
+                "label": "a",
                 "role": "value",
                 "tooltip": "Alias a refers to the same mutable user as b.",
                 "laneId": "mutation",
@@ -28,7 +28,7 @@
               {
                 "kind": "object",
                 "id": "mutB",
-                "type": "b",
+                "label": "b",
                 "role": "value",
                 "tooltip": "Alias b refers to the same mutable user as a.",
                 "laneId": "mutation",
@@ -39,7 +39,7 @@
               {
                 "kind": "object",
                 "id": "mutatedUser",
-                "type": "User: age 30 → 31",
+                "label": "User: age 30 → 31",
                 "role": "type",
                 "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
                 "laneId": "mutation",
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "copyA",
-                "type": "a",
+                "label": "a",
                 "role": "value",
                 "tooltip": "Alias a still refers to the original user.",
                 "laneId": "update",
@@ -61,7 +61,7 @@
               {
                 "kind": "object",
                 "id": "copyB",
-                "type": "b",
+                "label": "b",
                 "role": "value",
                 "tooltip": "Alias b still refers to the original user.",
                 "laneId": "update",
@@ -72,7 +72,7 @@
               {
                 "kind": "object",
                 "id": "original",
-                "type": "User: age 30",
+                "label": "User: age 30",
                 "role": "type",
                 "tooltip": "The original user remains at age 30.",
                 "laneId": "update",
@@ -83,7 +83,7 @@
               {
                 "kind": "object",
                 "id": "older",
-                "type": "older: age 31",
+                "label": "older: age 31",
                 "role": "value",
                 "tooltip": "Only the new value has age 31.",
                 "laneId": "copy",
@@ -187,7 +187,7 @@
             {
               "kind": "object",
               "id": "mutA",
-              "type": "a",
+              "label": "a",
               "role": "value",
               "tooltip": "Alias a refers to the same mutable user as b.",
               "laneId": "mutation",
@@ -198,7 +198,7 @@
             {
               "kind": "object",
               "id": "mutB",
-              "type": "b",
+              "label": "b",
               "role": "value",
               "tooltip": "Alias b refers to the same mutable user as a.",
               "laneId": "mutation",
@@ -209,7 +209,7 @@
             {
               "kind": "object",
               "id": "mutatedUser",
-              "type": "User: age 30 → 31",
+              "label": "User: age 30 → 31",
               "role": "type",
               "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
               "laneId": "mutation",
@@ -220,7 +220,7 @@
             {
               "kind": "object",
               "id": "copyA",
-              "type": "a",
+              "label": "a",
               "role": "value",
               "tooltip": "Alias a still refers to the original user.",
               "laneId": "update",
@@ -231,7 +231,7 @@
             {
               "kind": "object",
               "id": "copyB",
-              "type": "b",
+              "label": "b",
               "role": "value",
               "tooltip": "Alias b still refers to the original user.",
               "laneId": "update",
@@ -242,7 +242,7 @@
             {
               "kind": "object",
               "id": "original",
-              "type": "User: age 30",
+              "label": "User: age 30",
               "role": "type",
               "tooltip": "The original user remains at age 30.",
               "laneId": "update",
@@ -253,7 +253,7 @@
             {
               "kind": "object",
               "id": "older",
-              "type": "older: age 31",
+              "label": "older: age 31",
               "role": "value",
               "tooltip": "Only the new value has age 31.",
               "laneId": "copy",

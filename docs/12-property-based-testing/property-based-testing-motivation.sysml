@@ -2,27 +2,75 @@ package PropertyBasedTestingMotivation {
     private import FpDiagram::*;
 
     action def RunExamples {
-        in cases : "hand-picked inputs";
-        out _ : "only those cases checked";
+        in cases {
+            @FpNodePresentation {
+                :>> typeLabel = "hand-picked inputs";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "only those cases checked";
+                :>> label = "";
+            }
+        }
     }
     action def GenerateMany {
-        in property : "invariant";
-        out _ : "hundreds of generated inputs";
+        in property {
+            @FpNodePresentation {
+                :>> typeLabel = "invariant";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "hundreds of generated inputs";
+                :>> label = "";
+            }
+        }
     }
     action def CheckProperty {
-        in inputs : "generated inputs";
-        in property : "invariant";
-        out _ : "law holds or counterexample found";
+        in inputs {
+            @FpNodePresentation {
+                :>> typeLabel = "generated inputs";
+            }
+        }
+        in property {
+            @FpNodePresentation {
+                :>> typeLabel = "invariant";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "law holds or counterexample found";
+                :>> label = "";
+            }
+        }
     }
     action def Minimize {
-        in failure : "failing case";
-        out _ : "small reproducible counterexample";
+        in failure {
+            @FpNodePresentation {
+                :>> typeLabel = "failing case";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "small reproducible counterexample";
+                :>> label = "";
+            }
+        }
     }
 
     action def Comparison {
-        item selected : "test(0), test(1), test(-1), …";
+        item selected {
+            @FpNodePresentation {
+                :>> label = "test(0), test(1), test(-1), …";
+            }
+        }
         action examples : RunExamples;
-        item invariant : "property holds for all inputs";
+        item invariant {
+            @FpNodePresentation {
+                :>> label = "property holds for all inputs";
+            }
+        }
         action generate : GenerateMany;
         action check : CheckProperty;
         action shrink : Minimize;

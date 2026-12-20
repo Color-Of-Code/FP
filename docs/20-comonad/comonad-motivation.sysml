@@ -3,54 +3,104 @@ package ComonadMotivation {
 
     action def Pure {
         in  a : a;
-        out ma : "M a";
+        out ma {
+            @FpNodePresentation {
+                :>> typeLabel = "M a";
+            }
+        }
     }
 
     action def Bind {
-        in  ma : "M a";
-        in  f  : "a -> M b";
-        out mb : "M b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "M a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a -> M b";
+            }
+        }
+        out mb {
+            @FpNodePresentation {
+                :>> typeLabel = "M b";
+            }
+        }
     }
 
     action def Extract {
-        in  wa : "W a";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "W a";
+            }
+        }
         out a : a;
     }
 
     action def Extend {
-        in  wa : "W a";
-        in  f  : "W a -> b";
-        out wb : "W b";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "W a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "W a -> b";
+            }
+        }
+        out wb {
+            @FpNodePresentation {
+                :>> typeLabel = "W b";
+            }
+        }
     }
 
     action def DualOperations {
         item a : a;
         action pure : Pure;
-        item ma : "M a";
-        item mf : "a -> M b" {
+        item ma {
             @FpNodePresentation {
+                :>> label = "M a";
+            }
+        }
+        item mf {
+            @FpNodePresentation {
+                :>> label = "a -> M b";
                 :>> role = "hof";
             }
         }
-        action bind : Bind;
-        item mb : "M b";
+        action 'bind' : Bind;
+        item mb {
+            @FpNodePresentation {
+                :>> label = "M b";
+            }
+        }
 
-        item wa : "W a";
+        item wa {
+            @FpNodePresentation {
+                :>> label = "W a";
+            }
+        }
         action extract : Extract;
         item focused : a;
-        item wf : "W a -> b" {
+        item wf {
             @FpNodePresentation {
+                :>> label = "W a -> b";
                 :>> role = "hof";
             }
         }
         action extend : Extend;
-        item wb : "W b";
+        item wb {
+            @FpNodePresentation {
+                :>> label = "W b";
+            }
+        }
 
         flow from a to pure;
         flow from pure to ma;
-        flow from ma to bind;
-        flow from mf to bind;
-        flow from bind to mb;
+        flow from ma to 'bind';
+        flow from mf to 'bind';
+        flow from 'bind' to mb;
         flow from wa to extract;
         flow from extract to focused;
         flow from wa to extend;

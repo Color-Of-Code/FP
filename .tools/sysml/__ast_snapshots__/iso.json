@@ -17,14 +17,14 @@
             {
               "kind": "part",
               "id": "iso",
-              "type": "Iso Email String",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Iso Email String"
             },
             {
               "kind": "part",
               "id": "viewOp",
-              "type": "view",
-              "ports": []
+              "ports": [],
+              "typeLabel": "view"
             },
             {
               "kind": "part",
@@ -35,8 +35,8 @@
             {
               "kind": "part",
               "id": "reviewOp",
-              "type": "review",
-              "ports": []
+              "ports": [],
+              "typeLabel": "review"
             },
             {
               "kind": "part",

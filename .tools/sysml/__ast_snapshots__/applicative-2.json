@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ b"
             },
             {
               "kind": "port",
@@ -67,7 +67,7 @@
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ b",
+                "label": "a ⟶ b",
                 "role": "hof",
                 "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
               },
@@ -193,7 +193,7 @@
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ b",
+              "label": "a ⟶ b",
               "role": "hof",
               "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
             },

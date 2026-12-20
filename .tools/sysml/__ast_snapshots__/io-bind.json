@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "ia",
-              "type": "IO a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "IO a"
             },
             {
               "kind": "port",
@@ -36,14 +36,14 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ IO b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ IO b"
             },
             {
               "kind": "port",
               "id": "ib",
-              "type": "IO b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "IO b"
             }
           ]
         },
@@ -54,8 +54,8 @@
             {
               "kind": "port",
               "id": "ib",
-              "type": "IO b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "IO b"
             },
             {
               "kind": "port",
@@ -99,14 +99,14 @@
               {
                 "kind": "object",
                 "id": "ia",
-                "type": "IO a",
+                "label": "IO a",
                 "role": "type",
                 "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ IO b",
+                "label": "a ⟶ IO b",
                 "role": "hof",
                 "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
               },
@@ -213,14 +213,14 @@
             {
               "kind": "object",
               "id": "ia",
-              "type": "IO a",
+              "label": "IO a",
               "role": "type",
               "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ IO b",
+              "label": "a ⟶ IO b",
               "role": "hof",
               "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
             },

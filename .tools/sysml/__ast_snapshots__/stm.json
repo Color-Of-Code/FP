@@ -11,8 +11,8 @@
             {
               "kind": "part",
               "id": "cell",
-              "type": "TVar a",
               "ports": [],
+              "typeLabel": "TVar a",
               "role": "value",
               "tooltip": "A shared mutable cell, accessed only through STM operations."
             },
@@ -43,8 +43,8 @@
             {
               "kind": "part",
               "id": "transaction",
-              "type": "STM a",
               "ports": [],
+              "typeLabel": "STM a",
               "role": "type",
               "tooltip": "The transactional program composes reads and writes before it is run."
             },
@@ -59,8 +59,8 @@
             {
               "kind": "part",
               "id": "result",
-              "type": "IO a",
               "ports": [],
+              "typeLabel": "IO a",
               "role": "type",
               "tooltip": "The result is available in IO only after the transaction commits."
             }

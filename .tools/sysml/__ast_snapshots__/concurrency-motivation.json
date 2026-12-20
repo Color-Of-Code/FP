@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "shared",
-              "type": "Shared State",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Shared State"
             },
             {
               "kind": "port",
               "id": "outcome",
-              "type": "Race or deadlock",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Race or deadlock"
             }
           ]
         },
@@ -30,14 +30,14 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "Immutable Values",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Immutable Values"
             },
             {
               "kind": "port",
               "id": "results",
-              "type": "Parallel Results",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Parallel Results"
             }
           ]
         },
@@ -48,14 +48,14 @@
             {
               "kind": "port",
               "id": "shared",
-              "type": "Shared State",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Shared State"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Atomic Result",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Atomic Result"
             }
           ]
         },
@@ -66,14 +66,14 @@
             {
               "kind": "port",
               "id": "message",
-              "type": "Immutable Message",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Immutable Message"
             },
             {
               "kind": "port",
               "id": "delivered",
-              "type": "Isolated State",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Isolated State"
             }
           ]
         },
@@ -112,37 +112,37 @@
               {
                 "kind": "object",
                 "id": "shared",
-                "type": "Shared State"
+                "label": "Shared State"
               },
               {
                 "kind": "object",
                 "id": "unsafe",
-                "type": "Race or deadlock"
+                "label": "Race or deadlock"
               },
               {
                 "kind": "object",
                 "id": "values",
-                "type": "Immutable Values"
+                "label": "Immutable Values"
               },
               {
                 "kind": "object",
                 "id": "results",
-                "type": "Parallel Results"
+                "label": "Parallel Results"
               },
               {
                 "kind": "object",
                 "id": "atomic",
-                "type": "Atomic Result"
+                "label": "Atomic Result"
               },
               {
                 "kind": "object",
                 "id": "message",
-                "type": "Immutable Message"
+                "label": "Immutable Message"
               },
               {
                 "kind": "object",
                 "id": "isolated",
-                "type": "Isolated State"
+                "label": "Isolated State"
               }
             ],
             "decisions": [],
@@ -233,37 +233,37 @@
             {
               "kind": "object",
               "id": "shared",
-              "type": "Shared State"
+              "label": "Shared State"
             },
             {
               "kind": "object",
               "id": "unsafe",
-              "type": "Race or deadlock"
+              "label": "Race or deadlock"
             },
             {
               "kind": "object",
               "id": "values",
-              "type": "Immutable Values"
+              "label": "Immutable Values"
             },
             {
               "kind": "object",
               "id": "results",
-              "type": "Parallel Results"
+              "label": "Parallel Results"
             },
             {
               "kind": "object",
               "id": "atomic",
-              "type": "Atomic Result"
+              "label": "Atomic Result"
             },
             {
               "kind": "object",
               "id": "message",
-              "type": "Immutable Message"
+              "label": "Immutable Message"
             },
             {
               "kind": "object",
               "id": "isolated",
-              "type": "Isolated State"
+              "label": "Isolated State"
             }
           ],
           "decisions": [],

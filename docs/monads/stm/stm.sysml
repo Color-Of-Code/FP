@@ -2,8 +2,9 @@ package STMOverview {
     private import FpDiagram::*;
 
     part def TransactionContext {
-        part cell : "TVar a" {
+        part cell {
             @FpNodePresentation {
+                :>> typeLabel = "TVar a";
                 :>> role = "value";
                 :>> tooltip = "A shared mutable cell, accessed only through STM operations.";
             }
@@ -26,8 +27,9 @@ package STMOverview {
                 :>> tooltip = "writeTVar :: TVar a ⟶ a ⟶ STM () — record a tentative write.";
             }
         }
-        part transaction : "STM a" {
+        part transaction {
             @FpNodePresentation {
+                :>> typeLabel = "STM a";
                 :>> role = "type";
                 :>> tooltip = "The transactional program composes reads and writes before it is run.";
             }
@@ -38,8 +40,9 @@ package STMOverview {
                 :>> tooltip = "atomically :: STM a ⟶ IO a — commit all writes together or retry the whole transaction.";
             }
         }
-        part result : "IO a" {
+        part result {
             @FpNodePresentation {
+                :>> typeLabel = "IO a";
                 :>> role = "type";
                 :>> tooltip = "The result is available in IO only after the transaction commits.";
             }

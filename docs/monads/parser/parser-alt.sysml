@@ -10,20 +10,34 @@ package ParserAltImpl {
     private import FpDiagram::*;
 
     action def Alt {
-        in  p1 : "Parser a";
-        in  p2 : "Parser a";
-        out pr : "Parser a";
+        in  p1 {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
+        in  p2 {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
+        out pr {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
     }
 
     action def ParserAltProcess {
-        item p1 : "Parser a" {
+        item p1 {
             @FpNodePresentation {
+                :>> label = "Parser a";
                 :>> role = "value";
                 :>> tooltip = "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins.";
             }
         }
-        item p2 : "Parser a" {
+        item p2 {
             @FpNodePresentation {
+                :>> label = "Parser a";
                 :>> role = "value";
                 :>> tooltip = "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment.";
             }
@@ -34,8 +48,9 @@ package ParserAltImpl {
                 :>> tooltip = "Alt: build \\input -> case p1 input of Just r -> Just r; Nothing -> p2 input.";
             }
         }
-        item pr : "Parser a" {
+        item pr {
             @FpNodePresentation {
+                :>> label = "Parser a";
                 :>> role = "type";
                 :>> tooltip = "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b).";
             }

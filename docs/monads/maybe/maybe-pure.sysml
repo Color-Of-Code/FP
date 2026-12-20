@@ -11,7 +11,11 @@ package MaybePureImpl {
 
     action def WrapInJust {
         in  a      : a;
-        out maybe_a : "Maybe a";
+        out maybe_a {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+            }
+        }
     }
 
     action def MaybePureProcess {
@@ -32,8 +36,9 @@ package MaybePureImpl {
         }
 
         // output: always Just a0, never Nothing
-        item just_a0 : "Maybe a" {
+        item just_a0 {
             @FpNodePresentation {
+                :>> label = "Maybe a";
                 :>> role = "type";
                 :>> tooltip = "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws.";
             }

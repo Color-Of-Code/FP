@@ -12,32 +12,55 @@ package ContBindImpl {
     private import FpDiagram::*;
 
     action def BuildInnerK {
-        in  f   : "a ⟶ Cont r b";
-        in  k   : "b ⟶ r";          // downstream continuation (what happens after b)
-        out k2  : "a ⟶ r";          // inner continuation: \a -> f(a)(k)
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Cont r b";
+            }
+        }
+        in  k {          // downstream continuation (what happens after b)
+            @FpNodePresentation {
+                :>> typeLabel = "b ⟶ r";
+            }
+        }
+        out k2 {          // inner continuation: \a -> f(a)(k)
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ r";
+            }
+        }
     }
 
     action def RunM {
-        in  m   : "Cont r a";        // = (a ⟶ r) ⟶ r — waiting for its continuation
-        in  k2  : "a ⟶ r";          // the inner continuation we built
+        in  m {        // = (a ⟶ r) ⟶ r — waiting for its continuation
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r a";
+            }
+        }
+        in  k2 {          // the inner continuation we built
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ r";
+            }
+        }
         out r   : r;                 // the final result
     }
 
     action def ContBindProcess {
-        item m   : "Cont r a" {
+        item m {
             @FpNodePresentation {
+                :>> label = "Cont r a";
                 :>> role = "type";
                 :>> tooltip = "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet.";
             }
         }
-        item f   : "a ⟶ Cont r b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Cont r b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action";
             }
         }
-        item k   : "b ⟶ r" {         // the downstream continuation (final consumer)
+        item k {         // the downstream continuation (final consumer)
             @FpNodePresentation {
+                :>> label = "b ⟶ r";
                 :>> role = "value";
                 :>> tooltip = "(b ⟶ r) — the downstream continuation: what happens after b is produced";
             }
@@ -48,8 +71,9 @@ package ContBindImpl {
                 :>> tooltip = "Build inner continuation k2 = \\a -> f(a)(k)\nThis closure captures both f and k.\nWhen called with a, it: runs f(a) to get Cont r b, then runs that with k.";
             }
         }
-        item k2  : "a ⟶ r" {         // composed inner continuation
+        item k2 {         // composed inner continuation
             @FpNodePresentation {
+                :>> label = "a ⟶ r";
                 :>> role = "value";
                 :>> tooltip = "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k.";
             }

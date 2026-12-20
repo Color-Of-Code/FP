@@ -9,20 +9,34 @@ package ReaderLocalImpl {
     private import FpDiagram::*;
 
     action def Local {
-        in  f  : "r ⟶ r";
-        in  ma : "Reader r a";
-        out mb : "Reader r a";   // = \r -> runReader ma (f r)
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "r ⟶ r";
+            }
+        }
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
+        out mb {   // = \r -> runReader ma (f r)
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
     }
 
     action def ReaderLocalProcess {
-        item f  : "r ⟶ r" {
+        item f {
             @FpNodePresentation {
+                :>> label = "r ⟶ r";
                 :>> role = "value";
                 :>> tooltip = "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config).";
             }
         }
-        item ma : "Reader r a" {
+        item ma {
             @FpNodePresentation {
+                :>> label = "Reader r a";
                 :>> role = "value";
                 :>> tooltip = "ma : Reader r a — the inner reader to be run with the transformed environment.";
             }
@@ -33,8 +47,9 @@ package ReaderLocalImpl {
                 :>> tooltip = "Local: build \\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r).";
             }
         }
-        item mb : "Reader r a" {
+        item mb {
             @FpNodePresentation {
+                :>> label = "Reader r a";
                 :>> role = "type";
                 :>> tooltip = "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment.";
             }

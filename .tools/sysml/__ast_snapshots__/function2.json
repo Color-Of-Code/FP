@@ -11,8 +11,8 @@
             {
               "kind": "part",
               "id": "a",
-              "type": "Int = 5",
               "ports": [],
+              "typeLabel": "Int = 5",
               "role": "value",
               "tooltip": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
               "laneId": "captured",
@@ -23,7 +23,6 @@
             {
               "kind": "part",
               "id": "add",
-              "type": "(Int, Int) => Int",
               "ports": [
                 {
                   "kind": "port",
@@ -41,9 +40,11 @@
                   "kind": "port",
                   "id": "_",
                   "type": "Int",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": ""
                 }
               ],
+              "typeLabel": "(Int, Int) => Int",
               "role": "function",
               "tooltip": "add : (Int, Int) => Int — the original two-parameter function, unchanged",
               "laneId": "call",

@@ -7,19 +7,26 @@ package AdderClosure {
                 :>> tooltip = "n is supplied when adder is called.";
             }
         }
-        port out result : "Int ⟶ Int" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
                 :>> tooltip = "The returned function takes an Int and returns an Int.";
             }
         }
 
-        part closure : "x ↦ x + n" {
+        part closure {
             @FpNodePresentation {
+                :>> typeLabel = "x ↦ x + n";
                 :>> role = "function";
                 :>> tooltip = "This closure remembers n and uses it when called with x.";
             }
             port in n : Int;
-            port out _ : "Int ⟶ Int";
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Int ⟶ Int";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect n to closure.n : "captured";

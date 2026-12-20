@@ -19,17 +19,32 @@ package MaybeMotivationWithout {
 
     action def FindUser {
         in  userId  : UserId;
-        out _       : "Maybe User";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe User";
+                :>> label = "";
+            }
+        }
     }
 
     action def FindAddress {
         in  user    : User;
-        out _       : "Maybe Address";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe Address";
+                :>> label = "";
+            }
+        }
     }
 
     action def FindCity {
         in  address : Address;
-        out _       : "Maybe City";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe City";
+                :>> label = "";
+            }
+        }
     }
 
     action def LookupUserCityWithout {
@@ -86,14 +101,16 @@ package MaybeMotivationWithout {
         }
 
         // outputs
-        item nothing   : "Nothing" {
+        item nothing {
             @FpNodePresentation {
+                :>> label = "Nothing";
                 :>> role = "type";
                 :>> tooltip = "Nothing — returned when any step failed. Caller must also guard against this.";
             }
         }
-        item cityName  : "String" {
+        item cityName {
             @FpNodePresentation {
+                :>> label = "String";
                 :>> role = "value";
                 :>> tooltip = "city.name — the happy-path result, reached only when all three checks pass.";
             }

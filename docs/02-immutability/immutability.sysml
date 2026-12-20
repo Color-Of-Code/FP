@@ -2,8 +2,9 @@ package Immutability {
     private import FpDiagram::*;
 
     part def SharedLists {
-        part xs : "List" {
+        part xs {
             @FpNodePresentation {
+                :>> typeLabel = "List";
                 :>> role = "value";
                 :>> laneId = "original";
                 :>> laneLabel = "Original list";
@@ -11,8 +12,9 @@ package Immutability {
                 :>> laneMemberOrder = "2";
             }
         }
-        part ys : "List" {
+        part ys {
             @FpNodePresentation {
+                :>> typeLabel = "List";
                 :>> role = "value";
                 :>> laneId = "prepend";
                 :>> laneLabel = "After prepending 0";
@@ -20,8 +22,9 @@ package Immutability {
                 :>> laneMemberOrder = "0";
             }
         }
-        part head : "0" {
+        part head {
             @FpNodePresentation {
+                :>> typeLabel = "0";
                 :>> role = "value";
                 :>> laneId = "prepend";
                 :>> laneLabel = "After prepending 0";
@@ -29,8 +32,9 @@ package Immutability {
                 :>> laneMemberOrder = "1";
             }
         }
-        part shared : "[1, 2, 3]" {
+        part shared {
             @FpNodePresentation {
+                :>> typeLabel = "[1, 2, 3]";
                 :>> role = "value";
                 :>> tooltip = "The whole original list and the tail of the new list are the same cells.";
                 :>> laneId = "prepend";

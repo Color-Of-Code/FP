@@ -10,7 +10,7 @@
  */
 
 import {
-  type GNode,
+  type GNode, pinLabel,
   ACTION_RX, PIN_SZ,
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL, theme,
@@ -31,6 +31,7 @@ const centeredLabel = (fontSize: number, fill: string) => ({
 function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boolean): SvgElement {
   const rect = pinRect(n, direction, pin);
   if (!rect) return svgGroup();
+  const label = pinLabel(n, direction, pin);
   return svgGroup({ class: `pin pin-${direction}` }, [
     svgElement("rect", {
       x: rect.px,
@@ -41,8 +42,8 @@ function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boo
       stroke: COL.pinStroke,
       "stroke-width": 1,
     }),
-    showLabel && pin !== "_"
-      ? svgText(pin, {
+    showLabel && label
+      ? svgText(label, {
           ...pinLabelAttrs(rect.side, rect.px, rect.py),
           "font-size": 8,
           "font-family": theme.fontFamily,

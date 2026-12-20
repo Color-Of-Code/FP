@@ -5,11 +5,16 @@ package FunctionDeclaration {
         port in x : Integer;
         port out result : Integer;
 
-        part double : "Integer ⟶ Integer" {
+        part double {
             @FpNodePresentation {
+                :>> typeLabel = "Integer ⟶ Integer";
                 :>> role = "function";
             }
-            port in _ : Integer;
+            port in _ : Integer {
+                @FpNodePresentation {
+                    :>> label = "";
+                }
+            }
             port out y : Integer;
         }
 

@@ -2,14 +2,19 @@ package ReaderOverview {
     private import FpDiagram::*;
 
     action def RunReader {
-        in  reader : "Reader r a";
+        in  reader {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
         in  env    : r;
         out result : a;
     }
 
     action def ReaderProcess {
-        item reader : "Reader Config String" {
+        item reader {
             @FpNodePresentation {
+                :>> label = "Reader Config String";
                 :>> role = "function";
                 :>> tooltip = "A suspended Reader computation: a function from Config to String.";
             }

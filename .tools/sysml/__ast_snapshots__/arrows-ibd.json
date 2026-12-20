@@ -11,89 +11,92 @@
             {
               "kind": "part",
               "id": "arrow",
-              "type": "A b c — captured",
               "ports": [],
+              "typeLabel": "A b c — captured",
               "role": "hof",
               "tooltip": "arrow : A b c — an arrow from b to c (for plain functions: b ⟶ c); fixed when first lifted it"
             },
             {
               "kind": "part",
               "id": "split",
-              "type": "(b, d)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "(b, d)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "(b, d)"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "d",
-                  "type": "d",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "d"
                 }
               ],
+              "typeLabel": "(b, d)",
               "role": "function",
               "tooltip": "Take the pair apart: b is for the arrow, d is set aside."
             },
             {
               "kind": "part",
               "id": "run",
-              "type": "arrow b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "arrow",
-                  "type": "A b c",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "A b c"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "c",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "c"
                 }
               ],
+              "typeLabel": "arrow b",
               "role": "function",
               "tooltip": "Run the arrow on b only — it never sees d."
             },
             {
               "kind": "part",
               "id": "join_pair",
-              "type": "(c, d)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "c",
-                  "type": "c",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "c"
                 },
                 {
                   "kind": "port",
                   "id": "d",
-                  "type": "d",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "d"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "(c, d)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "(c, d)"
                 }
               ],
+              "typeLabel": "(c, d)",
               "role": "function",
               "tooltip": "Put the pair back together: the arrow's result and the untouched d."
             }
@@ -102,15 +105,15 @@
             {
               "kind": "port",
               "id": "p",
-              "type": "(b, d)",
               "direction": "in",
+              "typeLabel": "(b, d)",
               "tooltip": "p : (b, d) — the pair the lifted arrow runs on, supplied on every call"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "(c, d)",
               "direction": "out",
+              "typeLabel": "(c, d)",
               "tooltip": "result : (c, d) — the arrow's output paired with the untouched second component"
             }
           ],

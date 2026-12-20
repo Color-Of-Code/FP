@@ -75,24 +75,24 @@ with `role = "hof"` so it renders as a function argument.
 This table is the canonical guide for choosing which SysML v2 construct to use for each FP concept.
 Follow it when writing new `.sysml` files.
 
-| FP concept                              | SysML v2 element                                                             | Diagram  |
-| --------------------------------------- | ---------------------------------------------------------------------------- | -------- |
-| Type `a`, `Fa`, `Ma`                    | `part <id> : Type` (IBD) / `item <id> : Type` (activity)                     | both     |
-| Function type `a → b` as value argument | `part <id> : "a → b"` / `item <id> : "a → b"`, annotated with `role = "hof"` | both     |
-| Operation signature `f :: A → B → C`    | `part def FContext` with internal `part` nodes + `connection` wires          | IBD      |
-| Operation execution (token flow)        | `action def` + `action` usage + `flow from/to`                               | activity |
-| Structural composition                  | `connection connect A to B`                                                  | IBD      |
-| Token movement (data flow)              | `flow from A to B [: "label"]`                                               | activity |
-| Sequencing (ordering constraint)        | `succession A then B`                                                        | activity |
-| Container cardinality (`[0..*]`)        | flow label `"∀ a"` or type annotation `"List a"`                             | activity |
-| Input pin of an action                  | `in <id> : <Type>` inside `action def`                                       | activity |
-| Output pin of an action                 | `out <id> : <Type>` inside `action def`                                      | activity |
-| Pattern match / conditional branch      | `decide <id>` — diamond node with one inflow and guarded outflows            | activity |
-| Joining divergent paths                 | `merge <id>` — diamond node that unites branches into a single outflow       | activity |
+| FP concept                              | SysML v2 element                                                       | Diagram  |
+| --------------------------------------- | ---------------------------------------------------------------------- | -------- |
+| Type `a`, `Fa`, `Ma`                    | `part <id> : Type` (IBD) / `item <id> : Type` (activity)               | both     |
+| Function type `a → b` as value argument | `part` / `item` with a signature caption and `role = "hof"`            | both     |
+| Operation signature `f :: A → B → C`    | `part def FContext` with internal `part` nodes + `connection` wires    | IBD      |
+| Operation execution (token flow)        | `action def` + `action` usage + `flow from/to`                         | activity |
+| Structural composition                  | `connection connect A to B`                                            | IBD      |
+| Token movement (data flow)              | `flow from A to B [: "label"]`                                         | activity |
+| Sequencing (ordering constraint)        | `succession A then B`                                                  | activity |
+| Container cardinality (`[0..*]`)        | flow label `"∀ a"` or an item caption such as `"List a"`               | activity |
+| Input pin of an action                  | `in <id> : <Type>` inside `action def`                                 | activity |
+| Output pin of an action                 | `out <id> : <Type>` inside `action def`                                | activity |
+| Pattern match / conditional branch      | `decide <id>` — diamond node with one inflow and guarded outflows      | activity |
+| Joining divergent paths                 | `merge <id>` — diamond node that unites branches into a single outflow | activity |
 
-**Types as quoted strings** — complex math types (`a → Mb`, `F(a → b)`, `List a`) are written as
-quoted strings in the SysML source: `item f : "a → Mb"`. The renderer strips the quotes and displays
-the math notation verbatim.
+**Types and captions** — after `:`, use a type name, optionally qualified as `Package::Type`. Put
+math notation such as `a → Mb` in presentation metadata instead of inventing a model type. Use
+`attribute argument : ScalarValues::Integer = 3;` for actual integer data.
 
 ### Representative examples
 
@@ -150,8 +150,8 @@ argument while the main chain remains on the combinator nodes.
   continuation has type `a ⟶ m b`, so it is a side input, not a step that consumes `m a`. Label the
   main flows with the types they carry, such as `Maybe User` and `Maybe Address`.
 - **Pins:** the type constrains what flows; the pin name identifies the value's role. Put type
-  information on the flow label without repeating it in the pin name. Use `_` for an unlabeled
-  square when the purpose is clear from the flow, for example `out _ : "Maybe b"`.
+  information on the flow label without repeating it in the pin name. For an unlabeled pin, give the
+  parameter a unique name and set `:>> label = "";` in its presentation metadata.
 - **Monad motivation pairs:** use the same type names in the “without” and “with” diagrams so the
   comparison shows a change in how the steps are handled, not a change in types.
 
@@ -189,8 +189,9 @@ Node and view presentation are declared with the project metadata types in
 [owned metadata usages](../.tools/sysml/grammar.md#project-library) inside node and view bodies.
 
 ```sysml
-item f : "b ⟶ a ⟶ b" {
+item f {
     @FpNodePresentation {
+        :>> label = "b ⟶ a ⟶ b";
         :>> role = "hof";
         :>> tooltip = "The combining function";
     }
@@ -209,6 +210,8 @@ view diagram : FpActivityView {
 
 | Metadata field                 | Purpose                                                                                                                                                                    |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                        | Overrides the visible caption. An empty pin label hides its caption without changing its name.                                                                             |
+| `typeLabel`                    | Text to display in place of the type in a part or boundary port caption, without changing the model type.                                                                  |
 | `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                                                                      |
 | `tooltip`                      | Adds hover text to a node.                                                                                                                                                 |
 | `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                                                                                             |
@@ -231,26 +234,30 @@ decorative: the flows, not the lanes, express direction and semantics.
 #### Multiplicity and cardinality
 
 To express "this processes any number of elements" without unrolling N steps, use flow labels and
-quoted type annotations:
+item captions:
 
 ```sysml
-item la  : "List a";          // type annotation communicates the container
-item lb  : "List b";
-flow from la to bind : "∀ a";  // "for every element"
-flow from bind to lb : "[0..*]"; // produces zero or more results
+item la {
+    @FpNodePresentation { :>> label = "List a"; }
+}
+item lb {
+    @FpNodePresentation { :>> label = "List b"; }
+}
+flow from la to 'bind' : "∀ a";     // "for every element"
+flow from 'bind' to lb : "[0..*]";  // produces zero or more results
 ```
 
 This keeps the diagram abstract and avoids the literal enumeration that only works for a fixed N.
 
 #### IBD constructs
 
-| SysML v2 construct           | FP diagram meaning                                        |
-| ---------------------------- | --------------------------------------------------------- |
-| `part def` + internal `part` | Type-signature block with named components                |
-| `part <id> : "a → b"`        | A function type as a structural component (show as `hof`) |
-| `connection connect A to B`  | Structural wire — types are related / composed            |
-| Boundary `port in/out`       | The block's call interface — what callers supply / get    |
-| `part <id> { port … }`       | Component with typed parameter ports (`<id>.<port>`)      |
+| SysML v2 construct           | FP diagram meaning                                             |
+| ---------------------------- | -------------------------------------------------------------- |
+| `part def` + internal `part` | Type-signature block with named components                     |
+| `part` with `typeLabel`      | A function signature as a structural component (show as `hof`) |
+| `connection connect A to B`  | Structural wire — types are related / composed                 |
+| Boundary `port in/out`       | The block's call interface — what callers supply / get         |
+| `part <id> { port … }`       | Component with typed parameter ports (`<id>.<port>`)           |
 
 Boundary ports are real connection endpoints and render on the block frame. Use them to separate
 **actual parameters** (supplied at each call, on the boundary) from **fixed values** (captured parts

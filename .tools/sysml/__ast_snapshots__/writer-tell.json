@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "wu",
-              "type": "Writer w ()",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Writer w ()"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "wu",
-                "type": "Writer w ()",
+                "label": "Writer w ()",
                 "role": "type",
                 "tooltip": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "wu",
-              "type": "Writer w ()",
+              "label": "Writer w ()",
               "role": "type",
               "tooltip": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
             }

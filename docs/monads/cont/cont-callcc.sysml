@@ -10,13 +10,22 @@ package ContCallCCImpl {
     private import FpDiagram::*;
 
     action def CallCC {
-        in  f  : "(a ⟶ Cont r b) ⟶ Cont r a";
-        out ca : "Cont r a";
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "(a ⟶ Cont r b) ⟶ Cont r a";
+            }
+        }
+        out ca {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r a";
+            }
+        }
     }
 
     action def ContCallCCProcess {
-        item f  : "(a ⟶ Cont r b) ⟶ Cont r a" {
+        item f {
             @FpNodePresentation {
+                :>> label = "(a ⟶ Cont r b) ⟶ Cont r a";
                 :>> role = "value";
                 :>> tooltip = "f — user-supplied function that receives the captured escape (a ⟶ Cont r b) and returns the body's continuation.";
             }
@@ -27,8 +36,9 @@ package ContCallCCImpl {
                 :>> tooltip = "CallCC: pack the outer k so that calling escape(a) bypasses any code following callCC and resumes the outer continuation with a.";
             }
         }
-        item ca : "Cont r a" {
+        item ca {
             @FpNodePresentation {
+                :>> label = "Cont r a";
                 :>> role = "type";
                 :>> tooltip = "Cont r a — same outer type as f's result; control flow may exit early via the escape.";
             }

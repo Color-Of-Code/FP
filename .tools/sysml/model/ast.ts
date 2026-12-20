@@ -12,6 +12,8 @@ export type DiagramType = "ibd" | "activity";
 
 /** Presentation metadata read from `@FpNodePresentation`. */
 export interface NodePresentation {
+  label?: string;
+  typeLabel?: string;
   role?: Role;
   tooltip?: string;
   laneId?: string;
@@ -46,13 +48,13 @@ export interface PortDef {
 
 export interface PortUsage extends PresentedNode {
   kind: "port";
-  type: string;
+  type?: string;
   direction?: "in" | "out" | "inout";
 }
 
 export interface PartUsage extends PresentedNode {
   kind: "part";
-  type: string;
+  type?: string;
   ports: PortUsage[];
 }
 
@@ -90,12 +92,13 @@ export interface ActionUsage extends PresentedNode {
 export interface ObjectNode extends PresentedNode {
   kind: "object";
   type?: string;
+  /** Decimal literal text, preserved without number conversion. */
+  value?: string;
 }
 
 /** Decision and merge nodes differ only by `kind`. */
 export interface ControlNode<K extends "decision" | "merge"> extends PresentedNode {
   kind: K;
-  label?: string;
 }
 
 export type DecisionNode = ControlNode<"decision">;

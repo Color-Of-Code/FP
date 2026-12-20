@@ -2,17 +2,29 @@ package ObservableEffectsMotivation {
     private import FpDiagram::*;
 
     action def NaiveCompare {
-        in  pairs : "Byte Pairs";
+        in  pairs {
+            @FpNodePresentation {
+                :>> typeLabel = "Byte Pairs";
+            }
+        }
         out equal : Boolean;
     }
 
     action def ConstantTimeCompare {
-        in  pairs : "Byte Pairs";
+        in  pairs {
+            @FpNodePresentation {
+                :>> typeLabel = "Byte Pairs";
+            }
+        }
         out equal : Boolean;
     }
 
     action def ComparisonTiming {
-        item pairs : "Byte Pairs";
+        item pairs {
+            @FpNodePresentation {
+                :>> label = "Byte Pairs";
+            }
+        }
         action naive : NaiveCompare {
             @FpNodePresentation {
                 :>> role = "function";

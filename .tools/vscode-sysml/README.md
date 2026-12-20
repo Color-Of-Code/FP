@@ -6,7 +6,8 @@ A self-contained VS Code extension for the SysML subset used by this repo:
 - live parse-error diagnostics via a Langium language server
 
 The editor recognizes rendering usages and owned `@` presentation metadata. Run the CLI checker for
-project-specific presentation reference and field validation; live diagnostics check syntax.
+project-specific presentation reference, field, and duplicate-parameter validation. Live diagnostics
+check syntax, including the distinction between qualified type names and quoted captions.
 
 Nothing here is published to a marketplace — the extension runs out of this folder.
 

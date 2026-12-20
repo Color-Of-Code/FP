@@ -7,32 +7,50 @@ package ReaderBindImpl {
     private import FpDiagram::*;
 
     action def RunRA {
-        in  ra  : "Reader r a";  // r ⟶ a
+        in  ra {  // r ⟶ a
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
         in  env : r;
         out a   : a;
     }
 
     action def ApplyF {
         in  a   : a;
-        in  f   : "a ⟶ Reader r b";
-        out rb  : "Reader r b";  // r ⟶ b
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Reader r b";
+            }
+        }
+        out rb {  // r ⟶ b
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r b";
+            }
+        }
     }
 
     action def RunRB {
-        in  rb  : "Reader r b";  // r ⟶ b
+        in  rb {  // r ⟶ b
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r b";
+            }
+        }
         in  env : r;             // THE SAME env as step 1
         out b   : b;
     }
 
     action def ReaderBindProcess {
-        item ra     : "Reader r a" {
+        item ra {
             @FpNodePresentation {
+                :>> label = "Reader r a";
                 :>> role = "type";
                 :>> tooltip = "Reader r a — a suspended computation: a function r ⟶ a, not yet executed";
             }
         }
-        item f      : "a ⟶ Reader r b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Reader r b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Reader r b) — given result a, builds the next computation r ⟶ b";
             }
@@ -55,8 +73,9 @@ package ReaderBindImpl {
                 :>> tooltip = "Apply f(a): build the next computation Reader r b from result a";
             }
         }
-        item rb      : "Reader r b" {
+        item rb {
             @FpNodePresentation {
+                :>> label = "Reader r b";
                 :>> role = "type";
                 :>> tooltip = "Reader r b — the second computation (not yet run)";
             }

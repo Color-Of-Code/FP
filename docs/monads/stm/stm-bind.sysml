@@ -7,36 +7,58 @@ package STMBindImpl {
     private import FpDiagram::*;
 
     action def RunSA {
-        in  sa  : "STM a";  // atomic action — reads/writes TVars
+        in  sa {  // atomic action — reads/writes TVars
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
         out a   : a;
     }
 
     action def BuildNext {
         in  a   : a;
-        in  f   : "a ⟶ STM b";
-        out sb  : "STM b";  // the next atomic action, built from a
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ STM b";
+            }
+        }
+        out sb {  // the next atomic action, built from a
+            @FpNodePresentation {
+                :>> typeLabel = "STM b";
+            }
+        }
     }
 
     action def RunSB {
-        in  sb  : "STM b";
+        in  sb {
+            @FpNodePresentation {
+                :>> typeLabel = "STM b";
+            }
+        }
         out b   : b;
     }
 
     action def Atomically {
         in  b_in   : b;
         out b_out  : b;   // committed result — or whole chain retries
-        out retry  : "STM b";  // conflict detected: restart entire chain
+        out retry {  // conflict detected: restart entire chain
+            @FpNodePresentation {
+                :>> typeLabel = "STM b";
+            }
+        }
     }
 
     action def STMBindProcess {
-        item sa      : "STM a" {
+        item sa {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "type";
                 :>> tooltip = "STM a — an atomic action that reads/writes TVars. Not yet executed.";
             }
         }
-        item f       : "a ⟶ STM b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ STM b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ STM b) — given result a, builds the next atomic action";
             }
@@ -77,8 +99,9 @@ package STMBindImpl {
                 :>> tooltip = "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible.";
             }
         }
-        item retry   : "STM b" {   // restart: run_sa again if conflict
+        item retry {   // restart: run_sa again if conflict
             @FpNodePresentation {
+                :>> label = "STM b";
                 :>> role = "type";
                 :>> tooltip = "Retry path — the entire transaction restarts. No partial state is visible to other threads.";
             }

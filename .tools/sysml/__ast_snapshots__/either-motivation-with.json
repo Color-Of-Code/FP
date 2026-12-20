@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Either e Parsed",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Either e Parsed"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Either e Valid",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Either e Valid"
             }
           ]
         },
@@ -54,8 +56,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Either e Saved",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Either e Saved"
             }
           ]
         },
@@ -72,8 +75,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Either e a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Either e a"
             }
           ]
         },
@@ -84,20 +88,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Either e a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Either e a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Either e b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Either e b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Either e b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Either e b"
             }
           ]
         },
@@ -169,7 +174,7 @@
               {
                 "kind": "object",
                 "id": "parseFn",
-                "type": "String ⟶ Either e Parsed",
+                "label": "String ⟶ Either e Parsed",
                 "role": "hof",
                 "tooltip": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
                 "laneId": "plain",
@@ -180,7 +185,7 @@
               {
                 "kind": "object",
                 "id": "validateFn",
-                "type": "Parsed ⟶ Either e Valid",
+                "label": "Parsed ⟶ Either e Valid",
                 "role": "hof",
                 "tooltip": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
@@ -191,7 +196,7 @@
               {
                 "kind": "object",
                 "id": "saveFn",
-                "type": "Valid ⟶ Either e Saved",
+                "label": "Valid ⟶ Either e Saved",
                 "role": "hof",
                 "tooltip": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
@@ -202,7 +207,7 @@
               {
                 "kind": "object",
                 "id": "eSaved",
-                "type": "Either e Saved",
+                "label": "Either e Saved",
                 "role": "type",
                 "tooltip": "Either e Saved — Right on the happy path; the very first Left otherwise.",
                 "laneId": "plain",
@@ -376,7 +381,7 @@
             {
               "kind": "object",
               "id": "parseFn",
-              "type": "String ⟶ Either e Parsed",
+              "label": "String ⟶ Either e Parsed",
               "role": "hof",
               "tooltip": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
               "laneId": "plain",
@@ -387,7 +392,7 @@
             {
               "kind": "object",
               "id": "validateFn",
-              "type": "Parsed ⟶ Either e Valid",
+              "label": "Parsed ⟶ Either e Valid",
               "role": "hof",
               "tooltip": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
               "laneId": "plain",
@@ -398,7 +403,7 @@
             {
               "kind": "object",
               "id": "saveFn",
-              "type": "Valid ⟶ Either e Saved",
+              "label": "Valid ⟶ Either e Saved",
               "role": "hof",
               "tooltip": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
               "laneId": "plain",
@@ -409,7 +414,7 @@
             {
               "kind": "object",
               "id": "eSaved",
-              "type": "Either e Saved",
+              "label": "Either e Saved",
               "role": "type",
               "tooltip": "Either e Saved — Right on the happy path; the very first Left otherwise.",
               "laneId": "plain",

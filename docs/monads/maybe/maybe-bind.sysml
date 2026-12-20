@@ -10,20 +10,30 @@ package MaybeBindImpl {
 
     action def ApplyF {
         in  a0 : a;
-        in  f  : "a ⟶ Maybe b";
-        out mb : "Maybe b";
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Maybe b";
+            }
+        }
+        out mb {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
+            }
+        }
     }
 
     action def MaybeBindProcess {
         // inputs
-        item ma   : "Maybe a" {
+        item ma {
             @FpNodePresentation {
+                :>> label = "Maybe a";
                 :>> role = "type";
                 :>> tooltip = "Maybe a — the input value. Either Just a0 or Nothing.";
             }
         }
-        item f    : "a ⟶ Maybe b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Maybe b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0.";
             }
@@ -54,8 +64,9 @@ package MaybeBindImpl {
         }
 
         // output
-        item mb : "Maybe b" {
+        item mb {
             @FpNodePresentation {
+                :>> label = "Maybe b";
                 :>> role = "type";
                 :>> tooltip = "Maybe b — the single result of bind.";
             }

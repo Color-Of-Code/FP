@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "sa",
-              "type": "STM a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "STM a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "sa",
-                "type": "STM a",
+                "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "sa",
-              "type": "STM a",
+              "label": "STM a",
               "role": "type",
               "tooltip": "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."
             }

@@ -11,6 +11,7 @@ import {
   PIN_SZ, PIN_PIN,
 } from "../theme/theme.ts";
 import { maxBy } from "../lib/fp.ts";
+import { displayName } from "./names.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────
 
@@ -42,6 +43,7 @@ export interface GNode {
   w: number; h: number;
   inPins:     string[];
   outPins:    string[];
+  pinLabels?: Record<"in" | "out", ReadonlyMap<string, string>>;
   /**
    * Side of the node each in pin / out pin is drawn on, keyed by pin name
    * (action nodes only).  Layout fills these for every pin so the drawn pin
@@ -123,6 +125,9 @@ export const isNoteAttachment = (edge: GEdge): edge is NoteAttachmentEdge =>
 export const isHofFlow = (edge: GEdge): boolean =>
   isObjectFlow(edge) && edge.isHof;
 
+export const pinLabel = (node: GNode, direction: "in" | "out", pin: string): string =>
+  node.pinLabels?.[direction].get(pin) ?? displayName(pin);
+
 // ── Node dimensions ────────────────────────────────────────────────────────
 
 /** Return the (width, height) of a node based on its kind and label. */
@@ -137,9 +142,9 @@ export function nodeDims(n: GNode): [number, number] {
     // Reserve room for the centred action label plus captions on both sides.
     const longest = maxBy(n.label.split("\n"), l => l.length)?.length ?? 0;
     const charW = 6.0; // 11pt sans
-    const captionW = (pins: readonly string[], visible: boolean): number =>
+    const captionW = (pins: readonly string[], direction: "in" | "out", visible: boolean): number =>
       visible
-        ? Math.max(0, ...pins.filter(pin => pin !== "_").map(pin => Math.ceil(pin.length * 4.4)))
+        ? Math.max(0, ...pins.map(pin => Math.ceil(pinLabel(n, direction, pin).length * 4.4)))
         : 0;
     const pinsOn = (side: Side, direction: "in" | "out"): string[] => {
       const pins = direction === "in" ? n.inPins : n.outPins;
@@ -155,7 +160,7 @@ export function nodeDims(n: GNode): [number, number] {
     const width = Math.max(
       baseWidth,
       ...sides.map(({ inputs, outputs }) =>
-        centreLabel + 2 * (Math.max(captionW(inputs, !n.hideInPinLabels), captionW(outputs, true)) + 12)),
+        centreLabel + 2 * (Math.max(captionW(inputs, "in", !n.hideInPinLabels), captionW(outputs, "out", true)) + 12)),
     );
     const pinRows = Math.max(...sides.map(({ inputs, outputs }) => inputs.length + outputs.length));
     const height = Math.max(

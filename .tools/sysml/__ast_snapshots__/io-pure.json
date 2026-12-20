@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "ia",
-              "type": "IO a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "IO a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "ia",
-                "type": "IO a",
+                "label": "IO a",
                 "role": "type",
                 "tooltip": "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "ia",
-              "type": "IO a",
+              "label": "IO a",
               "role": "type",
               "tooltip": "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."
             }

@@ -19,30 +19,63 @@ package StateMotivationWith {
 
     action def Step1 {
         in  a : A;
-        out _ : "State s B";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "State s B";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  b : B;
-        out _ : "State s C";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "State s C";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  c : C;
-        out _ : "State s D";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "State s D";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → State s a
     action def Pure {
         in  a : a;
-        out _ : "State s a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "State s a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : State s a → (a → State s b) → State s b
     action def Bind {
-        in  ma : "State s a";
-        in  f  : "a ⟶ State s b";
-        out _  : "State s b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "State s a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ State s b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "State s b";
+                :>> label = "";
+            }
+        }
     }
 
     action def StateChainWith {
@@ -71,8 +104,9 @@ package StateMotivationWith {
         }
 
         // each subsequent step is bind + a producing function (HOF argument)
-        item step1Fn   : "A ⟶ State s B" {
+        item step1Fn {
             @FpNodePresentation {
+                :>> label = "A ⟶ State s B";
                 :>> role = "hof";
                 :>> tooltip = "step1 : A → State s B. HOF argument — its input is A, not State s A.";
                 :>> laneId = "plain";
@@ -92,8 +126,9 @@ package StateMotivationWith {
             }
         }
 
-        item step2Fn   : "B ⟶ State s C" {
+        item step2Fn {
             @FpNodePresentation {
+                :>> label = "B ⟶ State s C";
                 :>> role = "hof";
                 :>> tooltip = "step2 : B → State s C. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -113,8 +148,9 @@ package StateMotivationWith {
             }
         }
 
-        item step3Fn   : "C ⟶ State s D" {
+        item step3Fn {
             @FpNodePresentation {
+                :>> label = "C ⟶ State s D";
                 :>> role = "hof";
                 :>> tooltip = "step3 : C → State s D. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -135,8 +171,9 @@ package StateMotivationWith {
         }
 
         // output
-        item outResult : "(D, sFinal)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "(D, sFinal)";
                 :>> role = "type";
                 :>> tooltip = "runState s0 supplies the initial state and returns the final value alongside the final state.";
                 :>> laneId = "plain";

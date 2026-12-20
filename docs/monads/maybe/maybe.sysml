@@ -2,14 +2,27 @@ package MaybeOverview {
     private import FpDiagram::*;
 
     action def MaybeBind {
-        in  ma : "Maybe a";
-        in  f  : "a ⟶ Maybe b";
-        out mb : "Maybe b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Maybe b";
+            }
+        }
+        out mb {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
+            }
+        }
     }
 
     action def MaybeProcess {
-        item input : "Maybe Int" {
+        item input {
             @FpNodePresentation {
+                :>> label = "Maybe Int";
                 :>> role = "value";
                 :>> tooltip = "Just 10";
             }
@@ -20,8 +33,9 @@ package MaybeOverview {
                 :>> tooltip = "bind applies safeDivide(2) to Just 10, producing Just 5.";
             }
         }
-        item divideByTwo : "Int ⟶ Maybe Int" {
+        item divideByTwo {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
                 :>> tooltip = "safeDivide(2) : Int ⟶ Maybe Int";
             }
@@ -32,8 +46,9 @@ package MaybeOverview {
                 :>> tooltip = "bind applies safeDivide(0) to Just 5; division by zero returns Nothing.";
             }
         }
-        item divideByZero : "Int ⟶ Maybe Int" {
+        item divideByZero {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
                 :>> tooltip = "safeDivide(0) : Int ⟶ Maybe Int";
             }
@@ -44,14 +59,16 @@ package MaybeOverview {
                 :>> tooltip = "Nothing passes through unchanged; the next function is not called.";
             }
         }
-        item divideByOne : "Int ⟶ Maybe Int" {
+        item divideByOne {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
                 :>> tooltip = "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing.";
             }
         }
-        item result : "Maybe Int" {
+        item result {
             @FpNodePresentation {
+                :>> label = "Maybe Int";
                 :>> role = "type";
                 :>> tooltip = "Nothing — the first failed step short-circuits the remaining chain.";
             }

@@ -11,7 +11,11 @@ package EitherPureImpl {
 
     action def WrapInRight {
         in  a       : a;
-        out either_a : "Either e a";
+        out either_a {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e a";
+            }
+        }
     }
 
     action def EitherPureProcess {
@@ -27,8 +31,9 @@ package EitherPureImpl {
                 :>> tooltip = "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type.";
             }
         }
-        item right_a0 : "Either e a" {
+        item right_a0 {
             @FpNodePresentation {
+                :>> label = "Either e a";
                 :>> role = "type";
                 :>> tooltip = "Right a0 : Either e a — always Right. Producing Left here would break the monad laws.";
             }

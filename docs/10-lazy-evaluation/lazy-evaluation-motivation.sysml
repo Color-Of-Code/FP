@@ -2,45 +2,107 @@ package LazyEvaluationMotivation {
     private import FpDiagram::*;
 
     action def MaterializeFilter {
-        in values : "N records";
-        out _ : "materialized filtered list";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "N records";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "materialized filtered list";
+                :>> label = "";
+            }
+        }
     }
     action def MaterializeMap {
-        in values : "filtered list";
-        out _ : "materialized mapped list";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "filtered list";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "materialized mapped list";
+                :>> label = "";
+            }
+        }
     }
     action def EagerTake {
-        in values : "mapped list";
-        out _ : "first 10 (after processing all N)";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "mapped list";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "first 10 (after processing all N)";
+                :>> label = "";
+            }
+        }
     }
     action def LazyFilter {
-        in values : "source";
-        out _ : "filtered values on demand";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "source";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "filtered values on demand";
+                :>> label = "";
+            }
+        }
     }
     action def LazyMap {
-        in values : "filtered values";
-        out _ : "mapped values on demand";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "filtered values";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "mapped values on demand";
+                :>> label = "";
+            }
+        }
     }
     action def LazyTake {
-        in values : "mapped values";
-        out _ : "10 results; stop pulling";
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "mapped values";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "10 results; stop pulling";
+                :>> label = "";
+            }
+        }
     }
 
     action def SequenceProcessing {
-        item eagerSource : "load N records";
+        item eagerSource {
+            @FpNodePresentation {
+                :>> label = "load N records";
+            }
+        }
         action eagerFilter : MaterializeFilter;
         action eagerMap : MaterializeMap;
         action eagerTake : EagerTake;
-        item lazySource : "source (possibly infinite)";
-        action filter : LazyFilter;
+        item lazySource {
+            @FpNodePresentation {
+                :>> label = "source (possibly infinite)";
+            }
+        }
+        action 'filter' : LazyFilter;
         action map : LazyMap;
         action take : LazyTake;
 
         flow from eagerSource to eagerFilter;
         flow from eagerFilter to eagerMap;
         flow from eagerMap to eagerTake;
-        flow from lazySource to filter;
-        flow from filter to map;
+        flow from lazySource to 'filter';
+        flow from 'filter' to map;
         flow from map to take;
     }
 

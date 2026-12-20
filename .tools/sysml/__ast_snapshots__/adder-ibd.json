@@ -11,7 +11,6 @@
             {
               "kind": "part",
               "id": "closure",
-              "type": "x ↦ x + n",
               "ports": [
                 {
                   "kind": "port",
@@ -22,10 +21,12 @@
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Int ⟶ Int",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Int ⟶ Int"
                 }
               ],
+              "typeLabel": "x ↦ x + n",
               "role": "function",
               "tooltip": "This closure remembers n and uses it when called with x."
             }
@@ -41,8 +42,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Int ⟶ Int",
               "direction": "out",
+              "typeLabel": "Int ⟶ Int",
               "tooltip": "The returned function takes an Int and returns an Int."
             }
           ],

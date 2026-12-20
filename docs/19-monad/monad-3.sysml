@@ -5,7 +5,11 @@ package MaybeMonadExample {
 
     action def MaybeBindOp {
         in  ma : MaybeA;           // Maybe a — Just a or Nothing
-        in  f  : "a ⟶ Maybe b";  // effectful fn, HOF input
+        in  f {  // effectful fn, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Maybe b";
+            }
+        }
         out mb : MaybeB;
     }
 
@@ -16,13 +20,14 @@ package MaybeMonadExample {
                 :>> tooltip = "Maybe<a> — Nothing propagates automatically (short-circuit)";
             }
         }
-        item f    : "a ⟶ Maybe b" {  // effectful fn, HOF input
+        item f {  // effectful fn, HOF input
             @FpNodePresentation {
+                :>> label = "a ⟶ Maybe b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just";
             }
         }
-        action bind : MaybeBindOp {
+        action 'bind' : MaybeBindOp {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = ">>= : Nothing → Nothing ; Just a → f a";
@@ -35,9 +40,9 @@ package MaybeMonadExample {
             }
         }
 
-        flow from Ma to bind;
-        flow from f  to bind;
-        flow from bind to Mb;
+        flow from Ma to 'bind';
+        flow from f  to 'bind';
+        flow from 'bind' to Mb;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

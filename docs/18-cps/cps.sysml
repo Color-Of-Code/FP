@@ -8,7 +8,11 @@ package CpsStructure {
 
     action def CpsStep {
         in  value : Int;
-        in  next : "Int -> Result";
+        in  next {
+            @FpNodePresentation {
+                :>> typeLabel = "Int -> Result";
+            }
+        }
         out result : Result;
     }
 
@@ -19,8 +23,9 @@ package CpsStructure {
         action f : DirectStep;
         item directResult : Int;
 
-        item next : "Int -> Result" {
+        item next {
             @FpNodePresentation {
+                :>> label = "Int -> Result";
                 :>> role = "hof";
                 :>> tooltip = "The continuation says what to do with h's result; here it represents the rest of the computation.";
             }

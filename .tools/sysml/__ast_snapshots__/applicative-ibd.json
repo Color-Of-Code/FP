@@ -11,48 +11,51 @@
             {
               "kind": "part",
               "id": "pair",
-              "type": "F (a ⟶ b) × F a ⟶ F ((a ⟶ b), a)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "ff",
-                  "type": "F (a ⟶ b)",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "F (a ⟶ b)"
                 },
                 {
                   "kind": "port",
                   "id": "fa",
-                  "type": "F a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "F a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "F ((a ⟶ b), a)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "F ((a ⟶ b), a)"
                 }
               ],
+              "typeLabel": "F (a ⟶ b) × F a ⟶ F ((a ⟶ b), a)",
               "role": "function",
               "tooltip": "pair :: F x ⟶ F y ⟶ F (x, y) — the Applicative-specific part (the monoidal structure of F). Combines both contexts: Maybe needs both Just, List takes all combinations, Validation accumulates both errors, IO runs both effects in order."
             },
             {
               "kind": "part",
               "id": "fmap",
-              "type": "F ((a ⟶ b), a) ⟶ F b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "F ((a ⟶ b), a)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "F ((a ⟶ b), a)"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "F b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "F b"
                 }
               ],
+              "typeLabel": "F ((a ⟶ b), a) ⟶ F b",
               "role": "function",
               "tooltip": "fmap apply :: F ((a ⟶ b), a) ⟶ F b — from Functor. apply (f, a) = f a, mapped under the combined context."
             }
@@ -61,22 +64,22 @@
             {
               "kind": "port",
               "id": "ff",
-              "type": "F (a ⟶ b)",
               "direction": "in",
+              "typeLabel": "F (a ⟶ b)",
               "tooltip": "F (a ⟶ b) — a function already lifted into the applicative context"
             },
             {
               "kind": "port",
               "id": "fa",
-              "type": "F a",
               "direction": "in",
+              "typeLabel": "F a",
               "tooltip": "F a — value inside the same context F"
             },
             {
               "kind": "port",
               "id": "fb",
-              "type": "F b",
               "direction": "out",
+              "typeLabel": "F b",
               "tooltip": "F b — result in context F"
             }
           ],

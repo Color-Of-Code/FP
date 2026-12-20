@@ -2,8 +2,9 @@ package EquationalReasoning {
     private import FpDiagram::*;
 
     part def Reduction {
-        part rewrite : "double ([double 3]) = double ([3 + 3])" {
+        part rewrite {
             @FpNodePresentation {
+                :>> typeLabel = "double ([double 3]) = double ([3 + 3])";
                 :>> role = "value";
                 :>> tooltip = "Only the square-bracketed inner expression changes.";
             }

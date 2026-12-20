@@ -3,16 +3,25 @@ package Composition {
 
     action def Add1 {
         in value : Int;
-        out _ : Int;
+        out _ : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
     action def Double {
         in value : Int;
-        out _ : Int;
+        out _ : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def ConcreteComposition {
-        item three : "3" {
+        item three {
             @FpNodePresentation {
+                :>> label = "3";
                 :>> role = "value";
             }
         }
@@ -22,8 +31,9 @@ package Composition {
                 :>> tooltip = "Add 1 to the input: 3 becomes 4.";
             }
         }
-        item four : "4" {
+        item four {
             @FpNodePresentation {
+                :>> label = "4";
                 :>> role = "value";
                 :>> tooltip = "The intermediate result from add1.";
             }
@@ -34,8 +44,9 @@ package Composition {
                 :>> tooltip = "Double the intermediate value: 4 becomes 8.";
             }
         }
-        item eight : "8" {
+        item eight {
             @FpNodePresentation {
+                :>> label = "8";
                 :>> role = "value";
             }
         }

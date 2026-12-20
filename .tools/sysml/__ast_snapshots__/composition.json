@@ -19,7 +19,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -37,7 +38,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -68,20 +70,20 @@
               {
                 "kind": "object",
                 "id": "three",
-                "type": "3",
+                "label": "3",
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "four",
-                "type": "4",
+                "label": "4",
                 "role": "value",
                 "tooltip": "The intermediate result from add1."
               },
               {
                 "kind": "object",
                 "id": "eight",
-                "type": "8",
+                "label": "8",
                 "role": "value"
               }
             ],
@@ -151,20 +153,20 @@
             {
               "kind": "object",
               "id": "three",
-              "type": "3",
+              "label": "3",
               "role": "value"
             },
             {
               "kind": "object",
               "id": "four",
-              "type": "4",
+              "label": "4",
               "role": "value",
               "tooltip": "The intermediate result from add1."
             },
             {
               "kind": "object",
               "id": "eight",
-              "type": "8",
+              "label": "8",
               "role": "value"
             }
           ],

@@ -10,7 +10,11 @@ package ListPureImpl {
 
     action def Singleton {
         in  a    : a;
-        out list : "List a";   // exactly one element
+        out list {   // exactly one element
+            @FpNodePresentation {
+                :>> typeLabel = "List a";
+            }
+        }
     }
 
     action def ListPureProcess {
@@ -26,8 +30,9 @@ package ListPureImpl {
                 :>> tooltip = "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity.";
             }
         }
-        item listOut  : "List a" {
+        item listOut {
             @FpNodePresentation {
+                :>> label = "List a";
                 :>> role = "type";
                 :>> tooltip = "[a0] : List a — exactly one element. List pure is NOT the empty list.";
             }

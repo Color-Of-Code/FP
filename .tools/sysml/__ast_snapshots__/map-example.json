@@ -12,20 +12,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
               "id": "values",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "List Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
             }
           ]
         },
@@ -49,20 +50,20 @@
               {
                 "kind": "object",
                 "id": "square",
-                "type": "x ↦ x * x",
+                "label": "x ↦ x * x",
                 "role": "hof",
                 "tooltip": "square is passed to map."
               },
               {
                 "kind": "object",
                 "id": "values",
-                "type": "[1, 2, 3]",
+                "label": "[1, 2, 3]",
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "squares",
-                "type": "[1, 4, 9]",
+                "label": "[1, 4, 9]",
                 "role": "value",
                 "tooltip": "One square for each input, in the same order."
               }
@@ -120,20 +121,20 @@
             {
               "kind": "object",
               "id": "square",
-              "type": "x ↦ x * x",
+              "label": "x ↦ x * x",
               "role": "hof",
               "tooltip": "square is passed to map."
             },
             {
               "kind": "object",
               "id": "values",
-              "type": "[1, 2, 3]",
+              "label": "[1, 2, 3]",
               "role": "value"
             },
             {
               "kind": "object",
               "id": "squares",
-              "type": "[1, 4, 9]",
+              "label": "[1, 4, 9]",
               "role": "value",
               "tooltip": "One square for each input, in the same order."
             }

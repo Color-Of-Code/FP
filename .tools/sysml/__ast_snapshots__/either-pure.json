@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "either_a",
-              "type": "Either e a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Either e a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "right_a0",
-                "type": "Either e a",
+                "label": "Either e a",
                 "role": "type",
                 "tooltip": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "right_a0",
-              "type": "Either e a",
+              "label": "Either e a",
               "role": "type",
               "tooltip": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
             }

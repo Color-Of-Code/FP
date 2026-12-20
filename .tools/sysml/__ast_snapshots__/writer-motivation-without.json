@@ -18,14 +18,15 @@
             {
               "kind": "port",
               "id": "log0",
-              "type": "Log",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Log"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "(R1, Log)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "(R1, Log)"
             }
           ]
         },
@@ -42,14 +43,15 @@
             {
               "kind": "port",
               "id": "log1",
-              "type": "Log",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Log"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "(R2, Log)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "(R2, Log)"
             }
           ]
         },
@@ -66,14 +68,15 @@
             {
               "kind": "port",
               "id": "log2",
-              "type": "Log",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Log"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "(R3, Log)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "(R3, Log)"
             }
           ]
         },
@@ -118,14 +121,14 @@
               {
                 "kind": "object",
                 "id": "emptyLog",
-                "type": "Log = []",
+                "label": "Log = []",
                 "role": "type",
                 "tooltip": "Initial empty log — caller must pass it in."
               },
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "(R3, log123)",
+                "label": "(R3, log123)",
                 "role": "type",
                 "tooltip": "(r3, log123) — caller unpacks both."
               }
@@ -222,14 +225,14 @@
             {
               "kind": "object",
               "id": "emptyLog",
-              "type": "Log = []",
+              "label": "Log = []",
               "role": "type",
               "tooltip": "Initial empty log — caller must pass it in."
             },
             {
               "kind": "object",
               "id": "outResult",
-              "type": "(R3, log123)",
+              "label": "(R3, log123)",
               "role": "type",
               "tooltip": "(r3, log123) — caller unpacks both."
             }

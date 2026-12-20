@@ -18,20 +18,43 @@ package ParserMotivationWith {
     private import FpDiagram::*;
 
     action def Digit {
-        out _ : "Parser Char";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser Char";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → Parser a
     action def Pure {
         in  a : a;
-        out _ : "Parser a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Parser a → (a → Parser b) → Parser b
     action def Bind {
-        in  ma : "Parser a";
-        in  f  : "a ⟶ Parser b";
-        out _  : "Parser b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Parser b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser b";
+                :>> label = "";
+            }
+        }
     }
 
     action def DigitLetterWith {
@@ -49,8 +72,9 @@ package ParserMotivationWith {
 
         // bind in letter as the next parser; the HOF captures d in scope
         // and runs letter — conceptually  λd. letter >>= λl. pure (d, l)
-        item letterFn    : "Char ⟶ Parser (Char, Char)" {
+        item letterFn {
             @FpNodePresentation {
+                :>> label = "Char ⟶ Parser (Char, Char)";
                 :>> role = "hof";
                 :>> tooltip = "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).";
                 :>> laneId = "plain";
@@ -71,8 +95,9 @@ package ParserMotivationWith {
         }
 
         // output
-        item outResult   : "(value, rest)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "(value, rest)";
                 :>> role = "type";
                 :>> tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.";
                 :>> laneId = "plain";

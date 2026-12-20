@@ -17,14 +17,14 @@
             {
               "kind": "part",
               "id": "getter",
-              "type": "Getter S A",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Getter S A"
             },
             {
               "kind": "part",
               "id": "viewOp",
-              "type": "view",
-              "ports": []
+              "ports": [],
+              "typeLabel": "view"
             },
             {
               "kind": "part",
@@ -35,20 +35,20 @@
             {
               "kind": "part",
               "id": "setter",
-              "type": "Setter S A",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Setter S A"
             },
             {
               "kind": "part",
               "id": "transform",
-              "type": "A ⟶ A",
-              "ports": []
+              "ports": [],
+              "typeLabel": "A ⟶ A"
             },
             {
               "kind": "part",
               "id": "overOp",
-              "type": "over",
-              "ports": []
+              "ports": [],
+              "typeLabel": "over"
             },
             {
               "kind": "part",

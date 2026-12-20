@@ -4,13 +4,22 @@ package TraversableSequence {
     private import FpDiagram::*;
 
     action def SequenceOp {
-        in  tfa : "T(Fa)";  // container of effects
-        out fta : "F(Ta)";  // single effect wrapping container
+        in  tfa {  // container of effects
+            @FpNodePresentation {
+                :>> typeLabel = "T(Fa)";
+            }
+        }
+        out fta {  // single effect wrapping container
+            @FpNodePresentation {
+                :>> typeLabel = "F(Ta)";
+            }
+        }
     }
 
     action def SequenceProcess {
-        item Tfa : "T(Fa)" {  // container of effects
+        item Tfa {  // container of effects
             @FpNodePresentation {
+                :>> label = "T(Fa)";
                 :>> role = "type";
                 :>> tooltip = "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])";
             }
@@ -21,8 +30,9 @@ package TraversableSequence {
                 :>> tooltip = "sequence: swaps T and F — collects all effects into one outer F";
             }
         }
-        item Fta : "F(Ta)" {  // single effect wrapping container
+        item Fta {  // single effect wrapping container
             @FpNodePresentation {
+                :>> label = "F(Ta)";
                 :>> role = "type";
                 :>> tooltip = "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])";
             }

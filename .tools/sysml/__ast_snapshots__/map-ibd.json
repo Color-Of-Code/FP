@@ -11,81 +11,84 @@
             {
               "kind": "part",
               "id": "split",
-              "type": "items + shape",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "List a"
                 },
                 {
                   "kind": "port",
                   "id": "a_i",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "shape",
-                  "type": "shape",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "shape"
                 }
               ],
+              "typeLabel": "items + shape",
               "role": "function",
               "tooltip": "Conceptually separate list elements from their order and length."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a_i",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "f a_i",
               "role": "function",
               "tooltip": "Conceptually apply f to each element."
             },
             {
               "kind": "part",
               "id": "refill",
-              "type": "List b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "b_i",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "shape",
-                  "type": "shape",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "shape"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "List b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "List b"
                 }
               ],
+              "typeLabel": "List b",
               "role": "function",
               "tooltip": "Collect mapped values in their original order."
             }
@@ -94,22 +97,22 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ b",
               "direction": "in",
+              "typeLabel": "a ⟶ b",
               "tooltip": "f : a ⟶ b — plain function applied to every element"
             },
             {
               "kind": "port",
               "id": "xs",
-              "type": "List a",
               "direction": "in",
+              "typeLabel": "List a",
               "tooltip": "xs : List a — the input list"
             },
             {
               "kind": "port",
               "id": "ys",
-              "type": "List b",
               "direction": "out",
+              "typeLabel": "List b",
               "tooltip": "ys : List b — one mapped result for each input element"
             }
           ],

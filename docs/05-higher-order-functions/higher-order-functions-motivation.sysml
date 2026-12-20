@@ -2,19 +2,46 @@ package HigherOrderFunctionsMotivation {
     private import FpDiagram::*;
 
     action def MapSquare {
-        in function : "Int ⟶ Int";
-        in values : "List Int";
-        out _ : "List Int";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
+            }
+        }
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+                :>> label = "";
+            }
+        }
     }
     action def FilterEven {
-        in predicate : "Int ⟶ Bool";
-        in values : "List Int";
-        out _ : "List Int";
+        in predicate {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Bool";
+            }
+        }
+        in values {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+                :>> label = "";
+            }
+        }
     }
 
     action def MapAndFilter {
-        item mapValues : "[1, 2, 3, 4]" {
+        item mapValues {
             @FpNodePresentation {
+                :>> label = "[1, 2, 3, 4]";
                 :>> role = "value";
                 :>> laneId = "map";
                 :>> laneLabel = "Map";
@@ -22,8 +49,9 @@ package HigherOrderFunctionsMotivation {
                 :>> laneMemberOrder = "0";
             }
         }
-        item square : "x ↦ x * x" {
+        item square {
             @FpNodePresentation {
+                :>> label = "x ↦ x * x";
                 :>> role = "hof";
                 :>> tooltip = "Square transforms each input value.";
                 :>> laneId = "transform";
@@ -42,8 +70,9 @@ package HigherOrderFunctionsMotivation {
                 :>> laneMemberOrder = "1";
             }
         }
-        item squares : "[1, 4, 9, 16]" {
+        item squares {
             @FpNodePresentation {
+                :>> label = "[1, 4, 9, 16]";
                 :>> role = "value";
                 :>> laneId = "map";
                 :>> laneLabel = "Map";
@@ -52,8 +81,9 @@ package HigherOrderFunctionsMotivation {
             }
         }
 
-        item filterValues : "[1, 2, 3, 4]" {
+        item filterValues {
             @FpNodePresentation {
+                :>> label = "[1, 2, 3, 4]";
                 :>> role = "value";
                 :>> laneId = "filter";
                 :>> laneLabel = "Filter";
@@ -61,8 +91,9 @@ package HigherOrderFunctionsMotivation {
                 :>> laneMemberOrder = "0";
             }
         }
-        item even : "x ↦ x is even" {
+        item even {
             @FpNodePresentation {
+                :>> label = "x ↦ x is even";
                 :>> role = "hof";
                 :>> tooltip = "even returns true only for even inputs.";
                 :>> laneId = "predicate";
@@ -71,7 +102,7 @@ package HigherOrderFunctionsMotivation {
                 :>> laneMemberOrder = "1";
             }
         }
-        action filter : FilterEven {
+        action 'filter' : FilterEven {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "filter keeps inputs for which the predicate is true.";
@@ -81,8 +112,9 @@ package HigherOrderFunctionsMotivation {
                 :>> laneMemberOrder = "1";
             }
         }
-        item evens : "[2, 4]" {
+        item evens {
             @FpNodePresentation {
+                :>> label = "[2, 4]";
                 :>> role = "value";
                 :>> laneId = "filter";
                 :>> laneLabel = "Filter";
@@ -94,9 +126,9 @@ package HigherOrderFunctionsMotivation {
         flow from mapValues to map;
         flow from square to map;
         flow from map to squares;
-        flow from filterValues to filter;
-        flow from even to filter;
-        flow from filter to evens;
+        flow from filterValues to 'filter';
+        flow from even to 'filter';
+        flow from 'filter' to evens;
     }
 
     view diagram : FpActivityView {

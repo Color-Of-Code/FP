@@ -19,30 +19,63 @@ package EitherMotivationWith {
 
     action def Parse {
         in  raw    : String;
-        out _      : "Either e Parsed";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Parsed";
+                :>> label = "";
+            }
+        }
     }
 
     action def Validate {
         in  parsed : Parsed;
-        out _      : "Either e Valid";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Valid";
+                :>> label = "";
+            }
+        }
     }
 
     action def Save {
         in  valid  : Valid;
-        out _      : "Either e Saved";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Saved";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → Either e a
     action def Pure {
         in  a : a;
-        out _ : "Either e a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Either e a → (a → Either e b) → Either e b
     action def Bind {
-        in  ma : "Either e a";
-        in  f  : "a ⟶ Either e b";
-        out _  : "Either e b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Either e b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e b";
+                :>> label = "";
+            }
+        }
     }
 
     action def ParseValidateSaveWith {
@@ -71,8 +104,9 @@ package EitherMotivationWith {
         }
 
         // each subsequent step is bind + a fallible function (HOF argument)
-        item parseFn      : "String ⟶ Either e Parsed" {
+        item parseFn {
             @FpNodePresentation {
+                :>> label = "String ⟶ Either e Parsed";
                 :>> role = "hof";
                 :>> tooltip = "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
@@ -92,8 +126,9 @@ package EitherMotivationWith {
             }
         }
 
-        item validateFn   : "Parsed ⟶ Either e Valid" {
+        item validateFn {
             @FpNodePresentation {
+                :>> label = "Parsed ⟶ Either e Valid";
                 :>> role = "hof";
                 :>> tooltip = "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -113,8 +148,9 @@ package EitherMotivationWith {
             }
         }
 
-        item saveFn       : "Valid ⟶ Either e Saved" {
+        item saveFn {
             @FpNodePresentation {
+                :>> label = "Valid ⟶ Either e Saved";
                 :>> role = "hof";
                 :>> tooltip = "save : Valid → Either e Saved. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
@@ -135,8 +171,9 @@ package EitherMotivationWith {
         }
 
         // output
-        item eSaved       : "Either e Saved" {
+        item eSaved {
             @FpNodePresentation {
+                :>> label = "Either e Saved";
                 :>> role = "type";
                 :>> tooltip = "Either e Saved — Right on the happy path; the very first Left otherwise.";
                 :>> laneId = "plain";

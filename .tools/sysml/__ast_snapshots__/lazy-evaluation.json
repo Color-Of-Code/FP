@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "arguments",
-              "type": "1 + 1, 2 * 3",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "1 + 1, 2 * 3"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "2, 6",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "2, 6"
             }
           ]
         },
@@ -30,14 +31,15 @@
             {
               "kind": "port",
               "id": "arguments",
-              "type": "2, 6",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "2, 6"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "f(2, 6)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "f(2, 6)"
             }
           ]
         },
@@ -48,14 +50,15 @@
             {
               "kind": "port",
               "id": "arguments",
-              "type": "1 + 1, 2 * 3",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "1 + 1, 2 * 3"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "thunks",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "thunks"
             }
           ]
         },
@@ -66,14 +69,15 @@
             {
               "kind": "port",
               "id": "thunks",
-              "type": "thunks",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "thunks"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "only the demanded argument is forced",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "only the demanded argument is forced"
             }
           ]
         },
@@ -84,20 +88,21 @@
             {
               "kind": "port",
               "id": "stream",
-              "type": "0 : 1 : 2 : …",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "0 : 1 : 2 : …"
             },
             {
               "kind": "port",
               "id": "count",
-              "type": "5",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "5"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "[0, 1, 2, 3, 4]",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "[0, 1, 2, 3, 4]"
             }
           ]
         },
@@ -139,17 +144,17 @@
               {
                 "kind": "object",
                 "id": "expressions",
-                "type": "f(1 + 1, 2 * 3)"
+                "label": "f(1 + 1, 2 * 3)"
               },
               {
                 "kind": "object",
                 "id": "naturals",
-                "type": "nats = 0 : 1 : 2 : …"
+                "label": "nats = 0 : 1 : 2 : …"
               },
               {
                 "kind": "object",
                 "id": "count",
-                "type": "5"
+                "label": "5"
               }
             ],
             "decisions": [],
@@ -229,17 +234,17 @@
             {
               "kind": "object",
               "id": "expressions",
-              "type": "f(1 + 1, 2 * 3)"
+              "label": "f(1 + 1, 2 * 3)"
             },
             {
               "kind": "object",
               "id": "naturals",
-              "type": "nats = 0 : 1 : 2 : …"
+              "label": "nats = 0 : 1 : 2 : …"
             },
             {
               "kind": "object",
               "id": "count",
-              "type": "5"
+              "label": "5"
             }
           ],
           "decisions": [],

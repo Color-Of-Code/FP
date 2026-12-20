@@ -17,42 +17,82 @@ package TaglessFinalSignature {
     private import FpDiagram::*;
 
     part def program {
-        port in  inst : "Algebra F" {
+        port in  inst {
             @FpNodePresentation {
+                :>> typeLabel = "Algebra F";
                 :>> tooltip = "inst : Console F, Monad F — the interpreter: a dictionary of the operations the program may use. Chosen by the caller.";
             }
         }
-        port out r    : "F ()" {
+        port out r {
             @FpNodePresentation {
+                :>> typeLabel = "F ()";
                 :>> tooltip = "F () — the program as an effect in whatever F the instance defines: IO in production, State Log in tests";
             }
         }
 
-        part read : "readLine" {
+        part read {
             @FpNodePresentation {
+                :>> typeLabel = "readLine";
                 :>> role = "function";
                 :>> tooltip = "inst.readLine :: F String — an operation of the algebra, not a concrete read.";
             }
-            port in  i : "Algebra F";
-            port out _ : "F String";
+            port in  i {
+                @FpNodePresentation {
+                    :>> typeLabel = "Algebra F";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F String";
+                    :>> label = "";
+                }
+            }
         }
-        part write : "λname → writeLine name" {
+        part write {
             @FpNodePresentation {
+                :>> typeLabel = "λname → writeLine name";
                 :>> role = "function";
                 :>> tooltip = "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra.";
             }
-            port in  i : "Algebra F";
-            port out _ : "String ⟶ F ()";
+            port in  i {
+                @FpNodePresentation {
+                    :>> typeLabel = "Algebra F";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "String ⟶ F ()";
+                    :>> label = "";
+                }
+            }
         }
-        part bind_f : ">>= of F" {
+        part bind_f {
             @FpNodePresentation {
+                :>> typeLabel = ">>= of F";
                 :>> role = "function";
                 :>> tooltip = "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log.";
             }
-            port in  i : "Algebra F";
-            port in  m : "F String";
-            port in  k : "String ⟶ F ()";
-            port out _ : "F ()";
+            port in  i {
+                @FpNodePresentation {
+                    :>> typeLabel = "Algebra F";
+                }
+            }
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "F String";
+                }
+            }
+            port in  k {
+                @FpNodePresentation {
+                    :>> typeLabel = "String ⟶ F ()";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "F ()";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect inst       to read.i : "readLine from inst";

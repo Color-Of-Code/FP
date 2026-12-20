@@ -4,6 +4,8 @@ package FpDiagram {
     private import ScalarValues::String;
 
     metadata def FpNodePresentation {
+        attribute label : String;
+        attribute typeLabel : String;
         attribute role : String;
         attribute tooltip : String;
         attribute laneId : String;

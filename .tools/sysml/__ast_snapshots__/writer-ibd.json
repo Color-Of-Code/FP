@@ -11,81 +11,84 @@
             {
               "kind": "part",
               "id": "split",
-              "type": "(a, w1)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "(a, w1)",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "(a, w1)"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "w1",
-                  "type": "w1",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "w1"
                 }
               ],
+              "typeLabel": "(a, w1)",
               "role": "function",
               "tooltip": "Take the pair apart: the value a is for f, the log w1 is set aside."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ (b, w2)",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ (b, w2)"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "(b, w2)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "(b, w2)"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the value only — it never sees the earlier log."
             },
             {
               "kind": "part",
               "id": "combine",
-              "type": "(b, w1 <> w2)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "w1",
-                  "type": "w1",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "w1"
                 },
                 {
                   "kind": "port",
                   "id": "r",
-                  "type": "(b, w2)",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "(b, w2)"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "(b, w1<>w2)",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "(b, w1<>w2)"
                 }
               ],
+              "typeLabel": "(b, w1 <> w2)",
               "role": "function",
               "tooltip": "The Writer-specific join: keep b, append the logs in execution order — w1 <> w2 (Monoid append, e.g. list concatenation)."
             }
@@ -94,22 +97,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "(a, w1)",
               "direction": "in",
+              "typeLabel": "(a, w1)",
               "tooltip": "(a, w1) — a result value a paired with a log fragment w1"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ (b, w2)",
               "direction": "in",
+              "typeLabel": "a ⟶ (b, w2)",
               "tooltip": "f : a ⟶ (b, w2) — user code; given a, produces result b alongside a new log fragment w2"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "(b, w1<>w2)",
               "direction": "out",
+              "typeLabel": "(b, w1<>w2)",
               "tooltip": "(b, w1<>w2) — result b with the complete log"
             }
           ],

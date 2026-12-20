@@ -10,25 +10,57 @@ package ProbMotivationWithout {
     private import FpDiagram::*;
 
     action def OuterLoop {
-        in  coin : "Prob CoinFace";
-        out _    : "(CoinFace, p_coin)";
+        in  coin {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob CoinFace";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(CoinFace, p_coin)";
+                :>> label = "";
+            }
+        }
     }
 
     action def Multiply {
-        in  pCoin  : "Float";
-        in  pScore : "Float";
-        out _      : "Float";
+        in  pCoin {
+            @FpNodePresentation {
+                :>> typeLabel = "Float";
+            }
+        }
+        in  pScore {
+            @FpNodePresentation {
+                :>> typeLabel = "Float";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Float";
+                :>> label = "";
+            }
+        }
     }
 
     action def Flatten {
-        in  nested : "[[ (Int, Float) ]]";
-        out _      : "[(Int, Float)]";
+        in  nested {
+            @FpNodePresentation {
+                :>> typeLabel = "[[ (Int, Float) ]]";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[(Int, Float)]";
+                :>> label = "";
+            }
+        }
     }
 
     action def CoinThenDieWithout {
         // input
-        item coin : "Prob CoinFace" {
+        item coin {
             @FpNodePresentation {
+                :>> label = "Prob CoinFace";
                 :>> role = "type";
                 :>> tooltip = "Prob CoinFace — the coin distribution as a list of (face, probability) pairs.";
             }
@@ -55,8 +87,9 @@ package ProbMotivationWithout {
         }
 
         // output
-        item outResult : "[(Int, Float)]" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "[(Int, Float)]";
                 :>> role = "type";
                 :>> tooltip = "[(Int, Float)] — the joint distribution, hand-built.";
             }

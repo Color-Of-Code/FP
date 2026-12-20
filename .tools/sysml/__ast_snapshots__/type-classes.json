@@ -11,30 +11,30 @@
             {
               "kind": "part",
               "id": "showClass",
-              "type": "Show: show :: a ⟶ String",
               "ports": [],
+              "typeLabel": "Show: show :: a ⟶ String",
               "role": "type",
               "tooltip": "A type class declares operations required of its instances."
             },
             {
               "kind": "part",
               "id": "intInstance",
-              "type": "Show Int",
               "ports": [],
+              "typeLabel": "Show Int",
               "role": "function",
               "tooltip": "An implementation supplies the class operation for Int."
             },
             {
               "kind": "part",
               "id": "boolInstance",
-              "type": "Show Bool",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Show Bool"
             },
             {
               "kind": "part",
               "id": "client",
-              "type": "printAll :: Show a ⇒ [a] ⟶ IO ()",
               "ports": [],
+              "typeLabel": "printAll :: Show a ⇒ [a] ⟶ IO ()",
               "role": "value",
               "tooltip": "The caller depends on the contract, not a specific type."
             }

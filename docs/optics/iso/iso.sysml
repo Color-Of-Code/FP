@@ -3,11 +3,23 @@ package IsoOptic {
 
     part def EmailIso {
         part email : Email;
-        part iso : "Iso Email String";
+        part iso {
+            @FpNodePresentation {
+                :>> typeLabel = "Iso Email String";
+            }
+        }
 
-        part viewOp : "view";
+        part viewOp {
+            @FpNodePresentation {
+                :>> typeLabel = "view";
+            }
+        }
         part text : String;
-        part reviewOp : "review";
+        part reviewOp {
+            @FpNodePresentation {
+                :>> typeLabel = "review";
+            }
+        }
         part rebuiltEmail : Email;
 
         connection connect iso to viewOp;

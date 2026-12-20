@@ -2,35 +2,96 @@ package LazyEvaluation {
     private import FpDiagram::*;
 
     action def EvaluateNow {
-        in arguments : "1 + 1, 2 * 3";
-        out _ : "2, 6";
+        in arguments {
+            @FpNodePresentation {
+                :>> typeLabel = "1 + 1, 2 * 3";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "2, 6";
+                :>> label = "";
+            }
+        }
     }
     action def CallWithValues {
-        in arguments : "2, 6";
-        out _ : "f(2, 6)";
+        in arguments {
+            @FpNodePresentation {
+                :>> typeLabel = "2, 6";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "f(2, 6)";
+                :>> label = "";
+            }
+        }
     }
     action def Defer {
-        in arguments : "1 + 1, 2 * 3";
-        out _ : "thunks";
+        in arguments {
+            @FpNodePresentation {
+                :>> typeLabel = "1 + 1, 2 * 3";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "thunks";
+                :>> label = "";
+            }
+        }
     }
     action def Demand {
-        in thunks : "thunks";
-        out _ : "only the demanded argument is forced";
+        in thunks {
+            @FpNodePresentation {
+                :>> typeLabel = "thunks";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "only the demanded argument is forced";
+                :>> label = "";
+            }
+        }
     }
     action def Take {
-        in stream : "0 : 1 : 2 : …";
-        in count : "5";
-        out _ : "[0, 1, 2, 3, 4]";
+        in stream {
+            @FpNodePresentation {
+                :>> typeLabel = "0 : 1 : 2 : …";
+            }
+        }
+        in count {
+            @FpNodePresentation {
+                :>> typeLabel = "5";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[0, 1, 2, 3, 4]";
+                :>> label = "";
+            }
+        }
     }
 
     action def EvaluationStrategies {
-        item expressions : "f(1 + 1, 2 * 3)";
+        item expressions {
+            @FpNodePresentation {
+                :>> label = "f(1 + 1, 2 * 3)";
+            }
+        }
         action eager : EvaluateNow;
         action call : CallWithValues;
         action defer : Defer;
         action demand : Demand;
-        item naturals : "nats = 0 : 1 : 2 : …";
-        item count : "5";
+        item naturals {
+            @FpNodePresentation {
+                :>> label = "nats = 0 : 1 : 2 : …";
+            }
+        }
+        item count {
+            @FpNodePresentation {
+                :>> label = "5";
+            }
+        }
         action takeFive : Take;
 
         flow from expressions to eager;

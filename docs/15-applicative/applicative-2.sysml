@@ -4,7 +4,11 @@ package ApplicativeFmapPure {
     private import FpDiagram::*;
 
     action def FmapOp {
-        in  f  : "a ⟶ b";  // plain function, HOF input
+        in  f {  // plain function, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b";
+            }
+        }
         in  fa : Fa;          // wrapped argument
         out fb : Fb;          // result in context
     }
@@ -15,8 +19,9 @@ package ApplicativeFmapPure {
     }
 
     action def FmapProcess {
-        item f    : "a ⟶ b" {  // plain function, NOT wrapped
+        item f {  // plain function, NOT wrapped
             @FpNodePresentation {
+                :>> label = "a ⟶ b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)";
             }

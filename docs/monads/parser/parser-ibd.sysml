@@ -13,74 +13,149 @@ package ParserSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  text   : "String" {
+        port in  text {
             @FpNodePresentation {
+                :>> typeLabel = "String";
                 :>> tooltip = "The text to parse, supplied each time the parser is run";
             }
         }
-        port out result : "Maybe (b, String)" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "Maybe (b, String)";
                 :>> tooltip = "Just (b, rest2) where rest2 is what f(a) didn't consume, or Nothing if either parser failed";
             }
         }
 
-        part ma : "Parser a — captured" {
+        part ma {
             @FpNodePresentation {
+                :>> typeLabel = "Parser a — captured";
                 :>> role = "hof";
                 :>> tooltip = "ma : Parser a = String ⟶ Maybe (a, String) — succeeds with (a, rest) or fails with Nothing; fixed when bind was applied";
             }
         }
-        part f : "a ⟶ Parser b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Parser b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ Parser b — user code; given parsed value a, constructs the next parser; fixed when bind was applied";
             }
         }
 
-        part run_ma : "ma text" {
+        part run_ma {
             @FpNodePresentation {
+                :>> typeLabel = "ma text";
                 :>> role = "function";
                 :>> tooltip = "Run the first parser on the text: ma text.";
             }
-            port in  p : "Parser a";
-            port in  s : "String";
-            port out _ : "Maybe (a, String)";
+            port in  p {
+                @FpNodePresentation {
+                    :>> typeLabel = "Parser a";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "String";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe (a, String)";
+                    :>> label = "";
+                }
+            }
         }
-        part match : "case of" {
+        part match {
             @FpNodePresentation {
+                :>> typeLabel = "case of";
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the outcome.\nJust (a, rest) → value and unconsumed rest leave separately\nNothing        → the parse failed";
             }
-            port in  _       : "Maybe (a, String)";
-            port out a       : "a";
-            port out rest    : "String";
-            port out nothing : "Nothing";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe (a, String)";
+                    :>> label = "";
+                }
+            }
+            port out a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out rest {
+                @FpNodePresentation {
+                    :>> typeLabel = "String";
+                }
+            }
+            port out nothing {
+                @FpNodePresentation {
+                    :>> typeLabel = "Nothing";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the parsed value: yields the next parser, not yet run.";
             }
-            port in  f : "a ⟶ Parser b";
-            port in  a : "a";
-            port out _ : "Parser b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ Parser b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Parser b";
+                    :>> label = "";
+                }
+            }
         }
-        part run_next : "(f a) rest" {
+        part run_next {
             @FpNodePresentation {
+                :>> typeLabel = "(f a) rest";
                 :>> role = "function";
                 :>> tooltip = "Run the next parser on the remainder: (f a) rest. This is the threading step of the join.";
             }
-            port in  p : "Parser b";
-            port in  s : "String";
-            port out _ : "Maybe (b, String)";
+            port in  p {
+                @FpNodePresentation {
+                    :>> typeLabel = "Parser b";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "String";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe (b, String)";
+                    :>> label = "";
+                }
+            }
         }
-        part fail : "Nothing" {
+        part fail {
             @FpNodePresentation {
+                :>> typeLabel = "Nothing";
                 :>> role = "function";
                 :>> tooltip = "Short-circuit: failure is propagated, f is skipped.";
             }
-            port in  _ : "Nothing";
-            port out _ : "Maybe (b, String)";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Nothing";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe (b, String)";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma            to run_ma.p : "captured";

@@ -7,7 +7,11 @@ package MonadActivity {
 
     action def BindOp {
         in  ma : Ma;             // monadic value
-        in  f  : "a ⟶ Mb";  // effectful fn, HOF input
+        in  f {  // effectful fn, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Mb";
+            }
+        }
         out mb : Mb;
     }
 
@@ -19,14 +23,16 @@ package MonadActivity {
                 :>> tooltip = "Ma — the initial wrapped value";
             }
         }
-        item f   : "a ⟶ Mb" {  // HOF: first step function
+        item f {  // HOF: first step function
             @FpNodePresentation {
+                :>> label = "a ⟶ Mb";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Mb) — effectful function, received as a data token (HOF)";
             }
         }
-        item g   : "b ⟶ Mc" {  // HOF: second step function
+        item g {  // HOF: second step function
             @FpNodePresentation {
+                :>> label = "b ⟶ Mc";
                 :>> role = "hof";
                 :>> tooltip = "(b ⟶ Mc) — second step function, also a HOF input";
             }

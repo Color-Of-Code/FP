@@ -2,30 +2,64 @@ package MonadMotivation {
     private import FpDiagram::*;
 
     action def MapEffect {
-        in  ma : "Maybe a";
-        in  f  : "a -> Maybe b";
-        out nested : "Maybe (Maybe b)";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a -> Maybe b";
+            }
+        }
+        out nested {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (Maybe b)";
+            }
+        }
     }
 
     action def Flatten {
-        in  nested : "Maybe (Maybe b)";
-        out result : "Maybe b";
+        in  nested {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (Maybe b)";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
+            }
+        }
     }
 
     action def Bind {
-        in  ma : "Maybe a";
-        in  f  : "a -> Maybe b";
-        out result : "Maybe b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a -> Maybe b";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
+            }
+        }
     }
 
     action def BindComparison {
-        item ma : "Maybe a" {
+        item ma {
             @FpNodePresentation {
+                :>> label = "Maybe a";
                 :>> role = "type";
             }
         }
-        item f : "a -> Maybe b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a -> Maybe b";
                 :>> role = "hof";
                 :>> tooltip = "The next computation may itself return Nothing.";
             }
@@ -37,26 +71,38 @@ package MonadMotivation {
                 :>> tooltip = "fmap applies f but leaves a nested Maybe.";
             }
         }
-        item nested : "Maybe (Maybe b)";
+        item nested {
+            @FpNodePresentation {
+                :>> label = "Maybe (Maybe b)";
+            }
+        }
         action flatten : Flatten;
-        item flattened : "Maybe b";
+        item flattened {
+            @FpNodePresentation {
+                :>> label = "Maybe b";
+            }
+        }
 
-        action bind : Bind {
+        action 'bind' : Bind {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "bind combines mapping and flattening in one step.";
             }
         }
-        item bound : "Maybe b";
+        item bound {
+            @FpNodePresentation {
+                :>> label = "Maybe b";
+            }
+        }
 
         flow from ma to fmap;
         flow from f to fmap;
         flow from fmap to nested;
         flow from nested to flatten;
         flow from flatten to flattened;
-        flow from ma to bind;
-        flow from f to bind;
-        flow from bind to bound;
+        flow from ma to 'bind';
+        flow from f to 'bind';
+        flow from 'bind' to bound;
     }
 
     view diagram : FpActivityView {

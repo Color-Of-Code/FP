@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "gs",
-              "type": "State s s",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "State s s"
             }
           ]
         },
@@ -37,7 +37,7 @@
               {
                 "kind": "object",
                 "id": "gs",
-                "type": "State s s",
+                "label": "State s s",
                 "role": "type",
                 "tooltip": "State s s — a stateful computation that observes s without modifying it."
               }
@@ -83,7 +83,7 @@
             {
               "kind": "object",
               "id": "gs",
-              "type": "State s s",
+              "label": "State s s",
               "role": "type",
               "tooltip": "State s s — a stateful computation that observes s without modifying it."
             }

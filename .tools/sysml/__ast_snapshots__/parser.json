@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "parser",
-              "type": "Parser a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Parser a"
             },
             {
               "kind": "port",
@@ -24,8 +24,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe (a, String)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe (a, String)"
             }
           ]
         },
@@ -56,14 +56,14 @@
               {
                 "kind": "object",
                 "id": "parser",
-                "type": "Parser Int",
+                "label": "Parser Int",
                 "role": "function",
                 "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "Maybe (Int, String)",
+                "label": "Maybe (Int, String)",
                 "role": "type",
                 "tooltip": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
               }
@@ -132,14 +132,14 @@
             {
               "kind": "object",
               "id": "parser",
-              "type": "Parser Int",
+              "label": "Parser Int",
               "role": "function",
               "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "Maybe (Int, String)",
+              "label": "Maybe (Int, String)",
               "role": "type",
               "tooltip": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
             }

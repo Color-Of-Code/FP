@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "combine",
-              "type": "a ⟶ a ⟶ a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ a ⟶ a"
             },
             {
               "kind": "port",
@@ -24,14 +24,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "List a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List a"
             },
             {
               "kind": "port",
               "id": "_",
               "type": "a",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -55,21 +56,21 @@
               {
                 "kind": "object",
                 "id": "combine",
-                "type": "(<>) :: a ⟶ a ⟶ a",
+                "label": "(<>) :: a ⟶ a ⟶ a",
                 "role": "hof",
                 "tooltip": "The type's associative operation is supplied as a value."
               },
               {
                 "kind": "object",
                 "id": "identity",
-                "type": "mempty :: a",
+                "label": "mempty :: a",
                 "role": "value",
                 "tooltip": "The monoid identity starts the fold."
               },
               {
                 "kind": "object",
                 "id": "values",
-                "type": "values :: List a"
+                "label": "values :: List a"
               }
             ],
             "decisions": [],
@@ -124,21 +125,21 @@
             {
               "kind": "object",
               "id": "combine",
-              "type": "(<>) :: a ⟶ a ⟶ a",
+              "label": "(<>) :: a ⟶ a ⟶ a",
               "role": "hof",
               "tooltip": "The type's associative operation is supplied as a value."
             },
             {
               "kind": "object",
               "id": "identity",
-              "type": "mempty :: a",
+              "label": "mempty :: a",
               "role": "value",
               "tooltip": "The monoid identity starts the fold."
             },
             {
               "kind": "object",
               "id": "values",
-              "type": "values :: List a"
+              "label": "values :: List a"
             }
           ],
           "decisions": [],

@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "r ⟶ r",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "r ⟶ r"
             },
             {
               "kind": "port",
               "id": "ma",
-              "type": "Reader r a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Reader r a"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "Reader r a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Reader r a"
             }
           ]
         },
@@ -49,21 +49,21 @@
               {
                 "kind": "object",
                 "id": "f",
-                "type": "r ⟶ r",
+                "label": "r ⟶ r",
                 "role": "value",
                 "tooltip": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config)."
               },
               {
                 "kind": "object",
                 "id": "ma",
-                "type": "Reader r a",
+                "label": "Reader r a",
                 "role": "value",
                 "tooltip": "ma : Reader r a — the inner reader to be run with the transformed environment."
               },
               {
                 "kind": "object",
                 "id": "mb",
-                "type": "Reader r a",
+                "label": "Reader r a",
                 "role": "type",
                 "tooltip": "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."
               }
@@ -123,21 +123,21 @@
             {
               "kind": "object",
               "id": "f",
-              "type": "r ⟶ r",
+              "label": "r ⟶ r",
               "role": "value",
               "tooltip": "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config)."
             },
             {
               "kind": "object",
               "id": "ma",
-              "type": "Reader r a",
+              "label": "Reader r a",
               "role": "value",
               "tooltip": "ma : Reader r a — the inner reader to be run with the transformed environment."
             },
             {
               "kind": "object",
               "id": "mb",
-              "type": "Reader r a",
+              "label": "Reader r a",
               "role": "type",
               "tooltip": "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."
             }

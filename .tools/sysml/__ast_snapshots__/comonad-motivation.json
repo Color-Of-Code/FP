@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "M a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "M a"
             }
           ]
         },
@@ -30,20 +30,20 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "M a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "M a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a -> M b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a -> M b"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "M b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "M b"
             }
           ]
         },
@@ -54,8 +54,8 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "W a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a"
             },
             {
               "kind": "port",
@@ -72,20 +72,20 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "W a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "W a -> b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "W a -> b"
             },
             {
               "kind": "port",
               "id": "wb",
-              "type": "W b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "W b"
             }
           ]
         },
@@ -127,23 +127,23 @@
               {
                 "kind": "object",
                 "id": "ma",
-                "type": "M a"
+                "label": "M a"
               },
               {
                 "kind": "object",
                 "id": "mf",
-                "type": "a -> M b",
+                "label": "a -> M b",
                 "role": "hof"
               },
               {
                 "kind": "object",
                 "id": "mb",
-                "type": "M b"
+                "label": "M b"
               },
               {
                 "kind": "object",
                 "id": "wa",
-                "type": "W a"
+                "label": "W a"
               },
               {
                 "kind": "object",
@@ -153,13 +153,13 @@
               {
                 "kind": "object",
                 "id": "wf",
-                "type": "W a -> b",
+                "label": "W a -> b",
                 "role": "hof"
               },
               {
                 "kind": "object",
                 "id": "wb",
-                "type": "W b"
+                "label": "W b"
               }
             ],
             "decisions": [],
@@ -262,23 +262,23 @@
             {
               "kind": "object",
               "id": "ma",
-              "type": "M a"
+              "label": "M a"
             },
             {
               "kind": "object",
               "id": "mf",
-              "type": "a -> M b",
+              "label": "a -> M b",
               "role": "hof"
             },
             {
               "kind": "object",
               "id": "mb",
-              "type": "M b"
+              "label": "M b"
             },
             {
               "kind": "object",
               "id": "wa",
-              "type": "W a"
+              "label": "W a"
             },
             {
               "kind": "object",
@@ -288,13 +288,13 @@
             {
               "kind": "object",
               "id": "wf",
-              "type": "W a -> b",
+              "label": "W a -> b",
               "role": "hof"
             },
             {
               "kind": "object",
               "id": "wb",
-              "type": "W b"
+              "label": "W b"
             }
           ],
           "decisions": [],

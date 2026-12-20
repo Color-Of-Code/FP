@@ -11,103 +11,106 @@
             {
               "kind": "part",
               "id": "l",
-              "type": "Lens s a — captured",
               "ports": [],
+              "typeLabel": "Lens s a — captured",
               "role": "hof",
               "tooltip": "l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ a — captured",
               "ports": [],
+              "typeLabel": "a ⟶ a — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ a — update applied to the focused field only; fixed when over was applied"
             },
             {
               "kind": "part",
               "id": "get",
-              "type": "get l s",
               "ports": [
                 {
                   "kind": "port",
                   "id": "l",
-                  "type": "Lens s a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Lens s a"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "s",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "s"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "get l s",
               "role": "function",
               "tooltip": "get l s :: a — read the focused field."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ a"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply the update to the focus. f never sees the rest of s."
             },
             {
               "kind": "part",
               "id": "set",
-              "type": "set l a' s",
               "ports": [
                 {
                   "kind": "port",
                   "id": "l",
-                  "type": "Lens s a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Lens s a"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "s",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "s"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "s",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "s"
                 }
               ],
+              "typeLabel": "set l a' s",
               "role": "function",
               "tooltip": "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s."
             }
@@ -116,15 +119,15 @@
             {
               "kind": "port",
               "id": "s",
-              "type": "s",
               "direction": "in",
+              "typeLabel": "s",
               "tooltip": "s : the whole structure — actual parameter, supplied on every call"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "s",
               "direction": "out",
+              "typeLabel": "s",
               "tooltip": "result : s — a copy of the input with the focused field updated; nothing is mutated"
             }
           ],

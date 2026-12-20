@@ -2,26 +2,56 @@ package TraversalOptic {
     private import FpDiagram::*;
 
     action def CollectTargets {
-        in  optic : "Traversal S A";
+        in  optic {
+            @FpNodePresentation {
+                :>> typeLabel = "Traversal S A";
+            }
+        }
         in  source : S;
-        out _ : "[A]";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[A]";
+                :>> label = "";
+            }
+        }
     }
 
     action def ModifyTargets {
-        in  optic : "Traversal S A";
-        in  transform : "A ⟶ A";
+        in  optic {
+            @FpNodePresentation {
+                :>> typeLabel = "Traversal S A";
+            }
+        }
+        in  transform {
+            @FpNodePresentation {
+                :>> typeLabel = "A ⟶ A";
+            }
+        }
         in  source : S;
-        out _ : S;
+        out _ : S {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def TraversalProcess {
         item source : S;
-        item optic : "Traversal S A";
-        action collect : CollectTargets;
-        item targets : "[A]";
-
-        item transform : "A ⟶ A" {
+        item optic {
             @FpNodePresentation {
+                :>> label = "Traversal S A";
+            }
+        }
+        action collect : CollectTargets;
+        item targets {
+            @FpNodePresentation {
+                :>> label = "[A]";
+            }
+        }
+
+        item transform {
+            @FpNodePresentation {
+                :>> label = "A ⟶ A";
                 :>> role = "hof";
                 :>> tooltip = "Applied to every focused A; there may be zero, one, or many targets.";
             }

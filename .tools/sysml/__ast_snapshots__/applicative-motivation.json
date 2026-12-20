@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe Int",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe Int"
             }
           ]
         },
@@ -24,20 +24,20 @@
             {
               "kind": "port",
               "id": "x",
-              "type": "Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe Int"
             },
             {
               "kind": "port",
               "id": "y",
-              "type": "Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe Int"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe Int",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe Int"
             }
           ]
         },
@@ -48,20 +48,20 @@
             {
               "kind": "port",
               "id": "fn",
-              "type": "Maybe (Int -> Int -> Int)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe (Int -> Int -> Int)"
             },
             {
               "kind": "port",
               "id": "x",
-              "type": "Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe Int"
             },
             {
               "kind": "port",
               "id": "partial",
-              "type": "Maybe (Int -> Int)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe (Int -> Int)"
             }
           ]
         },
@@ -72,20 +72,20 @@
             {
               "kind": "port",
               "id": "fn",
-              "type": "Maybe (Int -> Int)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe (Int -> Int)"
             },
             {
               "kind": "port",
               "id": "y",
-              "type": "Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Maybe Int"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe Int",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe Int"
             }
           ]
         },
@@ -131,34 +131,34 @@
               {
                 "kind": "object",
                 "id": "parsedX",
-                "type": "Maybe Int"
+                "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "parsedY",
-                "type": "Maybe Int"
+                "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "manualResult",
-                "type": "Maybe Int"
+                "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "wrappedPlus",
-                "type": "Maybe (Int -> Int -> Int)",
+                "label": "Maybe (Int -> Int -> Int)",
                 "role": "hof",
                 "tooltip": "The addition function lifted into Maybe."
               },
               {
                 "kind": "object",
                 "id": "partial",
-                "type": "Maybe (Int -> Int)"
+                "label": "Maybe (Int -> Int)"
               },
               {
                 "kind": "object",
                 "id": "applicativeResult",
-                "type": "Maybe Int"
+                "label": "Maybe Int"
               }
             ],
             "decisions": [],
@@ -275,34 +275,34 @@
             {
               "kind": "object",
               "id": "parsedX",
-              "type": "Maybe Int"
+              "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "parsedY",
-              "type": "Maybe Int"
+              "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "manualResult",
-              "type": "Maybe Int"
+              "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "wrappedPlus",
-              "type": "Maybe (Int -> Int -> Int)",
+              "label": "Maybe (Int -> Int -> Int)",
               "role": "hof",
               "tooltip": "The addition function lifted into Maybe."
             },
             {
               "kind": "object",
               "id": "partial",
-              "type": "Maybe (Int -> Int)"
+              "label": "Maybe (Int -> Int)"
             },
             {
               "kind": "object",
               "id": "applicativeResult",
-              "type": "Maybe Int"
+              "label": "Maybe Int"
             }
           ],
           "decisions": [],

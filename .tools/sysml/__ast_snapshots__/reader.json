@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "reader",
-              "type": "Reader r a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Reader r a"
             },
             {
               "kind": "port",
@@ -49,7 +49,7 @@
               {
                 "kind": "object",
                 "id": "reader",
-                "type": "Reader Config String",
+                "label": "Reader Config String",
                 "role": "function",
                 "tooltip": "A suspended Reader computation: a function from Config to String."
               },
@@ -125,7 +125,7 @@
             {
               "kind": "object",
               "id": "reader",
-              "type": "Reader Config String",
+              "label": "Reader Config String",
               "role": "function",
               "tooltip": "A suspended Reader computation: a function from Config to String."
             },

@@ -18,14 +18,14 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Either e b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Either e b"
             },
             {
               "kind": "port",
               "id": "eb",
-              "type": "Either e b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Either e b"
             }
           ]
         },
@@ -42,8 +42,8 @@
             {
               "kind": "port",
               "id": "eLeft",
-              "type": "Either e b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Either e b"
             }
           ]
         },
@@ -74,21 +74,21 @@
               {
                 "kind": "object",
                 "id": "ea",
-                "type": "Either e a",
+                "label": "Either e a",
                 "role": "type",
                 "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ Either e b",
+                "label": "a ⟶ Either e b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
               },
               {
                 "kind": "object",
                 "id": "ec",
-                "type": "Either e b",
+                "label": "Either e b",
                 "role": "type",
                 "tooltip": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."
               }
@@ -219,21 +219,21 @@
             {
               "kind": "object",
               "id": "ea",
-              "type": "Either e a",
+              "label": "Either e a",
               "role": "type",
               "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ Either e b",
+              "label": "a ⟶ Either e b",
               "role": "hof",
               "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
             },
             {
               "kind": "object",
               "id": "ec",
-              "type": "Either e b",
+              "label": "Either e b",
               "role": "type",
               "tooltip": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."
             }

@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "N records",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "N records"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "materialized filtered list",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "materialized filtered list"
             }
           ]
         },
@@ -30,14 +31,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "filtered list",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "filtered list"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "materialized mapped list",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "materialized mapped list"
             }
           ]
         },
@@ -48,14 +50,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "mapped list",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "mapped list"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "first 10 (after processing all N)",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "first 10 (after processing all N)"
             }
           ]
         },
@@ -66,14 +69,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "source",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "source"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "filtered values on demand",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "filtered values on demand"
             }
           ]
         },
@@ -84,14 +88,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "filtered values",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "filtered values"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "mapped values on demand",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "mapped values on demand"
             }
           ]
         },
@@ -102,14 +107,15 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "mapped values",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "mapped values"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "10 results; stop pulling",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "10 results; stop pulling"
             }
           ]
         },
@@ -156,12 +162,12 @@
               {
                 "kind": "object",
                 "id": "eagerSource",
-                "type": "load N records"
+                "label": "load N records"
               },
               {
                 "kind": "object",
                 "id": "lazySource",
-                "type": "source (possibly infinite)"
+                "label": "source (possibly infinite)"
               }
             ],
             "decisions": [],
@@ -246,12 +252,12 @@
             {
               "kind": "object",
               "id": "eagerSource",
-              "type": "load N records"
+              "label": "load N records"
             },
             {
               "kind": "object",
               "id": "lazySource",
-              "type": "source (possibly infinite)"
+              "label": "source (possibly infinite)"
             }
           ],
           "decisions": [],

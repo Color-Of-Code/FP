@@ -4,13 +4,33 @@ package GetterSetterOptics {
     part def GetterSetterOperations {
         part source : S;
 
-        part getter : "Getter S A";
-        part viewOp : "view";
+        part getter {
+            @FpNodePresentation {
+                :>> typeLabel = "Getter S A";
+            }
+        }
+        part viewOp {
+            @FpNodePresentation {
+                :>> typeLabel = "view";
+            }
+        }
         part focused : A;
 
-        part setter : "Setter S A";
-        part transform : "A ⟶ A";
-        part overOp : "over";
+        part setter {
+            @FpNodePresentation {
+                :>> typeLabel = "Setter S A";
+            }
+        }
+        part transform {
+            @FpNodePresentation {
+                :>> typeLabel = "A ⟶ A";
+            }
+        }
+        part overOp {
+            @FpNodePresentation {
+                :>> typeLabel = "over";
+            }
+        }
         part updated : S;
 
         connection connect getter to viewOp;

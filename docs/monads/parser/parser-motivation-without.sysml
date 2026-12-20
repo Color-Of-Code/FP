@@ -16,12 +16,22 @@ package ParserMotivationWithout {
 
     action def ParseDigit {
         in  input  : String;
-        out _      : "Maybe (Char, String)";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (Char, String)";
+                :>> label = "";
+            }
+        }
     }
 
     action def ParseLetter {
         in  rest   : String;
-        out _      : "Maybe (Char, String)";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (Char, String)";
+                :>> label = "";
+            }
+        }
     }
 
     action def DigitLetterWithout {
@@ -67,14 +77,16 @@ package ParserMotivationWithout {
         }
 
         // outputs
-        item outResult : "((d, l), rest2)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "((d, l), rest2)";
                 :>> role = "type";
                 :>> tooltip = "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input.";
             }
         }
-        item failed    : "Nothing" {
+        item failed {
             @FpNodePresentation {
+                :>> label = "Nothing";
                 :>> role = "type";
                 :>> tooltip = "Nothing — a parse failure, indistinguishable from any other Nothing.";
             }

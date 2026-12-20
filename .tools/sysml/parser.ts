@@ -11,7 +11,7 @@
  */
 
 import {
-  EmptyFileSystem, inject, DefaultValueConverter,
+  CstUtils, EmptyFileSystem, inject, DefaultValueConverter,
   type CstNode, type GrammarAST, type ValueType,
 } from "langium";
 import { createDefaultCoreModule, createDefaultSharedCoreModule } from "langium";
@@ -20,6 +20,7 @@ import { SysmlGeneratedModule, SysmlGeneratedSharedModule } from "./generated/mo
 import type * as G from "./generated/ast.ts";
 import type { Model } from "./types.ts";
 import { resolveDiagram } from "./model/resolve.ts";
+import { canonicalName } from "./model/names.ts";
 import { adaptDiagramMeta, adaptPackage } from "./parser/adapters.ts";
 import { validatePresentation } from "./parser/presentation.ts";
 
@@ -39,6 +40,10 @@ class SysmlValueConverter extends DefaultValueConverter {
   ): ValueType {
     if (rule.name === "STRING") {
       return input.slice(1, -1).replace(/\\"/g, '"');
+    }
+    if (["Name", "QualifiedName", "FeatureChain", "ImportPath", "IntegerLiteral"].includes(rule.name)) {
+      return CstUtils.flattenCst(cstNode).filter(token => !token.hidden)
+        .map(token => canonicalName(token.text)).join("");
     }
     return super.runConverter(rule, input, cstNode);
   }
@@ -86,7 +91,7 @@ function loadFpLibrary(): G.Package {
 
 const fpLibrary = loadFpLibrary();
 
-/** Parse the local subset and validate presentation references before projecting the model. */
+/** Parse the local subset and validate declarations and presentation before projecting the model. */
 export function parse(src: string): Model {
   const model = parseSyntax(src);
   validatePresentation(model.packages, fpLibrary);

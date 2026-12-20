@@ -11,15 +11,15 @@
             {
               "kind": "part",
               "id": "value",
-              "type": "3",
               "ports": [],
+              "typeLabel": "3",
               "role": "value"
             },
             {
               "kind": "part",
               "id": "Integer",
-              "type": "{…, −1, 0, 1, 2, 3, 4, …}",
               "ports": [],
+              "typeLabel": "{…, −1, 0, 1, 2, 3, 4, …}",
               "role": "type"
             }
           ],

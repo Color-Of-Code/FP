@@ -6,13 +6,14 @@
  */
 
 import {
-  type PartDef, type DiagramMeta, type GNode, type GEdge, type PortUsage,
+  type PartDef, type PartUsage, type DiagramMeta, type GNode, type GEdge, type PortUsage,
   PIN_SZ,
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
 import { assertValidGraph } from "./validate.ts";
+import { displayName, featureChain } from "../model/names.ts";
 
 interface Endpoint {
   node: string;
@@ -21,6 +22,12 @@ interface Endpoint {
 
 const BOUNDARY_PREFIX = "port:";
 export const boundaryPortNodeId = (id: string): string => BOUNDARY_PREFIX + id;
+
+export function structureLabel(node: PartUsage | PortUsage): string {
+  const name = displayName(node.id);
+  const type = node.typeLabel ?? (node.type === undefined ? undefined : displayName(node.type));
+  return node.label ?? (type === undefined ? name : `${name} : ${type}`);
+}
 
 export interface BuiltIbdGraph {
   nodes: GNode[];
@@ -38,7 +45,7 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
   const boundaryIds = new Set(partDef.ports.map(p => p.id));
   const nodeIdOf = (id: string): string => boundaryIds.has(id) ? boundaryPortNodeId(id) : id;
   const resolveEndpoint = (path: string): Endpoint => {
-    const [id = path, pin] = path.split(".");
+    const [id = path, pin] = featureChain(path);
     return { node: id, pin };
   };
 
@@ -46,13 +53,14 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
     const role = diagram.shows[p.id] ?? "type";
     const hasPorts = p.ports.length > 0;
     const base: GNode = {
-      id: p.id, label: `${p.id} : ${p.type}`, stereotype: undefined,
+      id: p.id, label: structureLabel(p), stereotype: undefined,
       kind: role === "function" || hasPorts ? "action" : "object",
       isHof: role === "hof",
       tooltip: diagram.tooltips[p.id],
       x: 0, y: 0, w: 0, h: 0,
       inPins: p.ports.filter(q => q.direction !== "out").map(q => q.id),
       outPins: p.ports.filter(q => q.direction === "out").map(q => q.id),
+      pinLabels: pinLabelOverrides(p.ports),
     };
     return withNodeDimensions(base);
   });

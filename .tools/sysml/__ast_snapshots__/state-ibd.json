@@ -11,109 +11,110 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "State s a — captured",
               "ports": [],
+              "typeLabel": "State s a — captured",
               "role": "hof",
               "tooltip": "ma : State s a — a computation: given state s returns (a, s'); fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ State s b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ State s b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ State s b — user code; given result a, produces a new state computation; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "run_ma",
-              "type": "ma s",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "State s a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "State s a"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "s",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "s"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "s1",
-                  "type": "s'",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "s'"
                 }
               ],
+              "typeLabel": "ma s",
               "role": "function",
               "tooltip": "Run the first computation: ma s = (a, s')."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ State s b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ State s b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "State s b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "State s b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the result: yields the next State computation, not yet run."
             },
             {
               "kind": "part",
               "id": "run_next",
-              "type": "(f a) s'",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "State s b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "State s b"
                 },
                 {
                   "kind": "port",
                   "id": "s",
-                  "type": "s'",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "s'"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "s2",
-                  "type": "s''",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "s''"
                 }
               ],
+              "typeLabel": "(f a) s'",
               "role": "function",
               "tooltip": "The State-specific join: run the computation f built with the state s' that the first step left behind — (f a) s' = (b, s'')."
             }
@@ -122,22 +123,22 @@
             {
               "kind": "port",
               "id": "s",
-              "type": "s",
               "direction": "in",
+              "typeLabel": "s",
               "tooltip": "s — the state, supplied each time the State is run"
             },
             {
               "kind": "port",
               "id": "b",
-              "type": "b",
               "direction": "out",
+              "typeLabel": "b",
               "tooltip": "b — the result of running the composed computation"
             },
             {
               "kind": "port",
               "id": "s_out",
-              "type": "s''",
               "direction": "out",
+              "typeLabel": "s''",
               "tooltip": "s'' — the final state, after both steps have run"
             }
           ],

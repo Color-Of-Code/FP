@@ -2,25 +2,51 @@ package TraversableMotivation {
     private import FpDiagram::*;
 
     action def ManualTraverse {
-        in  xs : "List Int";
-        in  validate : "Int -> Maybe Int";
-        out result : "Maybe (List Int)";
+        in  xs {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        in  validate {
+            @FpNodePresentation {
+                :>> typeLabel = "Int -> Maybe Int";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (List Int)";
+            }
+        }
     }
 
     action def Traverse {
-        in  xs : "List Int";
-        in  validate : "Int -> Maybe Int";
-        out result : "Maybe (List Int)";
+        in  xs {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        in  validate {
+            @FpNodePresentation {
+                :>> typeLabel = "Int -> Maybe Int";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (List Int)";
+            }
+        }
     }
 
     action def ValidationComparison {
-        item xs : "List Int" {
+        item xs {
             @FpNodePresentation {
+                :>> label = "List Int";
                 :>> role = "type";
             }
         }
-        item validate : "Int -> Maybe Int" {
+        item validate {
             @FpNodePresentation {
+                :>> label = "Int -> Maybe Int";
                 :>> role = "hof";
                 :>> tooltip = "A validation that may fail for each element.";
             }
@@ -32,7 +58,11 @@ package TraversableMotivation {
                 :>> tooltip = "The manual loop checks each result and reconstructs the list.";
             }
         }
-        item manualResult : "Maybe (List Int)";
+        item manualResult {
+            @FpNodePresentation {
+                :>> label = "Maybe (List Int)";
+            }
+        }
 
         action traverse : Traverse {
             @FpNodePresentation {
@@ -40,7 +70,11 @@ package TraversableMotivation {
                 :>> tooltip = "traverse performs the same walk and combines the Maybe effects.";
             }
         }
-        item traversedResult : "Maybe (List Int)";
+        item traversedResult {
+            @FpNodePresentation {
+                :>> label = "Maybe (List Int)";
+            }
+        }
 
         flow from xs to manual;
         flow from validate to manual;

@@ -2,20 +2,33 @@ package FoldMotivation {
     private import FpDiagram::*;
 
     action def HandWrittenSum {
-        in  xs : "List Int";
+        in  xs {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
         out sum : Int;
     }
 
     action def FoldSum {
-        in  xs : "List Int";
-        in  f  : "Int -> Int -> Int";
+        in  xs {
+            @FpNodePresentation {
+                :>> typeLabel = "List Int";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "Int -> Int -> Int";
+            }
+        }
         in  z  : Int;
         out sum : Int;
     }
 
     action def SumComparison {
-        item xs : "List Int" {
+        item xs {
             @FpNodePresentation {
+                :>> label = "List Int";
                 :>> role = "type";
             }
         }
@@ -27,8 +40,9 @@ package FoldMotivation {
         }
         item manualSum : Int;
 
-        item plus : "Int -> Int -> Int" {
+        item plus {
             @FpNodePresentation {
+                :>> label = "Int -> Int -> Int";
                 :>> role = "hof";
                 :>> tooltip = "(+) combines the accumulator with each list element.";
             }

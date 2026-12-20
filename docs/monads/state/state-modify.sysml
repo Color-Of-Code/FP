@@ -8,13 +8,22 @@ package StateModifyImpl {
     private import FpDiagram::*;
 
     action def Modify {
-        in  f   : "s ⟶ s";
-        out su  : "State s ()";   // = \s -> ((), f s)
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "s ⟶ s";
+            }
+        }
+        out su {   // = \s -> ((), f s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s ()";
+            }
+        }
     }
 
     action def StateModifyProcess {
-        item f   : "s ⟶ s" {
+        item f {
             @FpNodePresentation {
+                :>> label = "s ⟶ s";
                 :>> role = "value";
                 :>> tooltip = "f : s ⟶ s — pure state-update function (e.g. (+1), Map.insert k v, addLog).";
             }
@@ -25,8 +34,9 @@ package StateModifyImpl {
                 :>> tooltip = "Modify: build \\s -> ((), f s). Equivalent to: do { s <- get; put (f s) }.";
             }
         }
-        item su  : "State s ()" {
+        item su {
             @FpNodePresentation {
+                :>> label = "State s ()";
                 :>> role = "type";
                 :>> tooltip = "State s () — unit value, new state is f(prev). Reads and writes happen in a single step.";
             }

@@ -7,7 +7,11 @@ package ParserBindImpl {
     private import FpDiagram::*;
 
     action def RunPA {
-        in  pa    : "Parser a";  // String ⟶ Maybe (a, String)
+        in  pa {  // String ⟶ Maybe (a, String)
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
         in  input : String;
         out a_val : a;           // success: parsed value
         out rest  : String;      // success: unconsumed input
@@ -16,12 +20,24 @@ package ParserBindImpl {
 
     action def ApplyF {
         in  a_val : a;
-        in  f     : "a ⟶ Parser b";
-        out pb    : "Parser b";
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Parser b";
+            }
+        }
+        out pb {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser b";
+            }
+        }
     }
 
     action def RunPB {
-        in  pb    : "Parser b";
+        in  pb {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser b";
+            }
+        }
         in  rest  : String;      // remaining input from step 1 — NOT original input
         out b     : b;
         out rest2 : String;      // unconsumed input after both parsers
@@ -29,14 +45,16 @@ package ParserBindImpl {
 
     action def ParserBindProcess {
         // ── success path ───────────────────────────────────────────────────
-        item pa      : "Parser a" {
+        item pa {
             @FpNodePresentation {
+                :>> label = "Parser a";
                 :>> role = "type";
                 :>> tooltip = "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing";
             }
         }
-        item f       : "a ⟶ Parser b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Parser b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Parser b) — the next parser, built from the parsed value a";
             }
@@ -71,8 +89,9 @@ package ParserBindImpl {
                 :>> tooltip = "Apply f(a): build Parser b from the parsed value a";
             }
         }
-        item pb      : "Parser b" {
+        item pb {
             @FpNodePresentation {
+                :>> label = "Parser b";
                 :>> role = "type";
                 :>> tooltip = "Parser b — the second parser";
             }

@@ -10,7 +10,11 @@ package ProbPureImpl {
 
     action def Dirac {
         in  a   : a;
-        out da  : "Dist a";   // [(a, 1.0)]
+        out da {   // [(a, 1.0)]
+            @FpNodePresentation {
+                :>> typeLabel = "Dist a";
+            }
+        }
     }
 
     action def ProbPureProcess {
@@ -26,8 +30,9 @@ package ProbPureImpl {
                 :>> tooltip = "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0.";
             }
         }
-        item da   : "Dist a" {
+        item da {
             @FpNodePresentation {
+                :>> label = "Dist a";
                 :>> role = "type";
                 :>> tooltip = "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns.";
             }

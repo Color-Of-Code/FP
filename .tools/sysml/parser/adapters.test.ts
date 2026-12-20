@@ -118,7 +118,7 @@ describe("adaptPackage", () => {
   });
 
   it("adapts an ActionDef with pins", () => {
-    const pin = stub("PinDeclaration", { id: "x", type: '"Int"', direction: "in" });
+    const pin = stub("PinDeclaration", { id: "x", type: "Int", direction: "in" });
     const actionDef = stub("ActionDef", { name: "add", members: [pin] });
     const pkg = stub("Package", { name: "P", members: [actionDef] });
     const result = adaptPackage(pkg as never);
@@ -216,7 +216,7 @@ describe("adaptPackage", () => {
   });
 
   it("uses explicit type for ActionUsage when provided", () => {
-    const action = stub("ActionUsage", { id: "a", type: '"MyAction"' });
+    const action = stub("ActionUsage", { id: "a", type: "MyAction" });
     const actDef = stub("ActionDef", { name: "A", members: [action] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
     const result = adaptPackage(pkg as never);

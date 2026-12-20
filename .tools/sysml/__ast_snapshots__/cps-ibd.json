@@ -11,62 +11,64 @@
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ b — an ordinary function that returns its result; fixed when toCps was applied"
             },
             {
               "kind": "part",
               "id": "run_f",
-              "type": "f x",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "f x",
               "role": "function",
               "tooltip": "The original computation: f x produces b."
             },
             {
               "kind": "part",
               "id": "call_k",
-              "type": "k b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "k",
-                  "type": "b ⟶ r",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b ⟶ r"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "r",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "r"
                 }
               ],
+              "typeLabel": "k b",
               "role": "function",
               "tooltip": "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here."
             }
@@ -75,22 +77,22 @@
             {
               "kind": "port",
               "id": "x",
-              "type": "a",
               "direction": "in",
+              "typeLabel": "a",
               "tooltip": "x : a — the argument, supplied on every call"
             },
             {
               "kind": "port",
               "id": "k",
-              "type": "b ⟶ r",
               "direction": "in",
+              "typeLabel": "b ⟶ r",
               "tooltip": "k : b ⟶ r — the continuation: what to do with the result, i.e. the rest of the computation. Supplied on every call."
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "r",
               "direction": "out",
+              "typeLabel": "r",
               "tooltip": "result : r — the answer, produced by k. The function never returns b."
             }
           ],

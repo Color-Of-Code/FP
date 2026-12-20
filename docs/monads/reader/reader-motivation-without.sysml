@@ -10,19 +10,32 @@ package ReaderMotivationWithout {
 
     action def GetHost {
         in  cfg  : Config;
-        out _    : String;
+        out _    : String {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def GetPort {
         in  cfg  : Config;
-        out _    : Int;
+        out _    : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def BuildUrl {
         in  cfg     : Config;
         in  host    : String;
         in  portNum : Int;
-        out _       : "URL";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "URL";
+                :>> label = "";
+            }
+        }
     }
 
     action def BuildUrlWithout {
@@ -55,8 +68,9 @@ package ReaderMotivationWithout {
         }
 
         // output
-        item url      : "URL" {
+        item url {
             @FpNodePresentation {
+                :>> label = "URL";
                 :>> role = "type";
                 :>> tooltip = "URL — the result. Most of the signatures involved were boilerplate.";
             }

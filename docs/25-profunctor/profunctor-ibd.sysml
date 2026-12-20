@@ -14,8 +14,9 @@ package ProfunctorSignature {
     private import FpDiagram::*;
 
     part def adapted {
-        port in  x      : "A'" {
+        port in  x {
             @FpNodePresentation {
+                :>> typeLabel = "A'";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
                 :>> laneOrder = "1";
@@ -25,8 +26,9 @@ package ProfunctorSignature {
                 :>> tooltip = "x : A' — actual parameter, supplied on every call of the adapted function";
             }
         }
-        port out result : "B'" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "B'";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
                 :>> laneOrder = "1";
@@ -37,8 +39,9 @@ package ProfunctorSignature {
             }
         }
 
-        part f : "A' ⟶ A — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "A' ⟶ A — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied";
                 :>> laneId = "captured";
@@ -47,8 +50,9 @@ package ProfunctorSignature {
                 :>> laneMemberOrder = "1";
             }
         }
-        part h : "A ⟶ B — captured" {
+        part h {
             @FpNodePresentation {
+                :>> typeLabel = "A ⟶ B — captured";
                 :>> role = "hof";
                 :>> tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged";
                 :>> laneId = "captured";
@@ -57,8 +61,9 @@ package ProfunctorSignature {
                 :>> laneMemberOrder = "2";
             }
         }
-        part g : "B ⟶ B' — captured" {
+        part g {
             @FpNodePresentation {
+                :>> typeLabel = "B ⟶ B' — captured";
                 :>> role = "hof";
                 :>> tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type";
                 :>> laneId = "captured";
@@ -68,8 +73,9 @@ package ProfunctorSignature {
             }
         }
 
-        part pre : "f x" {
+        part pre {
             @FpNodePresentation {
+                :>> typeLabel = "f x";
                 :>> role = "function";
                 :>> tooltip = "Pre-map: turn the new input A' into the A that h expects.";
                 :>> laneId = "applications";
@@ -77,12 +83,26 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
-            port in  f : "A' ⟶ A";
-            port in  a : "A'";
-            port out _ : "A";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "A' ⟶ A";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "A'";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "A";
+                    :>> label = "";
+                }
+            }
         }
-        part run : "h a" {
+        part run {
             @FpNodePresentation {
+                :>> typeLabel = "h a";
                 :>> role = "function";
                 :>> tooltip = "The original function, running on the adapted input.";
                 :>> laneId = "applications";
@@ -90,12 +110,26 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
-            port in  h : "A ⟶ B";
-            port in  a : "A";
-            port out _ : "B";
+            port in  h {
+                @FpNodePresentation {
+                    :>> typeLabel = "A ⟶ B";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "A";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "B";
+                    :>> label = "";
+                }
+            }
         }
-        part post : "g b" {
+        part post {
             @FpNodePresentation {
+                :>> typeLabel = "g b";
                 :>> role = "function";
                 :>> tooltip = "Post-map: turn h's B into the new output type B'.";
                 :>> laneId = "applications";
@@ -103,9 +137,22 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
-            port in  g : "B ⟶ B'";
-            port in  b : "B";
-            port out _ : "B'";
+            port in  g {
+                @FpNodePresentation {
+                    :>> typeLabel = "B ⟶ B'";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "B";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "B'";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect x       to pre.a : "new input";

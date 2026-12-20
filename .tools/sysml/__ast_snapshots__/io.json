@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "ia",
-              "type": "IO a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "IO a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ IO b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ IO b"
             },
             {
               "kind": "port",
               "id": "ib",
-              "type": "IO b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "IO b"
             }
           ]
         },
@@ -56,28 +56,28 @@
               {
                 "kind": "object",
                 "id": "readLine",
-                "type": "IO String",
+                "label": "IO String",
                 "role": "type",
                 "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
               },
               {
                 "kind": "object",
                 "id": "greet",
-                "type": "String ⟶ IO Unit",
+                "label": "String ⟶ IO Unit",
                 "role": "hof",
                 "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
               },
               {
                 "kind": "object",
                 "id": "confirm",
-                "type": "Unit ⟶ IO Unit",
+                "label": "Unit ⟶ IO Unit",
                 "role": "hof",
                 "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
               },
               {
                 "kind": "object",
                 "id": "program",
-                "type": "IO Unit",
+                "label": "IO Unit",
                 "role": "type",
                 "tooltip": "The complete description of the sequenced effects; running it performs them in order."
               }
@@ -168,28 +168,28 @@
             {
               "kind": "object",
               "id": "readLine",
-              "type": "IO String",
+              "label": "IO String",
               "role": "type",
               "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
             },
             {
               "kind": "object",
               "id": "greet",
-              "type": "String ⟶ IO Unit",
+              "label": "String ⟶ IO Unit",
               "role": "hof",
               "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
             },
             {
               "kind": "object",
               "id": "confirm",
-              "type": "Unit ⟶ IO Unit",
+              "label": "Unit ⟶ IO Unit",
               "role": "hof",
               "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
             },
             {
               "kind": "object",
               "id": "program",
-              "type": "IO Unit",
+              "label": "IO Unit",
               "role": "type",
               "tooltip": "The complete description of the sequenced effects; running it performs them in order."
             }

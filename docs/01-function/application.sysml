@@ -1,20 +1,33 @@
 package FunctionApplication {
     private import FpDiagram::*;
+    private import ScalarValues::Integer;
 
     action def Double {
-        in _ : Integer;
-        out _ : Integer;
+        in inputValue : Integer {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
+        out outputValue : Integer {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def Calculation {
-        item argument : "3";
+        attribute argument : Integer = 3;
         action double : Double {
             @FpNodePresentation {
                 :>> role = "function";
             }
         }
-        item sum : "3 + 3";
-        item result : "6";
+        item sum {
+            @FpNodePresentation {
+                :>> label = "3 + 3";
+            }
+        }
+        attribute result : Integer = 6;
 
         flow from argument to double;
         flow from double to sum;

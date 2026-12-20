@@ -14,63 +14,116 @@ package StateSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  s     : "s" {
+        port in  s {
             @FpNodePresentation {
+                :>> typeLabel = "s";
                 :>> tooltip = "s — the state, supplied each time the State is run";
             }
         }
-        port out b     : "b" {
+        port out b {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "b — the result of running the composed computation";
             }
         }
-        port out s_out : "s''" {
+        port out s_out {
             @FpNodePresentation {
+                :>> typeLabel = "s''";
                 :>> tooltip = "s'' — the final state, after both steps have run";
             }
         }
 
-        part ma : "State s a — captured" {
+        part ma {
             @FpNodePresentation {
+                :>> typeLabel = "State s a — captured";
                 :>> role = "hof";
                 :>> tooltip = "ma : State s a — a computation: given state s returns (a, s'); fixed when bind was applied";
             }
         }
-        part f : "a ⟶ State s b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ State s b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ State s b — user code; given result a, produces a new state computation; fixed when bind was applied";
             }
         }
 
-        part run_ma : "ma s" {
+        part run_ma {
             @FpNodePresentation {
+                :>> typeLabel = "ma s";
                 :>> role = "function";
                 :>> tooltip = "Run the first computation: ma s = (a, s').";
             }
-            port in  m  : "State s a";
-            port in  s  : "s";
-            port out a  : "a";
-            port out s1 : "s'";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "State s a";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "s";
+                }
+            }
+            port out a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out s1 {
+                @FpNodePresentation {
+                    :>> typeLabel = "s'";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next State computation, not yet run.";
             }
-            port in  f : "a ⟶ State s b";
-            port in  a : "a";
-            port out _ : "State s b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ State s b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "State s b";
+                    :>> label = "";
+                }
+            }
         }
-        part run_next : "(f a) s'" {
+        part run_next {
             @FpNodePresentation {
+                :>> typeLabel = "(f a) s'";
                 :>> role = "function";
                 :>> tooltip = "The State-specific join: run the computation f built with the state s' that the first step left behind — (f a) s' = (b, s'').";
             }
-            port in  m  : "State s b";
-            port in  s  : "s'";
-            port out b  : "b";
-            port out s2 : "s''";
+            port in  m {
+                @FpNodePresentation {
+                    :>> typeLabel = "State s b";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "s'";
+                }
+            }
+            port out b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out s2 {
+                @FpNodePresentation {
+                    :>> typeLabel = "s''";
+                }
+            }
         }
 
         connection connect ma          to run_ma.m : "captured";

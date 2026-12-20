@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "computation",
-              "type": "State s a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "State s a"
             },
             {
               "kind": "port",
@@ -24,8 +24,8 @@
             {
               "kind": "port",
               "id": "resultState",
-              "type": "(a, s)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "(a, s)"
             }
           ]
         },
@@ -49,7 +49,7 @@
               {
                 "kind": "object",
                 "id": "computation",
-                "type": "State Int Int",
+                "label": "State Int Int",
                 "role": "function",
                 "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
               },
@@ -63,7 +63,7 @@
               {
                 "kind": "object",
                 "id": "result",
-                "type": "(Int, Int)",
+                "label": "(Int, Int)",
                 "role": "value",
                 "tooltip": "(result = 1, final state = 1)"
               }
@@ -125,7 +125,7 @@
             {
               "kind": "object",
               "id": "computation",
-              "type": "State Int Int",
+              "label": "State Int Int",
               "role": "function",
               "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
             },
@@ -139,7 +139,7 @@
             {
               "kind": "object",
               "id": "result",
-              "type": "(Int, Int)",
+              "label": "(Int, Int)",
               "role": "value",
               "tooltip": "(result = 1, final state = 1)"
             }

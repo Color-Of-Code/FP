@@ -17,6 +17,7 @@ import { shiftCoordinates } from "../layout/coordinates.ts";
 import { layoutGraph } from "../layout/index.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
+import { displayName } from "../model/names.ts";
 import type { RenderPlan } from "./title.ts";
 
 /** Build the render plan for one activity diagram. */
@@ -47,7 +48,7 @@ export async function renderActivity(
     width,
     height,
     draw: () => [
-      diagramFrame("activity", diagram.name ?? actDef.name, width, height),
+      diagramFrame("activity", diagram.name ?? displayName(actDef.name), width, height),
       diagramElements(shiftedNodes, shiftedEdges, shiftedLanes),
     ],
   };

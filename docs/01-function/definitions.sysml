@@ -2,8 +2,9 @@ package FunctionTotality {
     private import FpDiagram::*;
 
     action def Comparison {
-        item zero : "x = 0" {
+        item zero {
             @FpNodePresentation {
+                :>> label = "x = 0";
                 :>> role = "value";
                 :>> laneId = "input0";
                 :>> laneLabel = "Input 0";
@@ -11,8 +12,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "1";
             }
         }
-        item twiceZero : "0" {
+        item twiceZero {
             @FpNodePresentation {
+                :>> label = "0";
                 :>> role = "value";
                 :>> laneId = "input0";
                 :>> laneLabel = "Input 0";
@@ -20,8 +22,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "0";
             }
         }
-        item missing : "undefined" {
+        item missing {
             @FpNodePresentation {
+                :>> label = "undefined";
                 :>> role = "value";
                 :>> laneId = "input0";
                 :>> laneLabel = "Input 0";
@@ -30,8 +33,9 @@ package FunctionTotality {
             }
         }
 
-        item one : "x = 1" {
+        item one {
             @FpNodePresentation {
+                :>> label = "x = 1";
                 :>> role = "value";
                 :>> laneId = "input1";
                 :>> laneLabel = "Input 1";
@@ -39,8 +43,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "1";
             }
         }
-        item twiceOne : "2" {
+        item twiceOne {
             @FpNodePresentation {
+                :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "input1";
                 :>> laneLabel = "Input 1";
@@ -48,8 +53,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "0";
             }
         }
-        item divideByOne : "2" {
+        item divideByOne {
             @FpNodePresentation {
+                :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "input1";
                 :>> laneLabel = "Input 1";
@@ -58,8 +64,9 @@ package FunctionTotality {
             }
         }
 
-        item two : "x = 2" {
+        item two {
             @FpNodePresentation {
+                :>> label = "x = 2";
                 :>> role = "value";
                 :>> laneId = "input2";
                 :>> laneLabel = "Input 2";
@@ -67,8 +74,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "1";
             }
         }
-        item twiceTwo : "4" {
+        item twiceTwo {
             @FpNodePresentation {
+                :>> label = "4";
                 :>> role = "value";
                 :>> laneId = "input2";
                 :>> laneLabel = "Input 2";
@@ -76,8 +84,9 @@ package FunctionTotality {
                 :>> laneMemberOrder = "0";
             }
         }
-        item divideByTwo : "1" {
+        item divideByTwo {
             @FpNodePresentation {
+                :>> label = "1";
                 :>> role = "value";
                 :>> laneId = "input2";
                 :>> laneLabel = "Input 2";

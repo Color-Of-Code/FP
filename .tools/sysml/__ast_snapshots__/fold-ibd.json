@@ -11,126 +11,130 @@
             {
               "kind": "part",
               "id": "split",
-              "type": "case xs of",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "[a]",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "[a]"
                 },
                 {
                   "kind": "port",
                   "id": "nil",
-                  "type": "[]",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "[]"
                 },
                 {
                   "kind": "port",
                   "id": "x",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "rest",
-                  "type": "[a]",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "[a]"
                 }
               ],
+              "typeLabel": "case xs of",
               "role": "function",
               "tooltip": "Pattern match on the list.\\n[]      → the 'nil' exit fires: nothing left to combine\\nx : rest → head x and tail rest leave separately"
             },
             {
               "kind": "part",
               "id": "step",
-              "type": "f acc x",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "b ⟶ a ⟶ b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b ⟶ a ⟶ b"
                 },
                 {
                   "kind": "port",
                   "id": "acc",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "x",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "f acc x",
               "role": "function",
               "tooltip": "Combine the accumulator with the head: f acc x gives the next accumulator."
             },
             {
               "kind": "part",
               "id": "again",
-              "type": "fold f acc' rest",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "b ⟶ a ⟶ b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b ⟶ a ⟶ b"
                 },
                 {
                   "kind": "port",
                   "id": "acc",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "rest",
-                  "type": "[a]",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "[a]"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "fold f acc' rest",
               "role": "function",
               "tooltip": "The recursive call: fold itself, with the same f, the new accumulator and the shorter tail."
             },
             {
               "kind": "part",
               "id": "stop",
-              "type": "return acc",
               "ports": [
                 {
                   "kind": "port",
                   "id": "nil",
-                  "type": "[]",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "[]"
                 },
                 {
                   "kind": "port",
                   "id": "acc",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "return acc",
               "role": "function",
               "tooltip": "Base case: the list is exhausted, the accumulator is the result."
             }
@@ -139,29 +143,29 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "b ⟶ a ⟶ b",
               "direction": "in",
+              "typeLabel": "b ⟶ a ⟶ b",
               "tooltip": "f : b ⟶ a ⟶ b — combining function: takes accumulator and element, returns the new accumulator"
             },
             {
               "kind": "port",
               "id": "init",
-              "type": "b",
               "direction": "in",
+              "typeLabel": "b",
               "tooltip": "init : b — initial accumulator, the \"zero\" of the fold"
             },
             {
               "kind": "port",
               "id": "xs",
-              "type": "[a]",
               "direction": "in",
+              "typeLabel": "[a]",
               "tooltip": "xs : [a] — the input list, consumed one element per round"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "b",
               "direction": "out",
+              "typeLabel": "b",
               "tooltip": "result : b — the final accumulated value"
             }
           ],

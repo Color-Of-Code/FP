@@ -36,8 +36,8 @@
             {
               "kind": "port",
               "id": "next",
-              "type": "Int -> Result",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int -> Result"
             },
             {
               "kind": "port",
@@ -92,7 +92,7 @@
               {
                 "kind": "object",
                 "id": "next",
-                "type": "Int -> Result",
+                "label": "Int -> Result",
                 "role": "hof",
                 "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
               },
@@ -197,7 +197,7 @@
             {
               "kind": "object",
               "id": "next",
-              "type": "Int -> Result",
+              "label": "Int -> Result",
               "role": "hof",
               "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
             },

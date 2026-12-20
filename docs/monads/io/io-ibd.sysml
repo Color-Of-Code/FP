@@ -14,49 +14,88 @@ package IOSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port out result : "b" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "b";
                 :>> tooltip = "b — the result once the whole composed recipe has been executed by the runtime";
             }
         }
 
-        part ma : "IO a — captured" {
+        part ma {
             @FpNodePresentation {
+                :>> typeLabel = "IO a — captured";
                 :>> role = "hof";
                 :>> tooltip = "ma : IO a — a description of a side-effectful computation. Nothing runs yet; fixed when bind was applied.";
             }
         }
-        part f : "a ⟶ IO b — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ IO b — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ IO b — user code; given the result of running ma, returns the next IO action; fixed when bind was applied";
             }
         }
 
-        part run_ma : "execute ma" {
+        part run_ma {
             @FpNodePresentation {
+                :>> typeLabel = "execute ma";
                 :>> role = "function";
                 :>> tooltip = "Execute the first recipe: its side effects happen now, producing a.";
             }
-            port in  _ : "IO a";
-            port out _ : "a";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "IO a";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next recipe, not yet executed. The choice of the next effect can depend on a.";
             }
-            port in  f : "a ⟶ IO b";
-            port in  a : "a";
-            port out _ : "IO b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ IO b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "IO b";
+                    :>> label = "";
+                }
+            }
         }
-        part run_next : "execute (f a)" {
+        part run_next {
             @FpNodePresentation {
+                :>> typeLabel = "execute (f a)";
                 :>> role = "function";
                 :>> tooltip = "The IO-specific join: execute the recipe f built. Its effects happen strictly after those of ma — order of effects = order of binds.";
             }
-            port in  _ : "IO b";
-            port out _ : "b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "IO b";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma         to run_ma._ : "captured";

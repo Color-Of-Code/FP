@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "Writer w a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Writer w a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Writer w b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Writer w b"
             },
             {
               "kind": "port",
               "id": "wb",
-              "type": "Writer w b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Writer w b"
             }
           ]
         },
@@ -56,28 +56,28 @@
               {
                 "kind": "object",
                 "id": "input",
-                "type": "Writer [String] Int",
+                "label": "Writer [String] Int",
                 "role": "value",
                 "tooltip": "(3, []) — the starting result and empty log."
               },
               {
                 "kind": "object",
                 "id": "doubleWithLog",
-                "type": "Int ⟶ Writer [String] Int",
+                "label": "Int ⟶ Writer [String] Int",
                 "role": "hof",
                 "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
               },
               {
                 "kind": "object",
                 "id": "addOneWithLog",
-                "type": "Int ⟶ Writer [String] Int",
+                "label": "Int ⟶ Writer [String] Int",
                 "role": "hof",
                 "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "Writer [String] Int",
+                "label": "Writer [String] Int",
                 "role": "type",
                 "tooltip": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
               }
@@ -168,28 +168,28 @@
             {
               "kind": "object",
               "id": "input",
-              "type": "Writer [String] Int",
+              "label": "Writer [String] Int",
               "role": "value",
               "tooltip": "(3, []) — the starting result and empty log."
             },
             {
               "kind": "object",
               "id": "doubleWithLog",
-              "type": "Int ⟶ Writer [String] Int",
+              "label": "Int ⟶ Writer [String] Int",
               "role": "hof",
               "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
             },
             {
               "kind": "object",
               "id": "addOneWithLog",
-              "type": "Int ⟶ Writer [String] Int",
+              "label": "Int ⟶ Writer [String] Int",
               "role": "hof",
               "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "Writer [String] Int",
+              "label": "Writer [String] Int",
               "role": "type",
               "tooltip": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
             }

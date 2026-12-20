@@ -14,17 +14,32 @@ package EitherMotivationWithout {
 
     action def Parse {
         in  raw    : String;
-        out _      : "Either e Parsed";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Parsed";
+                :>> label = "";
+            }
+        }
     }
 
     action def Validate {
         in  parsed : Parsed;
-        out _      : "Either e Valid";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Valid";
+                :>> label = "";
+            }
+        }
     }
 
     action def Save {
         in  valid  : Valid;
-        out _      : "Either e Saved";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Either e Saved";
+                :>> label = "";
+            }
+        }
     }
 
     action def ParseValidateSaveWithout {
@@ -81,14 +96,16 @@ package EitherMotivationWithout {
         }
 
         // outputs
-        item errOut : "Left e" {
+        item errOut {
             @FpNodePresentation {
+                :>> label = "Left e";
                 :>> role = "type";
                 :>> tooltip = "Left e — returned when any step failed. Caller must also inspect this.";
             }
         }
-        item saved  : "Right Saved" {
+        item saved {
             @FpNodePresentation {
+                :>> label = "Right Saved";
                 :>> role = "value";
                 :>> tooltip = "Right Saved — the happy-path result, reached only when all three checks pass.";
             }

@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "computation",
-              "type": "Cont r a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Cont r a"
             },
             {
               "kind": "port",
               "id": "k",
-              "type": "a ⟶ r",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ r"
             },
             {
               "kind": "port",
@@ -49,14 +49,14 @@
               {
                 "kind": "object",
                 "id": "computation",
-                "type": "Cont r a",
+                "label": "Cont r a",
                 "role": "type",
                 "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
               },
               {
                 "kind": "object",
                 "id": "k",
-                "type": "a ⟶ r",
+                "label": "a ⟶ r",
                 "role": "hof",
                 "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
               },
@@ -125,14 +125,14 @@
             {
               "kind": "object",
               "id": "computation",
-              "type": "Cont r a",
+              "label": "Cont r a",
               "role": "type",
               "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
             },
             {
               "kind": "object",
               "id": "k",
-              "type": "a ⟶ r",
+              "label": "a ⟶ r",
               "role": "hof",
               "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
             },

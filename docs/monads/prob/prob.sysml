@@ -2,19 +2,36 @@ package ProbabilityOverview {
     private import FpDiagram::*;
 
     action def Uniform {
-        in  values : "List a";
-        out dist   : "Prob a";
+        in  values {
+            @FpNodePresentation {
+                :>> typeLabel = "List a";
+            }
+        }
+        out dist {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob a";
+            }
+        }
     }
 
     action def Probability {
-        in  dist : "Prob a";
-        in  pred : "a ⟶ Bool";
+        in  dist {
+            @FpNodePresentation {
+                :>> typeLabel = "Prob a";
+            }
+        }
+        in  pred {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Bool";
+            }
+        }
         out p    : Double;
     }
 
     action def ProbabilityProcess {
-        item values : "List Outcome" {
+        item values {
             @FpNodePresentation {
+                :>> label = "List Outcome";
                 :>> role = "value";
                 :>> tooltip = "[Heads, Tails]";
             }
@@ -25,14 +42,16 @@ package ProbabilityOverview {
                 :>> tooltip = "Assign equal weight 1/n to every possible outcome.";
             }
         }
-        item dist : "Prob Outcome" {
+        item dist {
             @FpNodePresentation {
+                :>> label = "Prob Outcome";
                 :>> role = "type";
                 :>> tooltip = "A distribution of outcomes with probabilities that sum to 1.";
             }
         }
-        item predicate : "Outcome ⟶ Bool" {
+        item predicate {
             @FpNodePresentation {
+                :>> label = "Outcome ⟶ Bool";
                 :>> role = "hof";
                 :>> tooltip = "isHeads : Outcome ⟶ Bool";
             }

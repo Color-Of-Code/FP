@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "values",
-              "type": "List a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ List b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ List b"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "List b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "List b"
             }
           ]
         },
@@ -49,21 +49,21 @@
               {
                 "kind": "object",
                 "id": "values",
-                "type": "List Int",
+                "label": "List Int",
                 "role": "value",
                 "tooltip": "List [1, 2] — bind applies the function once to each element."
               },
               {
                 "kind": "object",
                 "id": "expand",
-                "type": "Int ⟶ List Int",
+                "label": "Int ⟶ List Int",
                 "role": "hof",
                 "tooltip": "expand(x) = [x, x * 10]"
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "List Int",
+                "label": "List Int",
                 "role": "type",
                 "tooltip": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
               }
@@ -125,21 +125,21 @@
             {
               "kind": "object",
               "id": "values",
-              "type": "List Int",
+              "label": "List Int",
               "role": "value",
               "tooltip": "List [1, 2] — bind applies the function once to each element."
             },
             {
               "kind": "object",
               "id": "expand",
-              "type": "Int ⟶ List Int",
+              "label": "Int ⟶ List Int",
               "role": "hof",
               "tooltip": "expand(x) = [x, x * 10]"
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "List Int",
+              "label": "List Int",
               "role": "type",
               "tooltip": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
             }

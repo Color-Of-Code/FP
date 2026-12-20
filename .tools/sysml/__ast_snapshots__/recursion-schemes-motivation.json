@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "expr",
-              "type": "Fix ExprF",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Fix ExprF"
             },
             {
               "kind": "port",
               "id": "algebra",
-              "type": "ExprF Int -> Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "ExprF Int -> Int"
             },
             {
               "kind": "port",
@@ -49,14 +49,14 @@
               {
                 "kind": "object",
                 "id": "expr",
-                "type": "Fix ExprF",
+                "label": "Fix ExprF",
                 "role": "type",
                 "tooltip": "The recursive expression contains the shape and child expressions."
               },
               {
                 "kind": "object",
                 "id": "evalAlg",
-                "type": "ExprF Int -> Int",
+                "label": "ExprF Int -> Int",
                 "role": "hof",
                 "tooltip": "evalAlg handles one ExprF layer after the recursive children have been folded."
               },
@@ -118,14 +118,14 @@
             {
               "kind": "object",
               "id": "expr",
-              "type": "Fix ExprF",
+              "label": "Fix ExprF",
               "role": "type",
               "tooltip": "The recursive expression contains the shape and child expressions."
             },
             {
               "kind": "object",
               "id": "evalAlg",
-              "type": "ExprF Int -> Int",
+              "label": "ExprF Int -> Int",
               "role": "hof",
               "tooltip": "evalAlg handles one ExprF layer after the recursive children have been folded."
             },

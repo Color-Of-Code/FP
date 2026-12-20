@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "State s B",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "State s B"
             }
           ]
         },
@@ -36,8 +37,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "State s C",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "State s C"
             }
           ]
         },
@@ -54,8 +56,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "State s D",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "State s D"
             }
           ]
         },
@@ -72,8 +75,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "State s a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "State s a"
             }
           ]
         },
@@ -84,20 +88,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "State s a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "State s a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ State s b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ State s b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "State s b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "State s b"
             }
           ]
         },
@@ -169,7 +174,7 @@
               {
                 "kind": "object",
                 "id": "step1Fn",
-                "type": "A ⟶ State s B",
+                "label": "A ⟶ State s B",
                 "role": "hof",
                 "tooltip": "step1 : A → State s B. HOF argument — its input is A, not State s A.",
                 "laneId": "plain",
@@ -180,7 +185,7 @@
               {
                 "kind": "object",
                 "id": "step2Fn",
-                "type": "B ⟶ State s C",
+                "label": "B ⟶ State s C",
                 "role": "hof",
                 "tooltip": "step2 : B → State s C. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
@@ -191,7 +196,7 @@
               {
                 "kind": "object",
                 "id": "step3Fn",
-                "type": "C ⟶ State s D",
+                "label": "C ⟶ State s D",
                 "role": "hof",
                 "tooltip": "step3 : C → State s D. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
@@ -202,7 +207,7 @@
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "(D, sFinal)",
+                "label": "(D, sFinal)",
                 "role": "type",
                 "tooltip": "runState s0 supplies the initial state and returns the final value alongside the final state.",
                 "laneId": "plain",
@@ -376,7 +381,7 @@
             {
               "kind": "object",
               "id": "step1Fn",
-              "type": "A ⟶ State s B",
+              "label": "A ⟶ State s B",
               "role": "hof",
               "tooltip": "step1 : A → State s B. HOF argument — its input is A, not State s A.",
               "laneId": "plain",
@@ -387,7 +392,7 @@
             {
               "kind": "object",
               "id": "step2Fn",
-              "type": "B ⟶ State s C",
+              "label": "B ⟶ State s C",
               "role": "hof",
               "tooltip": "step2 : B → State s C. Same: supplied to bind as the continuation.",
               "laneId": "plain",
@@ -398,7 +403,7 @@
             {
               "kind": "object",
               "id": "step3Fn",
-              "type": "C ⟶ State s D",
+              "label": "C ⟶ State s D",
               "role": "hof",
               "tooltip": "step3 : C → State s D. Same: supplied to bind as the continuation.",
               "laneId": "plain",
@@ -409,7 +414,7 @@
             {
               "kind": "object",
               "id": "outResult",
-              "type": "(D, sFinal)",
+              "label": "(D, sFinal)",
               "role": "type",
               "tooltip": "runState s0 supplies the initial state and returns the final value alongside the final state.",
               "laneId": "plain",

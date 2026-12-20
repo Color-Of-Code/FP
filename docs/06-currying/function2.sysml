@@ -31,8 +31,9 @@ package Function2PartialApplication {
             }
         }
 
-        part a : "Int = 5" {
+        part a {
             @FpNodePresentation {
+                :>> typeLabel = "Int = 5";
                 :>> role = "value";
                 :>> tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again";
                 :>> laneId = "captured";
@@ -41,8 +42,9 @@ package Function2PartialApplication {
                 :>> laneMemberOrder = "1";
             }
         }
-        part add : "(Int, Int) => Int" {
+        part add {
             @FpNodePresentation {
+                :>> typeLabel = "(Int, Int) => Int";
                 :>> role = "function";
                 :>> tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged";
                 :>> laneId = "call";
@@ -52,7 +54,11 @@ package Function2PartialApplication {
             }
             port in  b : Int;
             port in  a : Int;
-            port out _ : Int;
+            port out _ : Int {
+                @FpNodePresentation {
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect b     to add.b;

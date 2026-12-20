@@ -12,8 +12,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Prob CoinFace",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Prob CoinFace"
             }
           ]
         },
@@ -24,14 +25,15 @@
             {
               "kind": "port",
               "id": "coin",
-              "type": "CoinFace",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "CoinFace"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Prob Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Prob Int"
             }
           ]
         },
@@ -42,20 +44,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Prob a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Prob a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Prob b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Prob b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Prob b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Prob b"
             }
           ]
         },
@@ -94,7 +97,7 @@
               {
                 "kind": "object",
                 "id": "rollDieFn",
-                "type": "CoinFace ⟶ Prob Int",
+                "label": "CoinFace ⟶ Prob Int",
                 "role": "hof",
                 "tooltip": "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.",
                 "laneId": "plain",
@@ -105,7 +108,7 @@
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "Prob Int",
+                "label": "Prob Int",
                 "role": "type",
                 "tooltip": "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.",
                 "laneId": "plain",
@@ -204,7 +207,7 @@
             {
               "kind": "object",
               "id": "rollDieFn",
-              "type": "CoinFace ⟶ Prob Int",
+              "label": "CoinFace ⟶ Prob Int",
               "role": "hof",
               "tooltip": "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.",
               "laneId": "plain",
@@ -215,7 +218,7 @@
             {
               "kind": "object",
               "id": "outResult",
-              "type": "Prob Int",
+              "label": "Prob Int",
               "role": "type",
               "tooltip": "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.",
               "laneId": "plain",

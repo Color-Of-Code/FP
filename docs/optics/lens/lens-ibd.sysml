@@ -13,57 +13,107 @@ package LensSignature {
     private import FpDiagram::*;
 
     part def updater {
-        port in  s      : "s" {
+        port in  s {
             @FpNodePresentation {
+                :>> typeLabel = "s";
                 :>> tooltip = "s : the whole structure — actual parameter, supplied on every call";
             }
         }
-        port out result : "s" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "s";
                 :>> tooltip = "result : s — a copy of the input with the focused field updated; nothing is mutated";
             }
         }
 
-        part l : "Lens s a — captured" {
+        part l {
             @FpNodePresentation {
+                :>> typeLabel = "Lens s a — captured";
                 :>> role = "hof";
                 :>> tooltip = "l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied";
             }
         }
-        part f : "a ⟶ a — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ a — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : a ⟶ a — update applied to the focused field only; fixed when over was applied";
             }
         }
 
-        part get : "get l s" {
+        part get {
             @FpNodePresentation {
+                :>> typeLabel = "get l s";
                 :>> role = "function";
                 :>> tooltip = "get l s :: a — read the focused field.";
             }
-            port in  l : "Lens s a";
-            port in  s : "s";
-            port out _ : "a";
+            port in  l {
+                @FpNodePresentation {
+                    :>> typeLabel = "Lens s a";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "s";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply the update to the focus. f never sees the rest of s.";
             }
-            port in  f : "a ⟶ a";
-            port in  a : "a";
-            port out _ : "a";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ a";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                    :>> label = "";
+                }
+            }
         }
-        part set : "set l a' s" {
+        part set {
             @FpNodePresentation {
+                :>> typeLabel = "set l a' s";
                 :>> role = "function";
                 :>> tooltip = "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s.";
             }
-            port in  l : "Lens s a";
-            port in  a : "a";
-            port in  s : "s";
-            port out _ : "s";
+            port in  l {
+                @FpNodePresentation {
+                    :>> typeLabel = "Lens s a";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port in  s {
+                @FpNodePresentation {
+                    :>> typeLabel = "s";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "s";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect l       to get.l : "lens";

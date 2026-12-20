@@ -18,30 +18,63 @@ package ReaderMotivationWith {
     private import FpDiagram::*;
 
     action def AsksHost {
-        out _ : "Reader Config String";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader Config String";
+                :>> label = "";
+            }
+        }
     }
 
     action def AsksPort {
-        out _ : "Reader Config Int";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader Config Int";
+                :>> label = "";
+            }
+        }
     }
 
     action def BuildUrl {
         in  host : String;
         in  portNum : Int;
-        out _    : "URL";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "URL";
+                :>> label = "";
+            }
+        }
     }
 
     // pure : a → Reader r a
     action def Pure {
         in  a : a;
-        out _ : "Reader r a";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : Reader r a → (a → Reader r b) → Reader r b
     action def Bind {
-        in  ma : "Reader r a";
-        in  f  : "a ⟶ Reader r b";
-        out _  : "Reader r b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Reader r b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r b";
+                :>> label = "";
+            }
+        }
     }
 
     action def BuildUrlWith {
@@ -58,8 +91,9 @@ package ReaderMotivationWith {
         }
 
         // bind threads the unwrapped host into the next Reader-producing function
-        item readPortFn : "String ⟶ Reader Config (String, Int)" {
+        item readPortFn {
             @FpNodePresentation {
+                :>> label = "String ⟶ Reader Config (String, Int)";
                 :>> role = "hof";
                 :>> tooltip = "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.";
                 :>> laneId = "plain";
@@ -81,8 +115,9 @@ package ReaderMotivationWith {
 
         // and once both host and port are in scope, the final pure step
         // wraps the constructed URL back into Reader
-        item pureUrlFn : "(String, Int) ⟶ Reader Config URL" {
+        item pureUrlFn {
             @FpNodePresentation {
+                :>> label = "(String, Int) ⟶ Reader Config URL";
                 :>> role = "hof";
                 :>> tooltip = "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.";
                 :>> laneId = "plain";
@@ -103,8 +138,9 @@ package ReaderMotivationWith {
         }
 
         // output
-        item url       : "URL" {
+        item url {
             @FpNodePresentation {
+                :>> label = "URL";
                 :>> role = "type";
                 :>> tooltip = "URL — final value. runReader env supplies the environment exactly once at the top of the chain.";
                 :>> laneId = "plain";

@@ -6,7 +6,11 @@ package StateBindImpl {
     private import FpDiagram::*;
 
     action def RunSA {
-        in  sa  : "State s a";  // s ⟶ (a, s)
+        in  sa {  // s ⟶ (a, s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s a";
+            }
+        }
         in  s0  : s;            // current state going IN
         out a   : a;            // value result
         out s1  : s;            // state AFTER running sa (≠ s0 in general)
@@ -14,26 +18,40 @@ package StateBindImpl {
 
     action def ApplyF {
         in  a   : a;
-        in  f   : "a ⟶ State s b";
-        out sb  : "State s b";  // s ⟶ (b, s)
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ State s b";
+            }
+        }
+        out sb {  // s ⟶ (b, s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s b";
+            }
+        }
     }
 
     action def RunSB {
-        in  sb  : "State s b";  // s ⟶ (b, s)
+        in  sb {  // s ⟶ (b, s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s b";
+            }
+        }
         in  s1  : s;            // s1 from step 1 — NOT s0
         out b   : b;            // value result
         out s2  : s;            // state AFTER running f(a)
     }
 
     action def StateBindProcess {
-        item sa     : "State s a" {
+        item sa {
             @FpNodePresentation {
+                :>> label = "State s a";
                 :>> role = "type";
                 :>> tooltip = "State s a — a computation: given state s returns (a, s')";
             }
         }
-        item f      : "a ⟶ State s b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ State s b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ State s b) — the continuation; given result a, builds the next state computation";
             }

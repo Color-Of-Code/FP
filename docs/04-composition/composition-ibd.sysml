@@ -14,8 +14,9 @@ package CompositionSignature {
     private import FpDiagram::*;
 
     part def composed {
-        port in  x      : "A" {
+        port in  x {
             @FpNodePresentation {
+                :>> typeLabel = "A";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
                 :>> laneOrder = "1";
@@ -25,8 +26,9 @@ package CompositionSignature {
                 :>> tooltip = "x : A — actual parameter, supplied on every call: h x";
             }
         }
-        port out result : "C" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "C";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
                 :>> laneOrder = "1";
@@ -37,8 +39,9 @@ package CompositionSignature {
             }
         }
 
-        part f : "A ⟶ B — captured" {
+        part f {
             @FpNodePresentation {
+                :>> typeLabel = "A ⟶ B — captured";
                 :>> role = "hof";
                 :>> tooltip = "f : A ⟶ B — fixed when h was built; runs first";
                 :>> laneId = "captured";
@@ -47,8 +50,9 @@ package CompositionSignature {
                 :>> laneMemberOrder = "1";
             }
         }
-        part g : "B ⟶ C — captured" {
+        part g {
             @FpNodePresentation {
+                :>> typeLabel = "B ⟶ C — captured";
                 :>> role = "hof";
                 :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
                 :>> laneId = "captured";
@@ -58,8 +62,9 @@ package CompositionSignature {
             }
         }
 
-        part apply_f : "f(x)" {
+        part apply_f {
             @FpNodePresentation {
+                :>> typeLabel = "f(x)";
                 :>> role = "function";
                 :>> tooltip = "First application: f receives x and produces the intermediate value B.";
                 :>> laneId = "applications";
@@ -67,12 +72,26 @@ package CompositionSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
-            port in  f : "A ⟶ B";
-            port in  x : "A";
-            port out _ : "B";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "A ⟶ B";
+                }
+            }
+            port in  x {
+                @FpNodePresentation {
+                    :>> typeLabel = "A";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "B";
+                    :>> label = "";
+                }
+            }
         }
-        part apply_g : "g(f(x))" {
+        part apply_g {
             @FpNodePresentation {
+                :>> typeLabel = "g(f(x))";
                 :>> role = "function";
                 :>> tooltip = "Second application: g receives f(x) and produces the result C.";
                 :>> laneId = "applications";
@@ -80,9 +99,22 @@ package CompositionSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
-            port in  g : "B ⟶ C";
-            port in  b : "B";
-            port out _ : "C";
+            port in  g {
+                @FpNodePresentation {
+                    :>> typeLabel = "B ⟶ C";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "B";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "C";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect f       to apply_f.f;

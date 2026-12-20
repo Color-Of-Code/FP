@@ -21,20 +21,39 @@ package ListMotivationWith {
     // pure : a → [a]
     action def Pure {
         in  a : a;
-        out _ : "[a]";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[a]";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : [a] → (a → [b]) → [b]
     action def Bind {
-        in  ma : "[a]";
-        in  f  : "a ⟶ [b]";
-        out _  : "[b]";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "[a]";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ [b]";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[b]";
+                :>> label = "";
+            }
+        }
     }
 
     action def CartesianWith {
         // inputs
-        item xs        : "[A]" {
+        item xs {
             @FpNodePresentation {
+                :>> label = "[A]";
                 :>> role = "value";
                 :>> tooltip = "[A] — first list. Outer iteration.";
                 :>> laneId = "plain";
@@ -43,8 +62,9 @@ package ListMotivationWith {
                 :>> laneMemberOrder = "0";
             }
         }
-        item ys        : "[B]" {
+        item ys {
             @FpNodePresentation {
+                :>> label = "[B]";
                 :>> role = "value";
                 :>> tooltip = "[B] — second list. Inner iteration (under each x).";
                 :>> laneId = "plain";
@@ -56,8 +76,9 @@ package ListMotivationWith {
 
         // outer bind: xs >>= outerFn
         // outerFn = λx. ys >>= λy. pure (x, y)
-        item outerFn   : "A ⟶ [(A, B)]" {
+        item outerFn {
             @FpNodePresentation {
+                :>> label = "A ⟶ [(A, B)]";
                 :>> role = "hof";
                 :>> tooltip = "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].";
                 :>> laneId = "plain";
@@ -89,8 +110,9 @@ package ListMotivationWith {
                 :>> laneMemberOrder = "1";
             }
         }
-        item innerFn   : "B ⟶ [(A, B)]" {
+        item innerFn {
             @FpNodePresentation {
+                :>> label = "B ⟶ [(A, B)]";
                 :>> role = "hof";
                 :>> tooltip = "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.";
                 :>> laneId = "plain";
@@ -111,8 +133,9 @@ package ListMotivationWith {
         }
 
         // output
-        item result    : "[(A, B)]" {
+        item result {
             @FpNodePresentation {
+                :>> label = "[(A, B)]";
                 :>> role = "type";
                 :>> tooltip = "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.";
                 :>> laneId = "plain";

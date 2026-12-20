@@ -11,57 +11,113 @@
 package ProbSignature {
     private import FpDiagram::*;
 
-    part def bind {
-        port in  ma : "Prob a" {
+    part def 'bind' {
+        port in  ma {
             @FpNodePresentation {
+                :>> typeLabel = "Prob a";
                 :>> tooltip = "Prob a = [(a, p)] — each possible outcome a paired with its probability p. Probabilities sum to 1.";
             }
         }
-        port in  f  : "a ⟶ Prob b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Prob b";
                 :>> tooltip = "f : a ⟶ Prob b — user code; conditional distribution: given outcome a, a distribution over b";
             }
         }
-        port out mb : "Prob b" {
+        port out mb {
             @FpNodePresentation {
+                :>> typeLabel = "Prob b";
                 :>> tooltip = "Prob b — the marginal distribution over b";
             }
         }
 
-        part outcomes : "(a, pa) in ma" {
+        part outcomes {
             @FpNodePresentation {
+                :>> typeLabel = "(a, pa) in ma";
                 :>> role = "function";
                 :>> tooltip = "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value.";
             }
-            port in  _  : "Prob a";
-            port out a  : "a";
-            port out pa : "pa";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob a";
+                    :>> label = "";
+                }
+            }
+            port out a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out pa {
+                @FpNodePresentation {
+                    :>> typeLabel = "pa";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Applied once per outcome; returns the conditional distribution P(B | A=a).";
             }
-            port in  f : "a ⟶ Prob b";
-            port in  a : "a";
-            port out _ : "Prob b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ Prob b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob b";
+                    :>> label = "";
+                }
+            }
         }
-        part weight : "scale by pa" {
+        part weight {
             @FpNodePresentation {
+                :>> typeLabel = "scale by pa";
                 :>> role = "function";
                 :>> tooltip = "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb).";
             }
-            port in  d  : "Prob b";
-            port in  pa : "pa";
-            port out _  : "Prob b";
+            port in  d {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob b";
+                }
+            }
+            port in  pa {
+                @FpNodePresentation {
+                    :>> typeLabel = "pa";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob b";
+                    :>> label = "";
+                }
+            }
         }
-        part merge_branches : "concat, add equal b" {
+        part merge_branches {
             @FpNodePresentation {
+                :>> typeLabel = "concat, add equal b";
                 :>> role = "function";
                 :>> tooltip = "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b.";
             }
-            port in  _ : "Prob b";
-            port out _ : "Prob b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob b";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Prob b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma          to outcomes._ : "wrapped";
@@ -78,7 +134,7 @@ package ProbSignature {
             :>> name = "bind";
         }
         doc /*bind :: Prob a ⟶ (a ⟶ Prob b) ⟶ Prob b — inside bind: each outcome is fed to f, its branch is scaled by pa, and all branches are merged — also called: flatMap, SelectMany, >>=*/
-        expose bind;
+        expose 'bind';
         render fpIbdDiagram;
     }
 }

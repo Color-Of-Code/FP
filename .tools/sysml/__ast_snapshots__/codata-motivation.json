@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "stream",
-              "type": "Stream Int",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Stream Int"
             }
           ]
         },
@@ -30,8 +30,8 @@
             {
               "kind": "port",
               "id": "stream",
-              "type": "Stream Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Stream Int"
             },
             {
               "kind": "port",
@@ -48,14 +48,14 @@
             {
               "kind": "port",
               "id": "stream",
-              "type": "Stream Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Stream Int"
             },
             {
               "kind": "port",
               "id": "tail",
-              "type": "Stream Int",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Stream Int"
             }
           ]
         },
@@ -98,7 +98,7 @@
               {
                 "kind": "object",
                 "id": "stream",
-                "type": "Stream Int"
+                "label": "Stream Int"
               },
               {
                 "kind": "object",
@@ -108,7 +108,7 @@
               {
                 "kind": "object",
                 "id": "rest",
-                "type": "Stream Int"
+                "label": "Stream Int"
               }
             ],
             "decisions": [],
@@ -197,7 +197,7 @@
             {
               "kind": "object",
               "id": "stream",
-              "type": "Stream Int"
+              "label": "Stream Int"
             },
             {
               "kind": "object",
@@ -207,7 +207,7 @@
             {
               "kind": "object",
               "id": "rest",
-              "type": "Stream Int"
+              "label": "Stream Int"
             }
           ],
           "decisions": [],

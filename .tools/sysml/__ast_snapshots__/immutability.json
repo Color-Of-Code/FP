@@ -11,8 +11,8 @@
             {
               "kind": "part",
               "id": "xs",
-              "type": "List",
               "ports": [],
+              "typeLabel": "List",
               "role": "value",
               "laneId": "original",
               "laneLabel": "Original list",
@@ -22,8 +22,8 @@
             {
               "kind": "part",
               "id": "ys",
-              "type": "List",
               "ports": [],
+              "typeLabel": "List",
               "role": "value",
               "laneId": "prepend",
               "laneLabel": "After prepending 0",
@@ -33,8 +33,8 @@
             {
               "kind": "part",
               "id": "head",
-              "type": "0",
               "ports": [],
+              "typeLabel": "0",
               "role": "value",
               "laneId": "prepend",
               "laneLabel": "After prepending 0",
@@ -44,8 +44,8 @@
             {
               "kind": "part",
               "id": "shared",
-              "type": "[1, 2, 3]",
               "ports": [],
+              "typeLabel": "[1, 2, 3]",
               "role": "value",
               "tooltip": "The whole original list and the tail of the new list are the same cells.",
               "laneId": "prepend",

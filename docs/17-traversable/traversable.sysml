@@ -6,9 +6,17 @@ package TraversableActivity {
     private import FpDiagram::*;
 
     action def TraverseOp {
-        in  f   : "a ⟶ Fb";  // effectful mapping fn, HOF input
+        in  f {  // effectful mapping fn, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Fb";
+            }
+        }
         in  ta  : Ta;           // traversable container of a's
-        out ftb : "F(Tb)";     // effects collected, T shape kept
+        out ftb {     // effects collected, T shape kept
+            @FpNodePresentation {
+                :>> typeLabel = "F(Tb)";
+            }
+        }
     }
 
     action def SequenceOp {
@@ -18,8 +26,9 @@ package TraversableActivity {
 
     action def TraverseProcess {
         // HOF input: effectful mapping function
-        item f   : "a ⟶ Fb" {  // effectful mapping fn
+        item f {  // effectful mapping fn
             @FpNodePresentation {
+                :>> label = "a ⟶ Fb";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)";
             }
@@ -36,8 +45,9 @@ package TraversableActivity {
                 :>> tooltip = "traverse: maps each element with f, collects effects into outer F";
             }
         }
-        item ftb : "F(Tb)" {     // effects collected, T shape kept
+        item ftb {     // effects collected, T shape kept
             @FpNodePresentation {
+                :>> label = "F(Tb)";
                 :>> role = "type";
                 :>> tooltip = "F(Tb) — container shape T preserved; all effects F collected";
             }

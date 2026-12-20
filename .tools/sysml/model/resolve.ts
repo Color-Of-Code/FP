@@ -1,5 +1,6 @@
 import type { ActionDef, DiagramType, PackageDecl, ViewUsage } from "./ast.ts";
 import { E } from "../lib/fp.ts";
+import { isQualified } from "./names.ts";
 
 interface ActionDefMatch {
   packageName: string;
@@ -34,7 +35,7 @@ const VIEW_TYPES = new Map<string, DiagramType>([
 export function diagramTypeOf(view: Pick<ViewUsage, "id" | "packageName" | "viewType"> | undefined): DiagramType {
   if (!view) return "activity";
 
-  const type = VIEW_TYPES.get(view.viewType);
+  const type = VIEW_TYPES.get(view.viewType.replace(/^FpDiagram::/, ""));
   if (!type) {
     throw new Error(
       `Unsupported view type '${view.viewType}' for view '${view.packageName}::${view.id}'. Supported types: ${[...VIEW_TYPES.keys()].join(", ")}`,
@@ -50,7 +51,7 @@ export function resolveActionDef(
 ): ActionDefResolution {
   if (target === undefined) return { kind: "untyped" };
 
-  const qualified = target.includes("::");
+  const qualified = isQualified(target);
   const candidates = packages.flatMap(pkg => pkg.actionDefs
     .filter(definition =>
       qualified
@@ -121,7 +122,7 @@ export function resolveDiagram(packages: readonly PackageDecl[]) {
     return definitions.map(definition => ({ pkg, definition }));
   }).find(({ pkg, definition }) =>
     target === undefined ||
-    (target.includes("::")
+    (isQualified(target)
       ? target === `${pkg.name}::${definition.name}`
       : pkg.name === view?.packageName && target === definition.name),
   );

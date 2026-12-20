@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Int ⟶ Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Int ⟶ Int"
             }
           ]
         },
@@ -30,8 +31,8 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
@@ -43,7 +44,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -82,7 +84,7 @@
               {
                 "kind": "object",
                 "id": "five",
-                "type": "5",
+                "label": "5",
                 "role": "value",
                 "laneId": "build",
                 "laneLabel": "Build the function",
@@ -92,7 +94,7 @@
               {
                 "kind": "object",
                 "id": "add5",
-                "type": "add5: x ↦ x + 5",
+                "label": "add5: x ↦ x + 5",
                 "role": "hof",
                 "tooltip": "The returned function retains the value 5.",
                 "laneId": "build",
@@ -103,7 +105,7 @@
               {
                 "kind": "object",
                 "id": "three",
-                "type": "3",
+                "label": "3",
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call the function",
@@ -113,7 +115,7 @@
               {
                 "kind": "object",
                 "id": "eight",
-                "type": "8",
+                "label": "8",
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call the function",
@@ -227,7 +229,7 @@
             {
               "kind": "object",
               "id": "five",
-              "type": "5",
+              "label": "5",
               "role": "value",
               "laneId": "build",
               "laneLabel": "Build the function",
@@ -237,7 +239,7 @@
             {
               "kind": "object",
               "id": "add5",
-              "type": "add5: x ↦ x + 5",
+              "label": "add5: x ↦ x + 5",
               "role": "hof",
               "tooltip": "The returned function retains the value 5.",
               "laneId": "build",
@@ -248,7 +250,7 @@
             {
               "kind": "object",
               "id": "three",
-              "type": "3",
+              "label": "3",
               "role": "value",
               "laneId": "call",
               "laneLabel": "Call the function",
@@ -258,7 +260,7 @@
             {
               "kind": "object",
               "id": "eight",
-              "type": "8",
+              "label": "8",
               "role": "value",
               "laneId": "call",
               "laneLabel": "Call the function",

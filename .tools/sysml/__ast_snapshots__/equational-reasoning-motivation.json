@@ -49,7 +49,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -96,7 +97,7 @@
               {
                 "kind": "object",
                 "id": "start",
-                "type": "counter 0",
+                "label": "counter 0",
                 "role": "value",
                 "laneId": "state",
                 "laneLabel": "Counter state",
@@ -106,7 +107,7 @@
               {
                 "kind": "object",
                 "id": "finish",
-                "type": "counter 2",
+                "label": "counter 2",
                 "role": "value",
                 "laneId": "state",
                 "laneLabel": "Counter state",
@@ -116,7 +117,7 @@
               {
                 "kind": "object",
                 "id": "sum",
-                "type": "sum 3",
+                "label": "sum 3",
                 "role": "value",
                 "laneId": "sum",
                 "laneLabel": "Returned values",
@@ -247,7 +248,7 @@
             {
               "kind": "object",
               "id": "start",
-              "type": "counter 0",
+              "label": "counter 0",
               "role": "value",
               "laneId": "state",
               "laneLabel": "Counter state",
@@ -257,7 +258,7 @@
             {
               "kind": "object",
               "id": "finish",
-              "type": "counter 2",
+              "label": "counter 2",
               "role": "value",
               "laneId": "state",
               "laneLabel": "Counter state",
@@ -267,7 +268,7 @@
             {
               "kind": "object",
               "id": "sum",
-              "type": "sum 3",
+              "label": "sum 3",
               "role": "value",
               "laneId": "sum",
               "laneLabel": "Returned values",

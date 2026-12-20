@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "s1",
-              "type": "STM a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "STM a"
             },
             {
               "kind": "port",
               "id": "s2",
-              "type": "STM a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "STM a"
             },
             {
               "kind": "port",
               "id": "sr",
-              "type": "STM a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "STM a"
             }
           ]
         },
@@ -49,21 +49,21 @@
               {
                 "kind": "object",
                 "id": "s1",
-                "type": "STM a",
+                "label": "STM a",
                 "role": "value",
                 "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
               },
               {
                 "kind": "object",
                 "id": "s2",
-                "type": "STM a",
+                "label": "STM a",
                 "role": "value",
                 "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
               },
               {
                 "kind": "object",
                 "id": "sr",
-                "type": "STM a",
+                "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
               }
@@ -123,21 +123,21 @@
             {
               "kind": "object",
               "id": "s1",
-              "type": "STM a",
+              "label": "STM a",
               "role": "value",
               "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
             },
             {
               "kind": "object",
               "id": "s2",
-              "type": "STM a",
+              "label": "STM a",
               "role": "value",
               "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
             },
             {
               "kind": "object",
               "id": "sr",
-              "type": "STM a",
+              "label": "STM a",
               "role": "type",
               "tooltip": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
             }

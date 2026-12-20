@@ -11,7 +11,11 @@ package WriterPureImpl {
 
     action def PairWithMempty {
         in  a   : a;
-        out wa  : "(a, mempty)";
+        out wa {
+            @FpNodePresentation {
+                :>> typeLabel = "(a, mempty)";
+            }
+        }
     }
 
     action def WriterPureProcess {
@@ -27,8 +31,9 @@ package WriterPureImpl {
                 :>> tooltip = "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log.";
             }
         }
-        item wa  : "(a, mempty)" {
+        item wa {
             @FpNodePresentation {
+                :>> label = "(a, mempty)";
                 :>> role = "type";
                 :>> tooltip = "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>.";
             }

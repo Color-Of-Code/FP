@@ -2,9 +2,17 @@ package ParserOverview {
     private import FpDiagram::*;
 
     action def RunParser {
-        in  parser : "Parser a";
+        in  parser {
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
         in  input  : String;
-        out result : "Maybe (a, String)";
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe (a, String)";
+            }
+        }
     }
 
     action def ParserProcess {
@@ -14,8 +22,9 @@ package ParserOverview {
                 :>> tooltip = "42 rest — the complete input supplied to the parser.";
             }
         }
-        item parser : "Parser Int" {
+        item parser {
             @FpNodePresentation {
+                :>> label = "Parser Int";
                 :>> role = "function";
                 :>> tooltip = "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix.";
             }
@@ -26,8 +35,9 @@ package ParserOverview {
                 :>> tooltip = "Run the parser against the input string.";
             }
         }
-        item result : "Maybe (Int, String)" {
+        item result {
             @FpNodePresentation {
+                :>> label = "Maybe (Int, String)";
                 :>> role = "type";
                 :>> tooltip = "Just (42, \" rest\") — the parsed value and the text the parser did not consume.";
             }

@@ -2,19 +2,36 @@ package ComonadOperations {
     private import FpDiagram::*;
 
     action def Extract {
-        in  wa : "W a";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "W a";
+            }
+        }
         out a : a;
     }
 
     action def Extend {
-        in  wa : "W a";
-        in  f  : "W a -> b";
-        out wb : "W b";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "W a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "W a -> b";
+            }
+        }
+        out wb {
+            @FpNodePresentation {
+                :>> typeLabel = "W b";
+            }
+        }
     }
 
     action def ComonadProcess {
-        item wa : "W a" {
+        item wa {
             @FpNodePresentation {
+                :>> label = "W a";
                 :>> role = "type";
                 :>> tooltip = "A value together with its surrounding context.";
             }
@@ -27,8 +44,9 @@ package ComonadOperations {
         }
         item a : a;
 
-        item f : "W a -> b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "W a -> b";
                 :>> role = "hof";
                 :>> tooltip = "A computation that can inspect the whole context.";
             }
@@ -39,7 +57,11 @@ package ComonadOperations {
                 :>> tooltip = "extend applies f at each shifted focus, preserving the context shape.";
             }
         }
-        item wb : "W b";
+        item wb {
+            @FpNodePresentation {
+                :>> label = "W b";
+            }
+        }
 
         flow from wa to extract;
         flow from extract to a;

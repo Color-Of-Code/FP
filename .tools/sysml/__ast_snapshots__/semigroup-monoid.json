@@ -25,7 +25,8 @@
               "kind": "port",
               "id": "_",
               "type": "a",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -82,19 +83,19 @@
               {
                 "kind": "object",
                 "id": "empty",
-                "type": "mempty"
+                "label": "mempty"
               },
               {
                 "kind": "object",
                 "id": "assocEquals",
-                "type": "=",
+                "label": "=",
                 "role": "function",
                 "tooltip": "Both associations produce the same result."
               },
               {
                 "kind": "object",
                 "id": "identityEquals",
-                "type": "=",
+                "label": "=",
                 "role": "function",
                 "tooltip": "Combining with mempty leaves x unchanged."
               }
@@ -237,19 +238,19 @@
             {
               "kind": "object",
               "id": "empty",
-              "type": "mempty"
+              "label": "mempty"
             },
             {
               "kind": "object",
               "id": "assocEquals",
-              "type": "=",
+              "label": "=",
               "role": "function",
               "tooltip": "Both associations produce the same result."
             },
             {
               "kind": "object",
               "id": "identityEquals",
-              "type": "=",
+              "label": "=",
               "role": "function",
               "tooltip": "Combining with mempty leaves x unchanged."
             }

@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
@@ -30,14 +30,14 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "Int -> Int -> Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int -> Int -> Int"
             },
             {
               "kind": "port",
@@ -80,7 +80,7 @@
               {
                 "kind": "object",
                 "id": "xs",
-                "type": "List Int",
+                "label": "List Int",
                 "role": "type"
               },
               {
@@ -91,7 +91,7 @@
               {
                 "kind": "object",
                 "id": "plus",
-                "type": "Int -> Int -> Int",
+                "label": "Int -> Int -> Int",
                 "role": "hof",
                 "tooltip": "(+) combines the accumulator with each list element."
               },
@@ -183,7 +183,7 @@
             {
               "kind": "object",
               "id": "xs",
-              "type": "List Int",
+              "label": "List Int",
               "role": "type"
             },
             {
@@ -194,7 +194,7 @@
             {
               "kind": "object",
               "id": "plus",
-              "type": "Int -> Int -> Int",
+              "label": "Int -> Int -> Int",
               "role": "hof",
               "tooltip": "(+) combines the accumulator with each list element."
             },

@@ -10,7 +10,11 @@ package StatePureImpl {
 
     action def IdentityState {
         in  a  : a;
-        out sa : "State s a";   // = \s -> (a, s)
+        out sa {   // = \s -> (a, s)
+            @FpNodePresentation {
+                :>> typeLabel = "State s a";
+            }
+        }
     }
 
     action def StatePureProcess {
@@ -26,8 +30,9 @@ package StatePureImpl {
                 :>> tooltip = "IdentityState: build the function \\s -> (a0, s). State entering = state leaving; only the value is provided.";
             }
         }
-        item sa   : "State s a" {
+        item sa {
             @FpNodePresentation {
+                :>> label = "State s a";
                 :>> role = "type";
                 :>> tooltip = "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly.";
             }

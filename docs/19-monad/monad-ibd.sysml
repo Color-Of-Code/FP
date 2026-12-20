@@ -13,45 +13,74 @@
 package MonadSignature {
     private import FpDiagram::*;
 
-    part def bind {
-        port in  ma : "M a" {
+    part def 'bind' {
+        port in  ma {
             @FpNodePresentation {
+                :>> typeLabel = "M a";
                 :>> tooltip = "M a — the wrapped input";
             }
         }
-        port in  f  : "a ⟶ M b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ M b";
                 :>> tooltip = "f : a ⟶ M b — user code; returns a new wrapped value";
             }
         }
-        port out mb : "M b" {
+        port out mb {
             @FpNodePresentation {
+                :>> typeLabel = "M b";
                 :>> tooltip = "M b — the flat result; never M (M b)";
             }
         }
 
-        part fmap : "M a ⟶ M (M b)" {
+        part fmap {
             @FpNodePresentation {
+                :>> typeLabel = "M a ⟶ M (M b)";
                 :>> role = "function";
                 :>> tooltip = "fmap :: (a ⟶ M b) ⟶ M a ⟶ M (M b) — from Functor. Applies f under the outer context without removing it: Maybe 0 or 1 times, List once per element, Reader/State once the environment/state is supplied.";
             }
-            port in  f : "a ⟶ M b";
-            port in  _ : "M a";
-            port out _ : "M (M b)";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ M b";
+                }
+            }
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "M a";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "M (M b)";
+                    :>> label = "";
+                }
+            }
         }
-        part join : "M (M b) ⟶ M b" {
+        part 'join' {
             @FpNodePresentation {
+                :>> typeLabel = "M (M b) ⟶ M b";
                 :>> role = "function";
                 :>> tooltip = "join :: M (M b) ⟶ M b — the monad-specific part. Merges outer and inner context: Maybe drops Nothing, List concatenates, Writer appends logs, State runs the outer then the inner computation.";
             }
-            port in  _ : "M (M b)";
-            port out _ : "M b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "M (M b)";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "M b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma      to fmap._ : "wrapped";
         connection connect f       to fmap.f : "user code";
-        connection connect fmap._  to join._ : "nested (internal only)";
-        connection connect join._  to mb;
+        connection connect fmap._  to 'join'._ : "nested (internal only)";
+        connection connect 'join'._  to mb;
     }
 
     view diagram : FpIbdView {
@@ -59,7 +88,7 @@ package MonadSignature {
             :>> name = "bind";
         }
         doc /*(>>=) :: M a ⟶ (a ⟶ M b) ⟶ M b — inside bind: fmap f, then join; the nested M (M b) never leaves the block*/
-        expose bind;
+        expose 'bind';
         render fpIbdDiagram;
     }
 }

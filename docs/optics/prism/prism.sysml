@@ -3,12 +3,28 @@ package PrismOptic {
 
     part def CirclePrism {
         part shape : Shape;
-        part circle : "Prism Shape Double";
+        part circle {
+            @FpNodePresentation {
+                :>> typeLabel = "Prism Shape Double";
+            }
+        }
 
-        part previewOp : "preview";
-        part maybeRadius : "Maybe Double";
+        part previewOp {
+            @FpNodePresentation {
+                :>> typeLabel = "preview";
+            }
+        }
+        part maybeRadius {
+            @FpNodePresentation {
+                :>> typeLabel = "Maybe Double";
+            }
+        }
         part radius : Double;
-        part reviewOp : "review";
+        part reviewOp {
+            @FpNodePresentation {
+                :>> typeLabel = "review";
+            }
+        }
         part constructedShape : Shape;
 
         connection connect circle to previewOp;

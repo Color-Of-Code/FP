@@ -2,13 +2,15 @@ package IntegerValue {
     private import FpDiagram::*;
 
     part def Membership {
-        part value : "3" {
+        part value {
             @FpNodePresentation {
+                :>> typeLabel = "3";
                 :>> role = "value";
             }
         }
-        part Integer : "{…, −1, 0, 1, 2, 3, 4, …}" {
+        part Integer {
             @FpNodePresentation {
+                :>> typeLabel = "{…, −1, 0, 1, 2, 3, 4, …}";
                 :>> role = "type";
             }
         }

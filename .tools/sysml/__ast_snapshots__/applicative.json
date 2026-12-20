@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "fff",
-              "type": "F(a ⟶ b)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "F(a ⟶ b)"
             },
             {
               "kind": "port",
@@ -67,7 +67,7 @@
               {
                 "kind": "object",
                 "id": "fff",
-                "type": "F(a ⟶ b)",
+                "label": "F(a ⟶ b)",
                 "role": "hof",
                 "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
               },
@@ -193,7 +193,7 @@
             {
               "kind": "object",
               "id": "fff",
-              "type": "F(a ⟶ b)",
+              "label": "F(a ⟶ b)",
               "role": "hof",
               "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
             },

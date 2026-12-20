@@ -9,7 +9,11 @@ package StatePutImpl {
 
     action def Put {
         in  sNew : s;
-        out su   : "State s ()";   // = \_ -> ((), sNew)
+        out su {   // = \_ -> ((), sNew)
+            @FpNodePresentation {
+                :>> typeLabel = "State s ()";
+            }
+        }
     }
 
     action def StatePutProcess {
@@ -25,8 +29,9 @@ package StatePutImpl {
                 :>> tooltip = "Put: build \\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state.";
             }
         }
-        item su   : "State s ()" {
+        item su {
             @FpNodePresentation {
+                :>> label = "State s ()";
                 :>> role = "type";
                 :>> tooltip = "State s () — value is unit, state is now sNew. Subsequent steps see sNew.";
             }

@@ -9,31 +9,54 @@ package ListMotivationWithout {
     private import FpDiagram::*;
 
     action def OuterLoop {
-        in  xs : "[A]";
-        out _  : A;
+        in  xs {
+            @FpNodePresentation {
+                :>> typeLabel = "[A]";
+            }
+        }
+        out _  : A {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def InnerLoop {
-        in  ys : "[B]";
-        out _  : B;
+        in  ys {
+            @FpNodePresentation {
+                :>> typeLabel = "[B]";
+            }
+        }
+        out _  : B {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def AppendPair {
         in  x : A;
         in  y : B;
-        out _ : "[(A, B)]";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "[(A, B)]";
+                :>> label = "";
+            }
+        }
     }
 
     action def CartesianWithout {
         // inputs
-        item xs : "[A]" {
+        item xs {
             @FpNodePresentation {
+                :>> label = "[A]";
                 :>> role = "value";
                 :>> tooltip = "xs : [A] — the first list, iterated by the outer loop.";
             }
         }
-        item ys : "[B]" {
+        item ys {
             @FpNodePresentation {
+                :>> label = "[B]";
                 :>> role = "value";
                 :>> tooltip = "ys : [B] — the second list, iterated by the inner loop for every x.";
             }
@@ -60,8 +83,9 @@ package ListMotivationWithout {
         }
 
         // output
-        item result : "[(A, B)]" {
+        item result {
             @FpNodePresentation {
+                :>> label = "[(A, B)]";
                 :>> role = "type";
                 :>> tooltip = "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure.";
             }

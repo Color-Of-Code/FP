@@ -20,25 +20,39 @@ package EitherBindImpl {
 
     action def ApplyF {
         in  a0 : a;
-        in  f  : "a ⟶ Either e b";
-        out eb : "Either e b";          // whatever f returns: Right b' or Left e'
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Either e b";
+            }
+        }
+        out eb {          // whatever f returns: Right b' or Left e'
+            @FpNodePresentation {
+                :>> typeLabel = "Either e b";
+            }
+        }
     }
 
     action def WidenLeft {
         in  e0    : e;
-        out eLeft : "Either e b";       // = Left e0, retyped from Left e to Either e b
+        out eLeft {       // = Left e0, retyped from Left e to Either e b
+            @FpNodePresentation {
+                :>> typeLabel = "Either e b";
+            }
+        }
     }
 
     action def EitherBindProcess {
         // inputs
-        item ea : "Either e a" {
+        item ea {
             @FpNodePresentation {
+                :>> label = "Either e a";
                 :>> role = "type";
                 :>> tooltip = "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e).";
             }
         }
-        item f  : "a ⟶ Either e b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ Either e b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left.";
             }
@@ -75,8 +89,9 @@ package EitherBindImpl {
         }
 
         // single output
-        item ec : "Either e b" {
+        item ec {
             @FpNodePresentation {
+                :>> label = "Either e b";
                 :>> role = "type";
                 :>> tooltip = "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left).";
             }

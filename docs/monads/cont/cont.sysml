@@ -2,20 +2,30 @@ package ContOverview {
     private import FpDiagram::*;
 
     action def RunCont {
-        in  computation : "Cont r a";
-        in  k           : "a ⟶ r";
+        in  computation {
+            @FpNodePresentation {
+                :>> typeLabel = "Cont r a";
+            }
+        }
+        in  k {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ r";
+            }
+        }
         out result      : r;
     }
 
     action def ContProcess {
-        item computation : "Cont r a" {
+        item computation {
             @FpNodePresentation {
+                :>> label = "Cont r a";
                 :>> role = "type";
                 :>> tooltip = "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation.";
             }
         }
-        item k : "a ⟶ r" {
+        item k {
             @FpNodePresentation {
+                :>> label = "a ⟶ r";
                 :>> role = "hof";
                 :>> tooltip = "k : a ⟶ r — the rest of the computation, supplied by the caller.";
             }

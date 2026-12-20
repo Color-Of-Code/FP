@@ -11,75 +11,79 @@
             {
               "kind": "part",
               "id": "match",
-              "type": "case ma of",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Maybe a"
                 },
                 {
                   "kind": "port",
                   "id": "just",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "nothing",
-                  "type": "Nothing",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "Nothing"
                 }
               ],
+              "typeLabel": "case ma of",
               "role": "function",
               "tooltip": "Pattern match on the constructor.\\nJust a  → the payload a leaves through 'just'\\nNothing → the 'nothing' exit fires; there is no a to pass on"
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ Maybe b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ Maybe b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Maybe b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the payload. Only reachable on the Just path — on Nothing, f is never called."
             },
             {
               "kind": "part",
               "id": "skip",
-              "type": "Nothing",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Nothing",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Nothing"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Maybe b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Maybe b"
                 }
               ],
+              "typeLabel": "Nothing",
               "role": "function",
               "tooltip": "Short-circuit: the absence is returned unchanged, retyped as Maybe b."
             }
@@ -88,22 +92,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Maybe a",
               "direction": "in",
+              "typeLabel": "Maybe a",
               "tooltip": "Maybe a — Just a (has a value) or Nothing (absent)"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Maybe b",
               "direction": "in",
+              "typeLabel": "a ⟶ Maybe b",
               "tooltip": "f : a ⟶ Maybe b — user code; may itself return Nothing"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "Maybe b",
               "direction": "out",
+              "typeLabel": "Maybe b",
               "tooltip": "Maybe b — Just b (every step succeeded) or Nothing (first failure propagated)"
             }
           ],

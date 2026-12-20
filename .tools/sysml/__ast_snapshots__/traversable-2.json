@@ -12,14 +12,14 @@
             {
               "kind": "port",
               "id": "tfa",
-              "type": "T(Fa)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "T(Fa)"
             },
             {
               "kind": "port",
               "id": "fta",
-              "type": "F(Ta)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "F(Ta)"
             }
           ]
         },
@@ -43,14 +43,14 @@
               {
                 "kind": "object",
                 "id": "Tfa",
-                "type": "T(Fa)",
+                "label": "T(Fa)",
                 "role": "type",
                 "tooltip": "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])"
               },
               {
                 "kind": "object",
                 "id": "Fta",
-                "type": "F(Ta)",
+                "label": "F(Ta)",
                 "role": "type",
                 "tooltip": "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])"
               }
@@ -102,14 +102,14 @@
             {
               "kind": "object",
               "id": "Tfa",
-              "type": "T(Fa)",
+              "label": "T(Fa)",
               "role": "type",
               "tooltip": "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])"
             },
             {
               "kind": "object",
               "id": "Fta",
-              "type": "F(Ta)",
+              "label": "F(Ta)",
               "role": "type",
               "tooltip": "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])"
             }

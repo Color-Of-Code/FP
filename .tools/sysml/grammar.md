@@ -6,14 +6,15 @@ and rendering declarations are in [`FpDiagram.sysml`](FpDiagram.sysml). Regenera
 with `make -C .tools langium-gen`.
 
 Only presentation references are linked against the FP library; the parser does not link general
-SysML types and relationships. The FP library and two [interop fixtures](test-utils/interop/) were
+SysML types and relationships. The FP library and the [interop fixtures](test-utils/interop/) were
 validated with the OMG SysML v2 Pilot Implementation release `2026-09.1` and its bundled standard
 library. This does not establish portability for the lesson corpus.
 
 ## Supported constructs
 
 - Packages and imports.
-- `action def` definitions with pins, actions, items, decisions, merges, and flows.
+- `action def` definitions with parameters, actions, items, integer-valued attributes, decisions,
+  merges, and flows.
 - `part def` definitions with parts, ports, and connections.
 - User-defined metadata definitions and annotations.
 - View definitions, view usages, documentation comments, `expose`, and `render`.
@@ -30,7 +31,7 @@ and `fpIbdDiagram` rendering **usages** typed by `Views::GraphicalRendering`. Im
 rendering definition is not a valid `render` target. The metadata definitions import
 `ScalarValues::String` and provide presentation information consumed by the local renderer:
 
-- `FpNodePresentation`: node role, tooltip, and explicit lane/member ordering.
+- `FpNodePresentation`: node captions, role, tooltip, and explicit lane/member ordering.
 - `FpViewPresentation`: short diagram name and layout direction.
 
 Supplied view directions must be `LR` or `TB`, and supplied lane-order values must be finite
@@ -55,6 +56,20 @@ The project's `note` shorthand has no body. Annotate a note by name with
 `@FpNodePresentation about hint { :>> role = "note"; }` in the same action or part definition. The
 local parser supports `about` presentation targets only for notes.
 
+## Names, types, and captions
+
+A declaration has one name, such as `process` or `'process input'`. Use single quotes for
+unrestricted names, including keywords used as identifiers. Use `::` for qualification (such as
+`ScalarValues::Integer`) and `.` for feature chains (such as `component.output`). Finish a
+declaration with `;` when it has no body. Parameter names must be unique within an action
+definition, regardless of direction.
+
+The colon introduces a type reference, not a string caption. Use a literal value for data, such as
+`attribute input : ScalarValues::Integer = 3;`, or `:>> label = "3 + 3";` in the item's presentation
+metadata for display-only text. For parts and boundary ports, `typeLabel` supplies the type-caption
+portion of `name : caption` without assigning a model type. `label` overrides the whole caption. On
+a pin, `label = ""` hides its caption without changing its identity. `_` is an ordinary identifier.
+
 ## Rendering theme
 
 The renderer's semantic tokens and light/dark palette live in [`theme/theme.ts`](theme/theme.ts).
@@ -70,13 +85,16 @@ package Example {
     private import FpDiagram::*;
 
     action def Map {
-        in  value : "F a";
-        out _     : "F b";
+        in value;
+        out result {
+            @FpNodePresentation { :>> label = ""; }
+        }
     }
 
     action def MapFlow {
-        item f : "a ⟶ b" {
+        item f {
             @FpNodePresentation {
+                :>> label = "a ⟶ b";
                 :>> role = "hof";
                 :>> tooltip = "The function argument";
                 :>> laneId = "plain";
@@ -121,10 +139,9 @@ tooltips and visual roles come from `FpNodePresentation`.
 
 - Graph node IDs must be unique within a diagram. Flows, successions, connections, and note
   attachments must refer to declared endpoints. IBD connections may refer to boundary ports by name
-  or to a part port as `part.port`. Input and output ports on a part have separate ID scopes, so
-  both sides can use `_` for an anonymous pin.
+  or to a part port as `part.port`.
 - Write `note hint on node : "Text";` for an attached note or omit `on node` for an unattached note.
-- Quote math-heavy type expressions, such as `"F(a ⟶ b)"`.
+- Put math-heavy captions such as `"F(a ⟶ b)"` in presentation metadata, not type positions.
 - Metadata field values are string literals; lane orders are numeric strings.
 - Lane and lane-member ordering must be explicit to keep the motivation diagrams aligned.
 - Use the independent Pilot validator to check standard-library references and SysML semantics.

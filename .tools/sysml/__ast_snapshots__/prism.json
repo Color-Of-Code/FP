@@ -17,20 +17,20 @@
             {
               "kind": "part",
               "id": "circle",
-              "type": "Prism Shape Double",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Prism Shape Double"
             },
             {
               "kind": "part",
               "id": "previewOp",
-              "type": "preview",
-              "ports": []
+              "ports": [],
+              "typeLabel": "preview"
             },
             {
               "kind": "part",
               "id": "maybeRadius",
-              "type": "Maybe Double",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Maybe Double"
             },
             {
               "kind": "part",
@@ -41,8 +41,8 @@
             {
               "kind": "part",
               "id": "reviewOp",
-              "type": "review",
-              "ports": []
+              "ports": [],
+              "typeLabel": "review"
             },
             {
               "kind": "part",

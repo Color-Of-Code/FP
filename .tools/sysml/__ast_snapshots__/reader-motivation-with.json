@@ -12,8 +12,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Reader Config String",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Reader Config String"
             }
           ]
         },
@@ -24,8 +25,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Reader Config Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Reader Config Int"
             }
           ]
         },
@@ -48,8 +50,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "URL",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "URL"
             }
           ]
         },
@@ -66,8 +69,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Reader r a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Reader r a"
             }
           ]
         },
@@ -78,20 +82,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Reader r a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Reader r a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Reader r b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Reader r b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Reader r b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Reader r b"
             }
           ]
         },
@@ -141,7 +146,7 @@
               {
                 "kind": "object",
                 "id": "readPortFn",
-                "type": "String ⟶ Reader Config (String, Int)",
+                "label": "String ⟶ Reader Config (String, Int)",
                 "role": "hof",
                 "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
                 "laneId": "plain",
@@ -152,7 +157,7 @@
               {
                 "kind": "object",
                 "id": "pureUrlFn",
-                "type": "(String, Int) ⟶ Reader Config URL",
+                "label": "(String, Int) ⟶ Reader Config URL",
                 "role": "hof",
                 "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
                 "laneId": "plain",
@@ -163,7 +168,7 @@
               {
                 "kind": "object",
                 "id": "url",
-                "type": "URL",
+                "label": "URL",
                 "role": "type",
                 "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
                 "laneId": "plain",
@@ -290,7 +295,7 @@
             {
               "kind": "object",
               "id": "readPortFn",
-              "type": "String ⟶ Reader Config (String, Int)",
+              "label": "String ⟶ Reader Config (String, Int)",
               "role": "hof",
               "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
               "laneId": "plain",
@@ -301,7 +306,7 @@
             {
               "kind": "object",
               "id": "pureUrlFn",
-              "type": "(String, Int) ⟶ Reader Config URL",
+              "label": "(String, Int) ⟶ Reader Config URL",
               "role": "hof",
               "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
               "laneId": "plain",
@@ -312,7 +317,7 @@
             {
               "kind": "object",
               "id": "url",
-              "type": "URL",
+              "label": "URL",
               "role": "type",
               "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
               "laneId": "plain",

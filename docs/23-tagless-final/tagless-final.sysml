@@ -2,18 +2,35 @@ package TaglessFinal {
     private import FpDiagram::*;
 
     action def InterpretProduction {
-        in  program : "forall F. Algebra F => F Result";
-        out result : "IO Result";
+        in  program {
+            @FpNodePresentation {
+                :>> typeLabel = "forall F. Algebra F => F Result";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "IO Result";
+            }
+        }
     }
 
     action def InterpretTest {
-        in  program : "forall F. Algebra F => F Result";
-        out result : "State Log Result";
+        in  program {
+            @FpNodePresentation {
+                :>> typeLabel = "forall F. Algebra F => F Result";
+            }
+        }
+        out result {
+            @FpNodePresentation {
+                :>> typeLabel = "State Log Result";
+            }
+        }
     }
 
     action def ProgramInterpretations {
-        item program : "forall F. Algebra F => F Result" {
+        item program {
             @FpNodePresentation {
+                :>> label = "forall F. Algebra F => F Result";
                 :>> role = "function";
                 :>> tooltip = "One polymorphic program describes the required algebra, not a concrete effect.";
             }
@@ -24,14 +41,22 @@ package TaglessFinal {
                 :>> tooltip = "Choose IO-backed instances for production.";
             }
         }
-        item ioResult : "IO Result";
+        item ioResult {
+            @FpNodePresentation {
+                :>> label = "IO Result";
+            }
+        }
         action test : InterpretTest {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "Choose a pure state-backed interpreter for tests.";
             }
         }
-        item testResult : "State Log Result";
+        item testResult {
+            @FpNodePresentation {
+                :>> label = "State Log Result";
+            }
+        }
 
         flow from program to production;
         flow from production to ioResult;

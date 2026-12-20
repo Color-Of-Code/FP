@@ -12,8 +12,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Parser Char",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Parser Char"
             }
           ]
         },
@@ -30,8 +31,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Parser a",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Parser a"
             }
           ]
         },
@@ -42,20 +44,21 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Parser a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Parser a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Parser b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ Parser b"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "Parser b",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Parser b"
             }
           ]
         },
@@ -94,7 +97,7 @@
               {
                 "kind": "object",
                 "id": "letterFn",
-                "type": "Char ⟶ Parser (Char, Char)",
+                "label": "Char ⟶ Parser (Char, Char)",
                 "role": "hof",
                 "tooltip": "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).",
                 "laneId": "plain",
@@ -105,7 +108,7 @@
               {
                 "kind": "object",
                 "id": "outResult",
-                "type": "(value, rest)",
+                "label": "(value, rest)",
                 "role": "type",
                 "tooltip": "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.",
                 "laneId": "plain",
@@ -204,7 +207,7 @@
             {
               "kind": "object",
               "id": "letterFn",
-              "type": "Char ⟶ Parser (Char, Char)",
+              "label": "Char ⟶ Parser (Char, Char)",
               "role": "hof",
               "tooltip": "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).",
               "laneId": "plain",
@@ -215,7 +218,7 @@
             {
               "kind": "object",
               "id": "outResult",
-              "type": "(value, rest)",
+              "label": "(value, rest)",
               "role": "type",
               "tooltip": "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.",
               "laneId": "plain",

@@ -13,50 +13,95 @@ package UncurrySignature {
     private import FpDiagram::*;
 
     part def uncurried {
-        port in  p      : "(a, b)" {
+        port in  p {
             @FpNodePresentation {
+                :>> typeLabel = "(a, b)";
                 :>> tooltip = "p : (a, b) — actual parameter, supplied on every call: h (x, y)";
             }
         }
-        port out result : "c" {
+        port out result {
             @FpNodePresentation {
+                :>> typeLabel = "c";
                 :>> tooltip = "result : c — what each call returns";
             }
         }
 
-        part g : "a ⟶ b ⟶ c — captured" {
+        part g {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ b ⟶ c — captured";
                 :>> role = "hof";
                 :>> tooltip = "g : a ⟶ b ⟶ c — fixed when uncurry was applied; takes the arguments one call at a time";
             }
         }
 
-        part unpair : "(a, b)" {
+        part unpair {
             @FpNodePresentation {
+                :>> typeLabel = "(a, b)";
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart into the two arguments g expects, one per call.";
             }
-            port in  _ : "(a, b)";
-            port out a : "a";
-            port out b : "b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "(a, b)";
+                    :>> label = "";
+                }
+            }
+            port out a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
         }
-        part stage1 : "g a" {
+        part stage1 {
             @FpNodePresentation {
+                :>> typeLabel = "g a";
                 :>> role = "function";
                 :>> tooltip = "First call: g a returns a function still waiting for b.";
             }
-            port in  g : "a ⟶ b ⟶ c";
-            port in  a : "a";
-            port out _ : "b ⟶ c";
+            port in  g {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ b ⟶ c";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "b ⟶ c";
+                    :>> label = "";
+                }
+            }
         }
-        part stage2 : "(g a) b" {
+        part stage2 {
             @FpNodePresentation {
+                :>> typeLabel = "(g a) b";
                 :>> role = "function";
                 :>> tooltip = "Second call: apply the returned function to b.";
             }
-            port in  h : "b ⟶ c";
-            port in  b : "b";
-            port out _ : "c";
+            port in  h {
+                @FpNodePresentation {
+                    :>> typeLabel = "b ⟶ c";
+                }
+            }
+            port in  b {
+                @FpNodePresentation {
+                    :>> typeLabel = "b";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "c";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect p         to unpair._ : "pair";

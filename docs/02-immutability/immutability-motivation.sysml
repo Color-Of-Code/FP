@@ -2,8 +2,9 @@ package ImmutabilityMotivation {
     private import FpDiagram::*;
 
     action def Comparison {
-        item mutA : "a" {
+        item mutA {
             @FpNodePresentation {
+                :>> label = "a";
                 :>> role = "value";
                 :>> tooltip = "Alias a refers to the same mutable user as b.";
                 :>> laneId = "mutation";
@@ -12,8 +13,9 @@ package ImmutabilityMotivation {
                 :>> laneMemberOrder = "0";
             }
         }
-        item mutB : "b" {
+        item mutB {
             @FpNodePresentation {
+                :>> label = "b";
                 :>> role = "value";
                 :>> tooltip = "Alias b refers to the same mutable user as a.";
                 :>> laneId = "mutation";
@@ -22,8 +24,9 @@ package ImmutabilityMotivation {
                 :>> laneMemberOrder = "2";
             }
         }
-        item mutatedUser : "User: age 30 → 31" {
+        item mutatedUser {
             @FpNodePresentation {
+                :>> label = "User: age 30 → 31";
                 :>> role = "type";
                 :>> tooltip = "The shared record starts at age 30 and mutation changes it to 31.";
                 :>> laneId = "mutation";
@@ -33,8 +36,9 @@ package ImmutabilityMotivation {
             }
         }
 
-        item copyA : "a" {
+        item copyA {
             @FpNodePresentation {
+                :>> label = "a";
                 :>> role = "value";
                 :>> tooltip = "Alias a still refers to the original user.";
                 :>> laneId = "update";
@@ -43,8 +47,9 @@ package ImmutabilityMotivation {
                 :>> laneMemberOrder = "0";
             }
         }
-        item copyB : "b" {
+        item copyB {
             @FpNodePresentation {
+                :>> label = "b";
                 :>> role = "value";
                 :>> tooltip = "Alias b still refers to the original user.";
                 :>> laneId = "update";
@@ -53,8 +58,9 @@ package ImmutabilityMotivation {
                 :>> laneMemberOrder = "2";
             }
         }
-        item original : "User: age 30" {
+        item original {
             @FpNodePresentation {
+                :>> label = "User: age 30";
                 :>> role = "type";
                 :>> tooltip = "The original user remains at age 30.";
                 :>> laneId = "update";
@@ -63,8 +69,9 @@ package ImmutabilityMotivation {
                 :>> laneMemberOrder = "1";
             }
         }
-        item older : "older: age 31" {
+        item older {
             @FpNodePresentation {
+                :>> label = "older: age 31";
                 :>> role = "value";
                 :>> tooltip = "Only the new value has age 31.";
                 :>> laneId = "copy";

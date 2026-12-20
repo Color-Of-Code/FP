@@ -18,8 +18,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "Int ⟶ Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "Int ⟶ Int"
             }
           ]
         },
@@ -30,8 +31,8 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
@@ -43,7 +44,8 @@
               "kind": "port",
               "id": "_",
               "type": "Int",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -54,20 +56,21 @@
             {
               "kind": "port",
               "id": "function",
-              "type": "Int ⟶ Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
             },
             {
               "kind": "port",
               "id": "values",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "List Int",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
             }
           ]
         },
@@ -117,7 +120,7 @@
               {
                 "kind": "object",
                 "id": "five",
-                "type": "5",
+                "label": "5",
                 "role": "value",
                 "laneId": "build",
                 "laneLabel": "Build add5 once",
@@ -127,7 +130,7 @@
               {
                 "kind": "object",
                 "id": "add5",
-                "type": "add5: b ↦ 5 + b",
+                "label": "add5: b ↦ 5 + b",
                 "role": "hof",
                 "tooltip": "The returned function keeps 5 and waits for its input.",
                 "laneId": "build",
@@ -138,7 +141,7 @@
               {
                 "kind": "object",
                 "id": "three",
-                "type": "3",
+                "label": "3",
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call add5 once",
@@ -148,7 +151,7 @@
               {
                 "kind": "object",
                 "id": "eight",
-                "type": "8",
+                "label": "8",
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call add5 once",
@@ -158,7 +161,7 @@
               {
                 "kind": "object",
                 "id": "numbers",
-                "type": "[1, 2, 3]",
+                "label": "[1, 2, 3]",
                 "role": "value",
                 "laneId": "map",
                 "laneLabel": "Map add5",
@@ -168,7 +171,7 @@
               {
                 "kind": "object",
                 "id": "results",
-                "type": "[6, 7, 8]",
+                "label": "[6, 7, 8]",
                 "role": "value",
                 "tooltip": "Each element is increased by 5; the list order is unchanged.",
                 "laneId": "map",
@@ -331,7 +334,7 @@
             {
               "kind": "object",
               "id": "five",
-              "type": "5",
+              "label": "5",
               "role": "value",
               "laneId": "build",
               "laneLabel": "Build add5 once",
@@ -341,7 +344,7 @@
             {
               "kind": "object",
               "id": "add5",
-              "type": "add5: b ↦ 5 + b",
+              "label": "add5: b ↦ 5 + b",
               "role": "hof",
               "tooltip": "The returned function keeps 5 and waits for its input.",
               "laneId": "build",
@@ -352,7 +355,7 @@
             {
               "kind": "object",
               "id": "three",
-              "type": "3",
+              "label": "3",
               "role": "value",
               "laneId": "call",
               "laneLabel": "Call add5 once",
@@ -362,7 +365,7 @@
             {
               "kind": "object",
               "id": "eight",
-              "type": "8",
+              "label": "8",
               "role": "value",
               "laneId": "call",
               "laneLabel": "Call add5 once",
@@ -372,7 +375,7 @@
             {
               "kind": "object",
               "id": "numbers",
-              "type": "[1, 2, 3]",
+              "label": "[1, 2, 3]",
               "role": "value",
               "laneId": "map",
               "laneLabel": "Map add5",
@@ -382,7 +385,7 @@
             {
               "kind": "object",
               "id": "results",
-              "type": "[6, 7, 8]",
+              "label": "[6, 7, 8]",
               "role": "value",
               "tooltip": "Each element is increased by 5; the list order is unchanged.",
               "laneId": "map",

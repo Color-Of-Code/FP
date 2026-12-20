@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "optic",
-              "type": "Traversal S A",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Traversal S A"
             },
             {
               "kind": "port",
@@ -24,8 +24,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "[A]",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "[A]"
             }
           ]
         },
@@ -36,14 +37,14 @@
             {
               "kind": "port",
               "id": "optic",
-              "type": "Traversal S A",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Traversal S A"
             },
             {
               "kind": "port",
               "id": "transform",
-              "type": "A ⟶ A",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "A ⟶ A"
             },
             {
               "kind": "port",
@@ -55,7 +56,8 @@
               "kind": "port",
               "id": "_",
               "type": "S",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -87,17 +89,17 @@
               {
                 "kind": "object",
                 "id": "optic",
-                "type": "Traversal S A"
+                "label": "Traversal S A"
               },
               {
                 "kind": "object",
                 "id": "targets",
-                "type": "[A]"
+                "label": "[A]"
               },
               {
                 "kind": "object",
                 "id": "transform",
-                "type": "A ⟶ A",
+                "label": "A ⟶ A",
                 "role": "hof",
                 "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
               },
@@ -190,17 +192,17 @@
             {
               "kind": "object",
               "id": "optic",
-              "type": "Traversal S A"
+              "label": "Traversal S A"
             },
             {
               "kind": "object",
               "id": "targets",
-              "type": "[A]"
+              "label": "[A]"
             },
             {
               "kind": "object",
               "id": "transform",
-              "type": "A ⟶ A",
+              "label": "A ⟶ A",
               "role": "hof",
               "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
             },

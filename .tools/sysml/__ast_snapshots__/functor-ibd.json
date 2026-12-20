@@ -11,8 +11,8 @@
             {
               "kind": "part",
               "id": "f_val",
-              "type": "a ⟶ b",
               "ports": [],
+              "typeLabel": "a ⟶ b",
               "role": "hof",
               "tooltip": "(a ⟶ b) — plain function, flowing in as a structural argument"
             },

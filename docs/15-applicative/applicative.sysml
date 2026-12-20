@@ -6,7 +6,11 @@ package ApplicativeActivity {
     private import FpDiagram::*;
 
     action def ApplyWrapped {
-        in  fff : "F(a ⟶ b)";  // wrapped function, HOF input
+        in  fff {  // wrapped function, HOF input
+            @FpNodePresentation {
+                :>> typeLabel = "F(a ⟶ b)";
+            }
+        }
         in  fa  : Fa;             // wrapped argument
         out fb  : Fb;             // result in context
     }
@@ -18,8 +22,9 @@ package ApplicativeActivity {
 
     action def ApplicativeProcess {
         // HOF input: the wrapped function flowing in as a data token
-        item fff  : "F(a ⟶ b)" {  // wrapped function, HOF input
+        item fff {  // wrapped function, HOF input
             @FpNodePresentation {
+                :>> label = "F(a ⟶ b)";
                 :>> role = "hof";
                 :>> tooltip = "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)";
             }

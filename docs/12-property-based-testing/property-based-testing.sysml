@@ -2,26 +2,67 @@ package PropertyBasedTesting {
     private import FpDiagram::*;
 
     action def Generate {
-        in property : "property :: input ⟶ Bool";
-        out _ : "generated inputs";
+        in property {
+            @FpNodePresentation {
+                :>> typeLabel = "property :: input ⟶ Bool";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "generated inputs";
+                :>> label = "";
+            }
+        }
     }
     action def Check {
-        in property : "input ⟶ Bool";
-        in inputs : "generated inputs";
-        out _ : "pass or fail";
+        in property {
+            @FpNodePresentation {
+                :>> typeLabel = "input ⟶ Bool";
+            }
+        }
+        in inputs {
+            @FpNodePresentation {
+                :>> typeLabel = "generated inputs";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "pass or fail";
+                :>> label = "";
+            }
+        }
     }
     action def Shrink {
-        in failure : "failing input";
-        out _ : "minimal counterexample";
+        in failure {
+            @FpNodePresentation {
+                :>> typeLabel = "failing input";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "minimal counterexample";
+                :>> label = "";
+            }
+        }
     }
     action def Report {
-        in counterexample : "minimal counterexample";
-        out _ : "counterexample and seed";
+        in counterexample {
+            @FpNodePresentation {
+                :>> typeLabel = "minimal counterexample";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "counterexample and seed";
+                :>> label = "";
+            }
+        }
     }
 
     action def PropertyWorkflow {
-        item property : "property: input ⟶ Bool" {
+        item property {
             @FpNodePresentation {
+                :>> label = "property: input ⟶ Bool";
                 :>> role = "hof";
                 :>> tooltip = "A universally stated law expressed as an executable predicate.";
             }
@@ -31,7 +72,11 @@ package PropertyBasedTesting {
         decide outcome;
         action shrink : Shrink;
         action report : Report;
-        item passed : "all generated cases pass";
+        item passed {
+            @FpNodePresentation {
+                :>> label = "all generated cases pass";
+            }
+        }
 
         flow from property to generate;
         flow from generate to check;

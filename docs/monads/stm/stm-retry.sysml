@@ -9,7 +9,11 @@ package STMRetryImpl {
     private import FpDiagram::*;
 
     action def Retry {
-        out sa : "STM a";   // never produces a value on this branch
+        out sa {   // never produces a value on this branch
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
     }
 
     action def STMRetryProcess {
@@ -19,8 +23,9 @@ package STMRetryImpl {
                 :>> tooltip = "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread.";
             }
         }
-        item sa    : "STM a" {
+        item sa {
             @FpNodePresentation {
+                :>> label = "STM a";
                 :>> role = "type";
                 :>> tooltip = "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption.";
             }

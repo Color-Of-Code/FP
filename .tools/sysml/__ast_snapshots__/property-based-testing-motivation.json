@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "cases",
-              "type": "hand-picked inputs",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "hand-picked inputs"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "only those cases checked",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "only those cases checked"
             }
           ]
         },
@@ -30,14 +31,15 @@
             {
               "kind": "port",
               "id": "property",
-              "type": "invariant",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "invariant"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "hundreds of generated inputs",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "hundreds of generated inputs"
             }
           ]
         },
@@ -48,20 +50,21 @@
             {
               "kind": "port",
               "id": "inputs",
-              "type": "generated inputs",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "generated inputs"
             },
             {
               "kind": "port",
               "id": "property",
-              "type": "invariant",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "invariant"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "law holds or counterexample found",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "law holds or counterexample found"
             }
           ]
         },
@@ -72,14 +75,15 @@
             {
               "kind": "port",
               "id": "failure",
-              "type": "failing case",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "failing case"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "small reproducible counterexample",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "small reproducible counterexample"
             }
           ]
         },
@@ -116,12 +120,12 @@
               {
                 "kind": "object",
                 "id": "selected",
-                "type": "test(0), test(1), test(-1), …"
+                "label": "test(0), test(1), test(-1), …"
               },
               {
                 "kind": "object",
                 "id": "invariant",
-                "type": "property holds for all inputs"
+                "label": "property holds for all inputs"
               }
             ],
             "decisions": [],
@@ -192,12 +196,12 @@
             {
               "kind": "object",
               "id": "selected",
-              "type": "test(0), test(1), test(-1), …"
+              "label": "test(0), test(1), test(-1), …"
             },
             {
               "kind": "object",
               "id": "invariant",
-              "type": "property holds for all inputs"
+              "label": "property holds for all inputs"
             }
           ],
           "decisions": [],

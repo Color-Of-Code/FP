@@ -3,17 +3,31 @@ package HigherOrderFunctions {
 
     action def Adder {
         in n : Int;
-        out _ : "Int ⟶ Int";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
+                :>> label = "";
+            }
+        }
     }
     action def Apply {
-        in function : "Int ⟶ Int";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "Int ⟶ Int";
+            }
+        }
         in value : Int;
-        out _ : Int;
+        out _ : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def AdderExample {
-        item five : "5" {
+        item five {
             @FpNodePresentation {
+                :>> label = "5";
                 :>> role = "value";
                 :>> laneId = "build";
                 :>> laneLabel = "Build the function";
@@ -31,8 +45,9 @@ package HigherOrderFunctions {
                 :>> laneMemberOrder = "1";
             }
         }
-        item add5 : "add5: x ↦ x + 5" {
+        item add5 {
             @FpNodePresentation {
+                :>> label = "add5: x ↦ x + 5";
                 :>> role = "hof";
                 :>> tooltip = "The returned function retains the value 5.";
                 :>> laneId = "build";
@@ -41,8 +56,9 @@ package HigherOrderFunctions {
                 :>> laneMemberOrder = "2";
             }
         }
-        item three : "3" {
+        item three {
             @FpNodePresentation {
+                :>> label = "3";
                 :>> role = "value";
                 :>> laneId = "call";
                 :>> laneLabel = "Call the function";
@@ -60,8 +76,9 @@ package HigherOrderFunctions {
                 :>> laneMemberOrder = "3";
             }
         }
-        item eight : "8" {
+        item eight {
             @FpNodePresentation {
+                :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "call";
                 :>> laneLabel = "Call the function";

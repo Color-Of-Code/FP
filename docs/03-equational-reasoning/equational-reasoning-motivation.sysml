@@ -3,19 +3,24 @@ package EquationalReasoningMotivation {
 
     action def Tick {
         in before : Counter;
-        out after : Counter;
+        out 'after' : Counter;
         out result : Int;
     }
 
     action def Add {
         in right : Int;
         in left : Int;
-        out _ : Int;
+        out _ : Int {
+            @FpNodePresentation {
+                :>> label = "";
+            }
+        }
     }
 
     action def StatefulCalls {
-        item start : "counter 0" {
+        item start {
             @FpNodePresentation {
+                :>> label = "counter 0";
                 :>> role = "value";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
@@ -41,8 +46,9 @@ package EquationalReasoningMotivation {
                 :>> laneMemberOrder = "2";
             }
         }
-        item finish : "counter 2" {
+        item finish {
             @FpNodePresentation {
+                :>> label = "counter 2";
                 :>> role = "value";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
@@ -59,8 +65,9 @@ package EquationalReasoningMotivation {
                 :>> laneMemberOrder = "3";
             }
         }
-        item sum : "sum 3" {
+        item sum {
             @FpNodePresentation {
+                :>> label = "sum 3";
                 :>> role = "value";
                 :>> laneId = "sum";
                 :>> laneLabel = "Returned values";

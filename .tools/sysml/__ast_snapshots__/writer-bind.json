@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "wa",
-              "type": "(a, w1)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "(a, w1)"
             },
             {
               "kind": "port",
@@ -42,8 +42,8 @@
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ (b, w2)",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ (b, w2)"
             },
             {
               "kind": "port",
@@ -84,8 +84,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "(b, w1<>w2)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "(b, w1<>w2)"
             }
           ]
         },
@@ -123,14 +123,14 @@
               {
                 "kind": "object",
                 "id": "wa",
-                "type": "(a, w1)",
+                "label": "(a, w1)",
                 "role": "type",
                 "tooltip": "(a, w1) — result a paired with the first log fragment w1"
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ (b, w2)",
+                "label": "a ⟶ (b, w2)",
                 "role": "hof",
                 "tooltip": "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2"
               },
@@ -165,7 +165,7 @@
               {
                 "kind": "object",
                 "id": "result",
-                "type": "(b, w1<>w2)",
+                "label": "(b, w1<>w2)",
                 "role": "type",
                 "tooltip": "(b, w1<>w2) — the final result: value b and the complete accumulated log"
               }
@@ -301,14 +301,14 @@
             {
               "kind": "object",
               "id": "wa",
-              "type": "(a, w1)",
+              "label": "(a, w1)",
               "role": "type",
               "tooltip": "(a, w1) — result a paired with the first log fragment w1"
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ (b, w2)",
+              "label": "a ⟶ (b, w2)",
               "role": "hof",
               "tooltip": "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2"
             },
@@ -343,7 +343,7 @@
             {
               "kind": "object",
               "id": "result",
-              "type": "(b, w1<>w2)",
+              "label": "(b, w1<>w2)",
               "role": "type",
               "tooltip": "(b, w1<>w2) — the final result: value b and the complete accumulated log"
             }

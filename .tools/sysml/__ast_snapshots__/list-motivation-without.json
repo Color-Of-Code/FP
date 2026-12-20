@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "[A]",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "[A]"
             },
             {
               "kind": "port",
               "id": "_",
               "type": "A",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -30,14 +31,15 @@
             {
               "kind": "port",
               "id": "ys",
-              "type": "[B]",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "[B]"
             },
             {
               "kind": "port",
               "id": "_",
               "type": "B",
-              "direction": "out"
+              "direction": "out",
+              "label": ""
             }
           ]
         },
@@ -60,8 +62,9 @@
             {
               "kind": "port",
               "id": "_",
-              "type": "[(A, B)]",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "[(A, B)]"
             }
           ]
         },
@@ -99,21 +102,21 @@
               {
                 "kind": "object",
                 "id": "xs",
-                "type": "[A]",
+                "label": "[A]",
                 "role": "value",
                 "tooltip": "xs : [A] — the first list, iterated by the outer loop."
               },
               {
                 "kind": "object",
                 "id": "ys",
-                "type": "[B]",
+                "label": "[B]",
                 "role": "value",
                 "tooltip": "ys : [B] — the second list, iterated by the inner loop for every x."
               },
               {
                 "kind": "object",
                 "id": "result",
-                "type": "[(A, B)]",
+                "label": "[(A, B)]",
                 "role": "type",
                 "tooltip": "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure."
               }
@@ -203,21 +206,21 @@
             {
               "kind": "object",
               "id": "xs",
-              "type": "[A]",
+              "label": "[A]",
               "role": "value",
               "tooltip": "xs : [A] — the first list, iterated by the outer loop."
             },
             {
               "kind": "object",
               "id": "ys",
-              "type": "[B]",
+              "label": "[B]",
               "role": "value",
               "tooltip": "ys : [B] — the second list, iterated by the inner loop for every x."
             },
             {
               "kind": "object",
               "id": "result",
-              "type": "[(A, B)]",
+              "label": "[(A, B)]",
               "role": "type",
               "tooltip": "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure."
             }

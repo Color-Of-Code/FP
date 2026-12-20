@@ -11,26 +11,26 @@
             {
               "kind": "part",
               "id": "addressL",
-              "type": "Lens Person Address",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Lens Person Address"
             },
             {
               "kind": "part",
               "id": "cityL",
-              "type": "Lens Address City",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Lens Address City"
             },
             {
               "kind": "part",
               "id": "compose",
-              "type": "lens composition",
-              "ports": []
+              "ports": [],
+              "typeLabel": "lens composition"
             },
             {
               "kind": "part",
               "id": "personCityL",
-              "type": "Lens Person City",
-              "ports": []
+              "ports": [],
+              "typeLabel": "Lens Person City"
             },
             {
               "kind": "part",
@@ -41,8 +41,8 @@
             {
               "kind": "part",
               "id": "getOp",
-              "type": "get",
-              "ports": []
+              "ports": [],
+              "typeLabel": "get"
             },
             {
               "kind": "part",
@@ -59,8 +59,8 @@
             {
               "kind": "part",
               "id": "setOp",
-              "type": "set",
-              "ports": []
+              "ports": [],
+              "typeLabel": "set"
             },
             {
               "kind": "part",

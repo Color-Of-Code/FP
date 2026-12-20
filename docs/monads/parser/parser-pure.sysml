@@ -10,7 +10,11 @@ package ParserPureImpl {
 
     action def NullParse {
         in  a  : a;
-        out pa : "Parser a";   // = \input -> Just (a, input)
+        out pa {   // = \input -> Just (a, input)
+            @FpNodePresentation {
+                :>> typeLabel = "Parser a";
+            }
+        }
     }
 
     action def ParserPureProcess {
@@ -26,8 +30,9 @@ package ParserPureImpl {
                 :>> tooltip = "NullParse: build the parser \\input -> Just (a0, input). Always succeeds; remainder = input.";
             }
         }
-        item pa   : "Parser a" {
+        item pa {
             @FpNodePresentation {
+                :>> label = "Parser a";
                 :>> role = "type";
                 :>> tooltip = "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward.";
             }

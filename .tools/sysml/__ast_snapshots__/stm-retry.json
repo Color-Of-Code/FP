@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "sa",
-              "type": "STM a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "STM a"
             }
           ]
         },
@@ -37,7 +37,7 @@
               {
                 "kind": "object",
                 "id": "sa",
-                "type": "STM a",
+                "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
               }
@@ -83,7 +83,7 @@
             {
               "kind": "object",
               "id": "sa",
-              "type": "STM a",
+              "label": "STM a",
               "role": "type",
               "tooltip": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
             }

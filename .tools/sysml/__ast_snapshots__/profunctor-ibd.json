@@ -11,8 +11,8 @@
             {
               "kind": "part",
               "id": "f",
-              "type": "A' ⟶ A — captured",
               "ports": [],
+              "typeLabel": "A' ⟶ A — captured",
               "role": "hof",
               "tooltip": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied",
               "laneId": "captured",
@@ -23,8 +23,8 @@
             {
               "kind": "part",
               "id": "h",
-              "type": "A ⟶ B — captured",
               "ports": [],
+              "typeLabel": "A ⟶ B — captured",
               "role": "hof",
               "tooltip": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged",
               "laneId": "captured",
@@ -35,8 +35,8 @@
             {
               "kind": "part",
               "id": "g",
-              "type": "B ⟶ B' — captured",
               "ports": [],
+              "typeLabel": "B ⟶ B' — captured",
               "role": "hof",
               "tooltip": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type",
               "laneId": "captured",
@@ -47,27 +47,28 @@
             {
               "kind": "part",
               "id": "pre",
-              "type": "f x",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "A' ⟶ A",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "A' ⟶ A"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "A'",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "A'"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "A",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "A"
                 }
               ],
+              "typeLabel": "f x",
               "role": "function",
               "tooltip": "Pre-map: turn the new input A' into the A that h expects.",
               "laneId": "applications",
@@ -78,27 +79,28 @@
             {
               "kind": "part",
               "id": "run",
-              "type": "h a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "h",
-                  "type": "A ⟶ B",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "A ⟶ B"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "A",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "A"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "B",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "B"
                 }
               ],
+              "typeLabel": "h a",
               "role": "function",
               "tooltip": "The original function, running on the adapted input.",
               "laneId": "applications",
@@ -109,27 +111,28 @@
             {
               "kind": "part",
               "id": "post",
-              "type": "g b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "g",
-                  "type": "B ⟶ B'",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "B ⟶ B'"
                 },
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "B",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "B"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "B'",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "B'"
                 }
               ],
+              "typeLabel": "g b",
               "role": "function",
               "tooltip": "Post-map: turn h's B into the new output type B'.",
               "laneId": "applications",
@@ -142,8 +145,8 @@
             {
               "kind": "port",
               "id": "x",
-              "type": "A'",
               "direction": "in",
+              "typeLabel": "A'",
               "tooltip": "x : A' — actual parameter, supplied on every call of the adapted function",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
@@ -153,8 +156,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "B'",
               "direction": "out",
+              "typeLabel": "B'",
               "tooltip": "result : B' — what each call returns: g (h (f x))",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",

@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "la",
-              "type": "List a",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List a"
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ List b",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "a ⟶ List b"
             },
             {
               "kind": "port",
               "id": "lb",
-              "type": "List b",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "List b"
             }
           ]
         },
@@ -49,21 +49,21 @@
               {
                 "kind": "object",
                 "id": "La",
-                "type": "List a",
+                "label": "List a",
                 "role": "type",
                 "tooltip": "List a — each element processed by f (∀ a)"
               },
               {
                 "kind": "object",
                 "id": "f",
-                "type": "a ⟶ List b",
+                "label": "a ⟶ List b",
                 "role": "hof",
                 "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element"
               },
               {
                 "kind": "object",
                 "id": "Lb",
-                "type": "List b",
+                "label": "List b",
                 "role": "type",
                 "tooltip": "List b — the concatenation of all result lists [0..*]"
               }
@@ -124,21 +124,21 @@
             {
               "kind": "object",
               "id": "La",
-              "type": "List a",
+              "label": "List a",
               "role": "type",
               "tooltip": "List a — each element processed by f (∀ a)"
             },
             {
               "kind": "object",
               "id": "f",
-              "type": "a ⟶ List b",
+              "label": "a ⟶ List b",
               "role": "hof",
               "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element"
             },
             {
               "kind": "object",
               "id": "Lb",
-              "type": "List b",
+              "label": "List b",
               "role": "type",
               "tooltip": "List b — the concatenation of all result lists [0..*]"
             }

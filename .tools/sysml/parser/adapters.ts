@@ -25,13 +25,6 @@ export function optionalStrOrIdent(
   return value !== undefined ? strOrIdent(value) : fallback;
 }
 
-interface PortLikeNode {
-  id?: string;
-  type?: string;
-  direction?: G.Direction;
-  metadata?: G.MetadataUsage[];
-}
-
 function presentationName(metadata: G.MetadataUsage): string {
   return metadata.name.replace(/^FpDiagram::/, "");
 }
@@ -59,6 +52,8 @@ function nodePresentation(metadata: readonly G.MetadataUsage[] = []): NodePresen
   const readOrder = (key: string) => finiteOrder(key, readField(key));
   const role = readField("role");
   return {
+    label: readField("label"),
+    typeLabel: readField("typeLabel"),
     role: ROLE_NAMES.find(candidate => candidate === role),
     tooltip: readField("tooltip"),
     laneId: readField("laneId"),
@@ -68,12 +63,11 @@ function nodePresentation(metadata: readonly G.MetadataUsage[] = []): NodePresen
   };
 }
 
-function adaptPortLike(g: PortLikeNode): PortUsage {
-  const id = g.id ?? "";
+function adaptPortLike(g: G.PinDeclaration | G.InlinePort): PortUsage {
   return {
     kind: "port",
-    id,
-    type: optionalStrOrIdent(g.type, id) ?? id,
+    id: g.id,
+    type: g.type,
     direction: g.direction,
     ...nodePresentation(g.metadata),
   };
@@ -88,7 +82,7 @@ function adaptPartUsage(g: G.PartUsage): PartUsage {
   return {
     kind: "part",
     id,
-    type: optionalStrOrIdent(g.type, id) ?? id,
+    type: g.type,
     ports: g.ports.map(adaptPortLike),
     ...nodePresentation(g.metadata),
   };
@@ -121,35 +115,38 @@ function adaptActionUsage(g: G.ActionUsage): ActionUsage {
   return {
     kind: "action",
     id,
-    type: optionalStrOrIdent(g.type),
+    type: g.type,
     ...nodePresentation(g.metadata),
   };
 }
 
-function adaptObjectNode(g: G.ItemUsage): ObjectNode {
+function adaptObjectNode(g: G.ItemUsage | G.AttributeUsage): ObjectNode {
   return {
     kind: "object",
     id: g.id,
-    type: optionalStrOrIdent(g.type),
+    type: g.type,
+    ...(G.isAttributeUsage(g) ? { value: g.value } : {}),
     ...nodePresentation(g.metadata),
   };
 }
 
 function adaptDecisionNode(g: G.DecisionNode): DecisionNode {
+  const presentation = nodePresentation(g.metadata);
   return {
     kind: "decision",
     id: g.id,
-    label: optionalStrOrIdent(g.label),
-    ...nodePresentation(g.metadata),
+    ...presentation,
+    label: presentation.label ?? optionalStrOrIdent(g.label),
   };
 }
 
 function adaptMergeNode(g: G.MergeNode): MergeNode {
+  const presentation = nodePresentation(g.metadata);
   return {
     kind: "merge",
     id: g.id,
-    label: optionalStrOrIdent(g.label),
-    ...nodePresentation(g.metadata),
+    ...presentation,
+    label: presentation.label ?? optionalStrOrIdent(g.label),
   };
 }
 
@@ -233,13 +230,13 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
   const [actions, objects, decisions, merges, flows, successions, notes] = partitionByKind(
     g.members,
     [G.isActionUsage, adaptActionUsage],
-    [G.isItemUsage, adaptObjectNode],
+    [(member): member is G.ItemUsage | G.AttributeUsage =>
+      G.isItemUsage(member) || G.isAttributeUsage(member), adaptObjectNode],
     [G.isDecisionNode, adaptDecisionNode],
     [G.isMergeNode, adaptMergeNode],
     [G.isFlowUsage, adaptFlowUsage],
     [G.isSuccessionUsage, adaptSuccession],
     [G.isNoteUsage, noteAdapter(g.members)],
-    [G.isPinDeclaration, adaptPortLike],
   );
   const nodes = [...actions, ...objects, ...decisions, ...merges, ...notes];
   return {
@@ -259,6 +256,10 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
 
 function adaptActionDef(g: G.ActionDef): ActionDef {
   const pins = g.members.filter(G.isPinDeclaration).map(adaptPortLike);
+  const duplicate = Object.entries(groupBy(pins, pin => pin.id)).find(([, matches]) => matches.length > 1);
+  if (duplicate) {
+    throw new Error(`Duplicate parameter name '${duplicate[0]}' in action definition '${g.name}'.`);
+  }
   const hasBodyNodes = g.members.some(member => !G.isPinDeclaration(member));
   const activity = hasBodyNodes ? adaptActivityDef(g) : undefined;
   return { kind: "actionDef", name: g.name, pins, activity };

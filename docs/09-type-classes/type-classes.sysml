@@ -2,21 +2,28 @@ package TypeClasses {
     private import FpDiagram::*;
 
     part def InstanceDispatch {
-        part showClass : "Show: show :: a ⟶ String" {
+        part showClass {
             @FpNodePresentation {
+                :>> typeLabel = "Show: show :: a ⟶ String";
                 :>> role = "type";
                 :>> tooltip = "A type class declares operations required of its instances.";
             }
         }
-        part intInstance : "Show Int" {
+        part intInstance {
             @FpNodePresentation {
+                :>> typeLabel = "Show Int";
                 :>> role = "function";
                 :>> tooltip = "An implementation supplies the class operation for Int.";
             }
         }
-        part boolInstance : "Show Bool";
-        part client : "printAll :: Show a ⇒ [a] ⟶ IO ()" {
+        part boolInstance {
             @FpNodePresentation {
+                :>> typeLabel = "Show Bool";
+            }
+        }
+        part client {
+            @FpNodePresentation {
+                :>> typeLabel = "printAll :: Show a ⇒ [a] ⟶ IO ()";
                 :>> role = "value";
                 :>> tooltip = "The caller depends on the contract, not a specific type.";
             }

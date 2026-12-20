@@ -12,14 +12,15 @@
             {
               "kind": "port",
               "id": "property",
-              "type": "property :: input ⟶ Bool",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "property :: input ⟶ Bool"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "generated inputs",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "generated inputs"
             }
           ]
         },
@@ -30,20 +31,21 @@
             {
               "kind": "port",
               "id": "property",
-              "type": "input ⟶ Bool",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "input ⟶ Bool"
             },
             {
               "kind": "port",
               "id": "inputs",
-              "type": "generated inputs",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "generated inputs"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "pass or fail",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "pass or fail"
             }
           ]
         },
@@ -54,14 +56,15 @@
             {
               "kind": "port",
               "id": "failure",
-              "type": "failing input",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "failing input"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "minimal counterexample",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "minimal counterexample"
             }
           ]
         },
@@ -72,14 +75,15 @@
             {
               "kind": "port",
               "id": "counterexample",
-              "type": "minimal counterexample",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "minimal counterexample"
             },
             {
               "kind": "port",
               "id": "_",
-              "type": "counterexample and seed",
-              "direction": "out"
+              "direction": "out",
+              "label": "",
+              "typeLabel": "counterexample and seed"
             }
           ]
         },
@@ -116,14 +120,14 @@
               {
                 "kind": "object",
                 "id": "property",
-                "type": "property: input ⟶ Bool",
+                "label": "property: input ⟶ Bool",
                 "role": "hof",
                 "tooltip": "A universally stated law expressed as an executable predicate."
               },
               {
                 "kind": "object",
                 "id": "passed",
-                "type": "all generated cases pass"
+                "label": "all generated cases pass"
               }
             ],
             "decisions": [
@@ -214,14 +218,14 @@
             {
               "kind": "object",
               "id": "property",
-              "type": "property: input ⟶ Bool",
+              "label": "property: input ⟶ Bool",
               "role": "hof",
               "tooltip": "A universally stated law expressed as an executable predicate."
             },
             {
               "kind": "object",
               "id": "passed",
-              "type": "all generated cases pass"
+              "label": "all generated cases pass"
             }
           ],
           "decisions": [

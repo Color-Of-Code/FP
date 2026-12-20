@@ -4,7 +4,7 @@ entry Model:
     packages+=Package*;
 
 Package:
-    'package' name=QualifiedName '{'
+    'package' name=Name '{'
         members+=PackageMember*
     '}';
 
@@ -20,13 +20,13 @@ PackageMember:
     | ViewUsage;
 
 ImportDeclaration:
-    ('private' | 'public')? 'import' path=ImportPath ';'?;
+    ('private' | 'public')? 'import' path=ImportPath ';';
 
 ImportPath returns string:
-    Name ('::' (Name | '*'))?;
+    Name ('::' Name)* ('::' '*')?;
 
 PortDef:
-    'port' 'def' name=Name ';'?;
+    'port' 'def' name=Name ('{' '}' | ';');
 
 MetadataDef:
     'metadata' 'def' name=Name (
@@ -35,16 +35,16 @@ MetadataDef:
     );
 
 MetadataAttribute:
-    'attribute' name=Name ':' type=QualifiedName ';'?;
+    'attribute' name=Name ':' type=QualifiedName ';';
 
 ViewDefinition:
-    'view' 'def' name=Name ('specializes' superType=Name)? (
+    'view' 'def' name=Name ('specializes' superType=QualifiedName)? (
         '{' '}'
         | ';'
     );
 
 RenderingDefinition:
-    'rendering' 'def' name=Name ('specializes' superType=Name)? (
+    'rendering' 'def' name=Name ('specializes' superType=QualifiedName)? (
         '{' '}'
         | ';'
     );
@@ -53,7 +53,7 @@ RenderingUsage:
     'rendering' name=Name ':' type=QualifiedName ';';
 
 ViewUsage:
-    'view' id=Name ':' viewType=Name '{'
+    'view' id=Name ':' viewType=QualifiedName '{'
         members+=ViewMember*
     '}';
 
@@ -67,10 +67,10 @@ Documentation:
     text=DOC_COMMENT;
 
 Expose:
-    'expose' target=QualifiedName ';'?;
+    'expose' target=QualifiedName ';';
 
 RenderUsage:
-    'render' rendering=QualifiedName ';'?;
+    'render' rendering=QualifiedName ';';
 
 MetadataUsage:
     '@' name=QualifiedName ('about' target=Name)? (
@@ -82,7 +82,7 @@ MetadataRedefinition:
     (':>>' | 'redefines') key=Name '=' value=STRING ';';
 
 PartDef:
-    'part' 'def' name=QualifiedName (
+    'part' 'def' name=Name (
         '{' members+=PartDefMember* '}'
         | ';'
     );
@@ -95,22 +95,22 @@ PartDefMember:
     | MetadataUsage;
 
 PartUsage:
-    'part' id=Name (':' type=StrOrIdent)? (
+    'part' id=Name (':' type=QualifiedName)? (
         '{' (ports+=InlinePort | metadata+=MetadataUsage)* '}'
         | ';'
-    )?;
+    );
 
 InlinePort:
-    'port' direction=Direction? id=Name (':' type=StrOrIdent)?
-    ('{' metadata+=MetadataUsage* '}' | ';')?;
+    'port' direction=Direction? id=Name (':' type=QualifiedName)?
+    ('{' metadata+=MetadataUsage* '}' | ';');
 
 ConnectionUsage:
-    'connection' (cid=ID)? 'connect' from=Path 'to' to=Path
+    'connection' (cid=Name)? 'connect' from=FeatureChain 'to' to=FeatureChain
     ('via' via=QualifiedName)?
-    (':' label=StrOrIdent)? ';'?;
+    (':' label=StrOrIdent)? ';';
 
 ActionDef:
-    'action' 'def' name=QualifiedName (
+    'action' 'def' name=Name (
         '{' members+=ActionBodyMember* '}'
         | ';'
     );
@@ -119,6 +119,7 @@ ActionBodyMember:
     PinDeclaration
     | ActionUsage
     | ItemUsage
+    | AttributeUsage
     | DecisionNode
     | MergeNode
     | FlowUsage
@@ -127,32 +128,40 @@ ActionBodyMember:
     | MetadataUsage;
 
 PinDeclaration:
-    direction=Direction id=Name (':' type=StrOrIdent)? ';'?;
+    direction=Direction id=Name (':' type=QualifiedName)?
+    ('{' metadata+=MetadataUsage* '}' | ';');
 
 ActionUsage:
-    'action' id=Name (':' type=StrOrIdent)?
-    ('{' metadata+=MetadataUsage* '}' | ';')?;
+    'action' id=Name (':' type=QualifiedName)?
+    ('{' metadata+=MetadataUsage* '}' | ';');
 
 ItemUsage:
-    'item' id=Name (':' type=StrOrIdent)?
-    ('{' metadata+=MetadataUsage* '}' | ';')?;
+    'item' id=Name (':' type=QualifiedName)?
+    ('{' metadata+=MetadataUsage* '}' | ';');
+
+AttributeUsage:
+    'attribute' id=Name ':' type=QualifiedName '=' value=IntegerLiteral
+    ('{' metadata+=MetadataUsage* '}' | ';');
+
+IntegerLiteral returns string:
+    '-'? DECIMAL;
 
 DecisionNode:
     'decide' id=Name (':' label=StrOrIdent)?
-    ('{' metadata+=MetadataUsage* '}' | ';')?;
+    ('{' metadata+=MetadataUsage* '}' | ';');
 
 MergeNode:
     'merge' id=Name (':' label=StrOrIdent)?
-    ('{' metadata+=MetadataUsage* '}' | ';')?;
+    ('{' metadata+=MetadataUsage* '}' | ';');
 
 FlowUsage:
-    'flow' 'from' from=Path 'to' to=Path (':' label=StrOrIdent)? ';'?;
+    'flow' 'from' from=FeatureChain 'to' to=FeatureChain (':' label=StrOrIdent)? ';';
 
 SuccessionUsage:
-    'succession' from=Path 'then' to=Path ';'?;
+    'succession' from=FeatureChain 'then' to=FeatureChain ';';
 
 NoteUsage:
-    'note' id=Name ('on' target=Path)? ':' text=StrOrIdent ';'?;
+    'note' id=Name ('on' target=FeatureChain)? ':' text=StrOrIdent ';';
 
 Direction returns string:
     'in' | 'out' | 'inout';
@@ -161,22 +170,20 @@ StrOrIdent returns string:
     STRING | QualifiedName;
 
 Name returns string:
-    ID | 'type' | 'name' | 'title' | 'direction' | 'layout' | 'render'
-    | 'merge' | 'decide' | 'note' | 'on' | 'about' | 'attribute' | 'role' | 'tooltip'
-    | 'target' | 'label' | 'members' | 'kind' | 'frameName' | 'renderTarget';
+    ID | UNRESTRICTED_NAME;
 
 QualifiedName returns string:
-    Name (
-        '.' Name
-        | '::' Name
-        | '<' Name '>'?
-    )*;
+    Name ('::' Name)*;
 
-Path returns string:
-    Name ('.' Name)*;
+FeatureChain returns string:
+    QualifiedName ('.' QualifiedName)*;
 
 terminal DOC_COMMENT: /doc\s*\/\*[\s\S]*?\*\//;
-terminal ID: /[A-Za-z_][\w]*/;
+// Reserve SysML and KerML expression keywords outside the grammar's literal tokens.
+// Literal keywords must still match this pattern for Langium's longer-identifier lexing.
+terminal ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|comment|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|first|for|fork|frame|hastype|if|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|not|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/;
+terminal UNRESTRICTED_NAME: /'(?:[^'\\]|\\[btnfr"'\\])*'/;
+terminal DECIMAL: /[0-9]+/;
 terminal STRING: /"(?:[^"\\]|\\.)*"/;
 
 hidden terminal WS: /\s+/;

@@ -10,48 +10,90 @@
 package MaybeSignature {
     private import FpDiagram::*;
 
-    part def bind {
-        port in  ma : "Maybe a" {
+    part def 'bind' {
+        port in  ma {
             @FpNodePresentation {
+                :>> typeLabel = "Maybe a";
                 :>> tooltip = "Maybe a — Just a (has a value) or Nothing (absent)";
             }
         }
-        port in  f  : "a ⟶ Maybe b" {
+        port in  f {
             @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Maybe b";
                 :>> tooltip = "f : a ⟶ Maybe b — user code; may itself return Nothing";
             }
         }
-        port out mb : "Maybe b" {
+        port out mb {
             @FpNodePresentation {
+                :>> typeLabel = "Maybe b";
                 :>> tooltip = "Maybe b — Just b (every step succeeded) or Nothing (first failure propagated)";
             }
         }
 
-        part match : "case ma of" {
+        part match {
             @FpNodePresentation {
+                :>> typeLabel = "case ma of";
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the constructor.\nJust a  → the payload a leaves through 'just'\nNothing → the 'nothing' exit fires; there is no a to pass on";
             }
-            port in  _       : "Maybe a";
-            port out just    : "a";
-            port out nothing : "Nothing";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe a";
+                    :>> label = "";
+                }
+            }
+            port out just {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out nothing {
+                @FpNodePresentation {
+                    :>> typeLabel = "Nothing";
+                }
+            }
         }
-        part call : "f a" {
+        part call {
             @FpNodePresentation {
+                :>> typeLabel = "f a";
                 :>> role = "function";
                 :>> tooltip = "Apply f to the payload. Only reachable on the Just path — on Nothing, f is never called.";
             }
-            port in  f : "a ⟶ Maybe b";
-            port in  a : "a";
-            port out _ : "Maybe b";
+            port in  f {
+                @FpNodePresentation {
+                    :>> typeLabel = "a ⟶ Maybe b";
+                }
+            }
+            port in  a {
+                @FpNodePresentation {
+                    :>> typeLabel = "a";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe b";
+                    :>> label = "";
+                }
+            }
         }
-        part skip : "Nothing" {
+        part skip {
             @FpNodePresentation {
+                :>> typeLabel = "Nothing";
                 :>> role = "function";
                 :>> tooltip = "Short-circuit: the absence is returned unchanged, retyped as Maybe b.";
             }
-            port in  _ : "Nothing";
-            port out _ : "Maybe b";
+            port in  _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Nothing";
+                    :>> label = "";
+                }
+            }
+            port out _ {
+                @FpNodePresentation {
+                    :>> typeLabel = "Maybe b";
+                    :>> label = "";
+                }
+            }
         }
 
         connection connect ma            to match._ : "wrapped";
@@ -67,7 +109,7 @@ package MaybeSignature {
             :>> name = "bind";
         }
         doc /*bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b — inside bind: Just passes its payload to f; Nothing skips f — also called: flatMap, andThen / and_then, SelectMany, chain, >>=*/
-        expose bind;
+        expose 'bind';
         render fpIbdDiagram;
     }
 }

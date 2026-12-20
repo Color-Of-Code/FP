@@ -11,102 +11,107 @@
             {
               "kind": "part",
               "id": "outcomes",
-              "type": "(a, pa) in ma",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Prob a",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Prob a"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "pa",
-                  "type": "pa",
-                  "direction": "out"
+                  "direction": "out",
+                  "typeLabel": "pa"
                 }
               ],
+              "typeLabel": "(a, pa) in ma",
               "role": "function",
               "tooltip": "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ Prob b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ Prob b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Prob b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Prob b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Applied once per outcome; returns the conditional distribution P(B | A=a)."
             },
             {
               "kind": "part",
               "id": "weight",
-              "type": "scale by pa",
               "ports": [
                 {
                   "kind": "port",
                   "id": "d",
-                  "type": "Prob b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Prob b"
                 },
                 {
                   "kind": "port",
                   "id": "pa",
-                  "type": "pa",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "pa"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Prob b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Prob b"
                 }
               ],
+              "typeLabel": "scale by pa",
               "role": "function",
               "tooltip": "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb)."
             },
             {
               "kind": "part",
               "id": "merge_branches",
-              "type": "concat, add equal b",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Prob b",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "Prob b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Prob b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Prob b"
                 }
               ],
+              "typeLabel": "concat, add equal b",
               "role": "function",
               "tooltip": "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b."
             }
@@ -115,22 +120,22 @@
             {
               "kind": "port",
               "id": "ma",
-              "type": "Prob a",
               "direction": "in",
+              "typeLabel": "Prob a",
               "tooltip": "Prob a = [(a, p)] — each possible outcome a paired with its probability p. Probabilities sum to 1."
             },
             {
               "kind": "port",
               "id": "f",
-              "type": "a ⟶ Prob b",
               "direction": "in",
+              "typeLabel": "a ⟶ Prob b",
               "tooltip": "f : a ⟶ Prob b — user code; conditional distribution: given outcome a, a distribution over b"
             },
             {
               "kind": "port",
               "id": "mb",
-              "type": "Prob b",
               "direction": "out",
+              "typeLabel": "Prob b",
               "tooltip": "Prob b — the marginal distribution over b"
             }
           ],

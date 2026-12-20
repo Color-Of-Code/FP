@@ -12,20 +12,20 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "validate",
-              "type": "Int -> Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int -> Maybe Int"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe (List Int)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe (List Int)"
             }
           ]
         },
@@ -36,20 +36,20 @@
             {
               "kind": "port",
               "id": "xs",
-              "type": "List Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "List Int"
             },
             {
               "kind": "port",
               "id": "validate",
-              "type": "Int -> Maybe Int",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Int -> Maybe Int"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Maybe (List Int)",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe (List Int)"
             }
           ]
         },
@@ -80,25 +80,25 @@
               {
                 "kind": "object",
                 "id": "xs",
-                "type": "List Int",
+                "label": "List Int",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "validate",
-                "type": "Int -> Maybe Int",
+                "label": "Int -> Maybe Int",
                 "role": "hof",
                 "tooltip": "A validation that may fail for each element."
               },
               {
                 "kind": "object",
                 "id": "manualResult",
-                "type": "Maybe (List Int)"
+                "label": "Maybe (List Int)"
               },
               {
                 "kind": "object",
                 "id": "traversedResult",
-                "type": "Maybe (List Int)"
+                "label": "Maybe (List Int)"
               }
             ],
             "decisions": [],
@@ -176,25 +176,25 @@
             {
               "kind": "object",
               "id": "xs",
-              "type": "List Int",
+              "label": "List Int",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "validate",
-              "type": "Int -> Maybe Int",
+              "label": "Int -> Maybe Int",
               "role": "hof",
               "tooltip": "A validation that may fail for each element."
             },
             {
               "kind": "object",
               "id": "manualResult",
-              "type": "Maybe (List Int)"
+              "label": "Maybe (List Int)"
             },
             {
               "kind": "object",
               "id": "traversedResult",
-              "type": "Maybe (List Int)"
+              "label": "Maybe (List Int)"
             }
           ],
           "decisions": [],

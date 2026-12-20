@@ -2,23 +2,59 @@ package Function2Currying {
     private import FpDiagram::*;
 
     action def Curry {
-        in function : "(a, b) ⟶ c";
-        out _ : "a ⟶ (b ⟶ c)";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "(a, b) ⟶ c";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ (b ⟶ c)";
+                :>> label = "";
+            }
+        }
     }
     action def ApplyFirst {
-        in function : "a ⟶ (b ⟶ c)";
-        in a : "a";
-        out _ : "b ⟶ c";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ (b ⟶ c)";
+            }
+        }
+        in a {
+            @FpNodePresentation {
+                :>> typeLabel = "a";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "b ⟶ c";
+                :>> label = "";
+            }
+        }
     }
     action def ApplySecond {
-        in function : "b ⟶ c";
-        in b : "b";
-        out _ : "c";
+        in function {
+            @FpNodePresentation {
+                :>> typeLabel = "b ⟶ c";
+            }
+        }
+        in b {
+            @FpNodePresentation {
+                :>> typeLabel = "b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "c";
+                :>> label = "";
+            }
+        }
     }
 
     action def Currying {
-        item pairFunction : "f : (a, b) ⟶ c" {
+        item pairFunction {
             @FpNodePresentation {
+                :>> label = "f : (a, b) ⟶ c";
                 :>> role = "hof";
                 :>> tooltip = "One argument: the input is a pair.";
                 :>> laneId = "build";
@@ -37,8 +73,9 @@ package Function2Currying {
                 :>> laneMemberOrder = "1";
             }
         }
-        item curriedFunction : "curry(f) : a ⟶ (b ⟶ c)" {
+        item curriedFunction {
             @FpNodePresentation {
+                :>> label = "curry(f) : a ⟶ (b ⟶ c)";
                 :>> role = "hof";
                 :>> tooltip = "The curried function takes a first, then returns a function for b.";
                 :>> laneId = "build";
@@ -47,8 +84,9 @@ package Function2Currying {
                 :>> laneMemberOrder = "2";
             }
         }
-        item a : "a" {
+        item a {
             @FpNodePresentation {
+                :>> label = "a";
                 :>> role = "value";
                 :>> laneId = "first";
                 :>> laneLabel = "Call 1";
@@ -66,8 +104,9 @@ package Function2Currying {
                 :>> laneMemberOrder = "2";
             }
         }
-        item partialFunction : "b ⟶ c" {
+        item partialFunction {
             @FpNodePresentation {
+                :>> label = "b ⟶ c";
                 :>> role = "hof";
                 :>> tooltip = "The first call returns this function for the second call.";
                 :>> laneId = "first";
@@ -76,8 +115,9 @@ package Function2Currying {
                 :>> laneMemberOrder = "3";
             }
         }
-        item b : "b" {
+        item b {
             @FpNodePresentation {
+                :>> label = "b";
                 :>> role = "value";
                 :>> laneId = "second";
                 :>> laneLabel = "Call 2";
@@ -95,8 +135,9 @@ package Function2Currying {
                 :>> laneMemberOrder = "3";
             }
         }
-        item result : "c" {
+        item result {
             @FpNodePresentation {
+                :>> label = "c";
                 :>> role = "value";
                 :>> laneId = "second";
                 :>> laneLabel = "Call 2";

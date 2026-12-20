@@ -10,7 +10,11 @@ package ReaderPureImpl {
 
     action def ConstReader {
         in  a  : a;
-        out ra : "Reader r a";   // = \r -> a
+        out ra {   // = \r -> a
+            @FpNodePresentation {
+                :>> typeLabel = "Reader r a";
+            }
+        }
     }
 
     action def ReaderPureProcess {
@@ -26,8 +30,9 @@ package ReaderPureImpl {
                 :>> tooltip = "ConstReader: build the function \\r -> a0. The environment is accepted but never inspected.";
             }
         }
-        item ra   : "Reader r a" {
+        item ra {
             @FpNodePresentation {
+                :>> label = "Reader r a";
                 :>> role = "type";
                 :>> tooltip = "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time.";
             }

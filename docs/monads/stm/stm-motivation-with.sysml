@@ -18,18 +18,41 @@ package STMMotivationWith {
     private import FpDiagram::*;
 
     action def ReadA {
-        out _ : "STM Int";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "STM Int";
+                :>> label = "";
+            }
+        }
     }
 
     action def ReadB {
-        out _ : "STM Int";
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "STM Int";
+                :>> label = "";
+            }
+        }
     }
 
     // bind : STM a → (a → STM b) → STM b
     action def Bind {
-        in  ma : "STM a";
-        in  f  : "a ⟶ STM b";
-        out _  : "STM b";
+        in  ma {
+            @FpNodePresentation {
+                :>> typeLabel = "STM a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ STM b";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "STM b";
+                :>> label = "";
+            }
+        }
     }
 
     action def TransferWith {
@@ -47,8 +70,9 @@ package STMMotivationWith {
 
         // bind in writeA-then-readB-then-writeB as a single continuation
         // (writeA captures aVal; readB and writeB chain naturally)
-        item writeAThenFn : "Int ⟶ STM Int" {
+        item writeAThenFn {
             @FpNodePresentation {
+                :>> label = "Int ⟶ STM Int";
                 :>> role = "hof";
                 :>> tooltip = "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.";
                 :>> laneId = "plain";
@@ -68,8 +92,9 @@ package STMMotivationWith {
             }
         }
 
-        item writeBFn    : "Int ⟶ STM ()" {
+        item writeBFn {
             @FpNodePresentation {
+                :>> label = "Int ⟶ STM ()";
                 :>> role = "hof";
                 :>> tooltip = "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.";
                 :>> laneId = "plain";
@@ -90,8 +115,9 @@ package STMMotivationWith {
         }
 
         // output
-        item commit      : "IO ()" {
+        item commit {
             @FpNodePresentation {
+                :>> label = "IO ()";
                 :>> role = "type";
                 :>> tooltip = "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.";
                 :>> laneId = "plain";

@@ -11,97 +11,100 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "Reader r a — captured",
               "ports": [],
+              "typeLabel": "Reader r a — captured",
               "role": "hof",
               "tooltip": "ma : Reader r a — a computation waiting for env r; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ Reader r b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ Reader r b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ Reader r b — user code; given a, produces a new computation waiting for r; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "run_ma",
-              "type": "ma r",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "Reader r a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Reader r a"
                 },
                 {
                   "kind": "port",
                   "id": "r",
-                  "type": "r",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "r"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "ma r",
               "role": "function",
               "tooltip": "Run the first computation with the environment: ma r."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ Reader r b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ Reader r b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Reader r b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "Reader r b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the result: yields the next Reader, not yet run."
             },
             {
               "kind": "part",
               "id": "run_next",
-              "type": "(f a) r",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "Reader r b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Reader r b"
                 },
                 {
                   "kind": "port",
                   "id": "r",
-                  "type": "r",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "r"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "(f a) r",
               "role": "function",
               "tooltip": "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r."
             }
@@ -110,15 +113,15 @@
             {
               "kind": "port",
               "id": "r",
-              "type": "r",
               "direction": "in",
+              "typeLabel": "r",
               "tooltip": "r — the read-only environment, supplied each time the Reader is run"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "b",
               "direction": "out",
+              "typeLabel": "b",
               "tooltip": "result : b — the result of running the composed Reader with r"
             }
           ],

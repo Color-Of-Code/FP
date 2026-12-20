@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "maybe_a",
-              "type": "Maybe a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Maybe a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "just_a0",
-                "type": "Maybe a",
+                "label": "Maybe a",
                 "role": "type",
                 "tooltip": "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "just_a0",
-              "type": "Maybe a",
+              "label": "Maybe a",
               "role": "type",
               "tooltip": "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws."
             }

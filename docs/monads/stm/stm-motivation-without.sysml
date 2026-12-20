@@ -9,12 +9,50 @@
 package STMMotivationWithout {
     private import FpDiagram::*;
 
-    action def LockA   { out _ : "Lock"; }
-    action def LockB   { out _ : "Lock"; }
-    action def UpdateA { in  amt : "Int"; }
-    action def UpdateB { in  amt : "Int"; }
-    action def UnlockB { in  token : "Lock"; }
-    action def UnlockA { in  token : "Lock"; }
+    action def LockA   {
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Lock";
+                :>> label = "";
+            }
+        }
+    }
+    action def LockB   {
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "Lock";
+                :>> label = "";
+            }
+        }
+    }
+    action def UpdateA {
+        in  amt {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+    }
+    action def UpdateB {
+        in  amt {
+            @FpNodePresentation {
+                :>> typeLabel = "Int";
+            }
+        }
+    }
+    action def UnlockB {
+        in  token {
+            @FpNodePresentation {
+                :>> typeLabel = "Lock";
+            }
+        }
+    }
+    action def UnlockA {
+        in  token {
+            @FpNodePresentation {
+                :>> typeLabel = "Lock";
+            }
+        }
+    }
 
     action def TransferWithout {
         action lockA   : LockA {

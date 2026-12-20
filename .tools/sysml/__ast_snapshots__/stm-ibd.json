@@ -11,126 +11,131 @@
             {
               "kind": "part",
               "id": "ma",
-              "type": "STM a — captured",
               "ports": [],
+              "typeLabel": "STM a — captured",
               "role": "hof",
               "tooltip": "ma : STM a — an atomic action on TVars (transactional variables). Not yet committed; fixed when bind was applied."
             },
             {
               "kind": "part",
               "id": "f",
-              "type": "a ⟶ STM b — captured",
               "ports": [],
+              "typeLabel": "a ⟶ STM b — captured",
               "role": "hof",
               "tooltip": "f : a ⟶ STM b — user code; given result a of the first action, constructs the next atomic step; fixed when bind was applied"
             },
             {
               "kind": "part",
               "id": "log",
-              "type": "transaction log",
               "ports": [],
+              "typeLabel": "transaction log",
               "role": "value",
               "tooltip": "The transaction log: TVar reads and tentative writes are recorded here, not applied. One log is shared by both steps."
             },
             {
               "kind": "part",
               "id": "run_ma",
-              "type": "run ma",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "STM a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "STM a"
                 },
                 {
                   "kind": "port",
                   "id": "log",
-                  "type": "log",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "log"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "a",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "a"
                 }
               ],
+              "typeLabel": "run ma",
               "role": "function",
               "tooltip": "Run the first action against the log, producing a."
             },
             {
               "kind": "part",
               "id": "call",
-              "type": "f a",
               "ports": [
                 {
                   "kind": "port",
                   "id": "f",
-                  "type": "a ⟶ STM b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a ⟶ STM b"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "a",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "a"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "STM b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "STM b"
                 }
               ],
+              "typeLabel": "f a",
               "role": "function",
               "tooltip": "Apply f to the result: yields the next atomic action, not yet run."
             },
             {
               "kind": "part",
               "id": "run_next",
-              "type": "run (f a)",
               "ports": [
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "STM b",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "STM b"
                 },
                 {
                   "kind": "port",
                   "id": "log",
-                  "type": "log",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "log"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "run (f a)",
               "role": "function",
               "tooltip": "The STM-specific join: run the action f built against the SAME log, so both steps form one atomic unit."
             },
             {
               "kind": "part",
               "id": "commit",
-              "type": "commit or retry",
               "ports": [
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "in"
+                  "direction": "in",
+                  "label": "",
+                  "typeLabel": "b"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "b",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "b"
                 }
               ],
+              "typeLabel": "commit or retry",
               "role": "function",
               "tooltip": "atomically: validate the log against the current TVar values. If nothing conflicts, publish all writes at once; otherwise (or on retry) discard the log and start over."
             }
@@ -139,8 +144,8 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "b",
               "direction": "out",
+              "typeLabel": "b",
               "tooltip": "b — the result once atomically has committed the whole transaction"
             }
           ],

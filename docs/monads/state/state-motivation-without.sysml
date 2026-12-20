@@ -14,20 +14,47 @@ package StateMotivationWithout {
 
     action def Step1 {
         in  a    : A;
-        in  sIn  : "s";
-        out _    : "(B, s)";
+        in  sIn {
+            @FpNodePresentation {
+                :>> typeLabel = "s";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(B, s)";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step2 {
         in  b    : B;
-        in  sIn  : "s";
-        out _    : "(C, s)";
+        in  sIn {
+            @FpNodePresentation {
+                :>> typeLabel = "s";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(C, s)";
+                :>> label = "";
+            }
+        }
     }
 
     action def Step3 {
         in  c    : C;
-        in  sIn  : "s";
-        out _    : "(D, s)";
+        in  sIn {
+            @FpNodePresentation {
+                :>> typeLabel = "s";
+            }
+        }
+        out _ {
+            @FpNodePresentation {
+                :>> typeLabel = "(D, s)";
+                :>> label = "";
+            }
+        }
     }
 
     action def StateChainWithout {
@@ -38,28 +65,32 @@ package StateMotivationWithout {
                 :>> tooltip = "Plain input value of type A.";
             }
         }
-        item s0 : "s0 (initial)" {
+        item s0 {
             @FpNodePresentation {
+                :>> label = "s0 (initial)";
                 :>> role = "type";
                 :>> tooltip = "Initial state, passed in by the caller.";
             }
         }
 
         // intermediate states must be threaded by hand
-        item s1 : "s1" {
+        item s1 {
             @FpNodePresentation {
+                :>> label = "s1";
                 :>> role = "type";
                 :>> tooltip = "Intermediate state — must be threaded into step2 by hand.";
             }
         }
-        item s2 : "s2" {
+        item s2 {
             @FpNodePresentation {
+                :>> label = "s2";
                 :>> role = "type";
                 :>> tooltip = "Intermediate state — passing s1 here instead of s2 compiles fine but is a silent bug.";
             }
         }
-        item sFinal : "s3 (final)" {
+        item sFinal {
             @FpNodePresentation {
+                :>> label = "s3 (final)";
                 :>> role = "type";
                 :>> tooltip = "Final state — caller is also responsible for receiving and forwarding it.";
             }
@@ -85,8 +116,9 @@ package StateMotivationWithout {
         }
 
         // output
-        item outResult : "(D, sFinal)" {
+        item outResult {
             @FpNodePresentation {
+                :>> label = "(D, sFinal)";
                 :>> role = "type";
                 :>> tooltip = "(d, sFinal) — caller unpacks both.";
             }

@@ -2,20 +2,30 @@ package RecursionSchemesMotivation {
     private import FpDiagram::*;
 
     action def Cata {
-        in  expr : "Fix ExprF";
-        in  algebra : "ExprF Int -> Int";
+        in  expr {
+            @FpNodePresentation {
+                :>> typeLabel = "Fix ExprF";
+            }
+        }
+        in  algebra {
+            @FpNodePresentation {
+                :>> typeLabel = "ExprF Int -> Int";
+            }
+        }
         out result : Int;
     }
 
     action def EvaluateWithCata {
-        item expr : "Fix ExprF" {
+        item expr {
             @FpNodePresentation {
+                :>> label = "Fix ExprF";
                 :>> role = "type";
                 :>> tooltip = "The recursive expression contains the shape and child expressions.";
             }
         }
-        item evalAlg : "ExprF Int -> Int" {
+        item evalAlg {
             @FpNodePresentation {
+                :>> label = "ExprF Int -> Int";
                 :>> role = "hof";
                 :>> tooltip = "evalAlg handles one ExprF layer after the recursive children have been folded.";
             }

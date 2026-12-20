@@ -12,8 +12,8 @@
             {
               "kind": "port",
               "id": "pairs",
-              "type": "Byte Pairs",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Byte Pairs"
             },
             {
               "kind": "port",
@@ -30,8 +30,8 @@
             {
               "kind": "port",
               "id": "pairs",
-              "type": "Byte Pairs",
-              "direction": "in"
+              "direction": "in",
+              "typeLabel": "Byte Pairs"
             },
             {
               "kind": "port",
@@ -68,7 +68,7 @@
               {
                 "kind": "object",
                 "id": "pairs",
-                "type": "Byte Pairs"
+                "label": "Byte Pairs"
               },
               {
                 "kind": "object",
@@ -143,7 +143,7 @@
             {
               "kind": "object",
               "id": "pairs",
-              "type": "Byte Pairs"
+              "label": "Byte Pairs"
             },
             {
               "kind": "object",

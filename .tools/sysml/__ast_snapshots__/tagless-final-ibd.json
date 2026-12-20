@@ -11,75 +11,78 @@
             {
               "kind": "part",
               "id": "read",
-              "type": "readLine",
               "ports": [
                 {
                   "kind": "port",
                   "id": "i",
-                  "type": "Algebra F",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Algebra F"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "F String",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "F String"
                 }
               ],
+              "typeLabel": "readLine",
               "role": "function",
               "tooltip": "inst.readLine :: F String — an operation of the algebra, not a concrete read."
             },
             {
               "kind": "part",
               "id": "write",
-              "type": "λname → writeLine name",
               "ports": [
                 {
                   "kind": "port",
                   "id": "i",
-                  "type": "Algebra F",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Algebra F"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "String ⟶ F ()",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "String ⟶ F ()"
                 }
               ],
+              "typeLabel": "λname → writeLine name",
               "role": "function",
               "tooltip": "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra."
             },
             {
               "kind": "part",
               "id": "bind_f",
-              "type": ">>= of F",
               "ports": [
                 {
                   "kind": "port",
                   "id": "i",
-                  "type": "Algebra F",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "Algebra F"
                 },
                 {
                   "kind": "port",
                   "id": "m",
-                  "type": "F String",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "F String"
                 },
                 {
                   "kind": "port",
                   "id": "k",
-                  "type": "String ⟶ F ()",
-                  "direction": "in"
+                  "direction": "in",
+                  "typeLabel": "String ⟶ F ()"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "F ()",
-                  "direction": "out"
+                  "direction": "out",
+                  "label": "",
+                  "typeLabel": "F ()"
                 }
               ],
+              "typeLabel": ">>= of F",
               "role": "function",
               "tooltip": "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log."
             }
@@ -88,15 +91,15 @@
             {
               "kind": "port",
               "id": "inst",
-              "type": "Algebra F",
               "direction": "in",
+              "typeLabel": "Algebra F",
               "tooltip": "inst : Console F, Monad F — the interpreter: a dictionary of the operations the program may use. Chosen by the caller."
             },
             {
               "kind": "port",
               "id": "r",
-              "type": "F ()",
               "direction": "out",
+              "typeLabel": "F ()",
               "tooltip": "F () — the program as an effect in whatever F the instance defines: IO in production, State Log in tests"
             }
           ],

@@ -18,8 +18,8 @@
             {
               "kind": "port",
               "id": "ra",
-              "type": "Reader r a",
-              "direction": "out"
+              "direction": "out",
+              "typeLabel": "Reader r a"
             }
           ]
         },
@@ -50,7 +50,7 @@
               {
                 "kind": "object",
                 "id": "ra",
-                "type": "Reader r a",
+                "label": "Reader r a",
                 "role": "type",
                 "tooltip": "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."
               }
@@ -110,7 +110,7 @@
             {
               "kind": "object",
               "id": "ra",
-              "type": "Reader r a",
+              "label": "Reader r a",
               "role": "type",
               "tooltip": "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."
             }

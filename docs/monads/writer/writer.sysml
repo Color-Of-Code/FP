@@ -2,14 +2,27 @@ package WriterOverview {
     private import FpDiagram::*;
 
     action def WriterBind {
-        in  wa : "Writer w a";
-        in  f  : "a ⟶ Writer w b";
-        out wb : "Writer w b";
+        in  wa {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w a";
+            }
+        }
+        in  f {
+            @FpNodePresentation {
+                :>> typeLabel = "a ⟶ Writer w b";
+            }
+        }
+        out wb {
+            @FpNodePresentation {
+                :>> typeLabel = "Writer w b";
+            }
+        }
     }
 
     action def WriterProcess {
-        item input : "Writer [String] Int" {
+        item input {
             @FpNodePresentation {
+                :>> label = "Writer [String] Int";
                 :>> role = "value";
                 :>> tooltip = "(3, []) — the starting result and empty log.";
             }
@@ -20,8 +33,9 @@ package WriterOverview {
                 :>> tooltip = "Apply doubleWithLog, then append its log fragment to the existing log.";
             }
         }
-        item doubleWithLog : "Int ⟶ Writer [String] Int" {
+        item doubleWithLog {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Writer [String] Int";
                 :>> role = "hof";
                 :>> tooltip = "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"]).";
             }
@@ -32,14 +46,16 @@ package WriterOverview {
                 :>> tooltip = "Apply addOneWithLog and append this step's log after the first step's log.";
             }
         }
-        item addOneWithLog : "Int ⟶ Writer [String] Int" {
+        item addOneWithLog {
             @FpNodePresentation {
+                :>> label = "Int ⟶ Writer [String] Int";
                 :>> role = "hof";
                 :>> tooltip = "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"]).";
             }
         }
-        item result : "Writer [String] Int" {
+        item result {
             @FpNodePresentation {
+                :>> label = "Writer [String] Int";
                 :>> role = "type";
                 :>> tooltip = "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order.";
             }

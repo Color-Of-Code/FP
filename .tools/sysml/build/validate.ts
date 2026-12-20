@@ -1,5 +1,6 @@
 import type { ActivityDef, Endpoints, PartDef } from "../model/ast.ts";
 import { E } from "../lib/fp.ts";
+import { featureChain } from "../model/names.ts";
 import {
   ambiguousActionTypeMessage,
   resolveActionType,
@@ -60,7 +61,7 @@ export function graphErrors(
       ...duplicateIds(part.ports.filter(port => port.direction === "out"), `output ports of part '${part.id}'`),
     ]),
     ...endpointErrors(def.connections, (id, side) => {
-      const [partId, port, ...rest] = id.split(".");
+      const [partId, port, ...rest] = featureChain(id);
       if (port === undefined) return missingNode(id);
       const part = def.parts.find(candidate => candidate.id === partId);
       if (!part) return `unknown part '${partId ?? ""}'`;
