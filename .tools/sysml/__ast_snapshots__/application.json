@@ -56,6 +56,7 @@
                 "id": "double",
                 "type": "Double",
                 "definition": "FunctionApplication::Double",
+                "label": "double\n3 + 3",
                 "role": "function"
               }
             ],
@@ -83,17 +84,6 @@
                   }
                 ],
                 "value": "3"
-              },
-              {
-                "kind": "item",
-                "id": "sum",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "inout"
-                  }
-                ],
-                "label": "3 + 3"
               },
               {
                 "kind": "attribute",
@@ -130,13 +120,7 @@
               {
                 "kind": "flow",
                 "from": "double.outputValue",
-                "to": "sum.value"
-              },
-              {
-                "kind": "flow",
-                "from": "sum.value",
-                "to": "result.value",
-                "label": "evaluate"
+                "to": "result.value"
               }
             ],
             "successions": [],

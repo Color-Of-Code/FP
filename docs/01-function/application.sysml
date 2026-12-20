@@ -19,20 +19,15 @@ package FunctionApplication {
         attribute argument : Integer = 3 { out value : Integer = argument; }
         action double : Double {
             @FpNodePresentation {
+                :>> label = "double
+3 + 3";
                 :>> role = "function";
-            }
-        }
-        item sum {
-            inout value;
-            @FpNodePresentation {
-                :>> label = "3 + 3";
             }
         }
         attribute result : Integer = 6 { in value : Integer; }
 
         flow from argument.value to double.inputValue;
-        flow from double.outputValue to sum.value;
-        flow from sum.value to result.value { @FpEdgePresentation { :>> label = "evaluate"; } }
+        flow from double.outputValue to result.value;
     }
 
     view diagram : FpActivityView {
