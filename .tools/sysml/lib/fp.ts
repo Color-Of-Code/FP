@@ -40,11 +40,6 @@ export function collectIds<T>(
 export const lookup = <K, V>(m: ReadonlyMap<K, V>) =>
   (k: K): Opt.Option<V> => Opt.fromNullable(m.get(k));
 
-/** Predicate: both ids present in the given node map. */
-export const bothInMap = <V>(m: ReadonlyMap<string, V>) =>
-  (ids: { from: string; to: string }): boolean =>
-    m.has(ids.from) && m.has(ids.to);
-
 export function requireAt<T>(values: readonly T[], index: number): T {
   const value = values[index];
   if (value === undefined) throw new RangeError(`No value at index ${index}`);

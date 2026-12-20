@@ -150,7 +150,7 @@ SuccessionUsage:
 
 NoteUsage:
     metadata+=NodeMetadata*
-    'note' id=Name 'on' target=Path ':' text=StrOrIdent ';'?;
+    'note' id=Name ('on' target=Path)? ':' text=StrOrIdent ';'?;
 
 Direction returns string:
     'in' | 'out' | 'inout';

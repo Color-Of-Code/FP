@@ -2,6 +2,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { graphErrors } from "./sysml/build/validate.ts";
+import type { ActivityDef, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
 
@@ -38,10 +40,7 @@ function parseImages(markdown: string): MarkdownImage[] {
     .filter((image) => image.href.toLowerCase().split(/[?#]/, 1).at(0)?.endsWith(".svg") ?? false);
 }
 
-function nodeCount(model: ReturnType<typeof parse>): number | undefined {
-  const { match } = resolveDiagram(model.packages);
-  const definition = match?.definition;
-  if (!definition) return undefined;
+function nodeCount(definition: ActivityDef | PartDef): number {
   return definition.kind === "activityDef"
     ? definition.actions.length + definition.objects.length + definition.decisions.length +
         definition.merges.length + definition.notes.length
@@ -102,7 +101,8 @@ function analyzeSysmlSource(
       };
     }
 
-    const count = nodeCount(model);
+    const definition = resolveDiagram(model.packages).match?.definition;
+    const count = definition && nodeCount(definition);
     return {
       source,
       svg,
@@ -118,6 +118,7 @@ function analyzeSysmlSource(
           : count > NODE_BUDGET
             ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
             : []),
+        ...(definition ? graphErrors(definition).map(error => `${relativeSource}: ${error}`) : []),
       ],
       parse: { kind: "parsed", title },
     };

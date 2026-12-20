@@ -10,8 +10,8 @@ import {
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, filterEdges, withNodeDimensions } from "./graph.ts";
-import { pipe, A } from "../lib/fp.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { assertValidGraph } from "./validate.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
@@ -79,6 +79,7 @@ export function buildActivityGraph(
   diagram: DiagramMeta,
   actionDefs: Map<string, ActionDef>,
 ): BuiltActivityGraph {
+  assertValidGraph(actDef);
   const hideInPinLabels = actDef.lanes.length > 0;
 
   // ── Nodes ──────────────────────────────────────────────────────────────
@@ -86,15 +87,14 @@ export function buildActivityGraph(
   const objectNodes   = actDef.objects.map(buildObjectNode(diagram));
   const decisionNodes = actDef.decisions.map(buildDiamondNode("decision", diagram));
   const mergeNodes    = actDef.merges.map(buildDiamondNode("merge", diagram));
-  const { noteNodes, noteEdgesOf } = buildNotes(actDef.notes, diagram.tooltips);
+  const { noteNodes, noteEdges } = buildNotes(actDef.notes, diagram.tooltips);
 
   const nodes   = [...actionNodes, ...objectNodes, ...decisionNodes, ...mergeNodes, ...noteNodes];
   const nodeMap = buildNodeMap(nodes);
 
   // ── Edges ──────────────────────────────────────────────────────────────
-  const flowEdges = pipe(actDef.flows,       filterEdges(nodeMap), A.map(buildFlowEdge(nodeMap)));
-  const succEdges = pipe(actDef.successions, filterEdges(nodeMap), A.map(buildSuccEdge));
-  const noteEdges = noteEdgesOf(nodeMap);
+  const flowEdges = actDef.flows.map(buildFlowEdge(nodeMap));
+  const succEdges = actDef.successions.map(buildSuccEdge);
   const edges     = [...flowEdges, ...succEdges, ...noteEdges];
 
   // Match each object-flow edge to a named pin on action endpoints.

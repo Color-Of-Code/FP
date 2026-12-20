@@ -100,7 +100,7 @@ function adaptNote(g: G.NoteUsage): NoteUsage {
   return {
     kind: "note",
     id: g.id,
-    target: g.target,
+    target: g.target ?? "",
     text: strOrIdent(g.text),
     ...nodePresentation(g.metadata),
   };

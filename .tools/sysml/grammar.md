@@ -92,6 +92,11 @@ tooltips and visual roles come from `FpNodePresentation`.
 
 ## Practical constraints
 
+- Graph node IDs must be unique within a diagram. Flows, successions, connections, and note
+  attachments must refer to declared endpoints. IBD connections may refer to boundary ports by name
+  or to a part port as `part.port`. Input and output ports on a part have separate ID scopes, so
+  both sides can use `_` for an anonymous pin.
+- Write `note hint on node : "Text";` for an attached note or omit `on node` for an unattached note.
 - Quote math-heavy type expressions, such as `"F(a ⟶ b)"`.
 - Metadata field values are strings or identifiers; lane order values are numeric strings.
 - Lane and lane-member ordering must be explicit to keep the motivation diagrams aligned.

@@ -12,6 +12,7 @@ import {
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
 import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { assertValidGraph } from "./validate.ts";
 
 interface Endpoint {
   node: string;
@@ -20,16 +21,6 @@ interface Endpoint {
 
 const BOUNDARY_PREFIX = "port:";
 export const boundaryPortNodeId = (id: string): string => BOUNDARY_PREFIX + id;
-
-function resolveEndpoint(path: string, partDef: PartDef): Endpoint {
-  const [head = path, pin] = path.split(".");
-  if (pin === undefined) return { node: head };
-  const part = partDef.parts.find(p => p.id === head);
-  if (!part?.ports.some(q => q.id === pin)) {
-    throw new Error(`IBD ${partDef.name}: unknown port '${path}'`);
-  }
-  return { node: head, pin };
-}
 
 export interface BuiltIbdGraph {
   nodes: GNode[];
@@ -41,9 +32,15 @@ export interface BuiltIbdGraph {
 
 /** Build the layout inputs for one IBD. */
 export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdGraph {
+  assertValidGraph(partDef);
   const inPorts = partDef.ports.filter(p => p.direction === "in" || p.direction === "inout");
   const outPorts = partDef.ports.filter(p => p.direction === "out");
   const boundaryIds = new Set(partDef.ports.map(p => p.id));
+  const nodeIdOf = (id: string): string => boundaryIds.has(id) ? boundaryPortNodeId(id) : id;
+  const resolveEndpoint = (path: string): Endpoint => {
+    const [id = path, pin] = path.split(".");
+    return { node: id, pin };
+  };
 
   const partNodes: GNode[] = partDef.parts.map(p => {
     const role = diagram.shows[p.id] ?? "type";
@@ -65,26 +62,25 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
     x: 0, y: 0, w: PIN_SZ, h: PIN_SZ,
     inPins: [], outPins: [],
   }));
-  const { noteNodes, noteEdgesOf } = buildNotes(partDef.notes, diagram.tooltips);
+  const { noteNodes, noteEdges } = buildNotes(
+    partDef.notes.map(note => ({ ...note, target: nodeIdOf(note.target) })),
+    diagram.tooltips,
+  );
 
   const nodes = [...partNodes, ...portNodes, ...noteNodes];
   const nodeMap = buildNodeMap(nodes);
-  const nodeIdOf = (endpoint: Endpoint): string =>
-    endpoint.pin === undefined && boundaryIds.has(endpoint.node) && !nodeMap.has(endpoint.node)
-      ? boundaryPortNodeId(endpoint.node)
-      : endpoint.node;
   const connectionEdges: GEdge[] = partDef.connections.map(connection => {
-    const src = resolveEndpoint(connection.from, partDef);
-    const dst = resolveEndpoint(connection.to, partDef);
+    const src = resolveEndpoint(connection.from);
+    const dst = resolveEndpoint(connection.to);
     const srcRole = diagram.shows[src.node] ?? "type";
     const isHof = (connection.via?.toLowerCase().includes("hof") ?? false) || srcRole === "hof";
     return {
-      kind: "objectFlow", from: nodeIdOf(src), to: nodeIdOf(dst), label: connection.label, isHof,
+      kind: "objectFlow", from: nodeIdOf(src.node), to: nodeIdOf(dst.node), label: connection.label, isHof,
       ...(src.pin === undefined ? {} : { srcPin: src.pin }),
       ...(dst.pin === undefined ? {} : { dstPin: dst.pin }),
     };
   });
-  const edges = [...connectionEdges, ...noteEdgesOf(nodeMap)];
+  const edges = [...connectionEdges, ...noteEdges];
   const pinnedEdges = assignActionPins(edges, nodeMap);
   const lanes = buildLaneSpecs(partDef.lanes, diagram.alignLaneColumns);
 

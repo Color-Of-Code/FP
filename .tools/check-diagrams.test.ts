@@ -59,6 +59,53 @@ function withRepo(source: string, markdown: string, run: (repoRoot: string) => v
 }
 
 describe("checkDiagrams", () => {
+  it("reports duplicate nodes, dangling flows and missing note attachments with the source path", async () => {
+    const source = sourceWithTitle("Expected title").replace(
+      'item output : "1";',
+      'item input : "2";\n        note warning on absent : "Warning";',
+    );
+    const errors = [
+      "duplicate ID 'input' in graph nodes",
+      "note 'warning': unknown target 'absent'",
+      "flow 'input' -> 'output': unknown node 'output'",
+    ];
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual(errors.map(error => `docs/example/diagram.sysml: ${error}`));
+    });
+    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(errors.join("; "));
+  });
+
+  it("allows an unattached note", async () => {
+    const source = sourceWithTitle("Expected title").replace(
+      "flow from input to output;",
+      'flow from input to output;\n        note hint : "Unattached annotation";',
+    );
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([]);
+    });
+    expect(await modelToSvg(parse(source), "diagram")).toContain("Unattached annotation");
+  });
+
+  it("reports a missing IBD node without rejecting the boundary port", () => {
+    const source = `
+package Example {
+    part def Calculation {
+        port in input : Int;
+        connection connect input to absent;
+    }
+    view diagram : FpIbdView {
+        doc /* Expected title */
+        expose Calculation;
+        render fpIbdDiagram;
+    }
+}`;
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: connection 'input' -> 'absent': unknown node 'absent'",
+      ]);
+    });
+  });
+
   it.each([
     { target: "Calculation", origin: "Local", overBudget: false },
     { target: "Library::Graphs::Calculation", origin: "Library", overBudget: true },

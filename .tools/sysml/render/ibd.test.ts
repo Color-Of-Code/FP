@@ -35,4 +35,10 @@ describe("renderIbd ports", () => {
   it("rejects connections to undeclared part ports", async () => {
     await expect(modelToSvg(parse(source("add.c")), "t")).rejects.toThrow("unknown port 'add.c'");
   });
+
+  it("rejects an output-only part port as a connection target", async () => {
+    await expect(modelToSvg(parse(source("add._")), "t")).rejects.toThrow(
+      "connection 'b' -> 'add._': port 'add._' is not an input port",
+    );
+  });
 });
