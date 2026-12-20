@@ -184,6 +184,19 @@ package Example {
     });
   });
 
+  it("reports a missing title independently when definition resolution fails", () => {
+    const source = sourceWithTitle().replace(
+      "expose Calculation;",
+      "expose Other::Calculation;",
+    );
+    withRepo(source, "![Diagram](./example/diagram.svg)\n", (repoRoot) => {
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: view documentation must provide a title",
+        "docs/example/diagram.sysml: exposed definition 'Other::Calculation' was not found",
+      ]);
+    });
+  });
+
   it("reports all ambiguous action types in the exposed definition", () => {
     const source = `
 package Alpha {
@@ -194,6 +207,7 @@ package Beta {
 }
 package Example {
     action def Calculation {
+        ${Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n")}
         action first : Shared;
         action second : Shared;
     }
@@ -205,6 +219,7 @@ package Example {
 }`;
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: 21 rendered nodes exceeds the budget of 20",
         "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'first' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
         "docs/example/diagram.sysml: Ambiguous action type 'Shared' for action 'second' in package 'Example'; candidates: Alpha::Shared, Beta::Shared",
       ]);

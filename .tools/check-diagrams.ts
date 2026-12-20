@@ -8,7 +8,6 @@ import { graphErrors } from "./sysml/build/validate.ts";
 import { E, lookup, pipe } from "./sysml/lib/fp.ts";
 import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
-import type { ActionResolutionContext } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
 
 const NODE_BUDGET = 20;
@@ -107,32 +106,17 @@ function checkTitle(title: string | undefined): string[] {
   return title ? [] : ["view documentation must provide a title"];
 }
 
-interface DefinitionCheck {
-  definition: ActivityDef | PartDef | undefined;
-  errors: string[];
-  actionResolution?: ActionResolutionContext;
-}
+type DiagramMatch = NonNullable<ReturnType<typeof resolveDiagram>["match"]>;
 
-function checkDefinition(model: Model): DefinitionCheck {
+function resolveDefinition(model: Model): E.Either<string, DiagramMatch> {
   const match = resolveDiagram(model.packages).match;
-  if (!match) {
-    return {
-      definition: undefined,
-      errors: [
-        model.diagram.render === undefined
-          ? "no definition available to render"
-          : `exposed definition '${model.diagram.render}' was not found`,
-      ],
-    };
-  }
-  const definition = match.definition;
-  return {
-    definition,
-    errors: [],
-    ...(definition.kind === "activityDef"
-      ? { actionResolution: { packages: model.packages, localPackageName: match.pkg.name } }
-      : {}),
-  };
+  return match
+    ? E.right(match)
+    : E.left(
+      model.diagram.render === undefined
+        ? "no definition available to render"
+        : `exposed definition '${model.diagram.render}' was not found`,
+    );
 }
 
 function checkNodeBudget(definition: ActivityDef | PartDef): string[] {
@@ -140,6 +124,19 @@ function checkNodeBudget(definition: ActivityDef | PartDef): string[] {
   return count > NODE_BUDGET
     ? [`${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
     : [];
+}
+
+function checkResolvedDefinition(
+  match: DiagramMatch,
+  packages: Model["packages"],
+): string[] {
+  const actionResolution = match.definition.kind === "activityDef"
+    ? { packages, localPackageName: match.pkg.name }
+    : undefined;
+  return [
+    ...checkNodeBudget(match.definition),
+    ...graphErrors(match.definition, actionResolution),
+  ];
 }
 
 function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnostics {
@@ -152,14 +149,16 @@ function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnos
     };
   }
 
-  const { definition, errors: definitionErrors, actionResolution } = checkDefinition(model);
-  const definitionRules = definition
-    ? [...checkNodeBudget(definition), ...graphErrors(definition, actionResolution)]
-    : [];
+  const definitionErrors = pipe(
+    resolveDefinition(model),
+    E.match(
+      error => [error],
+      match => checkResolvedDefinition(match, model.packages),
+    ),
+  );
   const errors = [
     ...checkTitle(title),
     ...definitionErrors,
-    ...definitionRules,
   ].map((error) => `${relativeSource}: ${error}`);
   return {
     errors,
