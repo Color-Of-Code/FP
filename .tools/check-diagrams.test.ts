@@ -207,4 +207,30 @@ package Example {
       rmSync(repoRoot, { recursive: true, force: true });
     }
   });
+
+  it("uses the same SVG file for plain, fragment, and query links", () => {
+    withRepo(
+      sourceWithTitle("Expected title"),
+      [
+        "![Expected title](./example/diagram.svg)",
+        "![Expected title](./example/diagram.svg#part)",
+        "![Expected title](./example/diagram.svg?v=2)",
+      ].join("\n"),
+      (repoRoot) => {
+        expect(checkDiagrams(repoRoot)).toEqual([]);
+      },
+    );
+  });
+
+  it("reports the original missing SVG link and Markdown line", () => {
+    withRepo(
+      sourceWithTitle("Expected title"),
+      "![Expected title](./example/diagram.svg)\n![Missing](./example/missing.svg?v=2#part)\n",
+      (repoRoot) => {
+        expect(checkDiagrams(repoRoot)).toContain(
+          "docs/page.md:2: referenced SVG does not exist: ./example/missing.svg?v=2#part",
+        );
+      },
+    );
+  });
 });

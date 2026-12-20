@@ -12,6 +12,7 @@ const NODE_BUDGET = 20;
 interface MarkdownImage {
   alt: string;
   href: string;
+  fileHref: string;
   line: number;
 }
 
@@ -31,13 +32,16 @@ function parseImages(markdown: string): MarkdownImage[] {
     .flatMap((match) => {
       const [alt, href] = match.slice(1);
       if (alt === undefined || href === undefined) return [];
+      const originalHref = href.trim().replace(/^<|>$/g, "");
+      const fileHref = originalHref.split(/[?#]/, 1)[0] ?? "";
       return [{
         alt: alt.replace(/\\(.)/g, "$1"),
-        href: href.trim().replace(/^<|>$/g, ""),
+        href: originalHref,
+        fileHref,
         line: markdown.slice(0, match.index).split("\n").length,
       }];
     })
-    .filter((image) => image.href.toLowerCase().split(/[?#]/, 1).at(0)?.endsWith(".svg") ?? false);
+    .filter((image) => image.fileHref.toLowerCase().endsWith(".svg"));
 }
 
 function nodeCount(definition: ActivityDef | PartDef): number {
@@ -140,7 +144,7 @@ function checkMarkdownImage(
   sourceBySvg: ReadonlyMap<string, SourceAnalysis>,
 ): { errors: string[]; referencedSvg?: string } {
   const relativeMarkdown = path.relative(repoRoot, markdown);
-  const imagePath = path.resolve(path.dirname(markdown), image.href);
+  const imagePath = path.resolve(path.dirname(markdown), image.fileHref);
   const relativeImage = path.relative(repoRoot, imagePath);
   const location = `${relativeMarkdown}:${image.line}`;
   const emptyAlt = image.alt.trim() ? [] : [`${location}: SVG image alt text must not be empty`];
