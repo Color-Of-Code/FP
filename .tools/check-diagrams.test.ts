@@ -86,4 +86,25 @@ describe("checkDiagrams", () => {
       },
     );
   });
+
+  it("finds nested sources when the SVG file category is empty", () => {
+    const repoRoot = mkdtempSync(path.join(tmpdir(), "fp-check-diagrams-"));
+    const diagramDirectory = path.join(repoRoot, "docs", "nested", "deep");
+    try {
+      mkdirSync(diagramDirectory, { recursive: true });
+      mkdirSync(path.join(repoRoot, "docs", "nested"), { recursive: true });
+      writeFileSync(path.join(diagramDirectory, "diagram.sysml"), sourceWithTitle("Expected title"));
+      writeFileSync(
+        path.join(repoRoot, "docs", "nested", "page.md"),
+        "![Expected title](./deep/diagram.svg)\n",
+      );
+
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/nested/deep/diagram.sysml: missing sibling SVG",
+        "docs/nested/page.md:1: referenced SVG does not exist: ./deep/diagram.svg",
+      ]);
+    } finally {
+      rmSync(repoRoot, { recursive: true, force: true });
+    }
+  });
 });

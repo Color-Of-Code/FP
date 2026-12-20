@@ -69,6 +69,27 @@ interface SourceAnalysis {
   parse: SourceParse;
 }
 
+interface DiagramFiles {
+  sysml: string[];
+  svg: string[];
+  markdown: string[];
+}
+
+function findDiagramFiles(docsRoot: string): DiagramFiles {
+  const grouped = new Map<string, string[]>();
+  for (const file of findFiles(docsRoot, [".sysml", ".svg", ".md"])) {
+    const extension = path.extname(file);
+    const files = grouped.get(extension);
+    if (files) files.push(file);
+    else grouped.set(extension, [file]);
+  }
+  return {
+    sysml: grouped.get(".sysml") ?? [],
+    svg: grouped.get(".svg") ?? [],
+    markdown: grouped.get(".md") ?? [],
+  };
+}
+
 function analyzeSysmlSource(
   repoRoot: string,
   source: string,
@@ -167,27 +188,27 @@ function checkMarkdownImage(
   };
 }
 
-export function checkDiagrams(repoRoot: string, parseSource: typeof parse = parse): string[] {
-  const docsRoot = path.join(repoRoot, "docs");
-  const sysmlFiles = findFiles(docsRoot, [".sysml"]);
-  const svgFiles = findFiles(docsRoot, [".svg"]);
-  const markdownFiles = findFiles(docsRoot, [".md"]);
-  const analyses = sysmlFiles.map((source) => analyzeSysmlSource(repoRoot, source, parseSource));
+function checkDiagramFiles(
+  repoRoot: string,
+  { sysml, svg, markdown }: DiagramFiles,
+  parseSource: typeof parse,
+): string[] {
+  const analyses = sysml.map((source) => analyzeSysmlSource(repoRoot, source, parseSource));
   const sourceBySvg = new Map(analyses.map((analysis) => [analysis.svg, analysis]));
-  const markdownResults = markdownFiles.flatMap((markdown) => {
-    const contents = fs.readFileSync(markdown, "utf8");
+  const markdownResults = markdown.flatMap((file) => {
+    const contents = fs.readFileSync(file, "utf8");
     return parseImages(contents).map((image) =>
-      checkMarkdownImage(repoRoot, markdown, image, sourceBySvg),
+      checkMarkdownImage(repoRoot, file, image, sourceBySvg),
     );
   });
   const referencedSvgs = new Set(
     markdownResults.flatMap((result) => (result.referencedSvg ? [result.referencedSvg] : [])),
   );
-  const svgErrors = svgFiles.flatMap((svg) => {
-    const relativeSvg = path.relative(repoRoot, svg);
+  const svgErrors = svg.flatMap((file) => {
+    const relativeSvg = path.relative(repoRoot, file);
     return [
-      ...(!sourceBySvg.has(svg) ? [`${relativeSvg}: orphan SVG has no source`] : []),
-      ...(!referencedSvgs.has(svg)
+      ...(!sourceBySvg.has(file) ? [`${relativeSvg}: orphan SVG has no source`] : []),
+      ...(!referencedSvgs.has(file)
         ? [`${relativeSvg}: orphan SVG is not embedded in Markdown`]
         : []),
     ];
@@ -199,12 +220,15 @@ export function checkDiagrams(repoRoot: string, parseSource: typeof parse = pars
   ];
 }
 
+export function checkDiagrams(repoRoot: string, parseSource: typeof parse = parse): string[] {
+  return checkDiagramFiles(repoRoot, findDiagramFiles(path.join(repoRoot, "docs")), parseSource);
+}
+
 const isCli = process.argv[1]?.endsWith("check-diagrams.ts") ?? false;
 if (isCli) {
   const repoRoot = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
-  const errors = checkDiagrams(repoRoot);
-  const sysmlFiles = findFiles(path.join(repoRoot, "docs"), [".sysml"]);
-  const svgFiles = findFiles(path.join(repoRoot, "docs"), [".svg"]);
+  const files = findDiagramFiles(path.join(repoRoot, "docs"));
+  const errors = checkDiagramFiles(repoRoot, files, parse);
 
   if (errors.length > 0) {
     console.error(`Diagram lint failed with ${errors.length} error(s):`);
@@ -214,7 +238,7 @@ if (isCli) {
     process.exitCode = 1;
   } else {
     console.log(
-      `Diagram lint passed: ${sysmlFiles.length} SysML sources, ${svgFiles.length} SVGs, node budget ${NODE_BUDGET}.`,
+      `Diagram lint passed: ${files.sysml.length} SysML sources, ${files.svg.length} SVGs, node budget ${NODE_BUDGET}.`,
     );
   }
 }
