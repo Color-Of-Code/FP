@@ -1,4 +1,4 @@
-import { groupBy, indexBy, requireAt, sortBy } from "../lib/fp.ts";
+import { groupBy, indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 import {
@@ -69,23 +69,47 @@ function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
   }));
 }
 
+function changedPinOrder(
+  pins: readonly string[],
+  positionOf: (pin: string) => O.Option<number>,
+): O.Option<string[]> {
+  const positions = pipe(
+    pins,
+    RA.traverse(O.Applicative)((pin) =>
+      pipe(positionOf(pin), O.map(position => ({ pin, position }))),
+    ),
+  );
+  return pipe(
+    positions,
+    O.map(values => sortBy(values, value => value.position).map(value => value.pin)),
+    O.filter(ordered => ordered.some((pin, index) => pin !== pins[index])),
+  );
+}
+
 function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   return new Map(nodes.flatMap(node => {
     if (node.outPins.length < 2) return [];
     const outgoing = flows.objectOutgoing.get(node.id) ?? [];
-    const outputs = node.outPins.flatMap(pin => {
-      if (node.pinBoxes?.out[pin]?.side !== "E") return [];
+    const positionOf = (pin: string): O.Option<number> => {
+      if (node.pinBoxes?.out[pin]?.side !== "E") return O.none;
       const feeds = outgoing.filter(edge => edge.srcPin === pin);
+      if (feeds.length !== 1) return O.none;
       const feed = feeds[0];
-      const target = feed && byId.get(feed.to);
-      const input = feed?.dstPin === undefined ? undefined : target?.pinBoxes?.in[feed.dstPin];
-      if (feeds.length !== 1 || !target || target.x <= node.x || input?.side !== "W") return [];
-      return [{ pin, targetY: target.y - target.h / 2 + input.y + PIN_SZ / 2 }];
-    });
-    if (outputs.length !== node.outPins.length) return [];
-    const ordered = sortBy(outputs, output => output.targetY).map(output => output.pin);
-    return ordered.some((pin, i) => pin !== node.outPins[i]) ? [[node.id, ordered] as const] : [];
+      if (!feed) return O.none;
+      const target = byId.get(feed.to);
+      if (!target || target.x <= node.x || feed.dstPin === undefined) return O.none;
+      const input = target.pinBoxes?.in[feed.dstPin];
+      if (input?.side !== "W") return O.none;
+      return O.some(target.y - target.h / 2 + input.y + PIN_SZ / 2);
+    };
+    return pipe(
+      changedPinOrder(node.outPins, positionOf),
+      O.match(
+        (): readonly (readonly [string, string[]])[] => [],
+        ordered => [[node.id, ordered] as const],
+      ),
+    );
   }));
 }
 
@@ -105,22 +129,27 @@ function inputOrders(
     if (node.inPins.length < 2) return [];
     const incoming = flows.objectIncoming.get(node.id) ?? [];
     if (incoming.length !== node.inPins.length) return [];
-    const sources = node.inPins.flatMap(pin => {
+    const positionOf = (pin: string): O.Option<number> => {
       const feeds = incoming.filter(edge => edge.dstPin === pin);
+      if (feeds.length !== 1 || node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
       const edge = feeds[0];
-      const source = edge && byId.get(edge.from);
-      if (feeds.length !== 1 || !source || source[forward] >= node[forward]
-        || node.pinBoxes?.in[pin]?.side !== inputSide) return [];
+      if (!edge) return O.none;
+      const source = byId.get(edge.from);
+      if (!source || source[forward] >= node[forward]) return O.none;
       const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
-      if (source.kind === "action" && sourcePin?.side !== outputSide) return [];
+      if (source.kind === "action" && sourcePin?.side !== outputSide) return O.none;
       const position = sourcePin
         ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2
         : source[across];
-      return [{ pin, position }];
-    });
-    if (sources.length !== node.inPins.length) return [];
-    const ordered = sortBy(sources, source => source.position).map(source => source.pin);
-    return ordered.some((pin, i) => pin !== node.inPins[i]) ? [[node.id, ordered] as const] : [];
+      return O.some(position);
+    };
+    return pipe(
+      changedPinOrder(node.inPins, positionOf),
+      O.match(
+        (): readonly (readonly [string, string[]])[] => [],
+        ordered => [[node.id, ordered] as const],
+      ),
+    );
   }));
 }
 

@@ -68,6 +68,48 @@ function inputFixture(rankdir: "LR" | "TB" = "LR") {
   return { nodes, edges, ctx: buildContext(nodes, edges, rankdir, []), first, clear, lower, upper };
 }
 
+function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed" | "equal position") {
+  const action = node("split", {
+    kind: "action",
+    x: 120,
+    outPins: ["lower", "upper"],
+    pinBoxes: {
+      in: {},
+      out: {
+        lower: { side: "E", x: 0, y: 0 },
+        upper: { side: "E", x: 0, y: 10 },
+      },
+    },
+  });
+  const lower = node("lower-target", {
+    x: 220,
+    y: 40,
+    boundaryPort: "in",
+    inPins: ["input"],
+    pinBoxes: { in: { input: { side: "W", x: 0, y: 0 } }, out: {} },
+  });
+  const upper = node("upper-target", {
+    x: 220,
+    y: connectivity === "equal position" ? 40 : 0,
+    inPins: ["input"],
+    pinBoxes: { in: { input: { side: "W", x: 0, y: 0 } }, out: {} },
+  });
+  const lowerEdge: ObjectFlowEdge = {
+    kind: "objectFlow", isHof: false, from: action.id, to: lower.id, srcPin: "lower", dstPin: "input",
+  };
+  const upperEdge: ObjectFlowEdge = {
+    kind: "objectFlow", isHof: false, from: action.id, to: upper.id, srcPin: "upper", dstPin: "input",
+  };
+  const edges = connectivity === "unconnected"
+    ? [lowerEdge]
+    : connectivity === "multiply fed"
+      ? [lowerEdge, { ...lowerEdge, to: upper.id }]
+      : [lowerEdge, upperEdge];
+  const nodes = [action, lower, upper];
+  const first: PlacementCandidate = { width: 240, positioned: nodes, routedEdges: [] };
+  return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first };
+}
+
 it.each([
   { rankdir: "LR" as const, connectivity: "unconnected" as const },
   { rankdir: "LR" as const, connectivity: "multiply connected" as const },
@@ -87,6 +129,27 @@ it.each([
   )).not.toContainEqual(["top", "bottom"]);
   expect(layout).toHaveBeenCalledTimes(rankdir === "LR" ? 2 : 1);
   expect(result.positioned.find(n => n.id === "combine")?.inPins).toEqual(["bottom", "top"]);
+});
+
+it.each([
+  { connectivity: "connected" as const, expectedOrder: ["upper", "lower"] },
+  { connectivity: "unconnected" as const, expectedOrder: undefined },
+  { connectivity: "multiply fed" as const, expectedOrder: undefined },
+  { connectivity: "equal position" as const, expectedOrder: undefined },
+])("orders output pins only when every pin has an eligible target ($connectivity)", async ({ connectivity, expectedOrder }) => {
+  const { nodes, edges, ctx, first } = outputFixture(connectivity);
+  layout.mockResolvedValue(first);
+
+  await optimizePlacement(nodes, edges, ctx);
+
+  const calls = layout.mock.calls.map(([candidate]) => candidate.find(n => n.id === "split")?.outPins);
+  if (expectedOrder) {
+    expect(calls).toContainEqual(expectedOrder);
+    expect(layout).toHaveBeenCalledTimes(2);
+  } else {
+    expect(calls).not.toContainEqual(["upper", "lower"]);
+    expect(layout).toHaveBeenCalledTimes(1);
+  }
 });
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {
