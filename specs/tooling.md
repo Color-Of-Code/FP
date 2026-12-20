@@ -23,22 +23,28 @@ make -C .tools install
 All targets must be run as `make -C .tools <target>` from the repo root, or `make <target>` from
 inside `.tools/`.
 
-| Target          | What it does                                                             |
-| --------------- | ------------------------------------------------------------------------ |
-| `install`       | `pnpm install` in `.tools/` (recursively across the workspace)           |
-| `svgs`          | Incrementally compile each SysML source to a sibling SVG                 |
-| `sysml`         | Compile all SysML SVGs                                                   |
-| `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size |
-| `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                    |
-| `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                         |
-| `lint-md`       | `markdownlint-cli2 "**/*.md"` (respects `.markdownlint.json`)            |
-| `lint-langs`    | Check completeness and order of all nine language sections               |
-| `fmt`           | `fmt-md`                                                                 |
-| `lint`          | ESLint for TypeScript tooling                                            |
-| `typecheck`     | `tsc --noEmit` for TypeScript tooling                                    |
-| `test`          | Run Vitest parser, renderer, and behavior tests                          |
-| `test-update`   | Refresh SVG snapshots after intentional renderer changes                 |
-| `all`           | SVGs, format, diagram/Markdown/TS lint, typecheck, and tests             |
+| Target          | What it does                                                               |
+| --------------- | -------------------------------------------------------------------------- |
+| `install`       | `pnpm install` in `.tools/` (recursively across the workspace)             |
+| `svgs`          | Incrementally compile each SysML source to a sibling SVG                   |
+| `sysml`         | Compile all SysML SVGs                                                     |
+| `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size   |
+| `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                      |
+| `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                           |
+| `lint-md`       | `markdownlint-cli2 "**/*.md"` (respects `.markdownlint.json`)              |
+| `lint-langs`    | Check completeness and order of all nine language sections                 |
+| `fmt`           | `fmt-md`                                                                   |
+| `lint`          | ESLint for TypeScript tooling                                              |
+| `typecheck`     | `tsc --noEmit` for TypeScript tooling                                      |
+| `test`          | Run Vitest parser, renderer, and behavior tests without updating snapshots |
+| `test-update`   | Refresh SVG snapshots after intentional renderer changes                   |
+| `check`         | Check formatting, lint, types, and tests without rewriting files           |
+| `all`           | Generate SVGs and format Markdown, then run `check`                        |
+
+Run `make -C .tools check` to verify the current files against their snapshots. It fails on missing
+or changed snapshots without writing them. Use `svgs` to generate SVGs and `test-update` to accept
+intentional snapshot changes. Do not use `all` to detect stale SVGs: it regenerates them before
+checking.
 
 **Minimum after any Markdown edit:** `make -C .tools fmt-md lint-md lint-langs`
 

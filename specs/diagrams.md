@@ -394,8 +394,8 @@ make -C .tools sysml
 # Diagram metadata, alt text, source links, and node budget
 make -C .tools lint-diagrams
 
-# Everything (SVGs + format + lint)
-make -C .tools all
+# Verify without rewriting SVGs or snapshots
+make -C .tools check
 ```
 
 ---

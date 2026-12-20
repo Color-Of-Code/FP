@@ -43,15 +43,16 @@ All tooling lives in `.tools/`. Run from the repo root:
 make -C .tools <target>
 ```
 
-| Target          | What it does                                            |
-| --------------- | ------------------------------------------------------- |
-| `fmt-md`        | Format all Markdown with prettier                       |
-| `lint-md`       | Lint all Markdown with markdownlint-cli2                |
-| `lint-langs`    | Check 9-language completeness and order in every doc    |
-| `lint-diagrams` | Check diagram links, alt text, sources, and node budget |
-| `svgs`          | Compile SysML sources to SVG                            |
-| `fmt`           | Format Markdown                                         |
-| `all`           | `svgs` + `fmt` + lint, typecheck, and tests             |
+| Target          | What it does                                                  |
+| --------------- | ------------------------------------------------------------- |
+| `fmt-md`        | Format all Markdown with prettier                             |
+| `lint-md`       | Lint all Markdown with markdownlint-cli2                      |
+| `lint-langs`    | Check 9-language completeness and order in every doc          |
+| `lint-diagrams` | Check diagram links, alt text, sources, and node budget       |
+| `svgs`          | Compile SysML sources to SVG                                  |
+| `fmt`           | Format Markdown                                               |
+| `check`         | Verify formatting, lint, types, and snapshots without writing |
+| `all`           | Generate SVGs and format Markdown, then run `check`           |
 
 **After every edit run at minimum:** `make -C .tools fmt-md lint-md lint-langs`
 

@@ -85,13 +85,13 @@ picked this exact split.
 Everything goes through `make -C .tools`. The Makefile targets fall into four groups:
 
 - **Generation**: `svgs`, `sysml`, `langium-gen`, `vscode-ext`.
-- **Quality**: `lint-diagrams`, `test`, `test-update`, `typecheck`, `lint`, `lint-md`, `lint-langs`,
-  `check-md`.
+- **Quality**: `check`, `lint-diagrams`, `test`, `typecheck`, `lint`, `lint-md`, `lint-langs`,
+  `check-md`. Use `test-update` only to accept intentional snapshot changes.
 - **Formatting**: `fmt-md`, `fmt`.
 - **Setup**: `install`, `vscode-ext-link`.
 
-`make -C .tools all` runs the production set: SVG generation, formatting, lint, typecheck, and
-tests.
+`make -C .tools check` verifies the current files without regenerating SVGs or updating snapshots.
+`make -C .tools all` generates SVGs and formats Markdown before running `check`.
 
 Detailed table in [tooling spec](../../specs/tooling.md).
 

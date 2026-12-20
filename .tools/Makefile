@@ -18,7 +18,7 @@ SYSML_SVGS  := $(SYSML_FILES:.sysml=.svg)
 # Pure make built-in — no shell-out — so it's effectively free.
 SYSML_TOOL_SRCS := $(filter-out %.test.ts $(REPO_ROOT)/.tools/sysml/test-utils/%.ts,$(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts))
 
-.PHONY: all svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
+.PHONY: all check svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
 
 ## Default: show help
 help:
@@ -27,6 +27,7 @@ help:
 	@echo ""
 	@echo "Architecture, state, and decisions: see .tools/docs/README.md"
 	@echo ""
+	@echo "  check       Verify formatting, lint, types, and snapshots without rewriting files"
 	@echo "  install     Install dev dependencies via pnpm"
 	@echo "  svgs        Regenerate all SysML SVG diagrams"
 	@echo "  lint-diagrams  Check diagram sources, embeds, accessibility text, and size budget"
@@ -44,7 +45,7 @@ help:
 	@echo "  langium-gen Regenerate the SysML parser/AST from sysml.langium"
 	@echo "  vscode-ext  Build the local VS Code extension (highlighting + LSP)"
 	@echo "  vscode-ext-link  Symlink the extension into ~/.vscode/extensions"
-	@echo "  all         svgs + fmt + lint-md + lint-langs + lint-diagrams + lint + typecheck + test"
+	@echo "  all         Generate SVGs and format Markdown, then run check"
 	@echo ""
 
 ## Install dependencies via pnpm (recursively across the workspace)
@@ -87,7 +88,7 @@ lint-diagrams:
 
 ## Run vitest snapshot tests against the SVG corpus
 test:
-	cd $(REPO_ROOT)/.tools && pnpm exec vitest run
+	cd $(REPO_ROOT)/.tools && pnpm exec vitest run --update=none --no-cache
 
 ## Refresh SVG snapshots from current renderer output
 test-update:
@@ -127,8 +128,12 @@ lint-fix:
 coverage:
 	cd $(REPO_ROOT)/.tools && pnpm exec vitest run --coverage
 
-## Run everything
-all: svgs fmt lint-md lint-langs lint-diagrams lint typecheck test
+## Verify without regenerating outputs or updating snapshots
+check: check-md lint-md lint-langs lint-diagrams lint typecheck test
+
+## Generate and format first, then validate the resulting files
+all: svgs fmt
+	$(MAKE) check
 
 # Guard: remind to run install if node_modules is missing
 $(NODE_BIN)/prettier $(NODE_BIN)/markdownlint-cli2:
