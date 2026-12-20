@@ -184,7 +184,7 @@ describe("SysML CLI", () => {
     }
   });
 
-  it("does not enter the renderer when every batch pair is current", async () => {
+  it("skips equal timestamps without entering the renderer", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-current-"));
     try {
       const tools = path.join(directory, "tool.ts");
@@ -193,14 +193,52 @@ describe("SysML CLI", () => {
       writeFileSync(tools, "");
       writeFileSync(input, source);
       writeFileSync(output, "<svg />");
-      setMtime(tools, 1_000_000);
+      setMtime(tools, 2_000_000);
       setMtime(input, 2_000_000);
-      setMtime(output, 3_000_000);
+      setMtime(output, 2_000_000);
       const generateFile = vi.fn(() => Promise.resolve());
 
       await generateBatch([[input, output]], [tools], generateFile);
 
       expect(generateFile).not.toHaveBeenCalled();
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("stops inspecting the batch after the second pair fails", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-sequential-"));
+    try {
+      const tools = path.join(directory, "tool.ts");
+      const pairs = [
+        [path.join(directory, "a.sysml"), path.join(directory, "a.svg")],
+        [path.join(directory, "b.sysml"), path.join(directory, "b.svg")],
+        [path.join(directory, "c.sysml"), path.join(directory, "c.svg")],
+      ] as const;
+      writeFileSync(tools, "");
+      pairs.forEach(([input], index) => {
+        writeFileSync(input, source);
+        setMtime(input, (index + 2) * 1_000_000);
+      });
+      setMtime(tools, 1_000_000);
+
+      const failure = new Error("render failed");
+      const generateFile = vi.fn((input: string) =>
+        input === pairs[1][0] ? Promise.reject(failure) : Promise.resolve());
+      const stat = vi.spyOn(fs, "statSync");
+      try {
+        await expect(
+          generateBatch(pairs, [tools], generateFile),
+        ).rejects.toMatchObject({
+          message: `Failed to generate '${pairs[1][0]}': render failed`,
+          cause: failure,
+        });
+
+        expect(generateFile).toHaveBeenCalledTimes(2);
+        expect(stat).not.toHaveBeenCalledWith(pairs[2][0]);
+      } finally {
+        stat.mockRestore();
+      }
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

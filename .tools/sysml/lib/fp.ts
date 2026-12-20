@@ -16,6 +16,7 @@ export * as E from "fp-ts/lib/Either.js";
 export * as RA from "fp-ts/lib/ReadonlyArray.js";
 export * as O from "fp-ts/lib/Option.js";
 export * as R from "fp-ts/lib/Record.js";
+export * as TE from "fp-ts/lib/TaskEither.js";
 
 import * as Opt from "fp-ts/lib/Option.js";
 
