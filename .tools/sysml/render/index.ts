@@ -34,10 +34,7 @@ const activityRenderer: DiagramRenderer = {
   async plan(model, diag, match) {
     if (match?.definition.kind !== "activityDef") return null;
     const { definition, pkg } = match;
-    const actionDefs = new Map(
-      [...model.packages.filter(p => p !== pkg), pkg].flatMap(p => p.actionDefs).map(a => [a.name, a]),
-    );
-    return renderActivity(definition, diag, actionDefs);
+    return renderActivity(definition, diag, model.packages, pkg.name);
   },
 };
 

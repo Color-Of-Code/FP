@@ -1,5 +1,13 @@
 import { describe, it, expect } from "vitest";
-import type { ActivityDef, DiagramMeta, LaneBlock, PartDef } from "../model/ast.ts";
+import type {
+  ActivityDef,
+  ActionDef,
+  ActionUsage,
+  DiagramMeta,
+  LaneBlock,
+  PackageDecl,
+  PartDef,
+} from "../model/ast.ts";
 import { buildActivityGraph } from "./activity.ts";
 import { buildIbdGraph } from "./ibd.ts";
 import { buildNoteNode } from "./graph.ts";
@@ -34,7 +42,7 @@ const buildActivityLanes = (alignLaneColumns: boolean, memberOrders?: number[]) 
     shows: {},
     tooltips: {},
   };
-  return buildActivityGraph(activity, diagram("activity", alignLaneColumns), new Map()).lanes;
+  return buildActivityGraph(activity, diagram("activity", alignLaneColumns), [], "Example").lanes;
 };
 
 const buildIbdLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
@@ -51,6 +59,43 @@ const buildIbdLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
   };
   return buildIbdGraph(partDef, diagram("ibd", alignLaneColumns)).lanes;
 };
+
+const actionDef = (
+  name: string,
+  inPins: readonly string[] = [],
+  outPins: readonly string[] = [],
+): ActionDef => ({
+  kind: "actionDef",
+  name,
+  pins: [
+    ...inPins.map(id => ({ kind: "port" as const, id, type: "Int", direction: "in" as const })),
+    ...outPins.map(id => ({ kind: "port" as const, id, type: "Int", direction: "out" as const })),
+  ],
+});
+
+const pkg = (name: string, actionDefs: ActionDef[]): PackageDecl => ({
+  name,
+  portDefs: [],
+  partDefs: [],
+  actionDefs,
+  activityDefs: [],
+  views: [],
+});
+
+const activity = (actions: ActionUsage[]): ActivityDef => ({
+  kind: "activityDef",
+  name: "Example",
+  actions,
+  objects: [],
+  decisions: [],
+  merges: [],
+  flows: [],
+  successions: [],
+  notes: [],
+  lanes: [],
+  shows: {},
+  tooltips: {},
+});
 
 // ── buildNoteNode ─────────────────────────────────────────────────────────
 
@@ -111,4 +156,57 @@ const testLaneAlignment = (kind: string, buildLanes: typeof buildActivityLanes):
 
 testLaneAlignment("activity", buildActivityLanes);
 testLaneAlignment("IBD", buildIbdLanes);
+
+describe("activity action type resolution", () => {
+  const local = pkg("Local", [
+    actionDef("Transform", ["localIn"], ["localOut"]),
+    actionDef("untypedCall", ["mustNotResolve"]),
+  ]);
+  const remote = pkg("Remote", [
+    actionDef("Transform", ["remoteIn"], ["remoteOut"]),
+    actionDef("Unique", ["uniqueIn"]),
+  ]);
+  const actions: ActionUsage[] = [
+    { kind: "action", id: "localCall", type: "Transform" },
+    { kind: "action", id: "qualifiedCall", type: "Remote::Transform" },
+    { kind: "action", id: "externalCall", type: "Unique" },
+    { kind: "action", id: "untypedCall" },
+  ];
+
+  const pinsFor = (packages: PackageDecl[]) =>
+    buildActivityGraph(
+      activity(actions),
+      diagram("activity", false),
+      packages,
+      "Local",
+    ).nodes
+      .filter(node => node.kind === "action")
+      .map(({ id, inPins, outPins }) => ({ id, inPins, outPins }));
+
+  it("uses local precedence, qualified targets and unique external names independent of order", () => {
+    const expected = [
+      { id: "localCall", inPins: ["localIn"], outPins: ["localOut"] },
+      { id: "qualifiedCall", inPins: ["remoteIn"], outPins: ["remoteOut"] },
+      { id: "externalCall", inPins: ["uniqueIn"], outPins: [] },
+      { id: "untypedCall", inPins: [], outPins: [] },
+    ];
+    expect(pinsFor([local, remote])).toEqual(expected);
+    expect(pinsFor([remote, local])).toEqual(expected);
+  });
+
+  it("reports ambiguous external action types instead of selecting by package order", () => {
+    const alpha = pkg("Alpha", [actionDef("Shared", ["alphaIn"])]);
+    const beta = pkg("Beta", [actionDef("Shared", ["betaIn"])]);
+    const ambiguous = activity([{ kind: "action", id: "useShared", type: "Shared" }]);
+    const build = (packages: PackageDecl[]) =>
+      buildActivityGraph(ambiguous, diagram("activity", false), packages, "Local");
+
+    expect(() => build([local, alpha, beta])).toThrow(
+      "Ambiguous action type 'Shared' for action 'useShared' in package 'Local'; candidates: Alpha::Shared, Beta::Shared",
+    );
+    expect(() => build([local, beta, alpha])).toThrow(
+      "Ambiguous action type 'Shared' for action 'useShared' in package 'Local'; candidates: Alpha::Shared, Beta::Shared",
+    );
+  });
+});
 

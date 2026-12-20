@@ -111,7 +111,7 @@ function adaptActionUsage(g: G.ActionUsage): ActionUsage {
   return {
     kind: "action",
     id,
-    type: optionalStrOrIdent(g.type, id) ?? id,
+    type: optionalStrOrIdent(g.type),
     ...nodePresentation(g.metadata),
   };
 }

@@ -5,7 +5,13 @@
  * the positioned diagram.
  */
 
-import { type ActionDef, type ActivityDef, type DiagramMeta, FRAME_PAD, FRAME_TAB_H } from "../types.ts";
+import {
+  type ActivityDef,
+  type DiagramMeta,
+  type PackageDecl,
+  FRAME_PAD,
+  FRAME_TAB_H,
+} from "../types.ts";
 import { buildActivityGraph } from "../build/activity.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
 import { layoutGraph } from "../layout/index.ts";
@@ -17,9 +23,15 @@ import type { RenderPlan } from "./title.ts";
 export async function renderActivity(
   actDef: ActivityDef,
   diagram: DiagramMeta,
-  actionDefs: Map<string, ActionDef>,
+  packages: readonly PackageDecl[],
+  localPackageName: string,
 ): Promise<RenderPlan> {
-  const { nodes, edges, lanes } = buildActivityGraph(actDef, diagram, actionDefs);
+  const { nodes, edges, lanes } = buildActivityGraph(
+    actDef,
+    diagram,
+    packages,
+    localPackageName,
+  );
   const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes: laneGeoms } =
     await layoutGraph(nodes, edges, diagram.direction ?? "LR", lanes);
 

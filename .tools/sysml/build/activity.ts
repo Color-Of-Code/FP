@@ -5,9 +5,10 @@
  */
 
 import {
-  type ActivityDef, type ActionDef, type DiagramMeta, type GNode, type GEdge,
+  type ActivityDef, type DiagramMeta, type GNode, type GEdge, type PackageDecl,
   ACTION_W, ACTION_H, DECISION_SZ,
 } from "../types.ts";
+import { resolveActionDef } from "../model/resolve.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
 import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
@@ -16,13 +17,23 @@ import { assertValidGraph } from "./validate.ts";
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
 const buildActionNode = (
-  actionDefs: Map<string, ActionDef>,
+  packages: readonly PackageDecl[],
+  localPackageName: string,
   diagram: DiagramMeta,
   hideInPinLabels: boolean,
 ) => (a: ActivityDef["actions"][number]): GNode => {
-  const ad      = actionDefs.get(a.type);
+  const resolution = resolveActionDef(packages, localPackageName, a.type);
+  if (resolution.kind === "ambiguous") {
+    const candidates = resolution.matches
+      .map(({ packageName, definition }) => `${packageName}::${definition.name}`)
+      .join(", ");
+    throw new Error(
+      `Ambiguous action type '${a.type}' for action '${a.id}' in package '${localPackageName}'; candidates: ${candidates}`,
+    );
+  }
+  const actionDef = resolution.kind === "resolved" ? resolution.match.definition : undefined;
   const pinIds  = (dir: "in" | "out") =>
-    ad ? ad.pins.filter(p => p.direction === dir).map(p => p.id) : [];
+    actionDef ? actionDef.pins.filter(p => p.direction === dir).map(p => p.id) : [];
   return {
     id: a.id, label: a.id, stereotype: a.type,
     kind: "action", isHof: false,
@@ -77,13 +88,14 @@ export interface BuiltActivityGraph {
 export function buildActivityGraph(
   actDef: ActivityDef,
   diagram: DiagramMeta,
-  actionDefs: Map<string, ActionDef>,
+  packages: readonly PackageDecl[],
+  localPackageName: string,
 ): BuiltActivityGraph {
   assertValidGraph(actDef);
   const hideInPinLabels = actDef.lanes.length > 0;
 
   // ── Nodes ──────────────────────────────────────────────────────────────
-  const actionNodes   = actDef.actions.map(buildActionNode(actionDefs, diagram, hideInPinLabels));
+  const actionNodes   = actDef.actions.map(buildActionNode(packages, localPackageName, diagram, hideInPinLabels));
   const objectNodes   = actDef.objects.map(buildObjectNode(diagram));
   const decisionNodes = actDef.decisions.map(buildDiamondNode("decision", diagram));
   const mergeNodes    = actDef.merges.map(buildDiamondNode("merge", diagram));

@@ -1,7 +1,53 @@
-import type { DiagramType, PackageDecl, ViewUsage } from "./ast.ts";
+import type { ActionDef, DiagramType, PackageDecl, ViewUsage } from "./ast.ts";
+
+interface ActionDefMatch {
+  packageName: string;
+  definition: ActionDef;
+}
+
+export type ActionDefResolution =
+  | { kind: "untyped" }
+  | { kind: "missing" }
+  | { kind: "resolved"; match: ActionDefMatch }
+  | { kind: "ambiguous"; matches: readonly ActionDefMatch[] };
 
 export function diagramTypeOf(view: ViewUsage | undefined): DiagramType {
   return view?.viewType === "FpIbdView" ? "ibd" : "activity";
+}
+
+export function resolveActionDef(
+  packages: readonly PackageDecl[],
+  localPackageName: string,
+  target: string | undefined,
+): ActionDefResolution {
+  if (target === undefined) return { kind: "untyped" };
+
+  const qualified = target.includes("::");
+  const candidates = packages.flatMap(pkg => pkg.actionDefs
+    .filter(definition =>
+      qualified
+        ? target === `${pkg.name}::${definition.name}`
+        : target === definition.name,
+    )
+    .map(definition => ({ packageName: pkg.name, definition })),
+  );
+  const local = qualified
+    ? []
+    : candidates.filter(candidate => candidate.packageName === localPackageName);
+  const selected = qualified
+    ? candidates
+    : local.length > 0
+      ? local
+      : candidates.filter(candidate => candidate.packageName !== localPackageName);
+  const matches = selected.toSorted((a, b) =>
+    `${a.packageName}::${a.definition.name}`.localeCompare(`${b.packageName}::${b.definition.name}`),
+  );
+
+  if (matches.length === 0) return { kind: "missing" };
+  if (matches.length > 1) return { kind: "ambiguous", matches };
+  const match = matches[0];
+  if (!match) return { kind: "missing" };
+  return { kind: "resolved", match };
 }
 
 /** Resolve the first view's target; only an absent target permits default selection. */

@@ -84,7 +84,7 @@ export interface ActionDef {
 
 export interface ActionUsage extends PresentedNode {
   kind: "action";
-  type: string;
+  type?: string;
 }
 
 export interface ObjectNode extends PresentedNode {

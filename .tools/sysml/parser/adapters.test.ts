@@ -171,12 +171,12 @@ describe("adaptPackage", () => {
     expect(ad.tooltips).toEqual({ o1: "object tip" });
   });
 
-  it("uses id as fallback type for ActionUsage without explicit type", () => {
+  it("leaves ActionUsage untyped when no explicit type is provided", () => {
     const action = stub("ActionUsage", { id: "doStuff" });
     const actDef = stub("ActionDef", { name: "A", members: [action] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
     const result = adaptPackage(pkg as never);
-    expect(requireAt(requireAt(result.activityDefs, 0).actions, 0).type).toBe("doStuff");
+    expect(requireAt(requireAt(result.activityDefs, 0).actions, 0).type).toBeUndefined();
   });
 
   it("uses explicit type for ActionUsage when provided", () => {
