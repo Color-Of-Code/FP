@@ -5,12 +5,11 @@
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 NODE_BIN  := $(REPO_ROOT)/.tools/node_modules/.bin
 
-# Diagram sources are discovered recursively under docs/ at depth 2 or 3.
-# Two wildcard patterns cover both the historical layout
-# (docs/diagrams/, docs/monads/diagrams/, docs/optics/diagrams/) and the
-# per-chapter folder convention (docs/<chapter>/, docs/<track>/<chapter>/).
-# Adding a new diagram or chapter folder needs no Makefile edit.
-SYSML_FILES := $(wildcard $(REPO_ROOT)/docs/*/*.sysml $(REPO_ROOT)/docs/*/*/*.sysml)
+# Share recursive source discovery with diagram lint and snapshot tests.
+SYSML_FILES := $(shell node --experimental-strip-types $(REPO_ROOT)/.tools/sysml/test-utils/fixtures.ts)
+ifneq ($(.SHELLSTATUS),0)
+$(error Failed to discover SysML source files)
+endif
 SYSML_SVGS  := $(SYSML_FILES:.sysml=.svg)
 
 # Generator tooling: any change here invalidates every SysML SVG.

@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
 import type { ActivityDef, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
@@ -14,16 +15,6 @@ interface MarkdownImage {
   href: string;
   fileHref: string;
   line: number;
-}
-
-function findFiles(directory: string, extensions: readonly string[]): string[] {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const absolutePath = path.join(directory, entry.name);
-    if (entry.isDirectory()) return findFiles(absolutePath, extensions);
-    return entry.isFile() && extensions.some((extension) => entry.name.endsWith(extension))
-      ? [absolutePath]
-      : [];
-  });
 }
 
 function parseImages(markdown: string): MarkdownImage[] {

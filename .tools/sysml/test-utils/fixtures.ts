@@ -1,8 +1,4 @@
-/**
- * Shared test utility: recursively enumerate every .sysml fixture under docs/.
- *
- * Used by both the AST snapshot tests and the SVG render snapshot tests.
- */
+/** Shared recursive fixture discovery for Make, diagram lint, and tests. */
 
 import fs from "node:fs";
 import path from "node:path";
@@ -14,21 +10,23 @@ const docsRoot = path.join(repoRoot, "docs");
 
 export { repoRoot, docsRoot };
 
-/**
- * Recursively enumerate every .sysml fixture under docs/.
- *
- * Agnostic to whether sources live in per-chapter folders or in the
- * historical flat layout.
- */
-export function findSysmlFiles(): string[] {
-  function walk(dir: string): readonly string[] {
-    if (!fs.existsSync(dir)) return [];
-    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(ent => {
-      if (ent.name === "node_modules" || ent.name === ".next") return [];
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) return walk(full);
-      return ent.isFile() && ent.name.endsWith(".sysml") ? [full] : [];
-    });
-  }
-  return [...walk(docsRoot)].sort();
+export function findFiles(directory: string, extensions: readonly string[]): string[] {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    if (entry.isDirectory() && ["node_modules", ".next"].includes(entry.name)) return [];
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return findFiles(fullPath, extensions);
+    return entry.isFile() && extensions.some(extension => entry.name.endsWith(extension))
+      ? [fullPath]
+      : [];
+  });
+}
+
+/** Enumerate the sorted SysML fixture list shared by generation and tests. */
+export const findSysmlFiles = (directory = docsRoot): string[] =>
+  [...findFiles(directory, [".sysml"])].sort();
+
+if (process.argv[1]?.endsWith("fixtures.ts")) {
+  const directory = process.argv[2] ? path.resolve(process.argv[2]) : docsRoot;
+  console.log(findSysmlFiles(directory).join("\n"));
 }
