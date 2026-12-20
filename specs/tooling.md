@@ -23,42 +23,65 @@ make -C .tools install
 All targets must be run as `make -C .tools <target>` from the repo root, or `make <target>` from
 inside `.tools/`.
 
-| Target          | What it does                                                               |
-| --------------- | -------------------------------------------------------------------------- |
-| `install`       | `pnpm install` in `.tools/` (recursively across the workspace)             |
-| `svgs`          | Batch-compile stale SysML sources to sibling SVGs in one CLI process       |
-| `sysml`         | Compile all SysML SVGs                                                     |
-| `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size   |
-| `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                      |
-| `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                           |
-| `lint-md`       | `markdownlint-cli2 "**/*.md"` (respects `.markdownlint.json`)              |
-| `lint-langs`    | Check completeness and order of all nine language sections                 |
-| `fmt`           | `fmt-md`                                                                   |
-| `lint`          | ESLint for TypeScript tooling                                              |
-| `typecheck`     | `tsc --noEmit` for TypeScript tooling                                      |
-| `test`          | Run Vitest parser, renderer, and behavior tests without updating snapshots |
-| `test-update`   | Refresh SVG snapshots after intentional renderer changes                   |
-| `check`         | Check formatting, lint, types, and tests without rewriting files           |
-| `all`           | Generate SVGs and format Markdown, then run `check`                        |
+| Target          | What it does                                                                         |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `install`       | `pnpm install` in `.tools/` (recursively across the workspace)                       |
+| `svgs`          | Batch-compile stale SysML sources to sibling SVGs in one CLI process                 |
+| `sysml`         | Compile all SysML SVGs                                                               |
+| `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size             |
+| `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                                |
+| `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                                     |
+| `lint-md`       | Lint `docs/`, `ct/`, `specs/`, `README.md`, and `AGENTS.md`, excluding `docs/.next/` |
+| `lint-langs`    | Check completeness and order of all nine language sections                           |
+| `fmt`           | `fmt-md`                                                                             |
+| `lint`          | ESLint for TypeScript tooling                                                        |
+| `typecheck`     | `tsc --noEmit` for TypeScript tooling                                                |
+| `test`          | Run Vitest parser, renderer, and behavior tests without updating snapshots           |
+| `test-update`   | Run all Vitest tests in update mode, writing AST JSON and SVG snapshots              |
+| `check`         | Check formatting, lint, types, and tests without rewriting files                     |
+| `all`           | Generate SVGs and format Markdown, then run `check`                                  |
 
 ## Verification workflow
 
-Run `make -C .tools check` to verify the current files against their snapshots. It fails on missing
-or changed snapshots without writing them. Use `svgs` to generate SVGs and `test-update` to accept
-intentional snapshot changes. Do not use `all` to detect stale SVGs: it regenerates them before
-checking.
+Use `make -C .tools check` for read-only verification. Do not use `all` to detect stale SVGs: it
+regenerates them before checking.
 
 `svgs` keeps per-source incremental behavior: Make triggers the batch when any output is stale, and
 the batch CLI renders only outputs older than their source or shared generator inputs.
 
 - **After an edit:** run `make -C .tools fmt-md lint-md lint-langs`. For changes only to `ct/`
   pages, run `make -C .tools fmt-md lint-md`; `lint-langs` only checks the FP track.
-- **SysML diagram changes:** also run `make -C .tools svgs lint-diagrams`.
-- **SysML layout, parser, or renderer changes:** run `make -C .tools test-update`, review any JSON
-  or SVG snapshot changes, then run `make -C .tools test` to verify them without writing.
+- **SysML source, layout, parser, or renderer changes:** follow the snapshot workflow below.
 - **Visual changes:** inspect affected SVGs using the
   [layout skill](../.github/skills/fp-layout/SKILL.md#visual-acceptance). Lint and snapshots do not
   establish readability or correct routing.
+
+### Snapshot workflow
+
+1. **Check before writing.** Run `make -C .tools test` before `svgs` or any snapshot update. It
+   compares parsed AST JSON and rendered SVGs against the checked-in files without writing.
+   Determine which failures are expected. A refactor with no intended output change should pass
+   without refreshing anything; investigate unexpected differences instead of accepting them.
+2. **Account for both files.** Each SysML source under `docs/` has a sibling `<name>.svg` (also its
+   render snapshot) and an AST snapshot in
+   [`.tools/sysml/__ast_snapshots__/`](../.tools/sysml/__ast_snapshots__/) named `<name>.json` using
+   the source basename. For a new or edited source, review both outputs. On a rename, update
+   Markdown embeds and remove the old sibling SVG. If the basename changes, remove the old AST JSON
+   too; a move with the same basename keeps the AST filename. The parser tests report obsolete AST
+   files but do not remove them.
+3. **Update only intentional changes.** For a single fixture, scope the update to its exact source
+   path (relative to the repo root, with regex metacharacters escaped). For example, from the root:
+
+   ```sh
+   (cd .tools && pnpm exec vitest run sysml/parser.test.ts sysml/render.test.ts -u -t ' docs/01-function/application\.sysml$')
+   ```
+
+   Repeat for other affected fixtures. `make -C .tools test-update` has no fixture filter; reserve
+   it for deliberate corpus-wide refreshes. Review the complete snapshot diff, including new and
+   deleted files, and do not retain unrelated changes.
+
+4. **Verify without writing.** Rerun `make -C .tools test lint-diagrams` to confirm the snapshots
+   and source/SVG/embed consistency. Inspect any changed rendering as described above.
 
 ## Linting rules (`.markdownlint.json`)
 
