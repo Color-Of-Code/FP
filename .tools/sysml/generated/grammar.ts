@@ -185,8 +185,7 @@ export const SysmlGrammar = (): Grammar => loadedSysmlGrammar ?? (loadedSysmlGra
                   "value": "public"
                 }
               ]
-            },
-            "cardinality": "?"
+            }
           },
           {
             "$type": "Keyword",
@@ -2567,7 +2566,7 @@ export const SysmlGrammar = (): Grammar => loadedSysmlGrammar ?? (loadedSysmlGra
       "name": "ID",
       "definition": {
         "$type": "RegexToken",
-        "regex": "/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\\\\b)[A-Za-z_]\\\\w*/",
+        "regex": "/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|via|viewpoint|when|while|xor)\\\\b)[A-Za-z_]\\\\w*/",
         "parenthesized": false
       },
       "fragment": false,

@@ -103,12 +103,12 @@ describe("adaptPackage", () => {
     }]);
   });
 
-  it("keeps import visibility, defaulting to public", () => {
+  it("keeps explicitly declared import visibility", () => {
     const pkg = stub("Package", {
       name: "P",
       members: [
         stub("ImportDeclaration", { path: "A::*", visibility: "private" }),
-        stub("ImportDeclaration", { path: "B::X" }),
+        stub("ImportDeclaration", { path: "B::X", visibility: "public" }),
       ],
     });
     expect(adaptPackage(pkg as never).imports).toEqual([

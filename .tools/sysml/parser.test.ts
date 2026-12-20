@@ -457,6 +457,13 @@ describe("SysML → AST snapshots", () => {
           .toThrow("Unresolved import 'Missing::*' in package 'B'. Unresolved import 'A::Y' in package 'B'.");
       });
 
+      it.each(["A::X", "A::*"])("requires explicit visibility on import %s", path => {
+        const library = "package A { action def X; }";
+        expect(() => parse(`${library} ${user(`import ${path};`)}`)).toThrow(/^Parse error:/);
+        expect(definitionOf(`${library} ${user(`private import ${path};`)}`)).toBe("A::X");
+        expect(definitionOf(`${library} ${user(`public import ${path};`)}`)).toBe("A::X");
+      });
+
       it("re-exports public imports but not private ones", () => {
         const library = "package A { action def X; } package Public { public import A::*; } package Private { private import A::*; }";
         expect(definitionOf(`${library} ${user("private import Public::*;")}`)).toBe("A::X");
@@ -525,6 +532,12 @@ describe("SysML → AST snapshots", () => {
     it("resolves quoted and unquoted spellings of the same identifier", () => {
       const model = parse(typing.replace("expose Compute;", "expose 'Compute';"));
       expect(requireAt(requireAt(model.packages, 1).views, 0).exposes).toEqual(["PortableValues::Compute"]);
+    });
+
+    it("reserves bare via but accepts it quoted and within a longer identifier", () => {
+      expect(() => parse("package P { action def Work { item via; } }")).toThrow(/^Lexer error at /);
+      const model = parse("package P { action def Work { item 'via'; item viaValue; } }");
+      expect(model.packages[0]?.actionDefs[0]?.body?.items.map(item => item.id)).toEqual(["via", "viaValue"]);
     });
 
     it.each([

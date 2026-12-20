@@ -45,7 +45,7 @@ function namespaceOf(pkg: G.Package): Namespace {
     name: pkg.name,
     members: pkg.members.flatMap(memberOf),
     imports: pkg.members.filter(G.isImportDeclaration)
-      .map(declaration => ({ path: declaration.path, visibility: declaration.visibility ?? "public" })),
+      .map(declaration => ({ path: declaration.path, visibility: declaration.visibility })),
   };
 }
 

@@ -321,7 +321,7 @@ export function adaptPackage(g: G.Package, links: Links): PackageDecl {
   return {
     name: g.name,
     imports: g.members.filter(G.isImportDeclaration)
-      .map(declaration => ({ path: declaration.path, visibility: declaration.visibility ?? "public" })),
+      .map(declaration => ({ path: declaration.path, visibility: declaration.visibility })),
     portDefs: g.members.filter(G.isPortDef).map(adaptPortDef),
     partDefs: g.members.filter(G.isPartDef).map(adaptPartDef(links)),
     actionDefs: g.members.filter(G.isActionDef).map(adaptActionDef(links)),

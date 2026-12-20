@@ -7,7 +7,8 @@ A self-contained VS Code extension for the SysML subset used by this repo:
 
 The editor recognizes rendering usages and owned `@` presentation metadata. Run the CLI checker for
 project-specific presentation reference, field, and duplicate-parameter validation. Live diagnostics
-check syntax, including the distinction between qualified type names and quoted captions.
+check syntax, including explicit `private` or `public` import visibility and the requirement to
+quote reserved words used as names, such as `item 'via';`.
 
 Nothing here is published to a marketplace — the extension runs out of this folder.
 

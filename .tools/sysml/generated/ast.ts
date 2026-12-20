@@ -8,7 +8,7 @@ import * as langium from 'langium';
 
 export const SysmlTerminals = {
     DOC_COMMENT: /doc\s*\/\*[\s\S]*?\*\//,
-    ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/,
+    ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|via|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/,
     UNRESTRICTED_NAME: /'(?:[^'\\]|\\[btnfr"'\\])*'/,
     DECIMAL: /[0-9]+/,
     STRING: /"(?:[^"\\]|\\.)*"/,
@@ -277,7 +277,7 @@ export interface ImportDeclaration extends langium.AstNode {
     readonly $container: Package;
     readonly $type: 'ImportDeclaration';
     path: ImportPath;
-    visibility?: 'private' | 'public';
+    visibility: 'private' | 'public';
 }
 
 export const ImportDeclaration = {
@@ -463,7 +463,7 @@ export function isModel(item: unknown): item is Model {
 export type Name = string;
 
 export function isName(item: unknown): item is Name {
-    return (typeof item === 'string' && (/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/.test(item) || /'(?:[^'\\]|\\[btnfr"'\\])*'/.test(item)));
+    return (typeof item === 'string' && (/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|via|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/.test(item) || /'(?:[^'\\]|\\[btnfr"'\\])*'/.test(item)));
 }
 
 export interface Package extends langium.AstNode {
@@ -917,8 +917,7 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                     name: ImportDeclaration.path
                 },
                 visibility: {
-                    name: ImportDeclaration.visibility,
-                    optional: true
+                    name: ImportDeclaration.visibility
                 }
             },
             superTypes: [PackageMember.$type]

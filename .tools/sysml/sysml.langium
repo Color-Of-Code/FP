@@ -21,7 +21,7 @@ PackageMember:
     | ViewUsage;
 
 ImportDeclaration:
-    visibility=('private' | 'public')? 'import' path=ImportPath ';';
+    visibility=('private' | 'public') 'import' path=ImportPath ';';
 
 ImportPath returns string:
     Name ('::' Name)* ('::' '*')?;
@@ -185,7 +185,7 @@ FeatureChain returns string:
 terminal DOC_COMMENT: /doc\s*\/\*[\s\S]*?\*\//;
 // Reserve SysML and KerML expression keywords outside the grammar's literal tokens.
 // Literal keywords must still match this pattern for Langium's longer-identifier lexing.
-terminal ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/;
+terminal ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|via|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/;
 terminal UNRESTRICTED_NAME: /'(?:[^'\\]|\\[btnfr"'\\])*'/;
 terminal DECIMAL: /[0-9]+/;
 terminal STRING: /"(?:[^"\\]|\\.)*"/;

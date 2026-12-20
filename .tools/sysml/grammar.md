@@ -13,8 +13,8 @@ establish portability for the lesson corpus.
 
 ## Supported constructs
 
-- Packages with `private` or `public` membership (`import A::X;`) and namespace (`import A::*;`)
-  imports.
+- Packages with membership imports such as `private import A::X;` and namespace imports such as
+  `public import A::*;`. Every import requires `private` or `public`.
 - `action def` definitions with parameters, actions, items, integer-valued attributes, decisions,
   merges, flows, and successions.
 - `item def` declarations and `part def` definitions with parts, ports, and connections.
@@ -68,8 +68,8 @@ The parser resolves view and rendering types, `expose` and `render` targets, met
 and their attribute types, and declared usage and feature types. A name resolves in this order:
 
 1. A member of the referring package.
-2. A member made visible by that package's imports. An import without visibility is `public`; a
-   `public` import is re-exported to packages that import this one, and a `private` import is not.
+2. A member made visible by that package's imports. A `public` import is re-exported to packages
+   that import this one, and a `private` import is not.
 3. A package name, as the first segment of a qualified name such as `TypeLibrary::'evaluate value'`.
 
 A sibling package's members are not visible without an import or a qualified name. A package cannot
@@ -107,10 +107,10 @@ proximity.
 ## Names, types, and captions
 
 A declaration has one name, such as `process` or `'process input'`. Use single quotes for
-unrestricted names, including keywords used as identifiers. Use `::` for qualification (such as
-`ScalarValues::Integer`) and `.` for feature chains (such as `component.output`). Finish a
-declaration with `;` when it has no body. Parameter names must be unique within an action
-definition, regardless of direction.
+unrestricted names, including reserved keywords used as identifiers (`item 'via';`, not
+`item via;`). Use `::` for qualification (such as `ScalarValues::Integer`) and `.` for feature
+chains (such as `component.output`). Finish a declaration with `;` when it has no body. Parameter
+names must be unique within an action definition, regardless of direction.
 
 The colon introduces a type reference, not a string caption. In this subset, attributes require data
 types, items require item or part definitions, and parts require part definitions. Action parameters
