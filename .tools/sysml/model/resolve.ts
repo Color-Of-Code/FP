@@ -11,8 +11,26 @@ export type ActionDefResolution =
   | { kind: "resolved"; match: ActionDefMatch }
   | { kind: "ambiguous"; matches: readonly ActionDefMatch[] };
 
+const VIEW_CONFIGURATIONS: Record<string, { type: DiagramType; rendering: string }> = {
+  FpActivityView: { type: "activity", rendering: "fpActivityDiagram" },
+  FpIbdView: { type: "ibd", rendering: "fpIbdDiagram" },
+};
+
 export function diagramTypeOf(view: ViewUsage | undefined): DiagramType {
-  return view?.viewType === "FpIbdView" ? "ibd" : "activity";
+  if (!view) return "activity";
+
+  const configuration = VIEW_CONFIGURATIONS[view.viewType];
+  if (!configuration) {
+    throw new Error(
+      `Unsupported view type '${view.viewType}' for view '${view.packageName}::${view.id}'. Supported types: ${Object.keys(VIEW_CONFIGURATIONS).join(", ")}`,
+    );
+  }
+  if (view.rendering !== configuration.rendering) {
+    throw new Error(
+      `View '${view.packageName}::${view.id}' of type '${view.viewType}' requires rendering '${configuration.rendering}', received '${view.rendering ?? "<missing>"}'.`,
+    );
+  }
+  return configuration.type;
 }
 
 export function resolveActionDef(
@@ -64,5 +82,5 @@ export function resolveDiagram(packages: readonly PackageDecl[]) {
       ? target === `${pkg.name}::${definition.name}`
       : pkg.name === view?.packageName && target === definition.name),
   );
-  return { view, match };
+  return { view, match, type };
 }

@@ -221,6 +221,8 @@ describe("adaptDiagramMeta", () => {
     const view = stub("ViewUsage", {
       viewType: "FpIbdView",
       id: "diagram",
+      packageName: "Example",
+      rendering: "fpIbdDiagram",
       title: "My Title",
       name: "traverse",
       direction: "TB",

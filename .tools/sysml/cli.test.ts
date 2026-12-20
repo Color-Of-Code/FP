@@ -118,4 +118,32 @@ describe("SysML CLI", () => {
       rmSync(directory, { recursive: true, force: true });
     }
   });
+
+  it.each([
+    {
+      source: source.replace("FpActivityView", "FpActvityView"),
+      diagnostic:
+        "Unsupported view type 'FpActvityView' for view 'Example::diagram'. Supported types: FpActivityView, FpIbdView",
+    },
+    {
+      source: source.replace("FpActivityView", "FpIbdView"),
+      diagnostic:
+        "View 'Example::diagram' of type 'FpIbdView' requires rendering 'fpIbdDiagram', received 'fpActivityDiagram'.",
+    },
+  ])("rejects unsupported view configurations with an actionable diagnostic", ({ source, diagnostic }) => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-invalid-view-"));
+    try {
+      const input = path.join(directory, "invalid.sysml");
+      const output = path.join(directory, "invalid.svg");
+      writeFileSync(input, source);
+
+      const result = runCli(input, output);
+
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(diagnostic);
+      expect(() => readFileSync(output)).toThrow();
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
 });

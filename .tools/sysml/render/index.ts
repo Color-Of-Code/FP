@@ -50,8 +50,8 @@ const renderers: Record<DiagramType, DiagramRenderer> = {
 export async function modelToSvg(model: Model, baseName: string): Promise<string> {
   const diag     = model.diagram;
   const title    = diag.title ?? baseName;
-  const renderer = renderers[diag.diagType];
-  const { view, match } = resolveDiagram(model.packages);
+  const { view, match, type } = resolveDiagram(model.packages);
+  const renderer = renderers[type];
   if (!match && view?.expose !== undefined) {
     throw new Error(`Exposed definition '${view.expose}' was not found for view '${view.packageName}::${view.id}'`);
   }

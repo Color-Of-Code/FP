@@ -59,6 +59,26 @@ function withRepo(source: string, markdown: string, run: (repoRoot: string) => v
 }
 
 describe("checkDiagrams", () => {
+  it.each([
+    {
+      source: sourceWithTitle().replace("FpActivityView", "FpActvityView"),
+      diagnostic:
+        "Unsupported view type 'FpActvityView' for view 'Example::diagram'. Supported types: FpActivityView, FpIbdView",
+    },
+    {
+      source: sourceWithTitle().replace("FpActivityView", "FpIbdView"),
+      diagnostic:
+        "View 'Example::diagram' of type 'FpIbdView' requires rendering 'fpIbdDiagram', received 'fpActivityDiagram'.",
+    },
+  ])("reports unsupported view configurations from the shared validator", ({ source, diagnostic }) => {
+    expect(() => parse(source)).toThrow(diagnostic);
+    withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
+      expect(
+        checkDiagrams(repoRoot).some((error) => error.endsWith(diagnostic)),
+      ).toBe(true);
+    });
+  });
+
   it("reports duplicate nodes, dangling flows and missing note attachments with the source path", async () => {
     const source = sourceWithTitle("Expected title").replace(
       'item output : "1";',
