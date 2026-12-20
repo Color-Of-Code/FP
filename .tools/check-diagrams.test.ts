@@ -351,6 +351,17 @@ package Example {
     }
   });
 
+  it("accepts empty documentation directories", () => {
+    const repoRoot = mkdtempSync(path.join(tmpdir(), "fp-check-diagrams-"));
+    try {
+      mkdirSync(path.join(repoRoot, "docs", "empty"), { recursive: true });
+
+      expect(checkDiagrams(repoRoot)).toEqual([]);
+    } finally {
+      rmSync(repoRoot, { recursive: true, force: true });
+    }
+  });
+
   it("uses the same SVG file for plain, fragment, and query links", () => {
     withRepo(
       sourceWithTitle("Expected title"),

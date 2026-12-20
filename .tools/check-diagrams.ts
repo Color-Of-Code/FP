@@ -5,7 +5,7 @@ import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
-import { E, lookup, pipe } from "./sysml/lib/fp.ts";
+import { E, groupBy, lookup, pipe } from "./sysml/lib/fp.ts";
 import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
@@ -70,17 +70,11 @@ interface DiagramFiles {
 }
 
 function findDiagramFiles(docsRoot: string): DiagramFiles {
-  const grouped = new Map<string, string[]>();
-  for (const file of findFiles(docsRoot, [".sysml", ".svg", ".md"])) {
-    const extension = path.extname(file);
-    const files = grouped.get(extension);
-    if (files) files.push(file);
-    else grouped.set(extension, [file]);
-  }
+  const grouped = groupBy(findFiles(docsRoot, [".sysml", ".svg", ".md"]), path.extname);
   return {
-    sysml: grouped.get(".sysml") ?? [],
-    svg: grouped.get(".svg") ?? [],
-    markdown: grouped.get(".md") ?? [],
+    sysml: grouped[".sysml"] ?? [],
+    svg: grouped[".svg"] ?? [],
+    markdown: grouped[".md"] ?? [],
   };
 }
 
