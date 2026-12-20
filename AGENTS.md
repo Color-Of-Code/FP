@@ -17,6 +17,8 @@ skills that match the task:
 | Design or review what a diagram teaches        | [Teaching diagrams](.github/skills/fp-diagrams/SKILL.md) |
 | Change or inspect rendered geometry            | [SysML layout](.github/skills/fp-layout/SKILL.md)        |
 
+For geometry-only work, use SysML layout without a chapter or teaching review.
+
 ## Repository contracts
 
 - FP lessons use [nine languages in a fixed order](specs/languages.md). Fix missing or misplaced

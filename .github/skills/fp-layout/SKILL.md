@@ -1,12 +1,16 @@
 ---
 name: fp-layout
 description:
-  Use when inspecting rendered SysML SVGs or changing node sizing, alignment, routing, labels, or
-  visual regression tests.
+  Use when checking rendered SysML geometry or changing node sizing, alignment, routing, label
+  placement, or visual regression tests.
 ---
 
-Keep [teaching semantics](../fp-diagrams/SKILL.md) fixed. Compare the named SysML connections with
-the rendered endpoints before diagnosing a layout defect.
+Geometry-only work does not require a teaching review. Keep the model's meaning fixed and compare
+the named SysML connections with the rendered arrow tips before diagnosing a defect. If the model
+names the wrong endpoint, fix the model; if the model is right but the SVG misses that endpoint, fix
+the renderer. Never add fake nodes, change semantics, or hand-edit generated SVGs to improve
+spacing. If the intended connection is unclear, consult
+[Teaching diagrams](../fp-diagrams/SKILL.md).
 
 ## Visual acceptance
 

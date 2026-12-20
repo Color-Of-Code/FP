@@ -1,10 +1,11 @@
 ---
 name: fp-diagrams
-description: Use when designing or reviewing SysML teaching diagrams and their rendered SVGs.
+description: Use when designing or reviewing what a SysML teaching diagram should teach.
 ---
 
-- Identify the question each existing diagram answers. Improve weak diagrams in place. Merge or
-  remove only when no distinct teaching point is lost; prose overlap alone is not enough.
+- Identify the question each diagram answers. Improve weak diagrams in place; prose overlap alone
+  does not make a diagram redundant. For decisions about moving or dropping a lesson objective,
+  follow the [FP Editor workflow](../../agents/fp-editor.agent.md).
 - Show concrete values **before**, not **instead of**, the abstraction. A call such as
   `double 3 = 6` and a signature such as `double :: Integer ⟶ Integer` answer different questions.
 - Match the adjacent example. Place each visual where its idea first matters.
@@ -15,6 +16,5 @@ description: Use when designing or reviewing SysML teaching diagrams and their r
   outcomes. Trace every input to its consumer: a sum needs both operands, not just the last result.
 - Follow [diagram conventions](../../../specs/diagrams.md). Cover the title and caption. Can a
   reader explain the relationship and trace each wire to the correct pin without tooltips?
-- Inspect the rendered SVG using the [layout checks](../fp-layout/SKILL.md). Wrong connections
-  belong in the model; detached arrows belong in the renderer. Never add fake nodes, change
-  semantics, or hand-edit generated SVGs to improve spacing.
+
+Hand off rendered geometry and endpoint diagnosis to [SysML layout](../fp-layout/SKILL.md).

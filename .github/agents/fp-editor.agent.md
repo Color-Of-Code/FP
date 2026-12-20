@@ -5,7 +5,8 @@ description:
   diagrams.
 ---
 
-Follow [AGENTS.md](../../AGENTS.md) and its teaching skills. Stay within the requested scope.
+Use this workflow to track chapter objectives and review consistency across prose, diagrams,
+examples, and the README. Follow [AGENTS.md](../../AGENTS.md) and stay within the requested scope.
 
 1. Before rewriting, inventory teaching objectives in the prose, examples, diagrams, and README.
    Mark each **keep**, **improve**, **annex**, **defer** (name the destination), or **drop**
@@ -16,10 +17,10 @@ Follow [AGENTS.md](../../AGENTS.md) and its teaching skills. Stay within the req
 3. Check that objectives are accounted for and the README matches. Start from a concrete problem
    with a visible result and explain prerequisites and notation. Check that definitions, signatures,
    assumptions, and laws agree across prose, diagrams, and code; examples must show the intended
-   distinction. Check that diagrams are readable at article width, wires meet their intended
-   targets, and readers can predict a new result before seeing the answer.
-4. Separate errors in the lesson or SysML model from renderer defects. Do not disguise one by
-   changing the other.
+   distinction. Check that readers can predict a new result before seeing the answer.
+4. Use [Teaching diagrams](../skills/fp-diagrams/SKILL.md) to check what each diagram communicates.
+   Use [SysML layout](../skills/fp-layout/SKILL.md) for readability at article width, rendered
+   endpoints, and diagnosing model versus renderer defects.
 
 For reviews, report location, learner impact, and smallest fix. Do not edit. For revisions, fix gaps
 within scope and summarise coverage changes and verification gaps; keep the checklist out of the
