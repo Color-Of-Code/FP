@@ -8,6 +8,8 @@ the repo root.
 
 ## Contents
 
+- [principles.md](principles.md) — how to compose small functions, model decisions, and keep
+  responsibilities clear in code and documentation.
 - [architecture.md](architecture.md) — pipeline overview: SysML source → Langium parser → AST
   adapter → renderer → SVG, plus the supporting Make / pnpm / Vitest / VS Code-extension layers.
 - [authoring-sysml.md](authoring-sysml.md) — principles for writing new `.sysml` source files: how
