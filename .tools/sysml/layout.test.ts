@@ -443,4 +443,58 @@ describe("adjustLanePositions", () => {
     const result = adjustLanePositions([obj, act], edges, ctx);
     expect(result.find(n => n.id === "obj")!.x).toBe(150); // aligned to action's x
   });
+
+  it("re-aligns a rank-zero HOF to the target after lower-lane compaction", () => {
+    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 20, w: 80 });
+    const previous = makeNode({ id: "previous", kind: "object", x: 50 });
+    const target = makeNode({ id: "target", kind: "object", x: 500 });
+    const edges: GEdge[] = [
+      makeObjectEdge({ from: "hof", to: "target", isHof: true }),
+      makeEdge({ from: "previous", to: "target" }),
+    ];
+    const nodes = [hof, previous, target];
+    const ctx = buildContext(nodes, edges, "LR", [
+      { id: "top", members: ["hof"] },
+      { id: "bottom", members: ["previous", "target"] },
+    ]);
+
+    const result = adjustLanePositions(nodes, edges, ctx);
+
+    expect(result.find(n => n.id === "target")!.x).toBe(150);
+    expect(result.find(n => n.id === "hof")!.x).toBe(150);
+  });
+
+  it.each([
+    { label: "same-lane", lanes: [{ id: "only", members: ["hof", "target"] }] },
+    { label: "unranked", lanes: [] },
+  ])("does not align $label HOF endpoints", ({ lanes }) => {
+    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 20 });
+    const target = makeNode({ id: "target", kind: "object", x: 300 });
+    const nodes = [hof, target];
+    const edges = [makeObjectEdge({ from: "hof", to: "target", isHof: true })];
+    const ctx = buildContext(nodes, edges, "LR", lanes);
+
+    expect(adjustLanePositions(nodes, edges, ctx).find(n => n.id === "hof")!.x).toBe(20);
+  });
+
+  it.each([
+    {
+      label: "source is in a lower lane",
+      lanes: [{ id: "top", members: ["sink"] }, { id: "bottom", members: ["action"] }],
+      expectedX: 632,
+    },
+    {
+      label: "source is not in a lower lane",
+      lanes: [{ id: "top", members: ["action"] }, { id: "bottom", members: ["sink"] }],
+      expectedX: 800,
+    },
+  ])("pulls terminal sinks only when the $label", ({ lanes, expectedX }) => {
+    const action = makeNode({ id: "action", kind: "action", x: 500 });
+    const sink = makeNode({ id: "sink", kind: "object", x: 800 });
+    const nodes = [action, sink];
+    const edges = [makeObjectEdge({ from: "action", to: "sink" })];
+    const ctx = buildContext(nodes, edges, "LR", lanes);
+
+    expect(adjustLanePositions(nodes, edges, ctx).find(n => n.id === "sink")!.x).toBe(expectedX);
+  });
 });

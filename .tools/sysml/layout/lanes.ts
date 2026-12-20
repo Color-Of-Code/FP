@@ -1,4 +1,4 @@
-import { requireAt, sortBy } from "../lib/fp.ts";
+import { O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import {
   ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment, isObjectFlow, NODE_NODE,
   type GEdge, type GNode,
@@ -23,6 +23,30 @@ const emptyPatchMap: PatchMap = new Map();
 
 const indexNodes = (ns: readonly GNode[]): ReadonlyMap<string, GNode> =>
   new Map(ns.map(n => [n.id, n]));
+
+interface CrossLaneEndpoints {
+  source: GNode;
+  target: GNode;
+  sourceRank: number;
+  targetRank: number;
+}
+
+function resolveCrossLaneEndpoints(
+  nodeIndex: ReadonlyMap<string, GNode>,
+  laneRankOf: LayoutContext["laneRankOf"],
+): (edge: GEdge) => O.Option<CrossLaneEndpoints> {
+  return edge => {
+    const source = nodeIndex.get(edge.from);
+    const target = nodeIndex.get(edge.to);
+    if (!source || !target) return O.none;
+    const sourceRank = laneRankOf.get(source.id);
+    const targetRank = laneRankOf.get(target.id);
+    if (sourceRank === undefined || targetRank === undefined || sourceRank === targetRank) {
+      return O.none;
+    }
+    return O.some({ source, target, sourceRank, targetRank });
+  };
+}
 
 const applyPatches = (ns: readonly GNode[], patches: PatchMap): GNode[] =>
   ns.map(n => {
@@ -79,16 +103,22 @@ function compactLowerLanes(
   const { lanes, laneRankOf } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
-    const incomingHofWidth = edges.reduce<ReadonlyMap<string, number>>((acc, e) => {
-      if (!isHofFlow(e)) return acc;
-      const src = nix.get(e.from);
-      const tgt = nix.get(e.to);
-      if (!src || !tgt) return acc;
-      const srcLane = laneRankOf.get(src.id);
-      const tgtLane = laneRankOf.get(tgt.id);
-      if (srcLane === undefined || tgtLane === undefined || srcLane === tgtLane) return acc;
-      return new Map([...acc, [tgt.id, Math.max(acc.get(tgt.id) ?? 0, src.w)]]);
-    }, new Map());
+    const resolveEndpoints = resolveCrossLaneEndpoints(nix, laneRankOf);
+    const incomingHofWidth = pipe(
+      edges,
+      RA.filterMap(edge => {
+        if (!isHofFlow(edge)) return O.none;
+        return pipe(
+          resolveEndpoints(edge),
+          O.map(({ source, target }) => ({ targetId: target.id, width: source.w })),
+        );
+      }),
+      hofFlows => hofFlows.reduce<ReadonlyMap<string, number>>(
+        (acc, { targetId, width }) =>
+          new Map([...acc, [targetId, Math.max(acc.get(targetId) ?? 0, width)]]),
+        new Map(),
+      ),
+    );
 
     const patches = new Map<string, NodePatch>();
     lanes.slice(1).forEach(lane => {
@@ -127,16 +157,18 @@ function realignHofs(
   const { laneRankOf } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
-    return edges.reduce<ReadonlyMap<string, NodePatch>>((acc, e) => {
-      if (!isHofFlow(e)) return acc;
-      const src = nix.get(e.from);
-      const tgt = nix.get(e.to);
-      if (!src || !tgt) return acc;
-      const srcLane = laneRankOf.get(src.id);
-      const tgtLane = laneRankOf.get(tgt.id);
-      if (srcLane === undefined || tgtLane === undefined || srcLane === tgtLane) return acc;
-      return new Map([...acc, [src.id, { x: tgt.x }]]);
-    }, emptyPatchMap);
+    const resolveEndpoints = resolveCrossLaneEndpoints(nix, laneRankOf);
+    const alignedHofs = pipe(
+      edges,
+      RA.filterMap(edge => {
+        if (!isHofFlow(edge)) return O.none;
+        return pipe(
+          resolveEndpoints(edge),
+          O.map(({ source, target }) => [source.id, { x: target.x }] as const),
+        );
+      }),
+    );
+    return new Map(alignedHofs);
   };
 }
 
@@ -148,18 +180,27 @@ function pullTerminalSinks(
   const { laneRankOf, hasOutgoing } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
-    return edges.reduce<ReadonlyMap<string, NodePatch>>((acc, e) => {
-      if (!isObjectFlow(e) || e.isHof) return acc;
-      const src = nix.get(e.from);
-      const tgt = nix.get(e.to);
-      if (!src || !tgt || src.kind !== "action" || tgt.kind !== "object") return acc;
-      const srcLane = laneRankOf.get(src.id);
-      const tgtLane = laneRankOf.get(tgt.id);
-      if (srcLane === undefined || tgtLane === undefined || srcLane <= tgtLane) return acc;
-      if (hasOutgoing.has(tgt.id)) return acc;
-      const desiredX = src.x + src.w / 2 + tgt.w / 2 + 72;
-      return tgt.x > desiredX ? new Map([...acc, [tgt.id, { x: desiredX }]]) : acc;
-    }, emptyPatchMap);
+    const resolveEndpoints = resolveCrossLaneEndpoints(nix, laneRankOf);
+    const sinkPatches = pipe(
+      edges,
+      RA.filterMap(edge => {
+        if (!isObjectFlow(edge) || edge.isHof) return O.none;
+        return pipe(
+          resolveEndpoints(edge),
+          O.filter(({ source, target, sourceRank, targetRank }) =>
+            source.kind === "action" && target.kind === "object"
+            && sourceRank > targetRank && !hasOutgoing.has(target.id)),
+          O.map(({ source, target }) => ({
+            targetId: target.id,
+            desiredX: source.x + source.w / 2 + target.w / 2 + 72,
+            currentX: target.x,
+          })),
+          O.filter(({ desiredX, currentX }) => currentX > desiredX),
+          O.map(({ targetId, desiredX }) => [targetId, { x: desiredX }] as const),
+        );
+      }),
+    );
+    return new Map(sinkPatches);
   };
 }
 
