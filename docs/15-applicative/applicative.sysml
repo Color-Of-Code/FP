@@ -18,18 +18,32 @@ package ApplicativeActivity {
 
     action def ApplicativeProcess {
         // HOF input: the wrapped function flowing in as a data token
-        #FpNodePresentation { role = "hof"; tooltip = "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"; }
-        item fff  : "F(a ⟶ b)";  // wrapped function, HOF input
-        #FpNodePresentation { role = "type"; tooltip = "Fa — the argument value, also wrapped in the same context F"; }
-        item fa   : Fa;             // argument in same context
+        item fff  : "F(a ⟶ b)" {  // wrapped function, HOF input
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)";
+            }
+        }
+        item fa   : Fa {             // argument in same context
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Fa — the argument value, also wrapped in the same context F";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "(<*>) — applies the wrapped function to the wrapped argument"; }
+        action apStar : ApplyWrapped {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "(<*>) — applies the wrapped function to the wrapped argument";
+            }
+        }
 
-        action apStar : ApplyWrapped;
-
-        #FpNodePresentation { role = "type"; tooltip = "Fb — result in context F; same context shape as input"; }
-
-        item fb   : Fb;             // result in context
+        item fb   : Fb {             // result in context
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Fb — result in context F; same context shape as input";
+            }
+        }
 
         flow from fff  to apStar;
         flow from fa   to apStar;
@@ -39,14 +53,20 @@ package ApplicativeActivity {
     action def PureProcess {
         item x  : a;    // plain value
         action pur : PureOp;
-        #FpNodePresentation { role = "type"; tooltip = "Fa — the argument value, also wrapped in the same context F"; }
-        item fa : Fa;   // lifted into context
+        item fa : Fa {   // lifted into context
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Fa — the argument value, also wrapped in the same context F";
+            }
+        }
 
         flow from x   to pur;
         flow from pur to fa;
     }
-    #FpViewPresentation { name = "<*>"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "<*>";
+        }
         doc /*Applicative: (<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb*/
         expose ApplicativeProcess;
         render fpActivityDiagram;

@@ -21,28 +21,13 @@ describe("diagramTypeOf", () => {
       view: view({ viewType: "FpIbdView", rendering: "fpIbdDiagram" }),
       expected: "ibd",
     },
-  ])("accepts the matching $expected renderer pair", ({ view: declaration, expected }) => {
+  ])("selects the $expected renderer for the view type", ({ view: declaration, expected }) => {
     expect(diagramTypeOf(declaration)).toBe(expected);
   });
 
   it("rejects an unsupported explicit view type", () => {
     expect(() => diagramTypeOf(view({ viewType: "FpActvityView" }))).toThrow(
       "Unsupported view type 'FpActvityView' for view 'Example::diagram'",
-    );
-  });
-
-  it("rejects a renderer that does not match the explicit view type", () => {
-    expect(() => diagramTypeOf(view({
-      viewType: "FpIbdView",
-      rendering: "fpActivityDiagram",
-    }))).toThrow(
-      "View 'Example::diagram' of type 'FpIbdView' requires rendering 'fpIbdDiagram', received 'fpActivityDiagram'.",
-    );
-  });
-
-  it("does not apply the no-view fallback to an explicit view without a renderer", () => {
-    expect(() => diagramTypeOf(view({ rendering: undefined }))).toThrow(
-      "View 'Example::diagram' of type 'FpActivityView' requires rendering 'fpActivityDiagram', received '<missing>'.",
     );
   });
 });

@@ -13,16 +13,32 @@ package ComonadOperations {
     }
 
     action def ComonadProcess {
-        #FpNodePresentation { role = "type"; tooltip = "A value together with its surrounding context."; }
-        item wa : "W a";
-        #FpNodePresentation { role = "function"; tooltip = "extract observes the focused value."; }
-        action extract : Extract;
+        item wa : "W a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "A value together with its surrounding context.";
+            }
+        }
+        action extract : Extract {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "extract observes the focused value.";
+            }
+        }
         item a : a;
 
-        #FpNodePresentation { role = "hof"; tooltip = "A computation that can inspect the whole context."; }
-        item f : "W a -> b";
-        #FpNodePresentation { role = "function"; tooltip = "extend applies f at each shifted focus, preserving the context shape."; }
-        action extend : Extend;
+        item f : "W a -> b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "A computation that can inspect the whole context.";
+            }
+        }
+        action extend : Extend {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "extend applies f at each shifted focus, preserving the context shape.";
+            }
+        }
         item wb : "W b";
 
         flow from wa to extract;
@@ -32,8 +48,11 @@ package ComonadOperations {
         flow from extend to wb;
     }
 
-    #FpViewPresentation { name = "comonad"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "comonad";
+            :>> direction = "LR";
+        }
         doc /*comonad*/
         expose ComonadProcess;
         render fpActivityDiagram;

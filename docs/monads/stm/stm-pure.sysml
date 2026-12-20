@@ -14,18 +14,32 @@ package STMPureImpl {
     }
 
     action def STMPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0   : a;
-        #FpNodePresentation { role = "function"; tooltip = "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits."; }
-        action wrap : WrapAsSTM;
-        #FpNodePresentation { role = "type"; tooltip = "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict."; }
-        item sa   : "STM a";
+        item a0   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : WrapAsSTM {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "WrapAsSTM: build a transaction that touches no TVar. Empty read set, empty write set — always commits.";
+            }
+        }
+        item sa   : "STM a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "STM a — a transaction whose only effect is producing a0. Combines with other STM actions via bind / orElse without conflict.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to sa : "STM (return a0)";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ STM a   (no-read, no-write transaction yielding a0) — also called: return*/
         expose STMPureProcess;
         render fpActivityDiagram;

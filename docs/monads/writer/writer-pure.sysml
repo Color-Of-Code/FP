@@ -15,18 +15,32 @@ package WriterPureImpl {
     }
 
     action def WriterPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0  : a;
-        #FpNodePresentation { role = "function"; tooltip = "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log."; }
-        action wrap : PairWithMempty;
-        #FpNodePresentation { role = "type"; tooltip = "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>."; }
-        item wa  : "(a, mempty)";
+        item a0  : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : PairWithMempty {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "PairWithMempty: pair a0 with the monoid identity of w (\"\", [], 0, mempty, …). The empty log accumulates correctly when combined with any other log.";
+            }
+        }
+        item wa  : "(a, mempty)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "(a0, mempty) : (a, w) — value preserved, log empty. Subsequent bind appends each step's log fragment via <>.";
+            }
+        }
 
         flow from a0  to wrap;
         flow from wrap to wa;
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ (a, mempty)   (pair with the monoid identity of the log) — also called: return*/
         expose WriterPureProcess;
         render fpActivityDiagram;

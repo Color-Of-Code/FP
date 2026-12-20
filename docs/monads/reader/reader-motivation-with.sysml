@@ -46,25 +46,73 @@ package ReaderMotivationWith {
 
     action def BuildUrlWith {
         // entry — first projection from the env
-        #FpNodePresentation { role = "function"; tooltip = "asks (.host) : Reader Config String — projects host out of the implicit env."; laneId = "monad"; laneLabel = "Reader monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action asksHost  : AsksHost;
+        action asksHost  : AsksHost {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "asks (.host) : Reader Config String — projects host out of the implicit env.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Reader monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // bind threads the unwrapped host into the next Reader-producing function
-        #FpNodePresentation { role = "hof"; tooltip = "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item readPortFn : "String ⟶ Reader Config (String, Int)";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env."; laneId = "monad"; laneLabel = "Reader monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindHost  : Bind;
+        item readPortFn : "String ⟶ Reader Config (String, Int)" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action bindHost  : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Reader monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // and once both host and port are in scope, the final pure step
         // wraps the constructed URL back into Reader
-        #FpNodePresentation { role = "hof"; tooltip = "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item pureUrlFn : "(String, Int) ⟶ Reader Config URL";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure."; laneId = "monad"; laneLabel = "Reader monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindPair  : Bind;
+        item pureUrlFn : "(String, Int) ⟶ Reader Config URL" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindPair  : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Reader monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "URL — final value. runReader env supplies the environment exactly once at the top of the chain."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
-        item url       : "URL";
+        item url       : "URL" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "URL — final value. runReader env supplies the environment exactly once at the top of the chain.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from asksHost to bindHost : "Reader Config String";
@@ -79,8 +127,10 @@ package ReaderMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "buildUrl"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "buildUrl";
+        }
         doc /*With pure + bind: env supplied once at the top; bind feeds it to every step*/
         expose BuildUrlWith;
         render fpActivityDiagram;

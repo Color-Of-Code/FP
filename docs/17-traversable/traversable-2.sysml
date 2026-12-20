@@ -9,18 +9,32 @@ package TraversableSequence {
     }
 
     action def SequenceProcess {
-        #FpNodePresentation { role = "type"; tooltip = "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])"; }
-        item Tfa : "T(Fa)";  // container of effects
-        #FpNodePresentation { role = "function"; tooltip = "sequence: swaps T and F — collects all effects into one outer F"; }
-        action seq : SequenceOp;
-        #FpNodePresentation { role = "type"; tooltip = "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])"; }
-        item Fta : "F(Ta)";  // single effect wrapping container
+        item Tfa : "T(Fa)" {  // container of effects
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])";
+            }
+        }
+        action seq : SequenceOp {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "sequence: swaps T and F — collects all effects into one outer F";
+            }
+        }
+        item Fta : "F(Ta)" {  // single effect wrapping container
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])";
+            }
+        }
 
         flow from Tfa to seq;
         flow from seq to Fta;
     }
-    #FpViewPresentation { name = "sequence"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "sequence";
+        }
         doc /*sequence :: T(Fa) ⟶ F(Ta)  (= traverse id)*/
         expose SequenceProcess;
         render fpActivityDiagram;

@@ -16,6 +16,7 @@ PackageMember:
     | MetadataDef
     | ViewDefinition
     | RenderingDefinition
+    | RenderingUsage
     | ViewUsage;
 
 ImportDeclaration:
@@ -34,7 +35,7 @@ MetadataDef:
     );
 
 MetadataAttribute:
-    'attribute' name=Name ':' type=Name ';'?;
+    'attribute' name=Name ':' type=QualifiedName ';'?;
 
 ViewDefinition:
     'view' 'def' name=Name ('specializes' superType=Name)? (
@@ -48,8 +49,10 @@ RenderingDefinition:
         | ';'
     );
 
+RenderingUsage:
+    'rendering' name=Name ':' type=QualifiedName ';';
+
 ViewUsage:
-    metadata+=NodeMetadata*
     'view' id=Name ':' viewType=Name '{'
         members+=ViewMember*
     '}';
@@ -57,7 +60,8 @@ ViewUsage:
 ViewMember:
     Documentation
     | Expose
-    | RenderUsage;
+    | RenderUsage
+    | MetadataUsage;
 
 Documentation:
     text=DOC_COMMENT;
@@ -68,14 +72,14 @@ Expose:
 RenderUsage:
     'render' rendering=QualifiedName ';'?;
 
-NodeMetadata:
-    '#' name=Name (
-        '{' fields+=MetadataField* '}'
+MetadataUsage:
+    '@' name=QualifiedName ('about' target=Name)? (
+        '{' fields+=MetadataRedefinition* '}'
         | ';'
-    )?;
+    );
 
-MetadataField:
-    key=Name '=' value=StrOrIdent ';'?;
+MetadataRedefinition:
+    (':>>' | 'redefines') key=Name '=' value=STRING ';';
 
 PartDef:
     'part' 'def' name=QualifiedName (
@@ -87,21 +91,20 @@ PartDefMember:
     PartUsage
     | InlinePort
     | ConnectionUsage
-    | NoteUsage;
+    | NoteUsage
+    | MetadataUsage;
 
 PartUsage:
-    metadata+=NodeMetadata*
     'part' id=Name (':' type=StrOrIdent)? (
-        '{' ports+=InlinePort* '}'
+        '{' (ports+=InlinePort | metadata+=MetadataUsage)* '}'
         | ';'
     )?;
 
 InlinePort:
-    metadata+=NodeMetadata*
-    'port' direction=Direction? id=Name (':' type=StrOrIdent)? ';'?;
+    'port' direction=Direction? id=Name (':' type=StrOrIdent)?
+    ('{' metadata+=MetadataUsage* '}' | ';')?;
 
 ConnectionUsage:
-    metadata+=NodeMetadata*
     'connection' (cid=ID)? 'connect' from=Path 'to' to=Path
     ('via' via=QualifiedName)?
     (':' label=StrOrIdent)? ';'?;
@@ -120,36 +123,35 @@ ActionBodyMember:
     | MergeNode
     | FlowUsage
     | SuccessionUsage
-    | NoteUsage;
+    | NoteUsage
+    | MetadataUsage;
 
 PinDeclaration:
     direction=Direction id=Name (':' type=StrOrIdent)? ';'?;
 
 ActionUsage:
-    metadata+=NodeMetadata*
-    'action' id=Name (':' type=StrOrIdent)? ';'?;
+    'action' id=Name (':' type=StrOrIdent)?
+    ('{' metadata+=MetadataUsage* '}' | ';')?;
 
 ItemUsage:
-    metadata+=NodeMetadata*
-    'item' id=Name (':' type=StrOrIdent)? ';'?;
+    'item' id=Name (':' type=StrOrIdent)?
+    ('{' metadata+=MetadataUsage* '}' | ';')?;
 
 DecisionNode:
-    metadata+=NodeMetadata*
-    'decide' id=Name (':' label=StrOrIdent)? ';'?;
+    'decide' id=Name (':' label=StrOrIdent)?
+    ('{' metadata+=MetadataUsage* '}' | ';')?;
 
 MergeNode:
-    metadata+=NodeMetadata*
-    'merge' id=Name (':' label=StrOrIdent)? ';'?;
+    'merge' id=Name (':' label=StrOrIdent)?
+    ('{' metadata+=MetadataUsage* '}' | ';')?;
 
 FlowUsage:
-    metadata+=NodeMetadata*
     'flow' 'from' from=Path 'to' to=Path (':' label=StrOrIdent)? ';'?;
 
 SuccessionUsage:
     'succession' from=Path 'then' to=Path ';'?;
 
 NoteUsage:
-    metadata+=NodeMetadata*
     'note' id=Name ('on' target=Path)? ':' text=StrOrIdent ';'?;
 
 Direction returns string:
@@ -160,7 +162,7 @@ StrOrIdent returns string:
 
 Name returns string:
     ID | 'type' | 'name' | 'title' | 'direction' | 'layout' | 'render'
-    | 'merge' | 'decide' | 'note' | 'on' | 'attribute' | 'role' | 'tooltip'
+    | 'merge' | 'decide' | 'note' | 'on' | 'about' | 'attribute' | 'role' | 'tooltip'
     | 'target' | 'label' | 'members' | 'kind' | 'frameName' | 'renderTarget';
 
 QualifiedName returns string:

@@ -13,28 +13,47 @@ package ArrowsSignature {
     private import FpDiagram::*;
 
     part def lifted {
-        #FpNodePresentation { tooltip = "p : (b, d) — the pair the lifted arrow runs on, supplied on every call"; }
-        port in  p      : "(b, d)";
-        #FpNodePresentation { tooltip = "result : (c, d) — the arrow's output paired with the untouched second component"; }
-        port out result : "(c, d)";
+        port in  p      : "(b, d)" {
+            @FpNodePresentation {
+                :>> tooltip = "p : (b, d) — the pair the lifted arrow runs on, supplied on every call";
+            }
+        }
+        port out result : "(c, d)" {
+            @FpNodePresentation {
+                :>> tooltip = "result : (c, d) — the arrow's output paired with the untouched second component";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "arrow : A b c — an arrow from b to c (for plain functions: b ⟶ c); fixed when first lifted it"; }
-        part arrow : "A b c — captured";
+        part arrow : "A b c — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "arrow : A b c — an arrow from b to c (for plain functions: b ⟶ c); fixed when first lifted it";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Take the pair apart: b is for the arrow, d is set aside."; }
         part split : "(b, d)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Take the pair apart: b is for the arrow, d is set aside.";
+            }
             port in  _ : "(b, d)";
             port out b : "b";
             port out d : "d";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Run the arrow on b only — it never sees d."; }
         part run : "arrow b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run the arrow on b only — it never sees d.";
+            }
             port in  arrow : "A b c";
             port in  b     : "b";
             port out _     : "c";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Put the pair back together: the arrow's result and the untouched d."; }
         part join_pair : "(c, d)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Put the pair back together: the arrow's result and the untouched d.";
+            }
             port in  c : "c";
             port in  d : "d";
             port out _ : "(c, d)";
@@ -48,8 +67,10 @@ package ArrowsSignature {
         connection connect join_pair._ to result;
     }
 
-    #FpViewPresentation { name = "first"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "first";
+        }
         doc /*first :: A b c ⟶ A (b, d) (c, d) — inside first: the arrow runs on b only; d bypasses it and rejoins the result*/
         expose lifted;
         render fpIbdDiagram;

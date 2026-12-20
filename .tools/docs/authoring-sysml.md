@@ -116,6 +116,10 @@ compare what each view explains:
 
 ## 5. Tooltips explain semantics, not syntax
 
+Put tooltips in an `@FpNodePresentation` usage inside the node's body, with `:>> tooltip = "…";`
+inside the metadata body. See the [grammar guide](../sysml/grammar.md#project-library) for the
+syntax and note targets.
+
 Tooltips are the place to put the things the picture cannot show:
 
 - **What this node represents at runtime** ("the unwrapped success payload, only exists on the Right
@@ -233,6 +237,6 @@ For grammar changes, regenerate the parser using the `langium-gen` target in the
 | `Expecting one of these possible Token sequences` parse error                | An identifier collides with a reserved keyword (e.g. `out`, `in`)              |
 | Diagram says `Just a → f(a)` for a generic monad                             | Keep the generic diagram abstract; show this branch on the `Maybe` detail page |
 | Tooltip restates the node label                                              | Replace with semantics: invariants, what-doesn't-happen, per-instance          |
-| HOF argument (`f : a → Mb`) drawn as an `action` node                        | It is data — use `item` with `#FpNodePresentation { role = "hof"; }`           |
+| HOF argument (`f : a → Mb`) drawn as an `action` node                        | It is data — use `item` with `@FpNodePresentation { :>> role = "hof"; }`       |
 | Type-widening / re-tagging step (`Left e ⟶ Either e b`) absent from activity | Add a small `action` node for it; tooltip explains "value identical"           |
 | Object node sandwiched between two nodes only to label its type              | Delete the box; put `: Type` (or `name : Type`) on the through-edge — see §1a  |

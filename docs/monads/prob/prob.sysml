@@ -13,18 +13,42 @@ package ProbabilityOverview {
     }
 
     action def ProbabilityProcess {
-        #FpNodePresentation { role = "value"; tooltip = "[Heads, Tails]"; }
-        item values : "List Outcome";
-        #FpNodePresentation { role = "function"; tooltip = "Assign equal weight 1/n to every possible outcome."; }
-        action uniform : Uniform;
-        #FpNodePresentation { role = "type"; tooltip = "A distribution of outcomes with probabilities that sum to 1."; }
-        item dist : "Prob Outcome";
-        #FpNodePresentation { role = "hof"; tooltip = "isHeads : Outcome ⟶ Bool"; }
-        item predicate : "Outcome ⟶ Bool";
-        #FpNodePresentation { role = "function"; tooltip = "Sum the weights of outcomes for which the predicate is true."; }
-        action probability : Probability;
-        #FpNodePresentation { role = "value"; tooltip = "The total probability of Heads; for a fair two-outcome list this is 0.5."; }
-        item p : Double;
+        item values : "List Outcome" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "[Heads, Tails]";
+            }
+        }
+        action uniform : Uniform {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Assign equal weight 1/n to every possible outcome.";
+            }
+        }
+        item dist : "Prob Outcome" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "A distribution of outcomes with probabilities that sum to 1.";
+            }
+        }
+        item predicate : "Outcome ⟶ Bool" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "isHeads : Outcome ⟶ Bool";
+            }
+        }
+        action probability : Probability {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Sum the weights of outcomes for which the predicate is true.";
+            }
+        }
+        item p : Double {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "The total probability of Heads; for a fair two-outcome list this is 0.5.";
+            }
+        }
 
         flow from values to uniform : "List Outcome";
         flow from uniform to dist : "Prob Outcome";
@@ -34,8 +58,11 @@ package ProbabilityOverview {
         succession uniform then probability;
     }
 
-    #FpViewPresentation { name = "Probability"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "Probability";
+            :>> direction = "LR";
+        }
         doc /*uniform assigns weights and probability sums matching outcomes*/
         expose ProbabilityProcess;
         render fpActivityDiagram;

@@ -26,26 +26,21 @@ export interface ActionResolutionContext {
   localPackageName: string;
 }
 
-const VIEW_CONFIGURATIONS: Record<string, { type: DiagramType; rendering: string }> = {
-  FpActivityView: { type: "activity", rendering: "fpActivityDiagram" },
-  FpIbdView: { type: "ibd", rendering: "fpIbdDiagram" },
-};
+const VIEW_TYPES = new Map<string, DiagramType>([
+  ["FpActivityView", "activity"],
+  ["FpIbdView", "ibd"],
+]);
 
-export function diagramTypeOf(view: ViewUsage | undefined): DiagramType {
+export function diagramTypeOf(view: Pick<ViewUsage, "id" | "packageName" | "viewType"> | undefined): DiagramType {
   if (!view) return "activity";
 
-  const configuration = VIEW_CONFIGURATIONS[view.viewType];
-  if (!configuration) {
+  const type = VIEW_TYPES.get(view.viewType);
+  if (!type) {
     throw new Error(
-      `Unsupported view type '${view.viewType}' for view '${view.packageName}::${view.id}'. Supported types: ${Object.keys(VIEW_CONFIGURATIONS).join(", ")}`,
+      `Unsupported view type '${view.viewType}' for view '${view.packageName}::${view.id}'. Supported types: ${[...VIEW_TYPES.keys()].join(", ")}`,
     );
   }
-  if (view.rendering !== configuration.rendering) {
-    throw new Error(
-      `View '${view.packageName}::${view.id}' of type '${view.viewType}' requires rendering '${configuration.rendering}', received '${view.rendering ?? "<missing>"}'.`,
-    );
-  }
-  return configuration.type;
+  return type;
 }
 
 export function resolveActionDef(

@@ -2,13 +2,22 @@ package AdderClosure {
     private import FpDiagram::*;
 
     part def adder {
-        #FpNodePresentation { tooltip = "n is supplied when adder is called."; }
-        port in n : Int;
-        #FpNodePresentation { tooltip = "The returned function takes an Int and returns an Int."; }
-        port out result : "Int ⟶ Int";
+        port in n : Int {
+            @FpNodePresentation {
+                :>> tooltip = "n is supplied when adder is called.";
+            }
+        }
+        port out result : "Int ⟶ Int" {
+            @FpNodePresentation {
+                :>> tooltip = "The returned function takes an Int and returns an Int.";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "This closure remembers n and uses it when called with x."; }
         part closure : "x ↦ x + n" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "This closure remembers n and uses it when called with x.";
+            }
             port in n : Int;
             port out _ : "Int ⟶ Int";
         }
@@ -17,8 +26,10 @@ package AdderClosure {
         connection connect closure._ to result;
     }
 
-    #FpViewPresentation { name = "adder"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "adder";
+        }
         doc /*adder :: Int ⟶ (Int ⟶ Int) — n is captured in the returned function*/
         expose adder;
         render fpIbdDiagram;

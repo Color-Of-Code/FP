@@ -26,16 +26,20 @@ const sourceWithTitle = (title?: string): string => `package Example {
 
 const duplicateDefinitions = (expose?: string): string => `
 package Library::Graphs {
+    private import FpDiagram::*;
     action def Calculation {
-        #FpNodePresentation { tooltip = "Library input"; }
-        item input : "Library value";
+        item input : "Library value" {
+            @FpNodePresentation { :>> tooltip = "Library input"; }
+        }
         ${Array.from({ length: 20 }, (_, i) => `item extra${i} : Int;`).join("\n")}
     }
 }
 package Example {
+    private import FpDiagram::*;
     action def Calculation {
-        #FpNodePresentation { tooltip = "Local input"; }
-        item input : "Local value";
+        item input : "Local value" {
+            @FpNodePresentation { :>> tooltip = "Local input"; }
+        }
     }
     view diagram : FpActivityView {
         doc /* Expected title */
@@ -125,6 +129,7 @@ describe("checkDiagrams", () => {
   it("reports a missing IBD node without rejecting the boundary port", () => {
     const source = `
 package Example {
+    private import FpDiagram::*;
     part def Calculation {
         port in input : Int;
         connection connect input to absent;
@@ -206,6 +211,7 @@ package Beta {
     action def Shared {}
 }
 package Example {
+    private import FpDiagram::*;
     action def Calculation {
         ${Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n")}
         action first : Shared;

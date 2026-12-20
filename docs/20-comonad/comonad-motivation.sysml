@@ -27,16 +27,22 @@ package ComonadMotivation {
         item a : a;
         action pure : Pure;
         item ma : "M a";
-        #FpNodePresentation { role = "hof"; }
-        item mf : "a -> M b";
+        item mf : "a -> M b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+            }
+        }
         action bind : Bind;
         item mb : "M b";
 
         item wa : "W a";
         action extract : Extract;
         item focused : a;
-        #FpNodePresentation { role = "hof"; }
-        item wf : "W a -> b";
+        item wf : "W a -> b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+            }
+        }
         action extend : Extend;
         item wb : "W b";
 
@@ -52,8 +58,11 @@ package ComonadMotivation {
         flow from extend to wb;
     }
 
-    #FpViewPresentation { name = "dual operations"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "dual operations";
+            :>> direction = "LR";
+        }
         doc /*comonad motivation*/
         expose DualOperations;
         render fpActivityDiagram;

@@ -18,14 +18,30 @@ package TraversableActivity {
 
     action def TraverseProcess {
         // HOF input: effectful mapping function
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)"; }
-        item f   : "a ⟶ Fb";  // effectful mapping fn
-        #FpNodePresentation { role = "type"; tooltip = "Ta — traversable container of a's"; }
-        item ta  : Ta;           // traversable container of a's
-        #FpNodePresentation { role = "function"; tooltip = "traverse: maps each element with f, collects effects into outer F"; }
-        action trav : TraverseOp;
-        #FpNodePresentation { role = "type"; tooltip = "F(Tb) — container shape T preserved; all effects F collected"; }
-        item ftb : "F(Tb)";     // effects collected, T shape kept
+        item f   : "a ⟶ Fb" {  // effectful mapping fn
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ Fb) — effectful mapping fn, received as a data token (HOF)";
+            }
+        }
+        item ta  : Ta {           // traversable container of a's
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Ta — traversable container of a's";
+            }
+        }
+        action trav : TraverseOp {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "traverse: maps each element with f, collects effects into outer F";
+            }
+        }
+        item ftb : "F(Tb)" {     // effects collected, T shape kept
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "F(Tb) — container shape T preserved; all effects F collected";
+            }
+        }
 
         flow from f   to trav;
         flow from ta  to trav;
@@ -40,8 +56,10 @@ package TraversableActivity {
         flow from tfa to seq;
         flow from seq to fta;
     }
-    #FpViewPresentation { name = "traverse"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "traverse";
+        }
         doc /*traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb)*/
         expose TraverseProcess;
         render fpActivityDiagram;

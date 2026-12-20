@@ -29,14 +29,26 @@ package ApplicativeMotivation {
         item parsedX : "Maybe Int";
         item parsedY : "Maybe Int";
 
-        #FpNodePresentation { role = "function"; tooltip = "Manual nested case analysis combines both independent parse results."; }
-        action manual : ManualCombine;
+        action manual : ManualCombine {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Manual nested case analysis combines both independent parse results.";
+            }
+        }
         item manualResult : "Maybe Int";
 
-        #FpNodePresentation { role = "hof"; tooltip = "The addition function lifted into Maybe."; }
-        item wrappedPlus : "Maybe (Int -> Int -> Int)";
-        #FpNodePresentation { role = "function"; tooltip = "<*> applies a wrapped function to a wrapped value."; }
-        action apFirst : ApplyFirst;
+        item wrappedPlus : "Maybe (Int -> Int -> Int)" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The addition function lifted into Maybe.";
+            }
+        }
+        action apFirst : ApplyFirst {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "<*> applies a wrapped function to a wrapped value.";
+            }
+        }
         item partial : "Maybe (Int -> Int)";
         action apNext : ApplyNext;
         item applicativeResult : "Maybe Int";
@@ -54,8 +66,11 @@ package ApplicativeMotivation {
         flow from apNext to applicativeResult;
     }
 
-    #FpViewPresentation { name = "applicative"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "applicative";
+            :>> direction = "LR";
+        }
         doc /*applicative motivation*/
         expose ApplicativeComparison;
         render fpActivityDiagram;

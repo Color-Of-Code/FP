@@ -19,10 +19,18 @@ package CpsStructure {
         action f : DirectStep;
         item directResult : Int;
 
-        #FpNodePresentation { role = "hof"; tooltip = "The continuation says what to do with h's result; here it represents the rest of the computation."; }
-        item next : "Int -> Result";
-        #FpNodePresentation { role = "function"; tooltip = "In CPS the function calls its continuation instead of returning an intermediate value."; }
-        action hCps : CpsStep;
+        item next : "Int -> Result" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The continuation says what to do with h's result; here it represents the rest of the computation.";
+            }
+        }
+        action hCps : CpsStep {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "In CPS the function calls its continuation instead of returning an intermediate value.";
+            }
+        }
         item cpsResult : Result;
 
         flow from x to h;
@@ -34,8 +42,11 @@ package CpsStructure {
         flow from hCps to cpsResult;
     }
 
-    #FpViewPresentation { name = "CPS"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "CPS";
+            :>> direction = "LR";
+        }
         doc /*CPS structure*/
         expose CpsProcess;
         render fpActivityDiagram;

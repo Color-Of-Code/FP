@@ -2,8 +2,12 @@ package EquationalReasoning {
     private import FpDiagram::*;
 
     part def Reduction {
-        #FpNodePresentation { role = "value"; tooltip = "Only the square-bracketed inner expression changes."; }
-        part rewrite : "double ([double 3]) = double ([3 + 3])";
+        part rewrite : "double ([double 3]) = double ([3 + 3])" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Only the square-bracketed inner expression changes.";
+            }
+        }
     }
 
     view diagram : FpIbdView {

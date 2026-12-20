@@ -14,26 +14,72 @@ package CompositionSignature {
     private import FpDiagram::*;
 
     part def composed {
-        #FpNodePresentation { laneId = "applications"; laneLabel = "Run the composition"; laneOrder = "1"; laneMemberOrder = "0"; }
-        #FpNodePresentation { tooltip = "x : A — actual parameter, supplied on every call: h x"; }
-        port in  x      : "A";
-        #FpNodePresentation { laneId = "applications"; laneLabel = "Run the composition"; laneOrder = "1"; laneMemberOrder = "3"; }
-        #FpNodePresentation { tooltip = "result : C — what each call returns: h x = g (f x)"; }
-        port out result : "C";
+        port in  x      : "A" {
+            @FpNodePresentation {
+                :>> laneId = "applications";
+                :>> laneLabel = "Run the composition";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+            @FpNodePresentation {
+                :>> tooltip = "x : A — actual parameter, supplied on every call: h x";
+            }
+        }
+        port out result : "C" {
+            @FpNodePresentation {
+                :>> laneId = "applications";
+                :>> laneLabel = "Run the composition";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+            @FpNodePresentation {
+                :>> tooltip = "result : C — what each call returns: h x = g (f x)";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "f : A ⟶ B — fixed when h was built; runs first"; laneId = "captured"; laneLabel = "Captured functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        part f : "A ⟶ B — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type."; laneId = "captured"; laneLabel = "Captured functions"; laneOrder = "0"; laneMemberOrder = "2"; }
-        part g : "B ⟶ C — captured";
+        part f : "A ⟶ B — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : A ⟶ B — fixed when h was built; runs first";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        part g : "B ⟶ C — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "First application: f receives x and produces the intermediate value B."; laneId = "applications"; laneLabel = "Run the composition"; laneOrder = "1"; laneMemberOrder = "1"; }
         part apply_f : "f(x)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "First application: f receives x and produces the intermediate value B.";
+                :>> laneId = "applications";
+                :>> laneLabel = "Run the composition";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
             port in  f : "A ⟶ B";
             port in  x : "A";
             port out _ : "B";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Second application: g receives f(x) and produces the result C."; laneId = "applications"; laneLabel = "Run the composition"; laneOrder = "1"; laneMemberOrder = "2"; }
         part apply_g : "g(f(x))" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Second application: g receives f(x) and produces the result C.";
+                :>> laneId = "applications";
+                :>> laneLabel = "Run the composition";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
             port in  g : "B ⟶ C";
             port in  b : "B";
             port out _ : "C";
@@ -46,8 +92,11 @@ package CompositionSignature {
         connection connect apply_g._ to result;
     }
 
-    #FpViewPresentation { name = "compose"; alignLaneColumns = "true"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "compose";
+            :>> alignLaneColumns = "true";
+        }
         doc /*(∘) :: (B ⟶ C) ⟶ (A ⟶ B) ⟶ (A ⟶ C) — pass f(x) directly to g*/
         expose composed;
         render fpIbdDiagram;

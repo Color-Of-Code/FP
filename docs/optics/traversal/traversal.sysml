@@ -20,8 +20,12 @@ package TraversalOptic {
         action collect : CollectTargets;
         item targets : "[A]";
 
-        #FpNodePresentation { role = "hof"; tooltip = "Applied to every focused A; there may be zero, one, or many targets."; }
-        item transform : "A ⟶ A";
+        item transform : "A ⟶ A" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "Applied to every focused A; there may be zero, one, or many targets.";
+            }
+        }
         action modify : ModifyTargets;
         item updated : S;
 

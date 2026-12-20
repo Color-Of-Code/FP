@@ -47,30 +47,92 @@ package ContMotivationWith {
     action def ContChainWith {
         // entry: callCC seeds the chain with a Cont r b that has
         // captured the current continuation as `exit`
-        #FpNodePresentation { role = "function"; tooltip = "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain."; laneId = "monad"; laneLabel = "Cont monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action callCC    : CallCC;
+        action callCC    : CallCC {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Cont monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // each step is bind + a continuation-producing function
-        #FpNodePresentation { role = "hof"; tooltip = "step1 : b → Cont r c. HOF argument — input is b, not Cont r b."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item step1Fn   : "b ⟶ Cont r c";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : sequences step1 after callCC. Skipped if exit was already called."; laneId = "monad"; laneLabel = "Cont monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindStep1 : Bind;
+        item step1Fn   : "b ⟶ Cont r c" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action bindStep1 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : sequences step1 after callCC. Skipped if exit was already called.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Cont monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "step2 : c → Cont r d. HOF argument."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
+        item step2Fn   : "c ⟶ Cont r d" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step2 : c → Cont r d. HOF argument.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindStep2 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : sequences step2. Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Cont monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        item step2Fn   : "c ⟶ Cont r d";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : sequences step2. Same pattern."; laneId = "monad"; laneLabel = "Cont monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindStep2 : Bind;
-
-        #FpNodePresentation { role = "hof"; tooltip = "step3 : d → Cont r e. HOF argument."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
-
-        item step3Fn   : "d ⟶ Cont r e";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : sequences step3. Same pattern."; laneId = "monad"; laneLabel = "Cont monad"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action bindStep3 : Bind;
+        item step3Fn   : "d ⟶ Cont r e" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step3 : d → Cont r e. HOF argument.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindStep3 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : sequences step3. Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Cont monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "r — the final continuation result. Reached either by completing the chain or by the exit shortcut."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-        item outVal    : "r";
+        item outVal    : "r" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from callCC    to bindStep1 : "Cont r b";
@@ -91,8 +153,10 @@ package ContMotivationWith {
         // directly to the runCont call site, bypassing every bind
         flow from callCC    to outVal    : "exit a — direct jump (skips all binds)";
     }
-    #FpViewPresentation { name = "contChain"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "contChain";
+        }
         doc /*With callCC + bind: linear steps via bind; exit short-circuits straight to runCont*/
         expose ContChainWith;
         render fpActivityDiagram;

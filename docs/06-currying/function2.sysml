@@ -12,15 +12,44 @@ package Function2PartialApplication {
     private import FpDiagram::*;
 
     part def add5 {
-        #FpNodePresentation { tooltip = "b : Int — actual parameter, supplied on every call: add5(3)"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "0"; }
-        port in  b      : Int;
-        #FpNodePresentation { tooltip = "result : Int — what each call returns: add5(3) = 8"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "2"; }
-        port out result : Int;
+        port in  b      : Int {
+            @FpNodePresentation {
+                :>> tooltip = "b : Int — actual parameter, supplied on every call: add5(3)";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        port out result : Int {
+            @FpNodePresentation {
+                :>> tooltip = "result : Int — what each call returns: add5(3) = 8";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        #FpNodePresentation { role = "value"; tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again"; laneId = "captured"; laneLabel = "Captured argument"; laneOrder = "0"; laneMemberOrder = "1"; }
-        part a : "Int = 5";
-        #FpNodePresentation { role = "function"; tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged"; laneId = "call"; laneLabel = "Call add5"; laneOrder = "1"; laneMemberOrder = "1"; }
+        part a : "Int = 5" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured argument";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
         part add : "(Int, Int) => Int" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
             port in  b : Int;
             port in  a : Int;
             port out _ : Int;
@@ -31,8 +60,11 @@ package Function2PartialApplication {
         connection connect add._ to result;
     }
 
-    #FpViewPresentation { name = "partial application"; alignLaneColumns = "true"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "partial application";
+            :>> alignLaneColumns = "true";
+        }
         doc /*Partial application: add5(b) = add(5, b)*/
         expose add5;
         render fpIbdDiagram;

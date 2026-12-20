@@ -14,21 +14,36 @@ package TraversableSignature {
     private import FpDiagram::*;
 
     part def traverse {
-        #FpNodePresentation { tooltip = "f : a ⟶ F b — effectful mapper applied to each element"; }
-        port in  f   : "a ⟶ F b";
-        #FpNodePresentation { tooltip = "T a — traversable structure containing elements of type a"; }
-        port in  ta  : "T a";
-        #FpNodePresentation { tooltip = "F (T b) — effect on the outside, rebuilt structure on the inside"; }
-        port out ftb : "F (T b)";
+        port in  f   : "a ⟶ F b" {
+            @FpNodePresentation {
+                :>> tooltip = "f : a ⟶ F b — effectful mapper applied to each element";
+            }
+        }
+        port in  ta  : "T a" {
+            @FpNodePresentation {
+                :>> tooltip = "T a — traversable structure containing elements of type a";
+            }
+        }
+        port out ftb : "F (T b)" {
+            @FpNodePresentation {
+                :>> tooltip = "F (T b) — effect on the outside, rebuilt structure on the inside";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "fmap f :: T a ⟶ T (F b) — from Functor T. Applies f to every element and keeps the shape of the structure; each element is now an effect waiting to be combined."; }
         part fmap : "T a ⟶ T (F b)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "fmap f :: T a ⟶ T (F b) — from Functor T. Applies f to every element and keeps the shape of the structure; each element is now an effect waiting to be combined.";
+            }
             port in  f : "a ⟶ F b";
             port in  _ : "T a";
             port out _ : "T (F b)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "sequence :: T (F b) ⟶ F (T b) — needs Applicative F. Runs the effects left to right and rebuilds the structure inside a single outer F: Maybe fails on any Nothing, List builds all combinations, IO runs the actions in order."; }
         part sequence : "T (F b) ⟶ F (T b)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "sequence :: T (F b) ⟶ F (T b) — needs Applicative F. Runs the effects left to right and rebuilds the structure inside a single outer F: Maybe fails on any Nothing, List builds all combinations, IO runs the actions in order.";
+            }
             port in  _ : "T (F b)";
             port out _ : "F (T b)";
         }
@@ -39,8 +54,10 @@ package TraversableSignature {
         connection connect sequence._ to ftb;
     }
 
-    #FpViewPresentation { name = "traverse"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "traverse";
+        }
         doc /*traverse :: (a ⟶ Fb) ⟶ Ta ⟶ F(Tb) — inside traverse: fmap f, then sequence swaps T (F b) into F (T b)*/
         expose traverse;
         render fpIbdDiagram;

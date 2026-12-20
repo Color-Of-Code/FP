@@ -16,28 +16,50 @@ package MaybeBindImpl {
 
     action def MaybeBindProcess {
         // inputs
-        #FpNodePresentation { role = "type"; tooltip = "Maybe a — the input value. Either Just a0 or Nothing."; }
-        item ma   : "Maybe a";
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0."; }
-        item f    : "a ⟶ Maybe b";
+        item ma   : "Maybe a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Maybe a — the input value. Either Just a0 or Nothing.";
+            }
+        }
+        item f    : "a ⟶ Maybe b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0.";
+            }
+        }
 
         // decision: pattern match — tests constructor AND destructures in one step
         // Just branch  → a : a  (payload already unwrapped by the match)
         // Nothing branch → short-circuit directly to output
-        #FpNodePresentation { tooltip = "Pattern match: simultaneously tests the constructor and destructures the payload.\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\nNothing → skip f entirely."; }
-        decide matchMa;
+        decide matchMa {
+            @FpNodePresentation {
+                :>> tooltip = "Pattern match: simultaneously tests the constructor and destructures the payload.\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\nNothing → skip f entirely.";
+            }
+        }
 
         // Just path: f consumes the unwrapped payload directly — no separate object
-        #FpNodePresentation { role = "function"; tooltip = "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job."; }
-        action apply_f : ApplyF;
+        action apply_f : ApplyF {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f(a0). Returns Maybe b directly — bind never re-wraps. Wrapping is pure's job.";
+            }
+        }
 
         // merge both paths
-        #FpNodePresentation { tooltip = "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."; }
-        merge joinResult;
+        merge joinResult {
+            @FpNodePresentation {
+                :>> tooltip = "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit).";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "Maybe b — the single result of bind."; }
-        item mb : "Maybe b";
+        item mb : "Maybe b" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Maybe b — the single result of bind.";
+            }
+        }
 
         // main flow
         flow from ma to matchMa;
@@ -53,8 +75,10 @@ package MaybeBindImpl {
         // single output
         flow from joinResult to mb;
     }
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*Maybe bind: pattern match unwraps Just or short-circuits Nothing — also called: flatMap, andThen / and_then, SelectMany, chain, >>=*/
         expose MaybeBindProcess;
         render fpActivityDiagram;

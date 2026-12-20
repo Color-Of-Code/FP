@@ -2,10 +2,18 @@ package Newtype {
     private import FpDiagram::*;
 
     part def WrappedMeasures {
-        #FpNodePresentation { role = "type"; tooltip = "All wrappers share the same runtime representation."; }
-        part raw : Int;
-        #FpNodePresentation { role = "type"; tooltip = "Distinct from Year and Kg at compile time."; }
-        part age : Age;
+        part raw : Int {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "All wrappers share the same runtime representation.";
+            }
+        }
+        part age : Age {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Distinct from Year and Kg at compile time.";
+            }
+        }
         part year : Year;
         part kg : Kg;
 

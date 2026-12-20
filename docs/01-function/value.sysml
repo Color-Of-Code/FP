@@ -2,10 +2,16 @@ package IntegerValue {
     private import FpDiagram::*;
 
     part def Membership {
-        #FpNodePresentation { role = "value"; }
-        part value : "3";
-        #FpNodePresentation { role = "type"; }
-        part Integer : "{…, −1, 0, 1, 2, 3, 4, …}";
+        part value : "3" {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        part Integer : "{…, −1, 0, 1, 2, 3, 4, …}" {
+            @FpNodePresentation {
+                :>> role = "type";
+            }
+        }
 
         connection connect value to Integer : "belongs to (∈)";
     }

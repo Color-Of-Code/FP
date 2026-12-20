@@ -12,13 +12,25 @@ package TaglessFinal {
     }
 
     action def ProgramInterpretations {
-        #FpNodePresentation { role = "function"; tooltip = "One polymorphic program describes the required algebra, not a concrete effect."; }
-        item program : "forall F. Algebra F => F Result";
-        #FpNodePresentation { role = "function"; tooltip = "Choose IO-backed instances for production."; }
-        action production : InterpretProduction;
+        item program : "forall F. Algebra F => F Result" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "One polymorphic program describes the required algebra, not a concrete effect.";
+            }
+        }
+        action production : InterpretProduction {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Choose IO-backed instances for production.";
+            }
+        }
         item ioResult : "IO Result";
-        #FpNodePresentation { role = "function"; tooltip = "Choose a pure state-backed interpreter for tests."; }
-        action test : InterpretTest;
+        action test : InterpretTest {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Choose a pure state-backed interpreter for tests.";
+            }
+        }
         item testResult : "State Log Result";
 
         flow from program to production;
@@ -27,8 +39,11 @@ package TaglessFinal {
         flow from test to testResult;
     }
 
-    #FpViewPresentation { name = "tagless final"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "tagless final";
+            :>> direction = "LR";
+        }
         doc /*tagless final*/
         expose ProgramInterpretations;
         render fpActivityDiagram;

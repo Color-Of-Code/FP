@@ -14,18 +14,32 @@ package WriterTellImpl {
     }
 
     action def WriterTellProcess {
-        #FpNodePresentation { role = "value"; tooltip = "w0 — a log fragment of monoid type w (e.g. \"step done\\n\", [event], 1)."; }
-        item w0 : w;
-        #FpNodePresentation { role = "function"; tooltip = "Tell: emit w0 into the Writer log. The value component is unit ()."; }
-        action tell : Tell;
-        #FpNodePresentation { role = "type"; tooltip = "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."; }
-        item wu : "Writer w ()";
+        item w0 : w {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "w0 — a log fragment of monoid type w (e.g. \"step done\\n\", [event], 1).";
+            }
+        }
+        action tell : Tell {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Tell: emit w0 into the Writer log. The value component is unit ().";
+            }
+        }
+        item wu : "Writer w ()" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>.";
+            }
+        }
 
         flow from w0   to tell;
         flow from tell to wu : "((), w0)";
     }
-    #FpViewPresentation { name = "tell"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "tell";
+        }
         doc /*tell :: w ⟶ Writer w ()   (append w0 to the log; result is unit) — primitive*/
         expose WriterTellProcess;
         render fpActivityDiagram;

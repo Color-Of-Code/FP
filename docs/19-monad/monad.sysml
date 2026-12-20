@@ -13,24 +13,51 @@ package MonadActivity {
 
     action def MonadChain {
         // input values
-        #FpNodePresentation { role = "type"; tooltip = "Ma — the initial wrapped value"; }
-        item Ma  : Ma;           // initial wrapped value
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ Mb) — effectful function, received as a data token (HOF)"; }
-        item f   : "a ⟶ Mb";  // HOF: first step function
-        #FpNodePresentation { role = "hof"; tooltip = "(b ⟶ Mc) — second step function, also a HOF input"; }
-        item g   : "b ⟶ Mc";  // HOF: second step function
+        item Ma  : Ma {           // initial wrapped value
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Ma — the initial wrapped value";
+            }
+        }
+        item f   : "a ⟶ Mb" {  // HOF: first step function
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ Mb) — effectful function, received as a data token (HOF)";
+            }
+        }
+        item g   : "b ⟶ Mc" {  // HOF: second step function
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(b ⟶ Mc) — second step function, also a HOF input";
+            }
+        }
 
         // bind actions
-        #FpNodePresentation { role = "function"; tooltip = ">>= : unwraps Ma, applies f, produces Mb"; }
-        action bind1 : BindOp;
-        #FpNodePresentation { role = "function"; tooltip = ">>= : unwraps Mb, applies g, produces Mc"; }
-        action bind2 : BindOp;
+        action bind1 : BindOp {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : unwraps Ma, applies f, produces Mb";
+            }
+        }
+        action bind2 : BindOp {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : unwraps Mb, applies g, produces Mc";
+            }
+        }
 
         // intermediate and final monadic values
-        #FpNodePresentation { role = "type"; }
-        item Mb  : Mb;           // result of first bind
-        #FpNodePresentation { role = "type"; tooltip = "Mc — final result, effects from all steps collected"; }
-        item Mc  : Mc;           // result of second bind (final)
+        item Mb  : Mb {           // result of first bind
+            @FpNodePresentation {
+                :>> role = "type";
+            }
+        }
+        item Mc  : Mc {           // result of second bind (final)
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Mc — final result, effects from all steps collected";
+            }
+        }
 
         // object flows — data token movement
         flow from Ma   to bind1;
@@ -44,8 +71,10 @@ package MonadActivity {
         // control flow — bind1 completes before bind2 begins
         succession bind1 then bind2;
     }
-    #FpViewPresentation { name = ">>="; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = ">>=";
+        }
         doc /*Monad: Ma >>= (a ⟶ Mb) >>= (b ⟶ Mc)*/
         expose MonadChain;
         render fpActivityDiagram;

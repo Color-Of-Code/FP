@@ -28,15 +28,27 @@ package TransformerMotivation {
         item input : Input;
         item state : State;
         item log : Log;
-        #FpNodePresentation { role = "function"; tooltip = "Manual code threads state and log and checks for failure at every step."; }
-        action manual : ManualProcess;
+        action manual : ManualProcess {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Manual code threads state and log and checks for failure at every step.";
+            }
+        }
         item manualResult : "Either Error (Value, State, Log)";
 
         item first : "App a";
-        #FpNodePresentation { role = "hof"; tooltip = "Each step returns the same combined effect stack."; }
-        item step : "Value -> App Value";
-        #FpNodePresentation { role = "function"; tooltip = "bind threads the configured effects and short-circuits on failure."; }
-        action bind : Bind;
+        item step : "Value -> App Value" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "Each step returns the same combined effect stack.";
+            }
+        }
+        action bind : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "bind threads the configured effects and short-circuits on failure.";
+            }
+        }
         item combined : "App Value";
         action run : RunStack;
         item stackResult : "Either Error (Value, State, Log)";
@@ -52,8 +64,11 @@ package TransformerMotivation {
         flow from run to stackResult;
     }
 
-    #FpViewPresentation { name = "transformers"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "transformers";
+            :>> direction = "LR";
+        }
         doc /*transformer motivation*/
         expose ThreadingComparison;
         render fpActivityDiagram;

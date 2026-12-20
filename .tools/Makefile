@@ -15,7 +15,7 @@ SYSML_SVGS  := $(SYSML_FILES:.sysml=.svg)
 # Generator tooling: any change here invalidates every SysML SVG.
 # Two wildcard patterns cover the whole tree (root + one subdir level).
 # Pure make built-in — no shell-out — so it's effectively free.
-SYSML_TOOL_SRCS := $(filter-out %.test.ts $(REPO_ROOT)/.tools/sysml/test-utils/%.ts,$(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts))
+SYSML_TOOL_SRCS := $(filter-out %.test.ts $(REPO_ROOT)/.tools/sysml/test-utils/%.ts,$(wildcard $(REPO_ROOT)/.tools/sysml/*.ts $(REPO_ROOT)/.tools/sysml/*/*.ts)) $(REPO_ROOT)/.tools/sysml/FpDiagram.sysml
 SYSML_BATCH_TOOL_ARGS := $(foreach source,$(SYSML_TOOL_SRCS),"$(source)")
 SYSML_BATCH_FILE_ARGS := $(foreach source,$(SYSML_FILES),"$(source)" "$(source:.sysml=.svg)")
 

@@ -9,27 +9,45 @@ package MapSignature {
     private import FpDiagram::*;
 
     part def map {
-        #FpNodePresentation { tooltip = "f : a ⟶ b — plain function applied to every element"; }
-        port in  f  : "a ⟶ b";
-        #FpNodePresentation { tooltip = "xs : List a — the input list"; }
-        port in  xs : "List a";
-        #FpNodePresentation { tooltip = "ys : List b — one mapped result for each input element"; }
-        port out ys : "List b";
+        port in  f  : "a ⟶ b" {
+            @FpNodePresentation {
+                :>> tooltip = "f : a ⟶ b — plain function applied to every element";
+            }
+        }
+        port in  xs : "List a" {
+            @FpNodePresentation {
+                :>> tooltip = "xs : List a — the input list";
+            }
+        }
+        port out ys : "List b" {
+            @FpNodePresentation {
+                :>> tooltip = "ys : List b — one mapped result for each input element";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Conceptually separate list elements from their order and length."; }
         part split : "items + shape" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Conceptually separate list elements from their order and length.";
+            }
             port in  _     : "List a";
             port out a_i   : "a";
             port out shape : "shape";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Conceptually apply f to each element."; }
         part call : "f a_i" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Conceptually apply f to each element.";
+            }
             port in  f : "a ⟶ b";
             port in  a : "a";
             port out _ : "b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Collect mapped values in their original order."; }
         part refill : "List b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Collect mapped values in their original order.";
+            }
             port in  b_i   : "b";
             port in  shape : "shape";
             port out _     : "List b";
@@ -43,8 +61,10 @@ package MapSignature {
         connection connect refill._    to ys;
     }
 
-    #FpViewPresentation { name = "map"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "map";
+        }
         doc /*map :: (a ⟶ b) ⟶ List a ⟶ List b — conceptual model: f transforms each element while list order and length are preserved*/
         expose map;
         render fpIbdDiagram;

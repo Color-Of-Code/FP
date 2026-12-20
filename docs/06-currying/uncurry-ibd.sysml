@@ -13,28 +13,47 @@ package UncurrySignature {
     private import FpDiagram::*;
 
     part def uncurried {
-        #FpNodePresentation { tooltip = "p : (a, b) — actual parameter, supplied on every call: h (x, y)"; }
-        port in  p      : "(a, b)";
-        #FpNodePresentation { tooltip = "result : c — what each call returns"; }
-        port out result : "c";
+        port in  p      : "(a, b)" {
+            @FpNodePresentation {
+                :>> tooltip = "p : (a, b) — actual parameter, supplied on every call: h (x, y)";
+            }
+        }
+        port out result : "c" {
+            @FpNodePresentation {
+                :>> tooltip = "result : c — what each call returns";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "g : a ⟶ b ⟶ c — fixed when uncurry was applied; takes the arguments one call at a time"; }
-        part g : "a ⟶ b ⟶ c — captured";
+        part g : "a ⟶ b ⟶ c — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "g : a ⟶ b ⟶ c — fixed when uncurry was applied; takes the arguments one call at a time";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Take the pair apart into the two arguments g expects, one per call."; }
         part unpair : "(a, b)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Take the pair apart into the two arguments g expects, one per call.";
+            }
             port in  _ : "(a, b)";
             port out a : "a";
             port out b : "b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "First call: g a returns a function still waiting for b."; }
         part stage1 : "g a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "First call: g a returns a function still waiting for b.";
+            }
             port in  g : "a ⟶ b ⟶ c";
             port in  a : "a";
             port out _ : "b ⟶ c";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Second call: apply the returned function to b."; }
         part stage2 : "(g a) b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Second call: apply the returned function to b.";
+            }
             port in  h : "b ⟶ c";
             port in  b : "b";
             port out _ : "c";
@@ -48,8 +67,10 @@ package UncurrySignature {
         connection connect stage2._  to result;
     }
 
-    #FpViewPresentation { name = "uncurry"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "uncurry";
+        }
         doc /*uncurry :: (a ⟶ b ⟶ c) ⟶ ((a, b) ⟶ c) — inside uncurry: the pair is taken apart and g is applied in two stages*/
         expose uncurried;
         render fpIbdDiagram;

@@ -20,16 +20,27 @@ package NaturalTransformations {
         out _ : "G b";
     }
     action def NaturalitySquare {
-        #FpNodePresentation { role = "value"; }
-        item fa : "F a";
-        #FpNodePresentation { role = "hof"; tooltip = "The same ordinary function is used on both routes."; }
-        item f : "f :: a ⟶ b";
+        item fa : "F a" {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item f : "f :: a ⟶ b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The same ordinary function is used on both routes.";
+            }
+        }
         action fmapF : MapF;
         action alphaB : AlphaB;
         action alphaA : AlphaA;
         action fmapG : MapG;
-        #FpNodePresentation { role = "function"; tooltip = "Both routes produce the same G b."; }
-        item equals : "=";
+        item equals : "=" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Both routes produce the same G b.";
+            }
+        }
 
         flow from fa to fmapF;
         flow from f to fmapF;

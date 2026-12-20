@@ -47,34 +47,104 @@ package StateMotivationWith {
 
     action def StateChainWith {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "Plain input value of type A — does not include the state."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item initial   : A;
+        item initial   : A {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Plain input value of type A — does not include the state.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // lift the plain value into State — entry point
-        #FpNodePresentation { role = "function"; tooltip = "pure : A → State s A. Returns (a, s) — leaves s untouched."; laneId = "monad"; laneLabel = "State monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action pureA     : Pure;
+        action pureA     : Pure {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pure : A → State s A. Returns (a, s) — leaves s untouched.";
+                :>> laneId = "monad";
+                :>> laneLabel = "State monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // each subsequent step is bind + a producing function (HOF argument)
-        #FpNodePresentation { role = "hof"; tooltip = "step1 : A → State s B. HOF argument — its input is A, not State s A."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item step1Fn   : "A ⟶ State s B";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs the State action, threads s' into step1, returns step1's (b, s'')."; laneId = "monad"; laneLabel = "State monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindStep1 : Bind;
+        item step1Fn   : "A ⟶ State s B" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step1 : A → State s B. HOF argument — its input is A, not State s A.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindStep1 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs the State action, threads s' into step1, returns step1's (b, s'').";
+                :>> laneId = "monad";
+                :>> laneLabel = "State monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "step2 : B → State s C. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
+        item step2Fn   : "B ⟶ State s C" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step2 : B → State s C. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindStep2 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : threads the latest state into step2 automatically. No way to supply the wrong state.";
+                :>> laneId = "monad";
+                :>> laneLabel = "State monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        item step2Fn   : "B ⟶ State s C";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : threads the latest state into step2 automatically. No way to supply the wrong state."; laneId = "monad"; laneLabel = "State monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindStep2 : Bind;
-
-        #FpNodePresentation { role = "hof"; tooltip = "step3 : C → State s D. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-
-        item step3Fn   : "C ⟶ State s D";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : threads the latest state into step3 automatically."; laneId = "monad"; laneLabel = "State monad"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action bindStep3 : Bind;
+        item step3Fn   : "C ⟶ State s D" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step3 : C → State s D. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        action bindStep3 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : threads the latest state into step3 automatically.";
+                :>> laneId = "monad";
+                :>> laneLabel = "State monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "runState s0 supplies the initial state and returns the final value alongside the final state."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "4"; }
-        item outResult : "(D, sFinal)";
+        item outResult : "(D, sFinal)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "runState s0 supplies the initial state and returns the final value alongside the final state.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from initial   to pureA;
@@ -92,8 +162,10 @@ package StateMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "stateChain"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "stateChain";
+        }
         doc /*With pure + bind: state threads automatically; using a stale state is impossible*/
         expose StateChainWith;
         render fpActivityDiagram;

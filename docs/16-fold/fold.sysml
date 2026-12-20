@@ -24,34 +24,71 @@ package FoldActivity {
     // ── main activity ──────────────────────────────────────────────────────
     action def FoldProcess {
         // HOF input: the combiner function — flows in as a data token
-        #FpNodePresentation { role = "hof"; tooltip = "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"; }
-        item f  : "b ⟶ a ⟶ b";  // combiner fn, HOF input
+        item f  : "b ⟶ a ⟶ b" {  // combiner fn, HOF input
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)";
+            }
+        }
 
         // initial accumulator and list elements
-        #FpNodePresentation { role = "value"; }
-        item b0 : b;  // initial accumulator
-        #FpNodePresentation { role = "value"; }
-        item a1 : a;  // first element
-        #FpNodePresentation { role = "value"; }
-        item a2 : a;
-        #FpNodePresentation { role = "value"; }
-        item a3 : a;
+        item b0 : b {  // initial accumulator
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item a1 : a {  // first element
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item a2 : a {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item a3 : a {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
 
         // step actions — each applies f to accumulator + next element
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to b0 and a1 → b1"; }
-        action step1 : ApplyStep;
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to b1 and a2 → b2"; }
-        action step2 : ApplyStep;
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to b2 and a3 → b3 (final result)"; }
-        action step3 : ApplyLastStep;
+        action step1 : ApplyStep {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to b0 and a1 → b1";
+            }
+        }
+        action step2 : ApplyStep {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to b1 and a2 → b2";
+            }
+        }
+        action step3 : ApplyLastStep {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to b2 and a3 → b3 (final result)";
+            }
+        }
 
         // intermediate and final accumulator values
-        #FpNodePresentation { role = "value"; }
-        item b1 : b;
-        #FpNodePresentation { role = "value"; }
-        item b2 : b;
-        #FpNodePresentation { role = "value"; }
-        item b3 : b;  // fold result
+        item b1 : b {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item b2 : b {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        item b3 : b {  // fold result
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
 
         // data flows: object tokens flow into actions and out as results
         flow from f  to step1;
@@ -73,8 +110,11 @@ package FoldActivity {
         succession step1 then step2;
         succession step2 then step3;
     }
-    #FpViewPresentation { name = "fold"; direction = "TB"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "fold";
+            :>> direction = "TB";
+        }
         doc /*fold :: (b ⟶ a ⟶ b) ⟶ b ⟶ List<a> ⟶ b*/
         expose FoldProcess;
         render fpActivityDiagram;

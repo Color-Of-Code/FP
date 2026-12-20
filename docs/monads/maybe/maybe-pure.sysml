@@ -16,22 +16,36 @@ package MaybePureImpl {
 
     action def MaybePureProcess {
         // input: any plain value
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value to be lifted into the Maybe context."; }
-        item a0 : a;
+        item a0 : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value to be lifted into the Maybe context.";
+            }
+        }
 
         // wrap in Just
-        #FpNodePresentation { role = "function"; tooltip = "WrapInJust: place a0 inside Just. This is the only thing pure does — no logic, no failure."; }
-        action wrap : WrapInJust;
+        action wrap : WrapInJust {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "WrapInJust: place a0 inside Just. This is the only thing pure does — no logic, no failure.";
+            }
+        }
 
         // output: always Just a0, never Nothing
-        #FpNodePresentation { role = "type"; tooltip = "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws."; }
-        item just_a0 : "Maybe a";
+        item just_a0 : "Maybe a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws.";
+            }
+        }
 
         flow from a0 to wrap;
         flow from wrap to just_a0 : "Just a0";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ Maybe a   (always wraps in Just, never Nothing) — also called: return, of, Some, Just*/
         expose MaybePureProcess;
         render fpActivityDiagram;

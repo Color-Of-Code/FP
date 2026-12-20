@@ -27,20 +27,40 @@ package ReaderMotivationWithout {
 
     action def BuildUrlWithout {
         // input
-        #FpNodePresentation { role = "type"; tooltip = "Config — the environment record. Every helper requires it as an argument."; }
-        item cfg : Config;
+        item cfg : Config {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Config — the environment record. Every helper requires it as an argument.";
+            }
+        }
 
         // every helper receives cfg explicitly
-        #FpNodePresentation { role = "function"; tooltip = "getHost(config) — needs only config.host but takes the whole record."; }
-        action getHost  : GetHost;
-        #FpNodePresentation { role = "function"; tooltip = "getPort(config) — needs only config.port but still receives the whole record."; }
-        action getPort  : GetPort;
-        #FpNodePresentation { role = "function"; tooltip = "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing."; }
-        action buildUrl : BuildUrl;
+        action getHost  : GetHost {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "getHost(config) — needs only config.host but takes the whole record.";
+            }
+        }
+        action getPort  : GetPort {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "getPort(config) — needs only config.port but still receives the whole record.";
+            }
+        }
+        action buildUrl : BuildUrl {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "buildUrl(config, host, port) — receives config a third time. Adding a new helper repeats the plumbing.";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "URL — the result. Most of the signatures involved were boilerplate."; }
-        item url      : "URL";
+        item url      : "URL" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "URL — the result. Most of the signatures involved were boilerplate.";
+            }
+        }
 
         flow from cfg     to getHost;
         flow from cfg     to getPort;
@@ -49,8 +69,10 @@ package ReaderMotivationWithout {
         flow from getPort to buildUrl : "port : Int";
         flow from buildUrl to url;
     }
-    #FpViewPresentation { name = "buildUrl"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "buildUrl";
+        }
         doc /*Without bind: config passed into every function explicitly*/
         expose BuildUrlWithout;
         render fpActivityDiagram;

@@ -15,11 +15,13 @@ import {
   type CstNode, type GrammarAST, type ValueType,
 } from "langium";
 import { createDefaultCoreModule, createDefaultSharedCoreModule } from "langium";
+import { readFileSync } from "node:fs";
 import { SysmlGeneratedModule, SysmlGeneratedSharedModule } from "./generated/module.ts";
 import type * as G from "./generated/ast.ts";
 import type { Model } from "./types.ts";
 import { resolveDiagram } from "./model/resolve.ts";
 import { adaptDiagramMeta, adaptPackage } from "./parser/adapters.ts";
+import { validatePresentation } from "./parser/presentation.ts";
 
 // ── Langium services bootstrap ──────────────────────────────────────────────
 
@@ -60,11 +62,7 @@ const langiumParser = createSysmlParser();
 
 // ── Public API ──────────────────────────────────────────────────────────────
 
-/**
- * Parse SysML v2 (subset) source text into a renderer-facing `Model`.
- * Throws on lexer or parser errors.
- */
-export function parse(src: string): Model {
+function parseSyntax(src: string): G.Model {
   const result = langiumParser.parse<G.Model>(src);
   if (result.lexerErrors.length > 0) {
     const e = result.lexerErrors.at(0);
@@ -76,8 +74,23 @@ export function parse(src: string): Model {
     if (!e) throw new Error("Parser reported errors without an error detail");
     throw new Error(`Parse error: ${e.message} (token '${e.token.image}')`);
   }
-  const m = result.value;
-  const packages = m.packages.map(adaptPackage);
+  return result.value;
+}
+
+function loadFpLibrary(): G.Package {
+  const { packages } = parseSyntax(readFileSync(new URL("./FpDiagram.sysml", import.meta.url), "utf8"));
+  const library = packages.find(pkg => pkg.name === "FpDiagram");
+  if (!library) throw new Error("Bundled FpDiagram.sysml does not declare package FpDiagram.");
+  return library;
+}
+
+const fpLibrary = loadFpLibrary();
+
+/** Parse the local subset and validate presentation references before projecting the model. */
+export function parse(src: string): Model {
+  const model = parseSyntax(src);
+  validatePresentation(model.packages, fpLibrary);
+  const packages = model.packages.map(adaptPackage);
   const { view, match } = resolveDiagram(packages);
   return {
     packages,

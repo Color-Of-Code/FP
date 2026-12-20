@@ -47,34 +47,104 @@ package WriterMotivationWith {
 
     action def WriterChainWith {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "Plain input value of type A."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item x         : A;
+        item x         : A {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Plain input value of type A.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // lift the plain value with an empty log — entry point
-        #FpNodePresentation { role = "function"; tooltip = "pure : A → Writer w A. Lifts the plain value with mempty (empty log)."; laneId = "monad"; laneLabel = "Writer monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action pureX     : Pure;
+        action pureX     : Pure {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pure : A → Writer w A. Lifts the plain value with mempty (empty log).";
+                :>> laneId = "monad";
+                :>> laneLabel = "Writer monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // each subsequent step is bind + a producing function (HOF argument)
-        #FpNodePresentation { role = "hof"; tooltip = "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item step1Fn   : "A ⟶ Writer w R1";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log."; laneId = "monad"; laneLabel = "Writer monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindStep1 : Bind;
+        item step1Fn   : "A ⟶ Writer w R1" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindStep1 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Writer monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
+        item step2Fn   : "R1 ⟶ Writer w R2" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindStep2 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Writer monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        item step2Fn   : "R1 ⟶ Writer w R2";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs step2; concatenates its log onto the running total. Drops are impossible."; laneId = "monad"; laneLabel = "Writer monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindStep2 : Bind;
-
-        #FpNodePresentation { role = "hof"; tooltip = "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-
-        item step3Fn   : "R2 ⟶ Writer w R3";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs step3; concatenates its log onto the running total."; laneId = "monad"; laneLabel = "Writer monad"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action bindStep3 : Bind;
+        item step3Fn   : "R2 ⟶ Writer w R3" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        action bindStep3 : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs step3; concatenates its log onto the running total.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Writer monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "runWriter returns the final value and the combined log."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "4"; }
-        item outResult : "(R3, log123)";
+        item outResult : "(R3, log123)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "runWriter returns the final value and the combined log.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from x         to pureX;
@@ -92,8 +162,10 @@ package WriterMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "writerChain"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "writerChain";
+        }
         doc /*With pure + bind: log accumulation is automatic via the Monoid for w*/
         expose WriterChainWith;
         render fpActivityDiagram;

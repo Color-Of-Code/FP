@@ -8,11 +8,19 @@ package Functor {
     }
 
     action def Mapping {
-        #FpNodePresentation { role = "hof"; tooltip = "An ordinary function is supplied to fmap."; }
-        item double : "double :: Int ⟶ Int";
+        item double : "double :: Int ⟶ Int" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "An ordinary function is supplied to fmap.";
+            }
+        }
         item values : "[1, 2, 3]";
-        #FpNodePresentation { role = "function"; tooltip = "fmap applies the function to elements while preserving list shape."; }
-        action fmap : MapList;
+        action fmap : MapList {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "fmap applies the function to elements while preserving list shape.";
+            }
+        }
         item result : "[2, 4, 6]";
 
         flow from double to fmap;

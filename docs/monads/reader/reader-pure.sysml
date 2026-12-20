@@ -14,18 +14,32 @@ package ReaderPureImpl {
     }
 
     action def ReaderPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0   : a;
-        #FpNodePresentation { role = "function"; tooltip = "ConstReader: build the function \\r -> a0. The environment is accepted but never inspected."; }
-        action wrap : ConstReader;
-        #FpNodePresentation { role = "type"; tooltip = "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time."; }
-        item ra   : "Reader r a";
+        item a0   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : ConstReader {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "ConstReader: build the function \\r -> a0. The environment is accepted but never inspected.";
+            }
+        }
+        item ra   : "Reader r a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Reader r a = (r ⟶ a). Always returns a0 regardless of which environment is supplied at run time.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to ra : "\\r -> a0";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ Reader r a   (constant reader: ignore r, return a0) — also called: return*/
         expose ReaderPureProcess;
         render fpActivityDiagram;

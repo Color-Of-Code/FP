@@ -6,18 +6,34 @@ package FunctorSignature {
 
     part def FmapContext {
         // inputs
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ b) — plain function, flowing in as a structural argument"; }
-        part f_val  : "a ⟶ b";  // plain function, HOF argument
-        #FpNodePresentation { role = "type"; tooltip = "Fa — value inside the functor context"; }
-        part fa_val : Fa;          // value in context F
+        part f_val  : "a ⟶ b" {  // plain function, HOF argument
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ b) — plain function, flowing in as a structural argument";
+            }
+        }
+        part fa_val : Fa {          // value in context F
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Fa — value inside the functor context";
+            }
+        }
 
         // the operation
-        #FpNodePresentation { role = "function"; tooltip = "fmap: lifts a plain function to operate inside the functor"; }
-        part fmap   : FmapOp;
+        part fmap   : FmapOp {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "fmap: lifts a plain function to operate inside the functor";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "Fb — result inside the same functor context"; }
-        part fb_val : Fb;          // result in context F
+        part fb_val : Fb {          // result in context F
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Fb — result inside the same functor context";
+            }
+        }
 
         connection connect f_val  to fmap;
         connection connect fa_val to fmap;

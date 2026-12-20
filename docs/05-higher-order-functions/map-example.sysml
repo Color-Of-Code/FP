@@ -8,14 +8,29 @@ package MapExample {
     }
 
     action def MapSquare {
-        #FpNodePresentation { role = "hof"; tooltip = "square is passed to map."; }
-        item square : "x ↦ x * x";
-        #FpNodePresentation { role = "value"; }
-        item values : "[1, 2, 3]";
-        #FpNodePresentation { role = "function"; tooltip = "map applies square to each list element."; }
-        action map : Map;
-        #FpNodePresentation { role = "value"; tooltip = "One square for each input, in the same order."; }
-        item squares : "[1, 4, 9]";
+        item square : "x ↦ x * x" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "square is passed to map.";
+            }
+        }
+        item values : "[1, 2, 3]" {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        action map : Map {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "map applies square to each list element.";
+            }
+        }
+        item squares : "[1, 4, 9]" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "One square for each input, in the same order.";
+            }
+        }
 
         flow from square to map;
         flow from values to map;

@@ -25,33 +25,66 @@ package ContMotivationWithout {
 
     action def ContChainWithout {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "x : A — the input to the chain."; }
-        item x : A;
+        item x : A {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "x : A — the input to the chain.";
+            }
+        }
 
         // three fallible steps
-        #FpNodePresentation { role = "function"; tooltip = "step1 — may return ABORT. Caller must check."; }
-        action step1 : Step1;
-        #FpNodePresentation { role = "function"; tooltip = "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B."; }
-        action step2 : Step2;
-        #FpNodePresentation { role = "function"; tooltip = "step3 — yet another check. The same boilerplate, three times."; }
-        action step3 : Step3;
+        action step1 : Step1 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step1 — may return ABORT. Caller must check.";
+            }
+        }
+        action step2 : Step2 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step2 — same protocol. Skipping the check feeds ABORT into a function expecting B.";
+            }
+        }
+        action step3 : Step3 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step3 — yet another check. The same boilerplate, three times.";
+            }
+        }
 
         // one ABORT guard per step
-        #FpNodePresentation { tooltip = "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail."; }
-        decide check1 : "ABORT?";
-        #FpNodePresentation { tooltip = "Sentinel guard #2 — same shape, different step."; }
-        decide check2 : "ABORT?";
-        #FpNodePresentation { tooltip = "Sentinel guard #3 — yet another by-hand check."; }
-        decide check3 : "ABORT?";
+        decide check1 : "ABORT?" {
+            @FpNodePresentation {
+                :>> tooltip = "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail.";
+            }
+        }
+        decide check2 : "ABORT?" {
+            @FpNodePresentation {
+                :>> tooltip = "Sentinel guard #2 — same shape, different step.";
+            }
+        }
+        decide check3 : "ABORT?" {
+            @FpNodePresentation {
+                :>> tooltip = "Sentinel guard #3 — yet another by-hand check.";
+            }
+        }
 
         // all ABORT branches converge here
         merge abortRail;
 
         // outputs
-        #FpNodePresentation { role = "type"; tooltip = "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."; }
-        item aborted : "ABORT";
-        #FpNodePresentation { role = "value"; tooltip = "D — the happy-path output; reached only when no step aborted."; }
-        item final   : "D";
+        item aborted : "ABORT" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller.";
+            }
+        }
+        item final   : "D" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "D — the happy-path output; reached only when no step aborted.";
+            }
+        }
 
         // happy path
         flow from x      to step1;
@@ -69,8 +102,10 @@ package ContMotivationWithout {
 
         flow from abortRail to aborted;
     }
-    #FpViewPresentation { name = "contChain"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "contChain";
+        }
         doc /*Without callCC: every caller must propagate the ABORT sentinel*/
         expose ContChainWithout;
         render fpActivityDiagram;

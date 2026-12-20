@@ -134,34 +134,131 @@ describe("SysML → AST snapshots", () => {
   });
 
   describe("standard SysML views", () => {
+    const library = fs.readFileSync(new URL("./FpDiagram.sysml", import.meta.url), "utf8");
+    const activity = fs.readFileSync(new URL("./test-utils/interop/activity.sysml", import.meta.url), "utf8");
+    const ibd = fs.readFileSync(new URL("./test-utils/interop/ibd.sysml", import.meta.url), "utf8");
+
+    it("uses the bundled library without adding it to the projected model", () => {
+      const model = parse(activity);
+      expect(model.packages.map(pkg => pkg.name)).toEqual(["PortableActivity"]);
+      expect(model.diagram).toMatchObject({
+        diagType: "activity",
+        direction: "LR",
+        shows: { evaluate: "function" },
+        tooltips: { evaluate: "Evaluate the example" },
+      });
+    });
+
+    it("links the qualified structural rendering and decodes part metadata", () => {
+      expect(parse(ibd).diagram).toMatchObject({
+        diagType: "ibd",
+        tooltips: { component: "A component of the board" },
+      });
+    });
+
+    it("rejects rendering definitions even when their names match the expected usage", () => {
+      const wrongKind = library.replace(
+        "rendering fpActivityDiagram : GraphicalRendering;",
+        "rendering def fpActivityDiagram specializes GraphicalRendering;",
+      );
+      expect(() => parse(`${wrongKind}\n${activity}`)).toThrow("targets a rendering definition");
+    });
+
+    it("does not resolve unqualified rendering usages without an import", () => {
+      const unimported = activity
+        .replace("private import FpDiagram::*;", "")
+        .replaceAll("@Fp", "@FpDiagram::Fp");
+      expect(() => parse(unimported)).toThrow("requires rendering 'fpActivityDiagram'");
+    });
+
+    it("rejects a missing rendering on an explicit view", () => {
+      expect(() => parse(activity.replace("render fpActivityDiagram;", ""))).toThrow(
+        "requires rendering 'fpActivityDiagram', received '<missing>'",
+      );
+    });
+
+    it("rejects an unknown presentation field", () => {
+      expect(() => parse(activity.replace(":>> role", ":>> unknown"))).toThrow(
+        "Unknown presentation field 'FpNodePresentation.unknown'",
+      );
+    });
+
+    it("requires a string literal in a portable presentation field", () => {
+      expect(() => parse(activity.replace('"LR"', "LR"))).toThrow("Expecting token of type 'STRING'");
+    });
+
+    it.each([
+      ["action evaluate {", '#FpNodePresentation { role = "function"; }'],
+      ["view diagram :", '#FpViewPresentation { direction = "LR"; }'],
+    ])("rejects legacy presentation prefixes before %s", (declaration, annotation) => {
+      expect(() => parse(activity.replace(declaration, `${annotation}\n${declaration}`))).toThrow(
+        /Lexer error .*unexpected character: ->#<-/,
+      );
+    });
+
+    it("attaches presentation metadata to a note by name without decoding the tooltip twice", () => {
+      const source = activity.replace("action evaluate {", String.raw`
+        @FpNodePresentation about hint { :>> tooltip = "\"input; output\""; }
+        note hint on evaluate : "Example note";
+        action evaluate {
+      `);
+      expect(parse(source).diagram.tooltips).toEqual({
+        hint: '"input; output"',
+        evaluate: "Evaluate the example",
+      });
+    });
+
+    it.each(["missing", "evaluate"])("rejects presentation about a missing or non-note target: %s", target => {
+      const source = activity.replace(
+        "action evaluate {",
+        `@FpNodePresentation about ${target};\n        action evaluate {`,
+      );
+      expect(() => parse(source)).toThrow(
+        `Presentation metadata target '${target}' must resolve to exactly one note in 'Compute'.`,
+      );
+    });
+
+    it("rejects an unresolved type on a declared metadata attribute", () => {
+      const missingType = library.replace("attribute role : String;", "attribute role : Missing;");
+      expect(() => parse(`${missingType}\n${activity}`)).toThrow(
+        "Unresolved or unsupported metadata attribute type 'Missing' for 'FpDiagram::FpNodePresentation.role'",
+      );
+    });
+
     it("adapts a view, rendering, node metadata, and lane order", () => {
       const source = `
   package Example {
     private import FpDiagram::*;
 
     action def Chain {
-      #FpNodePresentation {
-        role = "hof";
-        tooltip = "Function argument";
-        laneId = "plain";
-        laneLabel = "Plain values";
-        laneOrder = "0";
-        laneMemberOrder = "0";
+      item f : "a ⟶ b" {
+        @FpNodePresentation {
+          :>> role = "hof";
+          :>> tooltip = "Function argument";
+          :>> laneId = "plain";
+          :>> laneLabel = "Plain values";
+          :>> laneOrder = "0";
+          :>> laneMemberOrder = "0";
+        }
       }
-      item f : "a ⟶ b";
-      #FpNodePresentation {
-        role = "function";
-        laneId = "plain";
-        laneLabel = "Plain values";
-        laneOrder = "0";
-        laneMemberOrder = "1";
+      action map : Map {
+        @FpNodePresentation {
+          :>> role = "function";
+          :>> laneId = "plain";
+          :>> laneLabel = "Plain values";
+          :>> laneOrder = "0";
+          :>> laneMemberOrder = "1";
+        }
       }
-      action map : Map;
       flow from f to map;
     }
 
-    #FpViewPresentation { name = "example"; direction = "LR"; alignLaneColumns = "true"; }
     view diagram : FpActivityView {
+      @FpViewPresentation {
+        :>> name = "example";
+        :>> direction = "LR";
+        :>> alignLaneColumns = "true";
+      }
       doc /*Example flow*/
       expose Chain;
       render fpActivityDiagram;
@@ -186,8 +283,8 @@ describe("SysML → AST snapshots", () => {
 
     describe("malformed input diagnostics", () => {
       it("preserves lexer locations and messages", () => {
-        expect(() => parse("package Example {\n  @\n}")).toThrow(
-          "Lexer error at 2:3: unexpected character: ->@<- at offset: 20, skipped 1 characters.",
+        expect(() => parse("package Example {\n  $\n}")).toThrow(
+          "Lexer error at 2:3: unexpected character: ->$<- at offset: 20, skipped 1 characters.",
         );
       });
 

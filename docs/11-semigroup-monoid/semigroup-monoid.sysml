@@ -16,10 +16,18 @@ package SemigroupMonoid {
         action yz : Combine;
         action rightAssoc : Combine;
         action leftIdentity : Combine;
-        #FpNodePresentation { role = "function"; tooltip = "Both associations produce the same result."; }
-        item assocEquals : "=";
-        #FpNodePresentation { role = "function"; tooltip = "Combining with mempty leaves x unchanged."; }
-        item identityEquals : "=";
+        item assocEquals : "=" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Both associations produce the same result.";
+            }
+        }
+        item identityEquals : "=" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Combining with mempty leaves x unchanged.";
+            }
+        }
 
         flow from x to xy;
         flow from y to xy;

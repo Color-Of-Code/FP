@@ -26,30 +26,59 @@ package ParserMotivationWithout {
 
     action def DigitLetterWithout {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "input : String — the full input string, threaded through the whole chain."; }
-        item input : String;
+        item input : String {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "input : String — the full input string, threaded through the whole chain.";
+            }
+        }
 
         // two fallible parsers
-        #FpNodePresentation { role = "function"; tooltip = "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing."; }
-        action parseDigit  : ParseDigit;
-        #FpNodePresentation { role = "function"; tooltip = "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input."; }
-        action parseLetter : ParseLetter;
+        action parseDigit  : ParseDigit {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "parseDigit(input) → Maybe (Char, String). Returns the consumed character and the leftover, or Nothing.";
+            }
+        }
+        action parseLetter : ParseLetter {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "parseLetter(rest1) → Maybe (Char, String). Must be called with the leftover from parseDigit, never the original input.";
+            }
+        }
 
         // one Nothing-guard per step
-        #FpNodePresentation { tooltip = "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug."; }
-        decide check1 : "Nothing?";
-        #FpNodePresentation { tooltip = "Guard #2: same pattern repeated. Skip and you'll return garbage."; }
-        decide check2 : "Nothing?";
+        decide check1 : "Nothing?" {
+            @FpNodePresentation {
+                :>> tooltip = "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug.";
+            }
+        }
+        decide check2 : "Nothing?" {
+            @FpNodePresentation {
+                :>> tooltip = "Guard #2: same pattern repeated. Skip and you'll return garbage.";
+            }
+        }
 
         // all failure branches converge here
-        #FpNodePresentation { tooltip = "Any Nothing short-circuits the whole chain — both failure paths converge here."; }
-        merge failRail;
+        merge failRail {
+            @FpNodePresentation {
+                :>> tooltip = "Any Nothing short-circuits the whole chain — both failure paths converge here.";
+            }
+        }
 
         // outputs
-        #FpNodePresentation { role = "type"; tooltip = "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."; }
-        item outResult : "((d, l), rest2)";
-        #FpNodePresentation { role = "type"; tooltip = "Nothing — a parse failure, indistinguishable from any other Nothing."; }
-        item failed    : "Nothing";
+        item outResult : "((d, l), rest2)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input.";
+            }
+        }
+        item failed    : "Nothing" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Nothing — a parse failure, indistinguishable from any other Nothing.";
+            }
+        }
 
         // happy path — leftover is unwrapped from the pair and threaded by hand
         flow from input        to parseDigit;
@@ -63,8 +92,10 @@ package ParserMotivationWithout {
 
         flow from failRail     to failed;
     }
-    #FpViewPresentation { name = "digitLetter"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "digitLetter";
+        }
         doc /*Without bind: leftover threaded by hand; one Nothing guard per step*/
         expose DigitLetterWithout;
         render fpActivityDiagram;

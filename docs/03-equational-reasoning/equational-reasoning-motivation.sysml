@@ -14,18 +14,60 @@ package EquationalReasoningMotivation {
     }
 
     action def StatefulCalls {
-        #FpNodePresentation { role = "value"; laneId = "state"; laneLabel = "Counter state"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item start : "counter 0";
-        #FpNodePresentation { role = "function"; laneId = "state"; laneLabel = "Counter state"; laneOrder = "0"; laneMemberOrder = "1"; }
-        action tick1 : Tick;
-        #FpNodePresentation { role = "function"; laneId = "state"; laneLabel = "Counter state"; laneOrder = "0"; laneMemberOrder = "2"; }
-        action tick2 : Tick;
-        #FpNodePresentation { role = "value"; laneId = "state"; laneLabel = "Counter state"; laneOrder = "0"; laneMemberOrder = "4"; }
-        item finish : "counter 2";
-        #FpNodePresentation { role = "function"; laneId = "sum"; laneLabel = "Returned values"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action add : Add;
-        #FpNodePresentation { role = "value"; laneId = "sum"; laneLabel = "Returned values"; laneOrder = "1"; laneMemberOrder = "4"; }
-        item sum : "sum 3";
+        item start : "counter 0" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "state";
+                :>> laneLabel = "Counter state";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action tick1 : Tick {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "state";
+                :>> laneLabel = "Counter state";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action tick2 : Tick {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "state";
+                :>> laneLabel = "Counter state";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        item finish : "counter 2" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "state";
+                :>> laneLabel = "Counter state";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "4";
+            }
+        }
+        action add : Add {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "sum";
+                :>> laneLabel = "Returned values";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        item sum : "sum 3" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "sum";
+                :>> laneLabel = "Returned values";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
         flow from start to tick1;
         flow from tick1 to tick2 : "counter 1";
@@ -35,8 +77,10 @@ package EquationalReasoningMotivation {
         flow from add to sum;
     }
 
-    #FpViewPresentation { alignLaneColumns = "true"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> alignLaneColumns = "true";
+        }
         doc /* tick() + tick(): counter 0 -> 1 -> 2; values 1 and 2 add to 3 */
         expose StatefulCalls;
         render fpActivityDiagram;

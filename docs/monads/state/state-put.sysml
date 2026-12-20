@@ -13,18 +13,32 @@ package StatePutImpl {
     }
 
     action def StatePutProcess {
-        #FpNodePresentation { role = "value"; tooltip = "sNew — the new state value to install (replaces whatever state was current)."; }
-        item sNew : s;
-        #FpNodePresentation { role = "function"; tooltip = "Put: build \\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state."; }
-        action put  : Put;
-        #FpNodePresentation { role = "type"; tooltip = "State s () — value is unit, state is now sNew. Subsequent steps see sNew."; }
-        item su   : "State s ()";
+        item sNew : s {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "sNew — the new state value to install (replaces whatever state was current).";
+            }
+        }
+        action put  : Put {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Put: build \\_ -> ((), sNew) — discards incoming state, emits sNew as outgoing state.";
+            }
+        }
+        item su   : "State s ()" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "State s () — value is unit, state is now sNew. Subsequent steps see sNew.";
+            }
+        }
 
         flow from sNew to put;
         flow from put  to su : "\\_ -> ((), sNew)";
     }
-    #FpViewPresentation { name = "put"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "put";
+        }
         doc /*put :: s ⟶ State s ()   (overwrite the state with s'; result is unit) — primitive*/
         expose StatePutProcess;
         render fpActivityDiagram;

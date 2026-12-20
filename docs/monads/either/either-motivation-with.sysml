@@ -47,34 +47,104 @@ package EitherMotivationWith {
 
     action def ParseValidateSaveWith {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "Raw input — for example a request body or untrusted user data."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item raw          : String;
+        item raw          : String {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Raw input — for example a request body or untrusted user data.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // lift the plain String into Either — entry point of the chain
-        #FpNodePresentation { role = "function"; tooltip = "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind."; laneId = "monad"; laneLabel = "Either monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action pureRaw      : Pure;
+        action pureRaw      : Pure {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Either monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // each subsequent step is bind + a fallible function (HOF argument)
-        #FpNodePresentation { role = "hof"; tooltip = "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item parseFn      : "String ⟶ Either e Parsed";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates."; laneId = "monad"; laneLabel = "Either monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindParse    : Bind;
+        item parseFn      : "String ⟶ Either e Parsed" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindParse    : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Either monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
+        item validateFn   : "Parsed ⟶ Either e Valid" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindValidate : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Either monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        item validateFn   : "Parsed ⟶ Either e Valid";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern."; laneId = "monad"; laneLabel = "Either monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindValidate : Bind;
-
-        #FpNodePresentation { role = "hof"; tooltip = "save : Valid → Either e Saved. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-
-        item saveFn       : "Valid ⟶ Either e Saved";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern."; laneId = "monad"; laneLabel = "Either monad"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action bindSave     : Bind;
+        item saveFn       : "Valid ⟶ Either e Saved" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "save : Valid → Either e Saved. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        action bindSave     : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Either monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "Either e Saved — Right on the happy path; the very first Left otherwise."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "4"; }
-        item eSaved       : "Either e Saved";
+        item eSaved       : "Either e Saved" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Either e Saved — Right on the happy path; the very first Left otherwise.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from raw          to pureRaw;
@@ -96,8 +166,10 @@ package EitherMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "parseValidateSave"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "parseValidateSave";
+        }
         doc /*With pure + bind: Left propagates automatically; every step has the same shape*/
         expose ParseValidateSaveWith;
         render fpActivityDiagram;

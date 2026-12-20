@@ -34,18 +34,50 @@ package ProbMotivationWith {
 
     action def CoinThenDieWith {
         // entry: biasedCoin is itself a distribution (no input)
-        #FpNodePresentation { role = "function"; tooltip = "biasedCoin : Prob CoinFace — distribution over the coin outcomes."; laneId = "monad"; laneLabel = "Prob monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action biasedCoin : BiasedCoin;
+        action biasedCoin : BiasedCoin {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "biasedCoin : Prob CoinFace — distribution over the coin outcomes.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Prob monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // bind in rollDie as the conditional distribution
-        #FpNodePresentation { role = "hof"; tooltip = "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item rollDieFn  : "CoinFace ⟶ Prob Int";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens."; laneId = "monad"; laneLabel = "Prob monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindRoll   : Bind;
+        item rollDieFn  : "CoinFace ⟶ Prob Int" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action bindRoll   : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Prob monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item outResult  : "Prob Int";
+        item outResult  : "Prob Int" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from biasedCoin to bindRoll  : "Prob CoinFace";
@@ -58,8 +90,10 @@ package ProbMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "coinThenDie"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "coinThenDie";
+        }
         doc /*With pure + bind: bind multiplies probabilities and flattens the joint distribution*/
         expose CoinThenDieWith;
         render fpActivityDiagram;

@@ -13,15 +13,25 @@ package STMRetryImpl {
     }
 
     action def STMRetryProcess {
-        #FpNodePresentation { role = "function"; tooltip = "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread."; }
-        action retry : Retry;
-        #FpNodePresentation { role = "type"; tooltip = "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."; }
-        item sa    : "STM a";
+        action retry : Retry {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Retry: discard the transaction's pending writes, suspend the thread, wake when any TVar in the read set is written by another thread.";
+            }
+        }
+        item sa    : "STM a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption.";
+            }
+        }
 
         flow from retry to sa : "block; rollback; re-run on TVar change";
     }
-    #FpViewPresentation { name = "retry"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "retry";
+        }
         doc /*retry :: STM a   (abort + block until a watched TVar changes; then restart) — primitive*/
         expose STMRetryProcess;
         render fpActivityDiagram;

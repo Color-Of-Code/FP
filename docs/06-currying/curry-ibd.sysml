@@ -12,24 +12,43 @@ package CurrySignature {
     private import FpDiagram::*;
 
     part def curried {
-        #FpNodePresentation { tooltip = "a : first argument — actual parameter of the 1st call: (curry f) a"; }
-        port in  a      : "a";
-        #FpNodePresentation { tooltip = "b : second argument — actual parameter of the 2nd call: ((curry f) a) b"; }
-        port in  b      : "b";
-        #FpNodePresentation { tooltip = "result : c — available only after both calls"; }
-        port out result : "c";
+        port in  a      : "a" {
+            @FpNodePresentation {
+                :>> tooltip = "a : first argument — actual parameter of the 1st call: (curry f) a";
+            }
+        }
+        port in  b      : "b" {
+            @FpNodePresentation {
+                :>> tooltip = "b : second argument — actual parameter of the 2nd call: ((curry f) a) b";
+            }
+        }
+        port out result : "c" {
+            @FpNodePresentation {
+                :>> tooltip = "result : c — available only after both calls";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "f : (a, b) ⟶ c — fixed when curry was applied; takes both arguments at once, as a pair"; }
-        part f : "(a, b) ⟶ c — captured";
+        part f : "(a, b) ⟶ c — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : (a, b) ⟶ c — fixed when curry was applied; takes both arguments at once, as a pair";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Pack the two separately delivered arguments into the pair that f expects."; }
         part pack : "(a, b)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Pack the two separately delivered arguments into the pair that f expects.";
+            }
             port in  a : "a";
             port in  b : "b";
             port out _ : "(a, b)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The original function, applied to the pair."; }
         part run : "f (a, b)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The original function, applied to the pair.";
+            }
             port in  f : "(a, b) ⟶ c";
             port in  p : "(a, b)";
             port out _ : "c";
@@ -42,8 +61,10 @@ package CurrySignature {
         connection connect run._   to result;
     }
 
-    #FpViewPresentation { name = "curry"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "curry";
+        }
         doc /*curry :: ((a, b) ⟶ c) ⟶ (a ⟶ b ⟶ c) — inside curry: the two separately supplied arguments are packed into a pair for f*/
         expose curried;
         render fpIbdDiagram;

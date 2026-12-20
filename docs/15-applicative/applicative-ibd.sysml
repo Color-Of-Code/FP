@@ -16,21 +16,36 @@ package ApplicativeSignature {
     private import FpDiagram::*;
 
     part def ap {
-        #FpNodePresentation { tooltip = "F (a ⟶ b) — a function already lifted into the applicative context"; }
-        port in  ff : "F (a ⟶ b)";
-        #FpNodePresentation { tooltip = "F a — value inside the same context F"; }
-        port in  fa : "F a";
-        #FpNodePresentation { tooltip = "F b — result in context F"; }
-        port out fb : "F b";
+        port in  ff : "F (a ⟶ b)" {
+            @FpNodePresentation {
+                :>> tooltip = "F (a ⟶ b) — a function already lifted into the applicative context";
+            }
+        }
+        port in  fa : "F a" {
+            @FpNodePresentation {
+                :>> tooltip = "F a — value inside the same context F";
+            }
+        }
+        port out fb : "F b" {
+            @FpNodePresentation {
+                :>> tooltip = "F b — result in context F";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "pair :: F x ⟶ F y ⟶ F (x, y) — the Applicative-specific part (the monoidal structure of F). Combines both contexts: Maybe needs both Just, List takes all combinations, Validation accumulates both errors, IO runs both effects in order."; }
         part pair : "F (a ⟶ b) × F a ⟶ F ((a ⟶ b), a)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pair :: F x ⟶ F y ⟶ F (x, y) — the Applicative-specific part (the monoidal structure of F). Combines both contexts: Maybe needs both Just, List takes all combinations, Validation accumulates both errors, IO runs both effects in order.";
+            }
             port in  ff : "F (a ⟶ b)";
             port in  fa : "F a";
             port out _  : "F ((a ⟶ b), a)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "fmap apply :: F ((a ⟶ b), a) ⟶ F b — from Functor. apply (f, a) = f a, mapped under the combined context."; }
         part fmap : "F ((a ⟶ b), a) ⟶ F b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "fmap apply :: F ((a ⟶ b), a) ⟶ F b — from Functor. apply (f, a) = f a, mapped under the combined context.";
+            }
             port in  _ : "F ((a ⟶ b), a)";
             port out _ : "F b";
         }
@@ -41,8 +56,10 @@ package ApplicativeSignature {
         connection connect fmap._   to fb;
     }
 
-    #FpViewPresentation { name = "<*>"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "<*>";
+        }
         doc /*(<*>) :: F(a ⟶ b) ⟶ Fa ⟶ Fb — inside <*>: pair the two contexts, then fmap apply*/
         expose ap;
         render fpIbdDiagram;

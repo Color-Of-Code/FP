@@ -14,27 +14,47 @@ package IOSignature {
     private import FpDiagram::*;
 
     part def bound {
-        #FpNodePresentation { tooltip = "b — the result once the whole composed recipe has been executed by the runtime"; }
-        port out result : "b";
+        port out result : "b" {
+            @FpNodePresentation {
+                :>> tooltip = "b — the result once the whole composed recipe has been executed by the runtime";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "ma : IO a — a description of a side-effectful computation. Nothing runs yet; fixed when bind was applied."; }
-        part ma : "IO a — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ IO b — user code; given the result of running ma, returns the next IO action; fixed when bind was applied"; }
-        part f : "a ⟶ IO b — captured";
+        part ma : "IO a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "ma : IO a — a description of a side-effectful computation. Nothing runs yet; fixed when bind was applied.";
+            }
+        }
+        part f : "a ⟶ IO b — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ IO b — user code; given the result of running ma, returns the next IO action; fixed when bind was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Execute the first recipe: its side effects happen now, producing a."; }
         part run_ma : "execute ma" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Execute the first recipe: its side effects happen now, producing a.";
+            }
             port in  _ : "IO a";
             port out _ : "a";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to the result: yields the next recipe, not yet executed. The choice of the next effect can depend on a."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to the result: yields the next recipe, not yet executed. The choice of the next effect can depend on a.";
+            }
             port in  f : "a ⟶ IO b";
             port in  a : "a";
             port out _ : "IO b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The IO-specific join: execute the recipe f built. Its effects happen strictly after those of ma — order of effects = order of binds."; }
         part run_next : "execute (f a)" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The IO-specific join: execute the recipe f built. Its effects happen strictly after those of ma — order of effects = order of binds.";
+            }
             port in  _ : "IO b";
             port out _ : "b";
         }
@@ -46,8 +66,10 @@ package IOSignature {
         connection connect run_next._ to result;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: IO a ⟶ (a ⟶ IO b) ⟶ IO b — inside bind: execute ma, feed its result to f, then execute the recipe f returns — also called: .then (Promises), >>=*/
         expose bound;
         render fpIbdDiagram;

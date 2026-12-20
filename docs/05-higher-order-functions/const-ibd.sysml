@@ -2,12 +2,21 @@ package ConstFunction {
     private import FpDiagram::*;
 
     part def const {
-        #FpNodePresentation { tooltip = "x : a — the value const returns"; }
-        port in x : "a";
-        #FpNodePresentation { tooltip = "y : b — accepted as an argument but not used"; }
-        port in y : "b";
-        #FpNodePresentation { tooltip = "result : a — the original x value"; }
-        port out result : "a";
+        port in x : "a" {
+            @FpNodePresentation {
+                :>> tooltip = "x : a — the value const returns";
+            }
+        }
+        port in y : "b" {
+            @FpNodePresentation {
+                :>> tooltip = "y : b — accepted as an argument but not used";
+            }
+        }
+        port out result : "a" {
+            @FpNodePresentation {
+                :>> tooltip = "result : a — the original x value";
+            }
+        }
 
         connection connect x to result : "returned unchanged";
     }

@@ -10,7 +10,7 @@
 export type Role       = "hof" | "type" | "value" | "function" | "initial" | "final" | "decision" | "merge" | "note";
 export type DiagramType = "ibd" | "activity";
 
-/** Presentation metadata read from `#FpNodePresentation`. */
+/** Presentation metadata read from `@FpNodePresentation`. */
 export interface NodePresentation {
   role?: Role;
   tooltip?: string;

@@ -58,9 +58,9 @@ const presentationMetadata = (
   name: string,
   fields: Record<string, string>,
 ): Record<string, unknown> =>
-  stub("NodeMetadata", {
+  stub("MetadataUsage", {
     name,
-    fields: Object.entries(fields).map(([key, value]) => stub("MetadataField", { key, value })),
+    fields: Object.entries(fields).map(([key, value]) => stub("MetadataRedefinition", { key, value })),
   });
 
 function adaptActivityObjects(...fields: Record<string, string>[]) {
@@ -90,8 +90,7 @@ function adaptViewDirection(direction?: string): string | undefined {
   const view = stub("ViewUsage", {
     id: "diagram",
     viewType: "FpActivityView",
-    members: [],
-    metadata: [presentationMetadata("FpViewPresentation", fields)],
+    members: [presentationMetadata("FpViewPresentation", fields)],
   });
   const pkg = stub("Package", { name: "P", members: [view] });
   return requireAt(adaptPackage(pkg as never).views, 0).direction;
@@ -132,14 +131,11 @@ describe("adaptPackage", () => {
   });
 
   it("adapts a PartDef with mixed members", () => {
-    const laneMetadata = (memberOrder: number) => [stub("NodeMetadata", {
-      name: "FpNodePresentation",
-      fields: [
-        stub("MetadataField", { key: "laneId", value: '"application"' }),
-        stub("MetadataField", { key: "laneLabel", value: '"Applications"' }),
-        stub("MetadataField", { key: "laneOrder", value: '"1"' }),
-        stub("MetadataField", { key: "laneMemberOrder", value: `"${memberOrder}"` }),
-      ],
+    const laneMetadata = (memberOrder: number) => [presentationMetadata("FpNodePresentation", {
+      laneId: "application",
+      laneLabel: "Applications",
+      laneOrder: "1",
+      laneMemberOrder: String(memberOrder),
     })];
     const port = stub("InlinePort", { id: "p1", direction: "in", metadata: laneMetadata(0) });
     const part = stub("PartUsage", { id: "cpu", ports: [], metadata: laneMetadata(2) });
@@ -168,16 +164,13 @@ describe("adaptPackage", () => {
     const action = stub("ActionUsage", { id: "a1" });
     const obj = stub("ItemUsage", {
       id: "o1",
-      metadata: [stub("NodeMetadata", {
-        name: "FpNodePresentation",
-        fields: [
-          stub("MetadataField", { key: "role", value: '"value"' }),
-          stub("MetadataField", { key: "tooltip", value: '"object tip"' }),
-          stub("MetadataField", { key: "laneId", value: '"plain"' }),
-          stub("MetadataField", { key: "laneLabel", value: '"Plain values"' }),
-          stub("MetadataField", { key: "laneOrder", value: '"0"' }),
-          stub("MetadataField", { key: "laneMemberOrder", value: '"1"' }),
-        ],
+      metadata: [presentationMetadata("FpNodePresentation", {
+        role: "value",
+        tooltip: "object tip",
+        laneId: "plain",
+        laneLabel: "Plain values",
+        laneOrder: "0",
+        laneMemberOrder: "1",
       })],
     });
     const decision = stub("DecisionNode", { id: "d1" });
@@ -245,16 +238,16 @@ describe("adaptPackage", () => {
 
     const activity = adaptActivityObjects(
       {
-        laneId: '"captured"',
-        laneLabel: '"Captured"',
-        laneOrder: '"0"',
-        laneMemberOrder: '"0"',
+        laneId: "captured",
+        laneLabel: "Captured",
+        laneOrder: "0",
+        laneMemberOrder: "0",
       },
       {
-        laneId: '"captured"',
-        laneLabel: '"Captured"',
-        laneOrder: '"0"',
-        laneMemberOrder: '"2"',
+        laneId: "captured",
+        laneLabel: "Captured",
+        laneOrder: "0",
+        laneMemberOrder: "2",
       },
     );
     expect(activity.lanes).toEqual([{
@@ -268,8 +261,8 @@ describe("adaptPackage", () => {
 
   it("uses the first matching presentation field across metadata blocks", () => {
     const object = adaptActivityObjectWithMetadata(
-      { role: '"value"', laneOrder: '"0"' },
-      { role: '"type"', tooltip: '"second block"', laneOrder: '"Infinity"' },
+      { role: "value", laneOrder: "0" },
+      { role: "type", tooltip: "second block", laneOrder: "Infinity" },
     );
 
     expect(object.role).toBe("value");
@@ -283,7 +276,7 @@ describe("adaptPackage", () => {
     ["laneMemberOrder", "NaN"],
     ["laneMemberOrder", ""],
   ])("rejects invalid %s value %j", (field, value) => {
-    expect(() => adaptActivityObjects({ [field]: JSON.stringify(value) })).toThrow(
+    expect(() => adaptActivityObjects({ [field]: value })).toThrow(
       `Invalid FpNodePresentation.${field} value ${JSON.stringify(value)}`,
     );
   });
@@ -292,8 +285,7 @@ describe("adaptPackage", () => {
     const view = stub("ViewUsage", {
       id: "diagram",
       viewType: "FpActivityView",
-      members: [],
-      metadata: [presentationMetadata("FpViewPresentation", { direction: '"sideways"' })],
+      members: [presentationMetadata("FpViewPresentation", { direction: "sideways" })],
     });
     const pkg = stub("Package", { name: "P", members: [view] });
 
@@ -304,8 +296,8 @@ describe("adaptPackage", () => {
 
   it("preserves omitted and valid presentation directions", () => {
     expect(adaptViewDirection()).toBeUndefined();
-    expect(adaptViewDirection('"LR"')).toBe("LR");
-    expect(adaptViewDirection('"TB"')).toBe("TB");
+    expect(adaptViewDirection("LR")).toBe("LR");
+    expect(adaptViewDirection("TB")).toBe("TB");
   });
 
   it("ConnectionUsage adapts via and label", () => {

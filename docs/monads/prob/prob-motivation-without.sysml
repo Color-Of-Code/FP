@@ -27,28 +27,50 @@ package ProbMotivationWithout {
 
     action def CoinThenDieWithout {
         // input
-        #FpNodePresentation { role = "type"; tooltip = "Prob CoinFace — the coin distribution as a list of (face, probability) pairs."; }
-        item coin : "Prob CoinFace";
+        item coin : "Prob CoinFace" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Prob CoinFace — the coin distribution as a list of (face, probability) pairs.";
+            }
+        }
 
         // manual outer loop, manual multiply, manual flatten
-        #FpNodePresentation { role = "function"; tooltip = "for (face, p_coin) in coin — opens an outer loop; the inner loop over the die's conditional distribution is implied inside multiply."; }
-        action outer    : OuterLoop;
-        #FpNodePresentation { role = "function"; tooltip = "p_coin * p_score — multiply marginal × conditional by hand. Off-by-one here is invisible until totals don't sum to one."; }
-        action multiply : Multiply;
-        #FpNodePresentation { role = "function"; tooltip = "Flatten the nested [[ (Int, Float) ]] back into a single distribution."; }
-        action flatten  : Flatten;
+        action outer    : OuterLoop {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "for (face, p_coin) in coin — opens an outer loop; the inner loop over the die's conditional distribution is implied inside multiply.";
+            }
+        }
+        action multiply : Multiply {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "p_coin * p_score — multiply marginal × conditional by hand. Off-by-one here is invisible until totals don't sum to one.";
+            }
+        }
+        action flatten  : Flatten {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Flatten the nested [[ (Int, Float) ]] back into a single distribution.";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "[(Int, Float)] — the joint distribution, hand-built."; }
-        item outResult : "[(Int, Float)]";
+        item outResult : "[(Int, Float)]" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "[(Int, Float)] — the joint distribution, hand-built.";
+            }
+        }
 
         flow from coin     to outer;
         flow from outer    to multiply : "for (face, p_coin)";
         flow from multiply to flatten  : "p_coin * p_score";
         flow from flatten  to outResult;
     }
-    #FpViewPresentation { name = "coinThenDie"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "coinThenDie";
+        }
         doc /*Without bind: manual nested loop and probability arithmetic*/
         expose CoinThenDieWithout;
         render fpActivityDiagram;

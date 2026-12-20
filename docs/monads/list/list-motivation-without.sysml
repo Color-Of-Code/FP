@@ -26,22 +26,46 @@ package ListMotivationWithout {
 
     action def CartesianWithout {
         // inputs
-        #FpNodePresentation { role = "value"; tooltip = "xs : [A] — the first list, iterated by the outer loop."; }
-        item xs : "[A]";
-        #FpNodePresentation { role = "value"; tooltip = "ys : [B] — the second list, iterated by the inner loop for every x."; }
-        item ys : "[B]";
+        item xs : "[A]" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "xs : [A] — the first list, iterated by the outer loop.";
+            }
+        }
+        item ys : "[B]" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "ys : [B] — the second list, iterated by the inner loop for every x.";
+            }
+        }
 
         // two nested loops + a manual append into a shared accumulator
-        #FpNodePresentation { role = "function"; tooltip = "for x in xs — outer loop opens scope for x."; }
-        action outer  : OuterLoop;
-        #FpNodePresentation { role = "function"; tooltip = "for y in ys — inner loop nested inside; each extra dimension means one more nesting level."; }
-        action inner  : InnerLoop;
-        #FpNodePresentation { role = "function"; tooltip = "result.append((x, y)) — manual mutation of a shared accumulator. Easy to forget; easy to break."; }
-        action append : AppendPair;
+        action outer  : OuterLoop {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "for x in xs — outer loop opens scope for x.";
+            }
+        }
+        action inner  : InnerLoop {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "for y in ys — inner loop nested inside; each extra dimension means one more nesting level.";
+            }
+        }
+        action append : AppendPair {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "result.append((x, y)) — manual mutation of a shared accumulator. Easy to forget; easy to break.";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure."; }
-        item result : "[(A, B)]";
+        item result : "[(A, B)]" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure.";
+            }
+        }
 
         flow from xs     to outer;
         flow from outer  to inner  : "for x in xs";
@@ -49,8 +73,10 @@ package ListMotivationWithout {
         flow from inner  to append : "for y in ys";
         flow from append to result : "result.append((x, y))";
     }
-    #FpViewPresentation { name = "cartesian"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "cartesian";
+        }
         doc /*Without bind: one nested loop level per Cartesian dimension*/
         expose CartesianWithout;
         render fpActivityDiagram;

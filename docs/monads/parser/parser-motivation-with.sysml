@@ -36,19 +36,51 @@ package ParserMotivationWith {
 
     action def DigitLetterWith {
         // entry: digit is itself a Parser (no input value)
-        #FpNodePresentation { role = "function"; tooltip = "digit : Parser Char — consumes one digit, leaves the rest of the string in its state."; laneId = "monad"; laneLabel = "Parser monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action digit       : Digit;
+        action digit       : Digit {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "digit : Parser Char — consumes one digit, leaves the rest of the string in its state.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Parser monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // bind in letter as the next parser; the HOF captures d in scope
         // and runs letter — conceptually  λd. letter >>= λl. pure (d, l)
-        #FpNodePresentation { role = "hof"; tooltip = "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char)."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item letterFn    : "Char ⟶ Parser (Char, Char)";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits."; laneId = "monad"; laneLabel = "Parser monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindLetter  : Bind;
+        item letterFn    : "Char ⟶ Parser (Char, Char)" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action bindLetter  : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Parser monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item outResult   : "(value, rest)";
+        item outResult   : "(value, rest)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from digit       to bindLetter : "Parser Char";
@@ -61,8 +93,10 @@ package ParserMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "digitLetter"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "digitLetter";
+        }
         doc /*With pure + bind: bind threads the remaining input and short-circuits failure*/
         expose DigitLetterWith;
         render fpActivityDiagram;

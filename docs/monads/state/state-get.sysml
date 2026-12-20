@@ -12,15 +12,25 @@ package StateGetImpl {
     }
 
     action def StateGetProcess {
-        #FpNodePresentation { role = "function"; tooltip = "Get: build \\s -> (s, s) — value and outgoing state are both the incoming state."; }
-        action get : Get;
-        #FpNodePresentation { role = "type"; tooltip = "State s s — a stateful computation that observes s without modifying it."; }
-        item gs  : "State s s";
+        action get : Get {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Get: build \\s -> (s, s) — value and outgoing state are both the incoming state.";
+            }
+        }
+        item gs  : "State s s" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "State s s — a stateful computation that observes s without modifying it.";
+            }
+        }
 
         flow from get to gs : "\\s -> (s, s)";
     }
-    #FpViewPresentation { name = "get"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "get";
+        }
         doc /*get :: State s s   (return the current state as the result; state unchanged) — primitive*/
         expose StateGetProcess;
         render fpActivityDiagram;

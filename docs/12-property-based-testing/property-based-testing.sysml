@@ -20,8 +20,12 @@ package PropertyBasedTesting {
     }
 
     action def PropertyWorkflow {
-        #FpNodePresentation { role = "hof"; tooltip = "A universally stated law expressed as an executable predicate."; }
-        item property : "property: input ⟶ Bool";
+        item property : "property: input ⟶ Bool" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "A universally stated law expressed as an executable predicate.";
+            }
+        }
         action generate : Generate;
         action check : Check;
         decide outcome;

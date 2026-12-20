@@ -13,12 +13,20 @@ package ObservableEffectsMotivation {
 
     action def ComparisonTiming {
         item pairs : "Byte Pairs";
-        #FpNodePresentation { role = "function"; tooltip = "A short-circuiting comparison stops at the first mismatch."; }
-        action naive : NaiveCompare;
+        action naive : NaiveCompare {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "A short-circuiting comparison stops at the first mismatch.";
+            }
+        }
         item naiveResult : Boolean;
 
-        #FpNodePresentation { role = "function"; tooltip = "Accumulate differences across every byte without a secret-dependent early exit."; }
-        action constantTime : ConstantTimeCompare;
+        action constantTime : ConstantTimeCompare {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Accumulate differences across every byte without a secret-dependent early exit.";
+            }
+        }
         item constantResult : Boolean;
 
         flow from pairs to naive;
@@ -27,8 +35,11 @@ package ObservableEffectsMotivation {
         flow from constantTime to constantResult;
     }
 
-    #FpViewPresentation { name = "comparison timing"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "comparison timing";
+            :>> direction = "LR";
+        }
         doc /*observable effects motivation*/
         expose ComparisonTiming;
         render fpActivityDiagram;

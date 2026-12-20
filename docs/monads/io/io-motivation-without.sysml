@@ -16,31 +16,53 @@ package IOMotivationWithout {
 
     action def ComputeWithout {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "x : Int — the only input the caller sees."; }
-        item x : Int;
+        item x : Int {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "x : Int — the only input the caller sees.";
+            }
+        }
 
         // single "pure-looking" function
-        #FpNodePresentation { role = "function"; tooltip = "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise."; }
-        action compute : Compute;
+        action compute : Compute {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "compute :: Int → Int — the type promises a pure function. The implementation breaks that promise.";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "result : Int — looks like a pure return, but its computation depended on a file and a log call."; }
-        item result  : Int;
+        item result  : Int {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "result : Int — looks like a pure return, but its computation depended on a file and a log call.";
+            }
+        }
 
         // hidden side effects — same compute action, but its body
         // performs IO that the type signature does not advertise
-        #FpNodePresentation { role = "function"; tooltip = "Hidden effect: reads config.txt during execution. Not visible in the type."; }
-        action hiddenReadConfig  : "reads config.txt";
-        #FpNodePresentation { role = "function"; tooltip = "Hidden effect: writes to a log during execution. Not visible in the type."; }
-        action hiddenWriteLog    : "writes to log";
+        action hiddenReadConfig  : "reads config.txt" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Hidden effect: reads config.txt during execution. Not visible in the type.";
+            }
+        }
+        action hiddenWriteLog    : "writes to log" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Hidden effect: writes to a log during execution. Not visible in the type.";
+            }
+        }
 
         flow from x       to compute;
         flow from compute to result;
         flow from compute to hiddenReadConfig : "hidden";
         flow from compute to hiddenWriteLog   : "hidden";
     }
-    #FpViewPresentation { name = "compute"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "compute";
+        }
         doc /*Without IO: side effects hidden inside a pure-looking type*/
         expose ComputeWithout;
         render fpActivityDiagram;

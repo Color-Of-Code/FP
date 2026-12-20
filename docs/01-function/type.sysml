@@ -2,10 +2,16 @@ package BooleanType {
     private import FpDiagram::*;
 
     part def Bool {
-        #FpNodePresentation { role = "value"; }
-        part True : Bool;
-        #FpNodePresentation { role = "value"; }
-        part False : Bool;
+        part True : Bool {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        part False : Bool {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
     }
 
     view diagram : FpIbdView {

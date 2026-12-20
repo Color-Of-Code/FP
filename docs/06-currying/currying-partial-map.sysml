@@ -17,26 +17,94 @@ package CurryingPartialMap {
     }
 
     action def CurryingPartialMap {
-        #FpNodePresentation { role = "value"; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "0"; }
-        item five : "5";
-        #FpNodePresentation { role = "function"; tooltip = "Call curriedAdd with 5 to return add5."; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action curriedAdd : ApplyFirst;
-        #FpNodePresentation { role = "hof"; tooltip = "The returned function keeps 5 and waits for its input."; laneId = "build"; laneLabel = "Build add5 once"; laneOrder = "1"; laneMemberOrder = "2"; }
-        item add5 : "add5: b ↦ 5 + b";
+        item five : "5" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "build";
+                :>> laneLabel = "Build add5 once";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action curriedAdd : ApplyFirst {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Call curriedAdd with 5 to return add5.";
+                :>> laneId = "build";
+                :>> laneLabel = "Build add5 once";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        item add5 : "add5: b ↦ 5 + b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The returned function keeps 5 and waits for its input.";
+                :>> laneId = "build";
+                :>> laneLabel = "Build add5 once";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        #FpNodePresentation { role = "value"; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item three : "3";
-        #FpNodePresentation { role = "function"; tooltip = "Call add5 with 3."; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "2"; }
-        action apply : Apply;
-        #FpNodePresentation { role = "value"; laneId = "call"; laneLabel = "Call add5 once"; laneOrder = "0"; laneMemberOrder = "3"; }
-        item eight : "8";
+        item three : "3" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5 once";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action apply : Apply {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Call add5 with 3.";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5 once";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        item eight : "8" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "call";
+                :>> laneLabel = "Call add5 once";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
-        #FpNodePresentation { role = "value"; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "0"; }
-        item numbers : "[1, 2, 3]";
-        #FpNodePresentation { role = "function"; tooltip = "map applies add5 to each list element."; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "2"; }
-        action map : Map;
-        #FpNodePresentation { role = "value"; tooltip = "Each element is increased by 5; the list order is unchanged."; laneId = "map"; laneLabel = "Map add5"; laneOrder = "2"; laneMemberOrder = "3"; }
-        item results : "[6, 7, 8]";
+        item numbers : "[1, 2, 3]" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> laneId = "map";
+                :>> laneLabel = "Map add5";
+                :>> laneOrder = "2";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action map : Map {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "map applies add5 to each list element.";
+                :>> laneId = "map";
+                :>> laneLabel = "Map add5";
+                :>> laneOrder = "2";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        item results : "[6, 7, 8]" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Each element is increased by 5; the list order is unchanged.";
+                :>> laneId = "map";
+                :>> laneLabel = "Map add5";
+                :>> laneOrder = "2";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         flow from five to curriedAdd : "first argument";
         flow from curriedAdd to add5 : "returns";
@@ -48,8 +116,10 @@ package CurryingPartialMap {
         flow from map to results;
     }
 
-    #FpViewPresentation { alignLaneColumns = "true"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> alignLaneColumns = "true";
+        }
         doc /*Build add5 once, then call it or map it*/
         expose CurryingPartialMap;
         render fpActivityDiagram;

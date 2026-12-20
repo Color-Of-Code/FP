@@ -31,30 +31,56 @@ package EitherBindImpl {
 
     action def EitherBindProcess {
         // inputs
-        #FpNodePresentation { role = "type"; tooltip = "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."; }
-        item ea : "Either e a";
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."; }
-        item f  : "a ⟶ Either e b";
+        item ea : "Either e a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e).";
+            }
+        }
+        item f  : "a ⟶ Either e b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left.";
+            }
+        }
 
         // pattern match: tests the constructor AND destructures both payloads
-        #FpNodePresentation { tooltip = "Pattern match on the sum-type constructor.\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\nExactly one branch fires per invocation; the runtime never executes both."; }
-        decide matchEa;
+        decide matchEa {
+            @FpNodePresentation {
+                :>> tooltip = "Pattern match on the sum-type constructor.\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\nExactly one branch fires per invocation; the runtime never executes both.";
+            }
+        }
 
         // Right path — destructured a0 : a flows directly into f
-        #FpNodePresentation { role = "function"; tooltip = "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f."; }
-        action apply_f : ApplyF;
+        action apply_f : ApplyF {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f.";
+            }
+        }
 
         // Left path — destructured e0 : e flows directly into widen
-        #FpNodePresentation { role = "function"; tooltip = "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes."; }
-        action widen    : WidenLeft;
+        action widen    : WidenLeft {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Re-tag the Left constructor: the runtime VALUE Left e0 stays bit-identical, but the static type widens from Left e to Either e b so it unifies with the Right branch's output type at the merge.  No allocation, no transformation — only the type changes.";
+            }
+        }
 
         // both branches converge here
-        #FpNodePresentation { tooltip = "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."; }
-        merge joinResult;
+        merge joinResult {
+            @FpNodePresentation {
+                :>> tooltip = "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice.";
+            }
+        }
 
         // single output
-        #FpNodePresentation { role = "type"; tooltip = "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."; }
-        item ec : "Either e b";
+        item ec : "Either e b" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left).";
+            }
+        }
 
         // ── main flow ────────────────────────────────────────────
         flow from ea to matchEa;
@@ -72,18 +98,26 @@ package EitherBindImpl {
         flow from joinResult to ec;
 
         // ── notes (UML-style annotations pinned to specific nodes) ──
-        #FpNodePresentation { role = "note"; }
+        @FpNodePresentation about shortCircuit {
+            :>> role = "note";
+        }
         note shortCircuit on matchEa :
             "Pattern match short-circuits:\nLeft skips f entirely.";
-        #FpNodePresentation { role = "note"; }
+        @FpNodePresentation about errorIdentity {
+            :>> role = "note";
+        }
         note errorIdentity on widen :
             "Type widens, value preserved bit-identical.\nThis is what 'error preserved verbatim' means.";
-        #FpNodePresentation { role = "note"; }
+        @FpNodePresentation about fResultPassThrough {
+            :>> role = "note";
+        }
         note fResultPassThrough on apply_f :
             "Whatever f returns (Right b' or Left e')\nis forwarded UNCHANGED — bind never\ninspects or rewraps f's result.";
     }
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*Either bind — also called: andThen / and_then, Bind, flatMap, >>=*/
         expose EitherBindProcess;
         render fpActivityDiagram;

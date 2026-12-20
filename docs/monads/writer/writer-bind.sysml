@@ -26,26 +26,66 @@ package WriterBindImpl {
     }
 
     action def WriterBindProcess {
-        #FpNodePresentation { role = "type"; tooltip = "(a, w1) — result a paired with the first log fragment w1"; }
-        item wa      : "(a, w1)";
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2"; }
-        item f       : "a ⟶ (b, w2)";
-        #FpNodePresentation { role = "function"; tooltip = "Pattern-match the pair: extract a (for f) and w1 (for the log combiner)"; }
-        action extract : ExtractPair;
-        #FpNodePresentation { role = "value"; tooltip = "a — the value to pass to f"; }
-        item a_val   : a;
-        #FpNodePresentation { role = "value"; tooltip = "w — the first log fragment. Flows DIRECTLY to combine, bypassing apply. It must not be dropped."; }
-        item w1      : w;              // first log fragment: bypasses f
-        #FpNodePresentation { role = "function"; tooltip = "Apply f(a): produces (b, w2) — the result value b and a new log fragment w2"; }
-        action apply   : ApplyF;
-        #FpNodePresentation { role = "value"; tooltip = "b — the result value from f(a)"; }
-        item b_val   : b;
-        #FpNodePresentation { role = "value"; tooltip = "w — the second log fragment, produced by f(a). Combined with w1 from the first step."; }
-        item w2      : w;              // second log fragment: produced by f
-        #FpNodePresentation { role = "function"; tooltip = "Return (b, w1 <> w2) — result b with both log fragments combined using monoid append"; }
-        action combine : CombineLogs;
-        #FpNodePresentation { role = "type"; tooltip = "(b, w1<>w2) — the final result: value b and the complete accumulated log"; }
-        item result  : "(b, w1<>w2)";
+        item wa      : "(a, w1)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "(a, w1) — result a paired with the first log fragment w1";
+            }
+        }
+        item f       : "a ⟶ (b, w2)" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2";
+            }
+        }
+        action extract : ExtractPair {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Pattern-match the pair: extract a (for f) and w1 (for the log combiner)";
+            }
+        }
+        item a_val   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a — the value to pass to f";
+            }
+        }
+        item w1      : w {              // first log fragment: bypasses f
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "w — the first log fragment. Flows DIRECTLY to combine, bypassing apply. It must not be dropped.";
+            }
+        }
+        action apply   : ApplyF {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f(a): produces (b, w2) — the result value b and a new log fragment w2";
+            }
+        }
+        item b_val   : b {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "b — the result value from f(a)";
+            }
+        }
+        item w2      : w {              // second log fragment: produced by f
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "w — the second log fragment, produced by f(a). Combined with w1 from the first step.";
+            }
+        }
+        action combine : CombineLogs {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Return (b, w1 <> w2) — result b with both log fragments combined using monoid append";
+            }
+        }
+        item result  : "(b, w1<>w2)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "(b, w1<>w2) — the final result: value b and the complete accumulated log";
+            }
+        }
 
         flow from wa       to extract;
         flow from extract  to a_val;
@@ -62,8 +102,10 @@ package WriterBindImpl {
         succession extract then apply;
         succession apply   then combine;
     }
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*Writer bind: extract a+w1, apply f→(b,w2), combine logs w1<>w2 — also called: flatMap, >>=*/
         expose WriterBindProcess;
         render fpActivityDiagram;

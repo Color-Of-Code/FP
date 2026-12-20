@@ -53,41 +53,126 @@ package MaybeMotivationWith {
 
     action def LookupUserCityWith {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "The input: a plain UserId."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item userId       : UserId;
+        item userId       : UserId {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "The input: a plain UserId.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // lift the plain UserId into Maybe — entry point of the chain
-        #FpNodePresentation { role = "function"; tooltip = "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind."; laneId = "monad"; laneLabel = "Maybe monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action pureId       : Pure;
+        action pureId       : Pure {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // every subsequent step is bind applied to the previous Maybe
         // and the next fallible function (passed in as an HOF value).
-        #FpNodePresentation { role = "hof"; tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item findUserFn   : "UserId ⟶ Maybe User";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing."; laneId = "monad"; laneLabel = "Maybe monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindUser     : Bind;
+        item findUserFn   : "UserId ⟶ Maybe User" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindUser     : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
+        item findAddrFn   : "User ⟶ Maybe Address" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindAddr     : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Maybe User and (User → Maybe Address). Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
-        item findAddrFn   : "User ⟶ Maybe Address";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Maybe User and (User → Maybe Address). Same pattern."; laneId = "monad"; laneLabel = "Maybe monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindAddr     : Bind;
+        item findCityFn   : "Address ⟶ Maybe City" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        action bindCity     : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-
-        item findCityFn   : "Address ⟶ Maybe City";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Maybe Address and (Address → Maybe City). Same pattern."; laneId = "monad"; laneLabel = "Maybe monad"; laneOrder = "1"; laneMemberOrder = "3"; }
-        action bindCity     : Bind;
-
-        #FpNodePresentation { role = "hof"; tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "4"; }
-
-        item liftNameFn   : "City ⟶ Maybe String";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : takes Maybe City and (City → Maybe String). Same pattern."; laneId = "monad"; laneLabel = "Maybe monad"; laneOrder = "1"; laneMemberOrder = "4"; }
-        action bindName     : Bind;
+        item liftNameFn   : "City ⟶ Maybe String" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "4";
+            }
+        }
+        action bindName     : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : takes Maybe City and (City → Maybe String). Same pattern.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "5"; }
-        item cityName     : "Maybe String";
+        item cityName     : "Maybe String" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "5";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from userId   to pureId;
@@ -107,8 +192,10 @@ package MaybeMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "lookupUserCity"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "lookupUserCity";
+        }
         doc /*With pure + bind: every step has the same shape; bind is the glue*/
         expose LookupUserCityWith;
         render fpActivityDiagram;

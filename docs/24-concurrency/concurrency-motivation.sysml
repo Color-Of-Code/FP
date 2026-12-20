@@ -23,8 +23,12 @@ package ConcurrencyMotivation {
 
     action def ConcurrencyChoices {
         item shared : "Shared State";
-        #FpNodePresentation { role = "function"; tooltip = "Locks require coordination and can be misused."; }
-        action locking : Locking;
+        action locking : Locking {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Locks require coordination and can be misused.";
+            }
+        }
         item unsafe : "Race or deadlock";
 
         item values : "Immutable Values";
@@ -48,8 +52,11 @@ package ConcurrencyMotivation {
         flow from actor to isolated;
     }
 
-    #FpViewPresentation { name = "concurrency"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "concurrency";
+            :>> direction = "LR";
+        }
         doc /*concurrency motivation*/
         expose ConcurrencyChoices;
         render fpActivityDiagram;

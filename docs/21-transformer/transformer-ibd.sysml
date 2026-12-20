@@ -15,31 +15,52 @@ package TransformerSignature {
     private import FpDiagram::*;
 
     part def bind {
-        #FpNodePresentation { tooltip = "ExceptT e m a ≅ m (Either e a) — an m-computation that may fail with e"; }
-        port in  ma : "ExceptT e m a";
-        #FpNodePresentation { tooltip = "f : a ⟶ ExceptT e m b — user code; may itself fail"; }
-        port in  f  : "a ⟶ ExceptT e m b";
-        #FpNodePresentation { tooltip = "ExceptT e m b — the composed computation"; }
-        port out mb : "ExceptT e m b";
+        port in  ma : "ExceptT e m a" {
+            @FpNodePresentation {
+                :>> tooltip = "ExceptT e m a ≅ m (Either e a) — an m-computation that may fail with e";
+            }
+        }
+        port in  f  : "a ⟶ ExceptT e m b" {
+            @FpNodePresentation {
+                :>> tooltip = "f : a ⟶ ExceptT e m b — user code; may itself fail";
+            }
+        }
+        port out mb : "ExceptT e m b" {
+            @FpNodePresentation {
+                :>> tooltip = "ExceptT e m b — the composed computation";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "runExceptT: look through the newtype at the m (Either e a) it wraps."; }
         part unwrap : "runExceptT" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "runExceptT: look through the newtype at the m (Either e a) it wraps.";
+            }
             port in  _ : "ExceptT e m a";
             port out _ : "m (Either e a)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Build the continuation for m's bind.\n\\r -> case r of\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\n  Right a -> runExceptT (f a)  -- run the next step"; }
         part next : "λr → case r of …" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Build the continuation for m's bind.\n\\r -> case r of\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\n  Right a -> runExceptT (f a)  -- run the next step";
+            }
             port in  f : "a ⟶ ExceptT e m b";
             port out _ : "Either e a ⟶ m (Either e b)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …)."; }
         part bind_m : ">>= of m" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …).";
+            }
             port in  m : "m (Either e a)";
             port in  k : "Either e a ⟶ m (Either e b)";
             port out _ : "m (Either e b)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "ExceptT: put the newtype back around the result."; }
         part wrap : "ExceptT" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "ExceptT: put the newtype back around the result.";
+            }
             port in  _ : "m (Either e b)";
             port out _ : "ExceptT e m b";
         }
@@ -52,8 +73,10 @@ package TransformerSignature {
         connection connect wrap._    to mb;
     }
 
-    #FpViewPresentation { name = "bind (ExceptT)"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind (ExceptT)";
+        }
         doc /*bind :: ExceptT e m a ⟶ (a ⟶ ExceptT e m b) ⟶ ExceptT e m b — inside bind: the layer's continuation is sequenced by the bind of the monad m below*/
         expose bind;
         render fpIbdDiagram;

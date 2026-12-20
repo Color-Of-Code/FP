@@ -14,17 +14,32 @@ package TraversableMotivation {
     }
 
     action def ValidationComparison {
-        #FpNodePresentation { role = "type"; }
-        item xs : "List Int";
-        #FpNodePresentation { role = "hof"; tooltip = "A validation that may fail for each element."; }
-        item validate : "Int -> Maybe Int";
+        item xs : "List Int" {
+            @FpNodePresentation {
+                :>> role = "type";
+            }
+        }
+        item validate : "Int -> Maybe Int" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "A validation that may fail for each element.";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "The manual loop checks each result and reconstructs the list."; }
-        action manual : ManualTraverse;
+        action manual : ManualTraverse {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The manual loop checks each result and reconstructs the list.";
+            }
+        }
         item manualResult : "Maybe (List Int)";
 
-        #FpNodePresentation { role = "function"; tooltip = "traverse performs the same walk and combines the Maybe effects."; }
-        action traverse : Traverse;
+        action traverse : Traverse {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "traverse performs the same walk and combines the Maybe effects.";
+            }
+        }
         item traversedResult : "Maybe (List Int)";
 
         flow from xs to manual;
@@ -35,8 +50,11 @@ package TraversableMotivation {
         flow from traverse to traversedResult;
     }
 
-    #FpViewPresentation { name = "traverse"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "traverse";
+            :>> direction = "LR";
+        }
         doc /*traversable motivation*/
         expose ValidationComparison;
         render fpActivityDiagram;

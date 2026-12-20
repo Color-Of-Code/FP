@@ -14,24 +14,44 @@ package ContSignature {
     private import FpDiagram::*;
 
     part def bound {
-        #FpNodePresentation { tooltip = "k : b ⟶ r — the final continuation: what to do with b once everything is done. Supplied each time the Cont is run."; }
-        port in  k      : "b ⟶ r";
-        #FpNodePresentation { tooltip = "r — the final answer of the whole computation; callCC can capture k to exit early"; }
-        port out result : "r";
+        port in  k      : "b ⟶ r" {
+            @FpNodePresentation {
+                :>> tooltip = "k : b ⟶ r — the final continuation: what to do with b once everything is done. Supplied each time the Cont is run.";
+            }
+        }
+        port out result : "r" {
+            @FpNodePresentation {
+                :>> tooltip = "r — the final answer of the whole computation; callCC can capture k to exit early";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "ma : Cont r a = (a ⟶ r) ⟶ r — a suspended computation waiting for its continuation; fixed when bind was applied"; }
-        part ma : "Cont r a — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ Cont r b — user code; given result a, builds the next continuation-based step; fixed when bind was applied"; }
-        part f : "a ⟶ Cont r b — captured";
+        part ma : "Cont r a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "ma : Cont r a = (a ⟶ r) ⟶ r — a suspended computation waiting for its continuation; fixed when bind was applied";
+            }
+        }
+        part f : "a ⟶ Cont r b — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ Cont r b — user code; given result a, builds the next continuation-based step; fixed when bind was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Builds the new continuation k' = \\a -> f a k.\nWhen k' receives a, it runs f a and hands it the ORIGINAL continuation k — this is the Cont-specific join."; }
         part bridge : "λa → (f a) k" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Builds the new continuation k' = \\a -> f a k.\nWhen k' receives a, it runs f a and hands it the ORIGINAL continuation k — this is the Cont-specific join.";
+            }
             port in  f  : "a ⟶ Cont r b";
             port in  k  : "b ⟶ r";
             port out k2 : "a ⟶ r";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Run the original computation, handing it k' instead of k. It decides if and when to call k' (once, many times, or never — callCC, early exit)."; }
         part run : "ma k'" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run the original computation, handing it k' instead of k. It decides if and when to call k' (once, many times, or never — callCC, early exit).";
+            }
             port in  m  : "Cont r a";
             port in  k2 : "a ⟶ r";
             port out _  : "r";
@@ -44,8 +64,10 @@ package ContSignature {
         connection connect run._     to result;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: Cont r a ⟶ (a ⟶ Cont r b) ⟶ Cont r b — inside bind: f and k are wrapped into a new continuation handed to ma, so the current step runs last — also called: Bind, >>=*/
         expose bound;
         render fpIbdDiagram;

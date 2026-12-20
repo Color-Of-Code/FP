@@ -14,18 +14,32 @@ package ParserPureImpl {
     }
 
     action def ParserPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0   : a;
-        #FpNodePresentation { role = "function"; tooltip = "NullParse: build the parser \\input -> Just (a0, input). Always succeeds; remainder = input."; }
-        action wrap : NullParse;
-        #FpNodePresentation { role = "type"; tooltip = "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward."; }
-        item pa   : "Parser a";
+        item a0   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : NullParse {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "NullParse: build the parser \\input -> Just (a0, input). Always succeeds; remainder = input.";
+            }
+        }
+        item pa   : "Parser a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Parser a — a parser that matches the empty prefix. Combined with bind, it threads the same remainder forward.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to pa : "\\input -> Just (a0, input)";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ Parser a   (succeed with a0, consume nothing) — also called: return, succeed*/
         expose ParserPureProcess;
         render fpActivityDiagram;

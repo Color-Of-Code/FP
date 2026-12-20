@@ -34,34 +34,70 @@ package MaybeMotivationWithout {
 
     action def LookupUserCityWithout {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "The input: a user ID to look up."; }
-        item userId    : UserId;
+        item userId    : UserId {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "The input: a user ID to look up.";
+            }
+        }
 
         // three fallible steps
-        #FpNodePresentation { role = "function"; tooltip = "find_user(id) → Maybe User. May return Nothing if the user does not exist."; }
-        action findUser     : FindUser;
-        #FpNodePresentation { role = "function"; tooltip = "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file."; }
-        action findAddress  : FindAddress;
-        #FpNodePresentation { role = "function"; tooltip = "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing."; }
-        action findCity     : FindCity;
+        action findUser     : FindUser {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "find_user(id) → Maybe User. May return Nothing if the user does not exist.";
+            }
+        }
+        action findAddress  : FindAddress {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "find_address(user.address_id) → Maybe Address. May return Nothing if no address on file.";
+            }
+        }
+        action findCity     : FindCity {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "find_city(address.city_id) → Maybe City. May return Nothing if the city record is missing.";
+            }
+        }
 
         // one null-guard per step — each pattern-matches its predecessor's output
-        #FpNodePresentation { tooltip = "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit."; }
-        decide checkUser : "Nothing?";
-        #FpNodePresentation { tooltip = "Guard #2: same pattern repeated. Skipping this is a latent bug."; }
-        decide checkAddr : "Nothing?";
-        #FpNodePresentation { tooltip = "Guard #3: yet another check. Business logic is buried in guards."; }
-        decide checkCity : "Nothing?";
+        decide checkUser : "Nothing?" {
+            @FpNodePresentation {
+                :>> tooltip = "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit.";
+            }
+        }
+        decide checkAddr : "Nothing?" {
+            @FpNodePresentation {
+                :>> tooltip = "Guard #2: same pattern repeated. Skipping this is a latent bug.";
+            }
+        }
+        decide checkCity : "Nothing?" {
+            @FpNodePresentation {
+                :>> tooltip = "Guard #3: yet another check. Business logic is buried in guards.";
+            }
+        }
 
         // all null branches converge here
-        #FpNodePresentation { tooltip = "Any Nothing terminates the chain here — three separate failure paths converge."; }
-        merge earlyExit;
+        merge earlyExit {
+            @FpNodePresentation {
+                :>> tooltip = "Any Nothing terminates the chain here — three separate failure paths converge.";
+            }
+        }
 
         // outputs
-        #FpNodePresentation { role = "type"; tooltip = "Nothing — returned when any step failed. Caller must also guard against this."; }
-        item nothing   : "Nothing";
-        #FpNodePresentation { role = "value"; tooltip = "city.name — the happy-path result, reached only when all three checks pass."; }
-        item cityName  : "String";
+        item nothing   : "Nothing" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Nothing — returned when any step failed. Caller must also guard against this.";
+            }
+        }
+        item cityName  : "String" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "city.name — the happy-path result, reached only when all three checks pass.";
+            }
+        }
 
         // --- flows ---
         // Each action's Maybe output is carried directly to its guard,
@@ -81,8 +117,10 @@ package MaybeMotivationWithout {
 
         flow from earlyExit   to nothing;
     }
-    #FpViewPresentation { name = "lookupUserCity"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "lookupUserCity";
+        }
         doc /*Without bind: explicit Nothing guard at every step*/
         expose LookupUserCityWithout;
         render fpActivityDiagram;

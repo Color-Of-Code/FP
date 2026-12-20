@@ -12,24 +12,43 @@ package CpsSignature {
     private import FpDiagram::*;
 
     part def cps_f {
-        #FpNodePresentation { tooltip = "x : a — the argument, supplied on every call"; }
-        port in  x      : "a";
-        #FpNodePresentation { tooltip = "k : b ⟶ r — the continuation: what to do with the result, i.e. the rest of the computation. Supplied on every call."; }
-        port in  k      : "b ⟶ r";
-        #FpNodePresentation { tooltip = "result : r — the answer, produced by k. The function never returns b."; }
-        port out result : "r";
+        port in  x      : "a" {
+            @FpNodePresentation {
+                :>> tooltip = "x : a — the argument, supplied on every call";
+            }
+        }
+        port in  k      : "b ⟶ r" {
+            @FpNodePresentation {
+                :>> tooltip = "k : b ⟶ r — the continuation: what to do with the result, i.e. the rest of the computation. Supplied on every call.";
+            }
+        }
+        port out result : "r" {
+            @FpNodePresentation {
+                :>> tooltip = "result : r — the answer, produced by k. The function never returns b.";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ b — an ordinary function that returns its result; fixed when toCps was applied"; }
-        part f : "a ⟶ b — captured";
+        part f : "a ⟶ b — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ b — an ordinary function that returns its result; fixed when toCps was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "The original computation: f x produces b."; }
         part run_f : "f x" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The original computation: f x produces b.";
+            }
             port in  f : "a ⟶ b";
             port in  a : "a";
             port out _ : "b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here."; }
         part call_k : "k b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here.";
+            }
             port in  k : "b ⟶ r";
             port in  b : "b";
             port out _ : "r";
@@ -42,8 +61,10 @@ package CpsSignature {
         connection connect call_k._ to result;
     }
 
-    #FpViewPresentation { name = "toCps"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "toCps";
+        }
         doc /*toCps :: (a ⟶ b) ⟶ (a ⟶ (b ⟶ r) ⟶ r) — inside toCps: f computes b, but b is handed to the continuation k instead of being returned*/
         expose cps_f;
         render fpIbdDiagram;

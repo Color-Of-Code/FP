@@ -19,19 +19,34 @@ package MonadMotivation {
     }
 
     action def BindComparison {
-        #FpNodePresentation { role = "type"; }
-        item ma : "Maybe a";
-        #FpNodePresentation { role = "hof"; tooltip = "The next computation may itself return Nothing."; }
-        item f : "a -> Maybe b";
+        item ma : "Maybe a" {
+            @FpNodePresentation {
+                :>> role = "type";
+            }
+        }
+        item f : "a -> Maybe b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The next computation may itself return Nothing.";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "fmap applies f but leaves a nested Maybe."; }
-        action fmap : MapEffect;
+        action fmap : MapEffect {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "fmap applies f but leaves a nested Maybe.";
+            }
+        }
         item nested : "Maybe (Maybe b)";
         action flatten : Flatten;
         item flattened : "Maybe b";
 
-        #FpNodePresentation { role = "function"; tooltip = "bind combines mapping and flattening in one step."; }
-        action bind : Bind;
+        action bind : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "bind combines mapping and flattening in one step.";
+            }
+        }
         item bound : "Maybe b";
 
         flow from ma to fmap;
@@ -44,8 +59,11 @@ package MonadMotivation {
         flow from bind to bound;
     }
 
-    #FpViewPresentation { name = "bind"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "bind";
+            :>> direction = "LR";
+        }
         doc /*monad motivation*/
         expose BindComparison;
         render fpActivityDiagram;

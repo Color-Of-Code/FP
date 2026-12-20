@@ -29,24 +29,60 @@ package STMBindImpl {
     }
 
     action def STMBindProcess {
-        #FpNodePresentation { role = "type"; tooltip = "STM a — an atomic action that reads/writes TVars. Not yet executed."; }
-        item sa      : "STM a";
-        #FpNodePresentation { role = "hof"; tooltip = "(a ⟶ STM b) — given result a, builds the next atomic action"; }
-        item f       : "a ⟶ STM b";
-        #FpNodePresentation { role = "function"; tooltip = "Run sa: read/write TVars; result is tentative until atomically commits"; }
-        action run_sa  : RunSA;
-        #FpNodePresentation { role = "function"; tooltip = "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action"; }
-        action build   : BuildNext;
-        #FpNodePresentation { role = "function"; tooltip = "Run f(a): read/write TVars; all writes still tentative"; }
-        action run_sb  : RunSB;
-        #FpNodePresentation { role = "value"; tooltip = "b — the result value (still tentative, not yet committed)"; }
-        item b_raw   : b;
-        #FpNodePresentation { role = "function"; tooltip = "atomically: check for TVar conflicts.\n  No conflict  → commit all writes at once; b is visible to other threads\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa"; }
-        action commit  : Atomically;
-        #FpNodePresentation { role = "value"; tooltip = "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible."; }
-        item b       : b;          // committed
-        #FpNodePresentation { role = "type"; tooltip = "Retry path — the entire transaction restarts. No partial state is visible to other threads."; }
-        item retry   : "STM b";   // restart: run_sa again if conflict
+        item sa      : "STM a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "STM a — an atomic action that reads/writes TVars. Not yet executed.";
+            }
+        }
+        item f       : "a ⟶ STM b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "(a ⟶ STM b) — given result a, builds the next atomic action";
+            }
+        }
+        action run_sa  : RunSA {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run sa: read/write TVars; result is tentative until atomically commits";
+            }
+        }
+        action build   : BuildNext {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f(a): build the next atomic action STM b — a not-yet-run TVar action";
+            }
+        }
+        action run_sb  : RunSB {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run f(a): read/write TVars; all writes still tentative";
+            }
+        }
+        item b_raw   : b {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "b — the result value (still tentative, not yet committed)";
+            }
+        }
+        action commit  : Atomically {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "atomically: check for TVar conflicts.\n  No conflict  → commit all writes at once; b is visible to other threads\n  Conflict     → discard ALL tentative writes; restart the entire chain from run_sa";
+            }
+        }
+        item b       : b {          // committed
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible.";
+            }
+        }
+        item retry   : "STM b" {   // restart: run_sa again if conflict
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Retry path — the entire transaction restarts. No partial state is visible to other threads.";
+            }
+        }
 
         flow from sa      to run_sa;
         flow from run_sa  to build  : "a";
@@ -61,8 +97,10 @@ package STMBindImpl {
         succession build  then run_sb;
         succession run_sb then commit;
     }
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*STM bind: sequence two TVar actions; atomically commits or retries the whole chain — also called: >>=*/
         expose STMBindProcess;
         render fpActivityDiagram;

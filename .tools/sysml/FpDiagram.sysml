@@ -1,6 +1,7 @@
 package FpDiagram {
     private import Views::*;
     private import StandardViewDefinitions::*;
+    private import ScalarValues::String;
 
     metadata def FpNodePresentation {
         attribute role : String;
@@ -20,6 +21,6 @@ package FpDiagram {
     view def FpActivityView specializes ActionFlowView;
     view def FpIbdView specializes InterconnectionView;
 
-    rendering def fpActivityDiagram specializes GraphicalRendering;
-    rendering def fpIbdDiagram specializes GraphicalRendering;
+    rendering fpActivityDiagram : GraphicalRendering;
+    rendering fpIbdDiagram : GraphicalRendering;
 }

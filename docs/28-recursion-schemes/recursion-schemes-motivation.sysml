@@ -8,12 +8,24 @@ package RecursionSchemesMotivation {
     }
 
     action def EvaluateWithCata {
-        #FpNodePresentation { role = "type"; tooltip = "The recursive expression contains the shape and child expressions."; }
-        item expr : "Fix ExprF";
-        #FpNodePresentation { role = "hof"; tooltip = "evalAlg handles one ExprF layer after the recursive children have been folded."; }
-        item evalAlg : "ExprF Int -> Int";
-        #FpNodePresentation { role = "function"; tooltip = "cata owns the traversal; the algebra contains no recursive calls."; }
-        action cata : Cata;
+        item expr : "Fix ExprF" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "The recursive expression contains the shape and child expressions.";
+            }
+        }
+        item evalAlg : "ExprF Int -> Int" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "evalAlg handles one ExprF layer after the recursive children have been folded.";
+            }
+        }
+        action cata : Cata {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "cata owns the traversal; the algebra contains no recursive calls.";
+            }
+        }
         item value : Int;
 
         flow from expr to cata;
@@ -21,8 +33,11 @@ package RecursionSchemesMotivation {
         flow from cata to value;
     }
 
-    #FpViewPresentation { name = "cata"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "cata";
+            :>> direction = "LR";
+        }
         doc /*recursion schemes motivation*/
         expose EvaluateWithCata;
         render fpActivityDiagram;

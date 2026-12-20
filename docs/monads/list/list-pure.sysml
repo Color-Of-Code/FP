@@ -14,18 +14,32 @@ package ListPureImpl {
     }
 
     action def ListPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0       : a;
-        #FpNodePresentation { role = "function"; tooltip = "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity."; }
-        action wrap     : Singleton;
-        #FpNodePresentation { role = "type"; tooltip = "[a0] : List a — exactly one element. List pure is NOT the empty list."; }
-        item listOut  : "List a";
+        item a0       : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap     : Singleton {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Singleton: produce the one-element list [a0]. The empty list would absorb every subsequent bind and break left identity.";
+            }
+        }
+        item listOut  : "List a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "[a0] : List a — exactly one element. List pure is NOT the empty list.";
+            }
+        }
 
         flow from a0  to wrap;
         flow from wrap to listOut : "[a0]";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ List a   (singleton list [a0], not the empty list) — also called: return, of, single*/
         expose ListPureProcess;
         render fpActivityDiagram;

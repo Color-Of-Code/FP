@@ -2,16 +2,31 @@ package TypeClassesMotivation {
     private import FpDiagram::*;
 
     part def PolymorphicDispatch {
-        #FpNodePresentation { role = "function"; tooltip = "Manual dispatch requires a separate function for each type."; }
-        part showInt : "showInt :: Int ⟶ String";
+        part showInt : "showInt :: Int ⟶ String" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Manual dispatch requires a separate function for each type.";
+            }
+        }
         part showBool : "showBool :: Bool ⟶ String";
-        #FpNodePresentation { role = "type"; tooltip = "A type class groups the shared operation behind one contract."; }
-        part showClass : "class Show a where show :: a ⟶ String";
-        #FpNodePresentation { role = "function"; }
-        part intInstance : "instance Show Int";
+        part showClass : "class Show a where show :: a ⟶ String" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "A type class groups the shared operation behind one contract.";
+            }
+        }
+        part intInstance : "instance Show Int" {
+            @FpNodePresentation {
+                :>> role = "function";
+            }
+        }
         part boolInstance : "instance Show Bool";
-        #FpNodePresentation { role = "value"; tooltip = "One polymorphic client works with every Show instance."; }
-        part print : "print :: Show a ⇒ a ⟶ IO ()";
+        part print : "print :: Show a ⇒ a ⟶ IO ()" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "One polymorphic client works with every Show instance.";
+            }
+        }
 
         connection connect showClass to intInstance : "implements";
         connection connect showClass to boolInstance : "implements";

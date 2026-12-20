@@ -15,21 +15,39 @@ package ReaderLocalImpl {
     }
 
     action def ReaderLocalProcess {
-        #FpNodePresentation { role = "value"; tooltip = "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config)."; }
-        item f  : "r ⟶ r";
-        #FpNodePresentation { role = "value"; tooltip = "ma : Reader r a — the inner reader to be run with the transformed environment."; }
-        item ma : "Reader r a";
-        #FpNodePresentation { role = "function"; tooltip = "Local: build \\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r)."; }
-        action lcl : Local;
-        #FpNodePresentation { role = "type"; tooltip = "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment."; }
-        item mb : "Reader r a";
+        item f  : "r ⟶ r" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "f : r ⟶ r — environment transformer (e.g. add a key, strip a layer, swap config).";
+            }
+        }
+        item ma : "Reader r a" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "ma : Reader r a — the inner reader to be run with the transformed environment.";
+            }
+        }
+        action lcl : Local {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Local: build \\r -> runReader ma (f r). The outer caller still supplies the original r; only ma sees f(r).";
+            }
+        }
+        item mb : "Reader r a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Reader r a — same outer signature, but executions of ma are scoped to the transformed environment.";
+            }
+        }
 
         flow from f  to lcl;
         flow from ma to lcl;
         flow from lcl to mb : "\\r -> runReader ma (f r)";
     }
-    #FpViewPresentation { name = "local"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "local";
+        }
         doc /*local :: (r ⟶ r) ⟶ Reader r a ⟶ Reader r a   (run inner reader with modified environment) — primitive*/
         expose ReaderLocalProcess;
         render fpActivityDiagram;

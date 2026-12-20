@@ -14,18 +14,32 @@ package StatePureImpl {
     }
 
     action def StatePureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0   : a;
-        #FpNodePresentation { role = "function"; tooltip = "IdentityState: build the function \\s -> (a0, s). State entering = state leaving; only the value is provided."; }
-        action wrap : IdentityState;
-        #FpNodePresentation { role = "type"; tooltip = "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."; }
-        item sa   : "State s a";
+        item a0   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : IdentityState {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "IdentityState: build the function \\s -> (a0, s). State entering = state leaving; only the value is provided.";
+            }
+        }
+        item sa   : "State s a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to sa : "\\s -> (a0, s)";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ State s a   (identity on state, returns a0) — also called: return*/
         expose StatePureProcess;
         render fpActivityDiagram;

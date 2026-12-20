@@ -44,29 +44,85 @@ package IOMotivationWith {
 
     action def ComputeWith {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "FilePath — plain input. Pure callers see only this in the API."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "0"; }
-        item path        : "FilePath";
+        item path        : "FilePath" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "FilePath — plain input. Pure callers see only this in the API.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // lift the plain path into IO — entry point of the chain
-        #FpNodePresentation { role = "function"; tooltip = "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind."; laneId = "monad"; laneLabel = "IO monad"; laneOrder = "1"; laneMemberOrder = "0"; }
-        action purePath    : Pure;
+        action purePath    : Pure {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.";
+                :>> laneId = "monad";
+                :>> laneLabel = "IO monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
 
         // bind in readFile
-        #FpNodePresentation { role = "hof"; tooltip = "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "1"; }
-        item readFileFn  : "FilePath ⟶ IO Config";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind."; laneId = "monad"; laneLabel = "IO monad"; laneOrder = "1"; laneMemberOrder = "1"; }
-        action bindRead    : Bind;
+        item readFileFn  : "FilePath ⟶ IO Config" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action bindRead    : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.";
+                :>> laneId = "monad";
+                :>> laneLabel = "IO monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "1";
+            }
+        }
 
         // bind in the log-then-compute continuation (a single function
         // because both effects need cfg in scope)
-        #FpNodePresentation { role = "hof"; tooltip = "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "2"; }
-        item logCompFn   : "Config ⟶ IO Int";
-        #FpNodePresentation { role = "function"; tooltip = ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic."; laneId = "monad"; laneLabel = "IO monad"; laneOrder = "1"; laneMemberOrder = "2"; }
-        action bindLogComp : Bind;
+        item logCompFn   : "Config ⟶ IO Int" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action bindLogComp : Bind {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.";
+                :>> laneId = "monad";
+                :>> laneLabel = "IO monad";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "2";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "IO Int — the final described program. The runtime (main) is the only thing that actually executes it."; laneId = "plain"; laneLabel = "Plain values & functions"; laneOrder = "0"; laneMemberOrder = "3"; }
-        item ioResult    : "IO Int";
+        item ioResult    : "IO Int" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
         // main flow runs through the bind nodes
         flow from path        to purePath;
@@ -82,8 +138,10 @@ package IOMotivationWith {
 
 
     }
-    #FpViewPresentation { name = "compute"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "compute";
+        }
         doc /*With pure + bind: effects in the type, sequenced explicitly through bind*/
         expose ComputeWith;
         render fpActivityDiagram;

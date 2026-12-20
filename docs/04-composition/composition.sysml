@@ -11,16 +11,34 @@ package Composition {
     }
 
     action def ConcreteComposition {
-        #FpNodePresentation { role = "value"; }
-        item three : "3";
-        #FpNodePresentation { role = "function"; tooltip = "Add 1 to the input: 3 becomes 4."; }
-        action add1 : Add1;
-        #FpNodePresentation { role = "value"; tooltip = "The intermediate result from add1."; }
-        item four : "4";
-        #FpNodePresentation { role = "function"; tooltip = "Double the intermediate value: 4 becomes 8."; }
-        action double : Double;
-        #FpNodePresentation { role = "value"; }
-        item eight : "8";
+        item three : "3" {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
+        action add1 : Add1 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Add 1 to the input: 3 becomes 4.";
+            }
+        }
+        item four : "4" {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "The intermediate result from add1.";
+            }
+        }
+        action double : Double {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Double the intermediate value: 4 becomes 8.";
+            }
+        }
+        item eight : "8" {
+            @FpNodePresentation {
+                :>> role = "value";
+            }
+        }
 
         flow from three to add1;
         flow from add1 to four;

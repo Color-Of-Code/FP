@@ -14,18 +14,32 @@ package ProbPureImpl {
     }
 
     action def ProbPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0   : a;
-        #FpNodePresentation { role = "function"; tooltip = "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0."; }
-        action wrap : Dirac;
-        #FpNodePresentation { role = "type"; tooltip = "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."; }
-        item da   : "Dist a";
+        item a0   : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : Dirac {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Dirac: build the singleton distribution [(a0, 1.0)] — all probability mass concentrated on a0.";
+            }
+        }
+        item da   : "Dist a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to da : "[(a0, 1.0)]";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ Dist a   (Dirac distribution: a0 with probability 1) — also called: return, certainly*/
         expose ProbPureProcess;
         render fpActivityDiagram;

@@ -13,43 +13,72 @@ package ParserSignature {
     private import FpDiagram::*;
 
     part def bound {
-        #FpNodePresentation { tooltip = "The text to parse, supplied each time the parser is run"; }
-        port in  text   : "String";
-        #FpNodePresentation { tooltip = "Just (b, rest2) where rest2 is what f(a) didn't consume, or Nothing if either parser failed"; }
-        port out result : "Maybe (b, String)";
+        port in  text   : "String" {
+            @FpNodePresentation {
+                :>> tooltip = "The text to parse, supplied each time the parser is run";
+            }
+        }
+        port out result : "Maybe (b, String)" {
+            @FpNodePresentation {
+                :>> tooltip = "Just (b, rest2) where rest2 is what f(a) didn't consume, or Nothing if either parser failed";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "ma : Parser a = String ⟶ Maybe (a, String) — succeeds with (a, rest) or fails with Nothing; fixed when bind was applied"; }
-        part ma : "Parser a — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ Parser b — user code; given parsed value a, constructs the next parser; fixed when bind was applied"; }
-        part f : "a ⟶ Parser b — captured";
+        part ma : "Parser a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "ma : Parser a = String ⟶ Maybe (a, String) — succeeds with (a, rest) or fails with Nothing; fixed when bind was applied";
+            }
+        }
+        part f : "a ⟶ Parser b — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ Parser b — user code; given parsed value a, constructs the next parser; fixed when bind was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Run the first parser on the text: ma text."; }
         part run_ma : "ma text" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run the first parser on the text: ma text.";
+            }
             port in  p : "Parser a";
             port in  s : "String";
             port out _ : "Maybe (a, String)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Pattern match on the outcome.\nJust (a, rest) → value and unconsumed rest leave separately\nNothing        → the parse failed"; }
         part match : "case of" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Pattern match on the outcome.\nJust (a, rest) → value and unconsumed rest leave separately\nNothing        → the parse failed";
+            }
             port in  _       : "Maybe (a, String)";
             port out a       : "a";
             port out rest    : "String";
             port out nothing : "Nothing";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to the parsed value: yields the next parser, not yet run."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to the parsed value: yields the next parser, not yet run.";
+            }
             port in  f : "a ⟶ Parser b";
             port in  a : "a";
             port out _ : "Parser b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Run the next parser on the remainder: (f a) rest. This is the threading step of the join."; }
         part run_next : "(f a) rest" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run the next parser on the remainder: (f a) rest. This is the threading step of the join.";
+            }
             port in  p : "Parser b";
             port in  s : "String";
             port out _ : "Maybe (b, String)";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Short-circuit: failure is propagated, f is skipped."; }
         part fail : "Nothing" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Short-circuit: failure is propagated, f is skipped.";
+            }
             port in  _ : "Nothing";
             port out _ : "Maybe (b, String)";
         }
@@ -66,8 +95,10 @@ package ParserSignature {
         connection connect fail._        to result;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: Parser a ⟶ (a ⟶ Parser b) ⟶ Parser b — inside bind: the unconsumed rest is threaded into the next parser; failure skips it — also called: flatMap, Bind, >>=*/
         expose bound;
         render fpIbdDiagram;

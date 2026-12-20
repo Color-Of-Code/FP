@@ -8,8 +8,11 @@ package FunctionApplication {
 
     action def Calculation {
         item argument : "3";
-        #FpNodePresentation { role = "function"; }
-        action double : Double;
+        action double : Double {
+            @FpNodePresentation {
+                :>> role = "function";
+            }
+        }
         item sum : "3 + 3";
         item result : "6";
 

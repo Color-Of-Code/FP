@@ -106,13 +106,14 @@ through what to look for in these diagrams.
 ### SysML v2 subset and project metadata
 
 The local parser supports a narrow SysML v2 textual subset plus project-defined presentation
-metadata. It does not resolve imports or validate sources against an independent SysML
-implementation.
+metadata. It resolves presentation references against `FpDiagram` but does not link general model
+types and relationships. Some lesson syntax is still specific to the renderer.
 
 #### Activity view syntax
 
 ```sysml
 package <Name> {
+    private import FpDiagram::*;
 
     // ── action type declarations ───────────────────────────────────────────
     action def <ActionName> {
@@ -129,8 +130,11 @@ package <Name> {
         decide <id>;
         merge <id>;
     }
-    #FpViewPresentation { name = "map"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "map";
+            :>> direction = "LR";
+        }
         doc /* fmap applies a function inside the functor. */
         expose <DiagramName>;
         render fpActivityDiagram;
@@ -138,8 +142,8 @@ package <Name> {
 }
 ```
 
-`FpActivityView` specializes `ActionFlowView`. A function passed to a combinator is an `item`
-annotated with `#FpNodePresentation { role = "hof"; }`; it flows into the combinator action as an
+`FpActivityView` specializes `ActionFlowView`. A function passed to a combinator is an `item` with
+`@FpNodePresentation { :>> role = "hof"; }` in its body. It flows into the combinator action as an
 argument while the main chain remains on the combinator nodes.
 
 - **Monadic chains:** draw `bind`, `ap`, and `fmap` as actions, not edge labels. For `bind`, the
@@ -155,6 +159,8 @@ argument while the main chain remains on the combinator nodes.
 
 ```sysml
 package <Name> {
+    private import FpDiagram::*;
+
     port def <PortTypeName>;
 
     part def <BlockName> {
@@ -168,26 +174,33 @@ package <Name> {
         connection [<id>] connect <a> to <b> [via <ConnType>] [: "<label>"];
         // <a>/<b>: a part id, a boundary port id, or <part>.<pid>
     }
-}
-
-view diagram : FpIbdView {
-    doc /* Type signature of the operation. */
-    expose <PartDefName>;
-    render fpIbdDiagram;
+    view diagram : FpIbdView {
+        doc /* Type signature of the operation. */
+        expose <BlockName>;
+        render fpIbdDiagram;
+    }
 }
 ```
 
 ### Presentation metadata
 
 Node and view presentation are declared with the project metadata types in
-[`FpDiagram.sysml`](../.tools/sysml/FpDiagram.sysml). They control visual rendering only.
+[`FpDiagram.sysml`](../.tools/sysml/FpDiagram.sysml). They control visual rendering only. Use
+[owned metadata usages](../.tools/sysml/grammar.md#project-library) inside node and view bodies.
 
 ```sysml
-#FpNodePresentation { role = "hof"; tooltip = "The combining function"; }
-item f : "b ⟶ a ⟶ b";
+item f : "b ⟶ a ⟶ b" {
+    @FpNodePresentation {
+        :>> role = "hof";
+        :>> tooltip = "The combining function";
+    }
+}
 
-#FpViewPresentation { name = "fold"; direction = "TB"; }
 view diagram : FpActivityView {
+    @FpViewPresentation {
+        :>> name = "fold";
+        :>> direction = "TB";
+    }
     doc /* fold combines a collection into one value. */
     expose FoldProcess;
     render fpActivityDiagram;

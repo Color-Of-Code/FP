@@ -12,30 +12,53 @@ package ReaderSignature {
     private import FpDiagram::*;
 
     part def bound {
-        #FpNodePresentation { tooltip = "r — the read-only environment, supplied each time the Reader is run"; }
-        port in  r      : "r";
-        #FpNodePresentation { tooltip = "result : b — the result of running the composed Reader with r"; }
-        port out result : "b";
+        port in  r      : "r" {
+            @FpNodePresentation {
+                :>> tooltip = "r — the read-only environment, supplied each time the Reader is run";
+            }
+        }
+        port out result : "b" {
+            @FpNodePresentation {
+                :>> tooltip = "result : b — the result of running the composed Reader with r";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "ma : Reader r a — a computation waiting for env r; fixed when bind was applied"; }
-        part ma : "Reader r a — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ Reader r b — user code; given a, produces a new computation waiting for r; fixed when bind was applied"; }
-        part f : "a ⟶ Reader r b — captured";
+        part ma : "Reader r a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "ma : Reader r a — a computation waiting for env r; fixed when bind was applied";
+            }
+        }
+        part f : "a ⟶ Reader r b — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ Reader r b — user code; given a, produces a new computation waiting for r; fixed when bind was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Run the first computation with the environment: ma r."; }
         part run_ma : "ma r" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Run the first computation with the environment: ma r.";
+            }
             port in  m : "Reader r a";
             port in  r : "r";
             port out _ : "a";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to the result: yields the next Reader, not yet run."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to the result: yields the next Reader, not yet run.";
+            }
             port in  f : "a ⟶ Reader r b";
             port in  a : "a";
             port out _ : "Reader r b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r."; }
         part run_next : "(f a) r" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r.";
+            }
             port in  m : "Reader r b";
             port in  r : "r";
             port out _ : "b";
@@ -50,8 +73,10 @@ package ReaderSignature {
         connection connect run_next._ to result;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: Reader r a ⟶ (a ⟶ Reader r b) ⟶ Reader r b — inside bind: the same environment r is supplied to both computations — also called: flatMap, >>=*/
         expose bound;
         render fpIbdDiagram;

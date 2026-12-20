@@ -12,33 +12,54 @@ package ProbSignature {
     private import FpDiagram::*;
 
     part def bind {
-        #FpNodePresentation { tooltip = "Prob a = [(a, p)] — each possible outcome a paired with its probability p. Probabilities sum to 1."; }
-        port in  ma : "Prob a";
-        #FpNodePresentation { tooltip = "f : a ⟶ Prob b — user code; conditional distribution: given outcome a, a distribution over b"; }
-        port in  f  : "a ⟶ Prob b";
-        #FpNodePresentation { tooltip = "Prob b — the marginal distribution over b"; }
-        port out mb : "Prob b";
+        port in  ma : "Prob a" {
+            @FpNodePresentation {
+                :>> tooltip = "Prob a = [(a, p)] — each possible outcome a paired with its probability p. Probabilities sum to 1.";
+            }
+        }
+        port in  f  : "a ⟶ Prob b" {
+            @FpNodePresentation {
+                :>> tooltip = "f : a ⟶ Prob b — user code; conditional distribution: given outcome a, a distribution over b";
+            }
+        }
+        port out mb : "Prob b" {
+            @FpNodePresentation {
+                :>> tooltip = "Prob b — the marginal distribution over b";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value."; }
         part outcomes : "(a, pa) in ma" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value.";
+            }
             port in  _  : "Prob a";
             port out a  : "a";
             port out pa : "pa";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Applied once per outcome; returns the conditional distribution P(B | A=a)."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Applied once per outcome; returns the conditional distribution P(B | A=a).";
+            }
             port in  f : "a ⟶ Prob b";
             port in  a : "a";
             port out _ : "Prob b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb)."; }
         part weight : "scale by pa" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb).";
+            }
             port in  d  : "Prob b";
             port in  pa : "pa";
             port out _  : "Prob b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b."; }
         part merge_branches : "concat, add equal b" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b.";
+            }
             port in  _ : "Prob b";
             port out _ : "Prob b";
         }
@@ -52,8 +73,10 @@ package ProbSignature {
         connection connect merge_branches._ to mb;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: Prob a ⟶ (a ⟶ Prob b) ⟶ Prob b — inside bind: each outcome is fed to f, its branch is scaled by pa, and all branches are merged — also called: flatMap, SelectMany, >>=*/
         expose bind;
         render fpIbdDiagram;

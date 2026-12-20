@@ -5,9 +5,10 @@ rendering metadata. The authoritative grammar is [`sysml.langium`](sysml.langium
 and rendering declarations are in [`FpDiagram.sysml`](FpDiagram.sysml). Regenerate parser sources
 with `make -C .tools langium-gen`.
 
-This subset supports the syntax currently used by `docs/**/*.sysml`. It is not a full SysML v2
-implementation: imports and standard-library names are parsed but not resolved, and an independent
-SysML implementation has not been used to validate the sources.
+Only presentation references are linked against the FP library; the parser does not link general
+SysML types and relationships. The FP library and two [interop fixtures](test-utils/interop/) were
+validated with the OMG SysML v2 Pilot Implementation release `2026-09.1` and its bundled standard
+library. This does not establish portability for the lesson corpus.
 
 ## Supported constructs
 
@@ -24,8 +25,10 @@ and `decision` keywords. Use `action def`, `item`, and `decide`.
 
 [`FpDiagram.sysml`](FpDiagram.sysml) declares `FpActivityView` and `FpIbdView`, which specialize the
 standard `ActionFlowView` and `InterconnectionView` concepts, plus the project's `fpActivityDiagram`
-and `fpIbdDiagram` renderings. Its metadata definitions provide presentation information consumed by
-the local renderer:
+and `fpIbdDiagram` rendering **usages** typed by `Views::GraphicalRendering`. Import them from
+`FpDiagram` or qualify the render reference, for example `render FpDiagram::fpActivityDiagram;`. A
+rendering definition is not a valid `render` target. The metadata definitions import
+`ScalarValues::String` and provide presentation information consumed by the local renderer:
 
 - `FpNodePresentation`: node role, tooltip, and explicit lane/member ordering.
 - `FpViewPresentation`: short diagram name and layout direction.
@@ -34,8 +37,23 @@ Supplied view directions must be `LR` or `TB`, and supplied lane-order values mu
 numbers. Omitted values keep their existing defaults; zero and gaps in lane-member order are
 preserved.
 
-These are project-specific metadata/renderings; the model elements and `view` / `expose` / `render`
-structure use the supported SysML v2 textual subset.
+Write presentation metadata as an owned `@` usage. Its body redefines declared string attributes
+with `:>>` (or `redefines`). For example, inside an activity:
+
+```sysml
+action evaluate {
+    @FpNodePresentation {
+        :>> role = "function";
+    }
+}
+```
+
+Use `@FpViewPresentation` the same way inside a view. The local parser does not accept `#`
+presentation prefixes; a standard `#` prefix cannot contain a body.
+
+The project's `note` shorthand has no body. Annotate a note by name with
+`@FpNodePresentation about hint { :>> role = "note"; }` in the same action or part definition. The
+local parser supports `about` presentation targets only for notes.
 
 ## Rendering theme
 
@@ -57,29 +75,34 @@ package Example {
     }
 
     action def MapFlow {
-        #FpNodePresentation {
-            role = "hof";
-            tooltip = "The function argument";
-            laneId = "plain";
-            laneLabel = "Plain values & functions";
-            laneOrder = "0";
-            laneMemberOrder = "0";
+        item f : "a ⟶ b" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "The function argument";
+                :>> laneId = "plain";
+                :>> laneLabel = "Plain values & functions";
+                :>> laneOrder = "0";
+                :>> laneMemberOrder = "0";
+            }
         }
-        item f : "a ⟶ b";
 
-        #FpNodePresentation {
-            role = "function";
-            laneId = "monad";
-            laneLabel = "Functor";
-            laneOrder = "1";
-            laneMemberOrder = "0";
+        action map : Map {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "monad";
+                :>> laneLabel = "Functor";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
         }
-        action map : Map;
         flow from f to map;
     }
 
-    #FpViewPresentation { name = "map"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "map";
+            :>> direction = "LR";
+        }
         doc /* fmap applies a plain function inside the functor. */
         expose MapFlow;
         render fpActivityDiagram;
@@ -102,10 +125,10 @@ tooltips and visual roles come from `FpNodePresentation`.
   both sides can use `_` for an anonymous pin.
 - Write `note hint on node : "Text";` for an attached note or omit `on node` for an unattached note.
 - Quote math-heavy type expressions, such as `"F(a ⟶ b)"`.
-- Metadata field values are strings or identifiers; lane order values are numeric strings.
+- Metadata field values are string literals; lane orders are numeric strings.
 - Lane and lane-member ordering must be explicit to keep the motivation diagrams aligned.
-- The parser does not resolve imports or type-check against the SysML standard library.
+- Use the independent Pilot validator to check standard-library references and SysML semantics.
 - Run `make -C .tools lint-diagrams` to check view/alt-text consistency, source/output links, and
   the 20-node budget.
 - Extend [`sysml.langium`](sysml.langium) when adding syntax, then regenerate and run
-  `make -C .tools test-update` followed by `make -C .tools test`.
+  `make -C .tools check` without refreshing snapshots.

@@ -14,18 +14,32 @@ package IOPureImpl {
     }
 
     action def IOPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value."; }
-        item a0  : a;
-        #FpNodePresentation { role = "function"; tooltip = "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution."; }
-        action wrap : WrapAsIO;
-        #FpNodePresentation { role = "type"; tooltip = "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity)."; }
-        item ia  : "IO a";
+        item a0  : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value.";
+            }
+        }
+        action wrap : WrapAsIO {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "WrapAsIO: build a no-op IO description that, when executed, returns a0. No real I/O happens at construction OR execution.";
+            }
+        }
+        item ia  : "IO a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "IO a — a description carrying a0. Sequencing with bind preserves a0 unchanged (left identity).";
+            }
+        }
 
         flow from a0  to wrap;
         flow from wrap to ia : "IO (return a0)";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ IO a   (effect-free description that yields a0) — also called: return, IO.pure*/
         expose IOPureProcess;
         render fpActivityDiagram;

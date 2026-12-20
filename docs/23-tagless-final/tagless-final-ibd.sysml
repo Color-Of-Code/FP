@@ -17,23 +17,38 @@ package TaglessFinalSignature {
     private import FpDiagram::*;
 
     part def program {
-        #FpNodePresentation { tooltip = "inst : Console F, Monad F — the interpreter: a dictionary of the operations the program may use. Chosen by the caller."; }
-        port in  inst : "Algebra F";
-        #FpNodePresentation { tooltip = "F () — the program as an effect in whatever F the instance defines: IO in production, State Log in tests"; }
-        port out r    : "F ()";
+        port in  inst : "Algebra F" {
+            @FpNodePresentation {
+                :>> tooltip = "inst : Console F, Monad F — the interpreter: a dictionary of the operations the program may use. Chosen by the caller.";
+            }
+        }
+        port out r    : "F ()" {
+            @FpNodePresentation {
+                :>> tooltip = "F () — the program as an effect in whatever F the instance defines: IO in production, State Log in tests";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "inst.readLine :: F String — an operation of the algebra, not a concrete read."; }
         part read : "readLine" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "inst.readLine :: F String — an operation of the algebra, not a concrete read.";
+            }
             port in  i : "Algebra F";
             port out _ : "F String";
         }
-        #FpNodePresentation { role = "function"; tooltip = "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra."; }
         part write : "λname → writeLine name" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra.";
+            }
             port in  i : "Algebra F";
             port out _ : "String ⟶ F ()";
         }
-        #FpNodePresentation { role = "function"; tooltip = "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log."; }
         part bind_f : ">>= of F" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log.";
+            }
             port in  i : "Algebra F";
             port in  m : "F String";
             port in  k : "String ⟶ F ()";
@@ -48,8 +63,10 @@ package TaglessFinalSignature {
         connection connect bind_f._   to r;
     }
 
-    #FpViewPresentation { name = "program"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "program";
+        }
         doc /*program :: Algebra F ⟹ F () — inside the program: every operation, even sequencing, is reached through the instance inst*/
         expose program;
         render fpIbdDiagram;

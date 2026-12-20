@@ -13,30 +13,53 @@ package LensSignature {
     private import FpDiagram::*;
 
     part def updater {
-        #FpNodePresentation { tooltip = "s : the whole structure — actual parameter, supplied on every call"; }
-        port in  s      : "s";
-        #FpNodePresentation { tooltip = "result : s — a copy of the input with the focused field updated; nothing is mutated"; }
-        port out result : "s";
+        port in  s      : "s" {
+            @FpNodePresentation {
+                :>> tooltip = "s : the whole structure — actual parameter, supplied on every call";
+            }
+        }
+        port out result : "s" {
+            @FpNodePresentation {
+                :>> tooltip = "result : s — a copy of the input with the focused field updated; nothing is mutated";
+            }
+        }
 
-        #FpNodePresentation { role = "hof"; tooltip = "l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied"; }
-        part l : "Lens s a — captured";
-        #FpNodePresentation { role = "hof"; tooltip = "f : a ⟶ a — update applied to the focused field only; fixed when over was applied"; }
-        part f : "a ⟶ a — captured";
+        part l : "Lens s a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "l : Lens s a — focuses on one field of s: supplies both get and set; fixed when over was applied";
+            }
+        }
+        part f : "a ⟶ a — captured" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "f : a ⟶ a — update applied to the focused field only; fixed when over was applied";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "get l s :: a — read the focused field."; }
         part get : "get l s" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "get l s :: a — read the focused field.";
+            }
             port in  l : "Lens s a";
             port in  s : "s";
             port out _ : "a";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Apply the update to the focus. f never sees the rest of s."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply the update to the focus. f never sees the rest of s.";
+            }
             port in  f : "a ⟶ a";
             port in  a : "a";
             port out _ : "a";
         }
-        #FpNodePresentation { role = "function"; tooltip = "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s."; }
         part set : "set l a' s" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s.";
+            }
             port in  l : "Lens s a";
             port in  a : "a";
             port in  s : "s";
@@ -53,8 +76,10 @@ package LensSignature {
         connection connect set._   to result;
     }
 
-    #FpViewPresentation { name = "over"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "over";
+        }
         doc /*over :: Lens s a ⟶ (a ⟶ a) ⟶ s ⟶ s — inside over: get the focus, apply f to it, then set the result back into the original s*/
         expose updater;
         render fpIbdDiagram;

@@ -17,14 +17,26 @@ package OpticsMotivation {
     action def NestedUpdate {
         item person : Person;
         item city : String;
-        #FpNodePresentation { role = "function"; tooltip = "Without a lens, every intermediate immutable record must be reconstructed."; }
-        action rebuild : RebuildPerson;
+        action rebuild : RebuildPerson {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Without a lens, every intermediate immutable record must be reconstructed.";
+            }
+        }
         item rebuilt : Person;
 
-        #FpNodePresentation { role = "hof"; tooltip = "A composed lens focuses from Person through Address to the city name."; }
-        item path : "Lens Person String";
-        #FpNodePresentation { role = "function"; tooltip = "set updates the focused field and returns a new Person."; }
-        action set : SetCity;
+        item path : "Lens Person String" {
+            @FpNodePresentation {
+                :>> role = "hof";
+                :>> tooltip = "A composed lens focuses from Person through Address to the city name.";
+            }
+        }
+        action set : SetCity {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "set updates the focused field and returns a new Person.";
+            }
+        }
         item updated : Person;
 
         flow from person to rebuild;
@@ -36,8 +48,11 @@ package OpticsMotivation {
         flow from set to updated;
     }
 
-    #FpViewPresentation { name = "lens update"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "lens update";
+            :>> direction = "LR";
+        }
         doc /*optics motivation*/
         expose NestedUpdate;
         render fpActivityDiagram;

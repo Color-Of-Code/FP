@@ -15,18 +15,32 @@ package EitherPureImpl {
     }
 
     action def EitherPureProcess {
-        #FpNodePresentation { role = "value"; tooltip = "a0 — any plain value to lift into the Either context (the success branch)."; }
-        item a0       : a;
-        #FpNodePresentation { role = "function"; tooltip = "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type."; }
-        action wrap     : WrapInRight;
-        #FpNodePresentation { role = "type"; tooltip = "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."; }
-        item right_a0 : "Either e a";
+        item a0       : a {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "a0 — any plain value to lift into the Either context (the success branch).";
+            }
+        }
+        action wrap     : WrapInRight {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "WrapInRight: place a0 in the Right constructor. The error type e is unused but appears in the type.";
+            }
+        }
+        item right_a0 : "Either e a" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Right a0 : Either e a — always Right. Producing Left here would break the monad laws.";
+            }
+        }
 
         flow from a0   to wrap;
         flow from wrap to right_a0 : "Right a0";
     }
-    #FpViewPresentation { name = "pure"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "pure";
+        }
         doc /*pure :: a ⟶ Either e a   (always wraps in Right, never Left) — also called: return, ok, Ok*/
         expose EitherPureProcess;
         render fpActivityDiagram;

@@ -32,30 +32,65 @@ package StateMotivationWithout {
 
     action def StateChainWithout {
         // input
-        #FpNodePresentation { role = "value"; tooltip = "Plain input value of type A."; }
-        item a0 : A;
-        #FpNodePresentation { role = "type"; tooltip = "Initial state, passed in by the caller."; }
-        item s0 : "s0 (initial)";
+        item a0 : A {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "Plain input value of type A.";
+            }
+        }
+        item s0 : "s0 (initial)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Initial state, passed in by the caller.";
+            }
+        }
 
         // intermediate states must be threaded by hand
-        #FpNodePresentation { role = "type"; tooltip = "Intermediate state — must be threaded into step2 by hand."; }
-        item s1 : "s1";
-        #FpNodePresentation { role = "type"; tooltip = "Intermediate state — passing s1 here instead of s2 compiles fine but is a silent bug."; }
-        item s2 : "s2";
-        #FpNodePresentation { role = "type"; tooltip = "Final state — caller is also responsible for receiving and forwarding it."; }
-        item sFinal : "s3 (final)";
+        item s1 : "s1" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Intermediate state — must be threaded into step2 by hand.";
+            }
+        }
+        item s2 : "s2" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Intermediate state — passing s1 here instead of s2 compiles fine but is a silent bug.";
+            }
+        }
+        item sFinal : "s3 (final)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "Final state — caller is also responsible for receiving and forwarding it.";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "step1(a, s0) → (b, s1). Returns a new state alongside the value."; }
-
-        action step1 : Step1;
-        #FpNodePresentation { role = "function"; tooltip = "step2(b, s1) → (c, s2). Must be called with the freshest state — easy to get wrong."; }
-        action step2 : Step2;
-        #FpNodePresentation { role = "function"; tooltip = "step3(c, s2) → (d, s3). Same plumbing, repeated."; }
-        action step3 : Step3;
+        action step1 : Step1 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step1(a, s0) → (b, s1). Returns a new state alongside the value.";
+            }
+        }
+        action step2 : Step2 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step2(b, s1) → (c, s2). Must be called with the freshest state — easy to get wrong.";
+            }
+        }
+        action step3 : Step3 {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "step3(c, s2) → (d, s3). Same plumbing, repeated.";
+            }
+        }
 
         // output
-        #FpNodePresentation { role = "type"; tooltip = "(d, sFinal) — caller unpacks both."; }
-        item outResult : "(D, sFinal)";
+        item outResult : "(D, sFinal)" {
+            @FpNodePresentation {
+                :>> role = "type";
+                :>> tooltip = "(d, sFinal) — caller unpacks both.";
+            }
+        }
 
         flow from a0    to step1;
         flow from s0    to step1;
@@ -66,8 +101,10 @@ package StateMotivationWithout {
         flow from step3 to sFinal : "(d, sFinal)";
         flow from step3 to outResult;
     }
-    #FpViewPresentation { name = "stateChain"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "stateChain";
+        }
         doc /*Without bind: state threaded as explicit s0/s1/s2/s3 variables*/
         expose StateChainWithout;
         render fpActivityDiagram;

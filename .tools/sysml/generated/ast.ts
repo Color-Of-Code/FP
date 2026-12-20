@@ -18,15 +18,17 @@ export const SysmlTerminals = {
 export type SysmlTerminalNames = keyof typeof SysmlTerminals;
 
 export type SysmlKeywordNames =
-    | "#"
     | "*"
     | "."
     | ":"
     | "::"
+    | ":>>"
     | ";"
     | "<"
     | "="
     | ">"
+    | "@"
+    | "about"
     | "action"
     | "attribute"
     | "connect"
@@ -57,6 +59,7 @@ export type SysmlKeywordNames =
     | "port"
     | "private"
     | "public"
+    | "redefines"
     | "render"
     | "renderTarget"
     | "rendering"
@@ -76,7 +79,7 @@ export type SysmlKeywordNames =
 
 export type SysmlTokenNames = SysmlTerminalNames | SysmlKeywordNames;
 
-export type ActionBodyMember = ActionUsage | DecisionNode | FlowUsage | ItemUsage | MergeNode | NoteUsage | PinDeclaration | SuccessionUsage;
+export type ActionBodyMember = ActionUsage | DecisionNode | FlowUsage | ItemUsage | MergeNode | MetadataUsage | NoteUsage | PinDeclaration | SuccessionUsage;
 
 export const ActionBodyMember = {
     $type: 'ActionBodyMember'
@@ -107,7 +110,7 @@ export interface ActionUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'ActionUsage';
     id: Name;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
     type?: StrOrIdent;
 }
 
@@ -128,7 +131,6 @@ export interface ConnectionUsage extends langium.AstNode {
     cid?: string;
     from: Path;
     label?: StrOrIdent;
-    metadata: Array<NodeMetadata>;
     to: Path;
     via?: QualifiedName;
 }
@@ -138,7 +140,6 @@ export const ConnectionUsage = {
     cid: 'cid',
     from: 'from',
     label: 'label',
-    metadata: 'metadata',
     to: 'to',
     via: 'via'
 } as const;
@@ -152,7 +153,7 @@ export interface DecisionNode extends langium.AstNode {
     readonly $type: 'DecisionNode';
     id: Name;
     label?: StrOrIdent;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
 }
 
 export const DecisionNode = {
@@ -207,7 +208,6 @@ export interface FlowUsage extends langium.AstNode {
     readonly $type: 'FlowUsage';
     from: Path;
     label?: StrOrIdent;
-    metadata: Array<NodeMetadata>;
     to: Path;
 }
 
@@ -215,7 +215,6 @@ export const FlowUsage = {
     $type: 'FlowUsage',
     from: 'from',
     label: 'label',
-    metadata: 'metadata',
     to: 'to'
 } as const;
 
@@ -249,7 +248,7 @@ export interface InlinePort extends langium.AstNode {
     readonly $type: 'InlinePort';
     direction?: Direction;
     id: Name;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
     type?: StrOrIdent;
 }
 
@@ -269,7 +268,7 @@ export interface ItemUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'ItemUsage';
     id: Name;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
     type?: StrOrIdent;
 }
 
@@ -289,7 +288,7 @@ export interface MergeNode extends langium.AstNode {
     readonly $type: 'MergeNode';
     id: Name;
     label?: StrOrIdent;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
 }
 
 export const MergeNode = {
@@ -307,7 +306,7 @@ export interface MetadataAttribute extends langium.AstNode {
     readonly $container: MetadataDef;
     readonly $type: 'MetadataAttribute';
     name: Name;
-    type: Name;
+    type: QualifiedName;
 }
 
 export const MetadataAttribute = {
@@ -337,21 +336,40 @@ export function isMetadataDef(item: unknown): item is MetadataDef {
     return reflection.isInstance(item, MetadataDef.$type);
 }
 
-export interface MetadataField extends langium.AstNode {
-    readonly $container: NodeMetadata;
-    readonly $type: 'MetadataField';
+export interface MetadataRedefinition extends langium.AstNode {
+    readonly $container: MetadataUsage;
+    readonly $type: 'MetadataRedefinition';
     key: Name;
-    value: StrOrIdent;
+    value: string;
 }
 
-export const MetadataField = {
-    $type: 'MetadataField',
+export const MetadataRedefinition = {
+    $type: 'MetadataRedefinition',
     key: 'key',
     value: 'value'
 } as const;
 
-export function isMetadataField(item: unknown): item is MetadataField {
-    return reflection.isInstance(item, MetadataField.$type);
+export function isMetadataRedefinition(item: unknown): item is MetadataRedefinition {
+    return reflection.isInstance(item, MetadataRedefinition.$type);
+}
+
+export interface MetadataUsage extends langium.AstNode {
+    readonly $container: ActionDef | ActionUsage | DecisionNode | InlinePort | ItemUsage | MergeNode | PartDef | PartUsage | ViewUsage;
+    readonly $type: 'MetadataUsage';
+    fields: Array<MetadataRedefinition>;
+    name: QualifiedName;
+    target?: Name;
+}
+
+export const MetadataUsage = {
+    $type: 'MetadataUsage',
+    fields: 'fields',
+    name: 'name',
+    target: 'target'
+} as const;
+
+export function isMetadataUsage(item: unknown): item is MetadataUsage {
+    return reflection.isInstance(item, MetadataUsage.$type);
 }
 
 export interface Model extends langium.AstNode {
@@ -368,34 +386,16 @@ export function isModel(item: unknown): item is Model {
     return reflection.isInstance(item, Model.$type);
 }
 
-export type Name = 'attribute' | 'decide' | 'direction' | 'frameName' | 'kind' | 'label' | 'layout' | 'members' | 'merge' | 'name' | 'note' | 'on' | 'render' | 'renderTarget' | 'role' | 'target' | 'title' | 'tooltip' | 'type' | string;
+export type Name = 'about' | 'attribute' | 'decide' | 'direction' | 'frameName' | 'kind' | 'label' | 'layout' | 'members' | 'merge' | 'name' | 'note' | 'on' | 'render' | 'renderTarget' | 'role' | 'target' | 'title' | 'tooltip' | 'type' | string;
 
 export function isName(item: unknown): item is Name {
-    return item === 'type' || item === 'name' || item === 'title' || item === 'direction' || item === 'layout' || item === 'render' || item === 'merge' || item === 'decide' || item === 'note' || item === 'on' || item === 'attribute' || item === 'role' || item === 'tooltip' || item === 'target' || item === 'label' || item === 'members' || item === 'kind' || item === 'frameName' || item === 'renderTarget' || (typeof item === 'string' && (/[A-Za-z_][\w]*/.test(item)));
-}
-
-export interface NodeMetadata extends langium.AstNode {
-    readonly $container: ActionUsage | ConnectionUsage | DecisionNode | FlowUsage | InlinePort | ItemUsage | MergeNode | NoteUsage | PartUsage | ViewUsage;
-    readonly $type: 'NodeMetadata';
-    fields: Array<MetadataField>;
-    name: Name;
-}
-
-export const NodeMetadata = {
-    $type: 'NodeMetadata',
-    fields: 'fields',
-    name: 'name'
-} as const;
-
-export function isNodeMetadata(item: unknown): item is NodeMetadata {
-    return reflection.isInstance(item, NodeMetadata.$type);
+    return item === 'type' || item === 'name' || item === 'title' || item === 'direction' || item === 'layout' || item === 'render' || item === 'merge' || item === 'decide' || item === 'note' || item === 'on' || item === 'about' || item === 'attribute' || item === 'role' || item === 'tooltip' || item === 'target' || item === 'label' || item === 'members' || item === 'kind' || item === 'frameName' || item === 'renderTarget' || (typeof item === 'string' && (/[A-Za-z_][\w]*/.test(item)));
 }
 
 export interface NoteUsage extends langium.AstNode {
     readonly $container: ActionDef | PartDef;
     readonly $type: 'NoteUsage';
     id: Name;
-    metadata: Array<NodeMetadata>;
     target?: Path;
     text: StrOrIdent;
 }
@@ -403,7 +403,6 @@ export interface NoteUsage extends langium.AstNode {
 export const NoteUsage = {
     $type: 'NoteUsage',
     id: 'id',
-    metadata: 'metadata',
     target: 'target',
     text: 'text'
 } as const;
@@ -429,7 +428,7 @@ export function isPackage(item: unknown): item is Package {
     return reflection.isInstance(item, Package.$type);
 }
 
-export type PackageMember = ActionDef | ImportDeclaration | MetadataDef | PartDef | PortDef | RenderingDefinition | ViewDefinition | ViewUsage;
+export type PackageMember = ActionDef | ImportDeclaration | MetadataDef | PartDef | PortDef | RenderingDefinition | RenderingUsage | ViewDefinition | ViewUsage;
 
 export const PackageMember = {
     $type: 'PackageMember'
@@ -456,7 +455,7 @@ export function isPartDef(item: unknown): item is PartDef {
     return reflection.isInstance(item, PartDef.$type);
 }
 
-export type PartDefMember = ConnectionUsage | InlinePort | NoteUsage | PartUsage;
+export type PartDefMember = ConnectionUsage | InlinePort | MetadataUsage | NoteUsage | PartUsage;
 
 export const PartDefMember = {
     $type: 'PartDefMember'
@@ -470,7 +469,7 @@ export interface PartUsage extends langium.AstNode {
     readonly $container: PartDef;
     readonly $type: 'PartUsage';
     id: Name;
-    metadata: Array<NodeMetadata>;
+    metadata: Array<MetadataUsage>;
     ports: Array<InlinePort>;
     type?: StrOrIdent;
 }
@@ -550,6 +549,23 @@ export function isRenderingDefinition(item: unknown): item is RenderingDefinitio
     return reflection.isInstance(item, RenderingDefinition.$type);
 }
 
+export interface RenderingUsage extends langium.AstNode {
+    readonly $container: Package;
+    readonly $type: 'RenderingUsage';
+    name: Name;
+    type: QualifiedName;
+}
+
+export const RenderingUsage = {
+    $type: 'RenderingUsage',
+    name: 'name',
+    type: 'type'
+} as const;
+
+export function isRenderingUsage(item: unknown): item is RenderingUsage {
+    return reflection.isInstance(item, RenderingUsage.$type);
+}
+
 export interface RenderUsage extends langium.AstNode {
     readonly $container: ViewUsage;
     readonly $type: 'RenderUsage';
@@ -605,7 +621,7 @@ export function isViewDefinition(item: unknown): item is ViewDefinition {
     return reflection.isInstance(item, ViewDefinition.$type);
 }
 
-export type ViewMember = Documentation | Expose | RenderUsage;
+export type ViewMember = Documentation | Expose | MetadataUsage | RenderUsage;
 
 export const ViewMember = {
     $type: 'ViewMember'
@@ -620,7 +636,6 @@ export interface ViewUsage extends langium.AstNode {
     readonly $type: 'ViewUsage';
     id: Name;
     members: Array<ViewMember>;
-    metadata: Array<NodeMetadata>;
     viewType: Name;
 }
 
@@ -628,7 +643,6 @@ export const ViewUsage = {
     $type: 'ViewUsage',
     id: 'id',
     members: 'members',
-    metadata: 'metadata',
     viewType: 'viewType'
 } as const;
 
@@ -651,9 +665,9 @@ export type SysmlAstType = {
     MergeNode: MergeNode
     MetadataAttribute: MetadataAttribute
     MetadataDef: MetadataDef
-    MetadataField: MetadataField
+    MetadataRedefinition: MetadataRedefinition
+    MetadataUsage: MetadataUsage
     Model: Model
-    NodeMetadata: NodeMetadata
     NoteUsage: NoteUsage
     Package: Package
     PackageMember: PackageMember
@@ -664,6 +678,7 @@ export type SysmlAstType = {
     PortDef: PortDef
     RenderUsage: RenderUsage
     RenderingDefinition: RenderingDefinition
+    RenderingUsage: RenderingUsage
     SuccessionUsage: SuccessionUsage
     ViewDefinition: ViewDefinition
     ViewMember: ViewMember
@@ -724,11 +739,6 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                     name: ConnectionUsage.label,
                     optional: true
                 },
-                metadata: {
-                    name: ConnectionUsage.metadata,
-                    defaultValue: [],
-                    optional: true
-                },
                 to: {
                     name: ConnectionUsage.to
                 },
@@ -783,11 +793,6 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 },
                 label: {
                     name: FlowUsage.label,
-                    optional: true
-                },
-                metadata: {
-                    name: FlowUsage.metadata,
-                    defaultValue: [],
                     optional: true
                 },
                 to: {
@@ -889,17 +894,35 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: [PackageMember.$type]
         },
-        MetadataField: {
-            name: MetadataField.$type,
+        MetadataRedefinition: {
+            name: MetadataRedefinition.$type,
             properties: {
                 key: {
-                    name: MetadataField.key
+                    name: MetadataRedefinition.key
                 },
                 value: {
-                    name: MetadataField.value
+                    name: MetadataRedefinition.value
                 }
             },
             superTypes: []
+        },
+        MetadataUsage: {
+            name: MetadataUsage.$type,
+            properties: {
+                fields: {
+                    name: MetadataUsage.fields,
+                    defaultValue: [],
+                    optional: true
+                },
+                name: {
+                    name: MetadataUsage.name
+                },
+                target: {
+                    name: MetadataUsage.target,
+                    optional: true
+                }
+            },
+            superTypes: [ActionBodyMember.$type, PartDefMember.$type, ViewMember.$type]
         },
         Model: {
             name: Model.$type,
@@ -912,30 +935,11 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: []
         },
-        NodeMetadata: {
-            name: NodeMetadata.$type,
-            properties: {
-                fields: {
-                    name: NodeMetadata.fields,
-                    defaultValue: [],
-                    optional: true
-                },
-                name: {
-                    name: NodeMetadata.name
-                }
-            },
-            superTypes: []
-        },
         NoteUsage: {
             name: NoteUsage.$type,
             properties: {
                 id: {
                     name: NoteUsage.id
-                },
-                metadata: {
-                    name: NoteUsage.metadata,
-                    defaultValue: [],
-                    optional: true
                 },
                 target: {
                     name: NoteUsage.target,
@@ -1057,6 +1061,18 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: [PackageMember.$type]
         },
+        RenderingUsage: {
+            name: RenderingUsage.$type,
+            properties: {
+                name: {
+                    name: RenderingUsage.name
+                },
+                type: {
+                    name: RenderingUsage.type
+                }
+            },
+            superTypes: [PackageMember.$type]
+        },
         SuccessionUsage: {
             name: SuccessionUsage.$type,
             properties: {
@@ -1096,11 +1112,6 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 },
                 members: {
                     name: ViewUsage.members,
-                    defaultValue: [],
-                    optional: true
-                },
-                metadata: {
-                    name: ViewUsage.metadata,
                     defaultValue: [],
                     optional: true
                 },

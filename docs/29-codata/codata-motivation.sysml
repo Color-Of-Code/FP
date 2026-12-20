@@ -17,14 +17,26 @@ package CodataMotivation {
     }
 
     action def StreamObservations {
-        #FpNodePresentation { role = "value"; tooltip = "A seed determines the next observable piece of the stream."; }
-        item seed : Int;
-        #FpNodePresentation { role = "function"; tooltip = "The anamorphism produces one stream layer and a new seed on demand."; }
-        action ana : UnfoldStream;
+        item seed : Int {
+            @FpNodePresentation {
+                :>> role = "value";
+                :>> tooltip = "A seed determines the next observable piece of the stream.";
+            }
+        }
+        action ana : UnfoldStream {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "The anamorphism produces one stream layer and a new seed on demand.";
+            }
+        }
         item stream : "Stream Int";
 
-        #FpNodePresentation { role = "function"; tooltip = "Each observation reveals a finite piece; the stream need not terminate."; }
-        action head : ObserveHead;
+        action head : ObserveHead {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Each observation reveals a finite piece; the stream need not terminate.";
+            }
+        }
         item value : Int;
         action tail : ObserveTail;
         item rest : "Stream Int";
@@ -37,8 +49,11 @@ package CodataMotivation {
         flow from tail to rest;
     }
 
-    #FpViewPresentation { name = "coinduction"; direction = "LR"; }
     view diagram : FpActivityView {
+        @FpViewPresentation {
+            :>> name = "coinduction";
+            :>> direction = "LR";
+        }
         doc /*codata motivation*/
         expose StreamObservations;
         render fpActivityDiagram;

@@ -10,27 +10,45 @@ package EitherSignature {
     private import FpDiagram::*;
 
     part def bind {
-        #FpNodePresentation { tooltip = "Either e a — Right a (carry a) or Left e (carry error e)"; }
-        port in  ma : "Either e a";
-        #FpNodePresentation { tooltip = "f : a ⟶ Either e b — user code; may itself return Left e"; }
-        port in  f  : "a ⟶ Either e b";
-        #FpNodePresentation { tooltip = "Either e b — Right b (all steps succeeded) or Left e (first error propagated, unchanged)"; }
-        port out mb : "Either e b";
+        port in  ma : "Either e a" {
+            @FpNodePresentation {
+                :>> tooltip = "Either e a — Right a (carry a) or Left e (carry error e)";
+            }
+        }
+        port in  f  : "a ⟶ Either e b" {
+            @FpNodePresentation {
+                :>> tooltip = "f : a ⟶ Either e b — user code; may itself return Left e";
+            }
+        }
+        port out mb : "Either e b" {
+            @FpNodePresentation {
+                :>> tooltip = "Either e b — Right b (all steps succeeded) or Left e (first error propagated, unchanged)";
+            }
+        }
 
-        #FpNodePresentation { role = "function"; tooltip = "Pattern match on the constructor.\nRight a → the payload a leaves through 'right'\nLeft e  → the error e leaves through 'left'"; }
         part match : "case ma of" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Pattern match on the constructor.\nRight a → the payload a leaves through 'right'\nLeft e  → the error e leaves through 'left'";
+            }
             port in  _     : "Either e a";
             port out right : "a";
             port out left  : "e";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Apply f to the payload. Only reachable on the Right path — on Left, f is never called."; }
         part call : "f a" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Apply f to the payload. Only reachable on the Right path — on Left, f is never called.";
+            }
             port in  f : "a ⟶ Either e b";
             port in  a : "a";
             port out _ : "Either e b";
         }
-        #FpNodePresentation { role = "function"; tooltip = "Short-circuit: the error value is rewrapped as Left e, unchanged — unlike Maybe, the reason is preserved."; }
         part skip : "Left e" {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "Short-circuit: the error value is rewrapped as Left e, unchanged — unlike Maybe, the reason is preserved.";
+            }
             port in  e : "e";
             port out _ : "Either e b";
         }
@@ -43,8 +61,10 @@ package EitherSignature {
         connection connect skip._     to mb;
     }
 
-    #FpViewPresentation { name = "bind"; }
     view diagram : FpIbdView {
+        @FpViewPresentation {
+            :>> name = "bind";
+        }
         doc /*bind :: Either e a ⟶ (a ⟶ Either e b) ⟶ Either e b — inside bind: Right passes its payload to f; Left skips f and keeps its error — also called: andThen / and_then, Bind, flatMap, >>=*/
         expose bind;
         render fpIbdDiagram;

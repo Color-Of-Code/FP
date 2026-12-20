@@ -29,7 +29,11 @@ interface PortLikeNode {
   id?: string;
   type?: string;
   direction?: G.Direction;
-  metadata?: G.NodeMetadata[];
+  metadata?: G.MetadataUsage[];
+}
+
+function presentationName(metadata: G.MetadataUsage): string {
+  return metadata.name.replace(/^FpDiagram::/, "");
 }
 
 const ROLE_NAMES: readonly Role[] = [
@@ -47,12 +51,11 @@ function finiteOrder(key: string, value: string | undefined): number | undefined
   return order;
 }
 
-function nodePresentation(metadata: readonly G.NodeMetadata[] = []): NodePresentation {
+function nodePresentation(metadata: readonly G.MetadataUsage[] = []): NodePresentation {
   const fields = metadata
-    .filter(item => item.name === "FpNodePresentation")
+    .filter(item => presentationName(item) === "FpNodePresentation")
     .flatMap(item => item.fields);
-  const readField = (key: string) =>
-    optionalStrOrIdent(fields.find(field => field.key === key)?.value);
+  const readField = (key: string) => fields.find(field => field.key === key)?.value;
   const readOrder = (key: string) => finiteOrder(key, readField(key));
   const role = readField("role");
   return {
@@ -67,13 +70,12 @@ function nodePresentation(metadata: readonly G.NodeMetadata[] = []): NodePresent
 
 function adaptPortLike(g: PortLikeNode): PortUsage {
   const id = g.id ?? "";
-  const presentation = nodePresentation(g.metadata);
   return {
     kind: "port",
     id,
     type: optionalStrOrIdent(g.type, id) ?? id,
     direction: g.direction,
-    ...presentation,
+    ...nodePresentation(g.metadata),
   };
 }
 
@@ -103,14 +105,15 @@ function adaptConnection(g: G.ConnectionUsage): ConnectionUsage {
   };
 }
 
-function adaptNote(g: G.NoteUsage): NoteUsage {
-  return {
+function noteAdapter(members: readonly (G.ActionBodyMember | G.PartDefMember)[]) {
+  const annotations = members.filter(G.isMetadataUsage);
+  return (note: G.NoteUsage): NoteUsage => ({
     kind: "note",
-    id: g.id,
-    target: g.target ?? "",
-    text: strOrIdent(g.text),
-    ...nodePresentation(g.metadata),
-  };
+    id: note.id,
+    target: note.target ?? "",
+    text: strOrIdent(note.text),
+    ...nodePresentation(annotations.filter(annotation => annotation.target === note.id)),
+  });
 }
 
 function adaptActionUsage(g: G.ActionUsage): ActionUsage {
@@ -215,7 +218,7 @@ function adaptPartDef(g: G.PartDef): PartDef {
     [G.isPartUsage, adaptPartUsage],
     [G.isInlinePort, adaptPortLike],
     [G.isConnectionUsage, adaptConnection],
-    [G.isNoteUsage, adaptNote],
+    [G.isNoteUsage, noteAdapter(g.members)],
   );
   const maps = presentationMaps([...parts, ...notes]);
   const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))]);
@@ -235,7 +238,7 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
     [G.isMergeNode, adaptMergeNode],
     [G.isFlowUsage, adaptFlowUsage],
     [G.isSuccessionUsage, adaptSuccession],
-    [G.isNoteUsage, adaptNote],
+    [G.isNoteUsage, noteAdapter(g.members)],
     [G.isPinDeclaration, adaptPortLike],
   );
   const nodes = [...actions, ...objects, ...decisions, ...merges, ...notes];
@@ -262,10 +265,9 @@ function adaptActionDef(g: G.ActionDef): ActionDef {
 }
 
 function adaptViewUsage(g: G.ViewUsage, packageName: string): ViewUsage {
-  const options = g.metadata.find(metadata => metadata.name === "FpViewPresentation");
-  const option = (key: string) => optionalStrOrIdent(
-    options?.fields.find(field => field.key === key)?.value,
-  );
+  const options = g.members.filter(G.isMetadataUsage)
+    .find(metadata => presentationName(metadata) === "FpViewPresentation");
+  const option = (key: string) => options?.fields.find(field => field.key === key)?.value;
   const doc = g.members.find(G.isDocumentation);
   const docMatch = doc?.text.match(/^doc\s*\/\*([\s\S]*)\*\/$/);
   const direction = option("direction");
