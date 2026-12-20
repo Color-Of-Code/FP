@@ -266,24 +266,19 @@ per-diagram, but knowing they exist explains the shapes you see:
   already keeps labels off the rails, so a protective stroke is unnecessary; transparent text avoids
   the white-stripe artefact some rasterisers produce when the halo overlaps an arrow.
 
-## 12. Verify before committing
+## 12. Verify while authoring
 
-Workflow for a new `.sysml` file:
+For read-only checks, intentional snapshot updates, and final verification, follow the
+[snapshot workflow](../../specs/tooling.md#snapshot-workflow). Do not refresh snapshots just to make
+a test pass; first determine whether the output change is expected.
 
-1. Run `cd .tools && pnpm exec vitest run -u` — this both validates the parse (AST snapshot) and
-   re-renders all SVGs (visual snapshot). A failing parse appears as a parser-test failure with
-   `Expecting one of these possible Token sequences` — almost always a reserved-keyword or typo
-   issue.
-2. Open the rendered `.svg` in a browser and walk through it node by node, asking: _does each
-   visible element correspond to something the runtime actually does, and is anything the runtime
-   does missing?_
-3. Run `make -C .tools fmt-md lint-md lint-langs` — catches markdown drift and (for `docs/*.md`
-   chapters) the 9-language ordering check.
-4. Commit. Snapshot churn from a title or tab-name edit is expected and harmless.
+After generation, open the rendered SVG and trace the example node by node. Ask whether each visible
+element matches runtime behavior, whether any runtime step is missing, and whether every wire ends
+at its intended value or pin. This semantic review complements—not replaces—the snapshot and lint
+checks.
 
-`make -C .tools sysml` renders SVGs directly from TypeScript under Node 24. After grammar changes,
-`make -C .tools langium-gen` regenerates the parser with `.ts` imports for the CLI; the VS Code
-extension build rewrites these relative imports to `.js` when compiling the language server.
+For grammar changes, regenerate the parser using the `langium-gen` target in the
+[tooling reference](../../specs/tooling.md#make-targets).
 
 ---
 
@@ -300,4 +295,3 @@ extension build rewrites these relative imports to `.js` when compiling the lang
 | HOF argument (`f : a → Mb`) drawn as an `action` node                        | It is data — model as `object` with `show f as hof`                           |
 | Type-widening / re-tagging step (`Left e ⟶ Either e b`) absent from activity | Add a small `action` node for it; tooltip explains "value identical"          |
 | Object node sandwiched between two nodes only to label its type              | Delete the box; put `: Type` (or `name : Type`) on the through-edge — see §1a |
-| `make -C .tools sysml` red                                                   | Use `pnpm exec vitest run -u` from `.tools/`; that path works                 |

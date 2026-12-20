@@ -111,9 +111,9 @@ Short definition sentence.
 2. Create `docs/NN-kebab-name.md` following the template above.
 3. Add SysML `.sysml` sources with `view` / `render` for concepts that benefit from diagrams; use
    tables, code, or prose when those explain the concept more clearly.
-4. Compile SVGs with `make -C .tools svgs`.
-5. Add a row to the README learning-track table.
-6. Run `make -C .tools fmt-md lint-md lint-langs` and fix any errors before committing.
+4. Add a row to the README learning-track table.
+5. Follow the [snapshot workflow](tooling.md#snapshot-workflow) for each new SysML source, then
+   complete the [verification workflow](tooling.md#verification-workflow).
 
 ## Adding a new monad detail page
 
@@ -124,10 +124,10 @@ Short definition sentence.
    - `name-pure.sysml` — activity diagram: `pure :: a ⟶ Maybe a` (wrap into context)
    - `name-bind.sysml` — activity diagram: `bind` (pattern match, apply f, short-circuit)
    - `name-ibd.sysml` — IBD: structural type signature for `bind`
-3. Compile SVGs: `make -C .tools svgs`.
-4. Add a row to the monad catalogue in [the monad chapter](../docs/19-monad.md) and in
+3. Add a row to the monad catalogue in [the monad chapter](../docs/19-monad.md) and in
    [README](../README.md).
-5. Run `make -C .tools fmt-md lint-md lint-langs`.
+4. Follow the [snapshot workflow](tooling.md#snapshot-workflow) for its SysML sources and the
+   [verification workflow](tooling.md#verification-workflow) for the documentation changes.
 
 ## Optic detail docs (`docs/optics/name.md`)
 
@@ -179,10 +179,10 @@ Short definition sentence. State the optic's position in the hierarchy (stronger
 1. Create `docs/optics/name.md` following the optic template above.
 2. Add SysML `.sysml` sources with `view` / `render` where they clarify the optic; use a table,
    code, or prose when that is clearer.
-3. Compile SVGs: `make -C .tools svgs`.
-4. Add a row to the optics catalogue in [the optics chapter](../docs/27-optics.md) and in
+3. Add a row to the optics catalogue in [the optics chapter](../docs/27-optics.md) and in
    [README](../README.md).
-5. Run `make -C .tools fmt-md lint-md lint-langs`.
+4. Follow the [snapshot workflow](tooling.md#snapshot-workflow) for its SysML sources and the
+   [verification workflow](tooling.md#verification-workflow) for the documentation changes.
 
 ## Renaming or renumbering docs
 
@@ -190,4 +190,4 @@ Short definition sentence. State the optic's position in the hierarchy (stronger
 - Update the `# NN. Title` heading inside the file.
 - Update every cross-link in other docs and in `README.md`.
 - If the old file was tracked by git, use `git mv` to preserve history.
-- Re-run `make -C .tools lint-md lint-langs`.
+- Follow the [verification workflow](tooling.md#verification-workflow).

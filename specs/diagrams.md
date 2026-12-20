@@ -397,18 +397,8 @@ equivalence.
 
 ### Compilation
 
-```sh
-# Single file
-node --experimental-strip-types .tools/sysml/cli.ts docs/16-fold/fold.sysml docs/16-fold/fold.svg
-
-# All SysML sources (activity + IBD)
-make -C .tools sysml
-
-# Diagram metadata, alt text, source links, and node budget
-make -C .tools lint-diagrams
-
-# Verify without rewriting SVGs or snapshots
-make -C .tools check
-```
+For compilation, snapshot updates, and checks, follow the
+[snapshot workflow](tooling.md#snapshot-workflow). The tooling reference documents the available
+[Make targets](tooling.md#make-targets).
 
 ---
