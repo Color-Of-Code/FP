@@ -20,9 +20,9 @@ const source = `
 package Example {
     private import FpDiagram::*;
     action def Calculation {
-        item input;
-        item output;
-        flow from input to output;
+        item input { out value; }
+        item output { in value; }
+        flow from input.value to output.value;
     }
     view diagram : FpActivityView {
         doc /* Batch test */

@@ -61,6 +61,7 @@ package PropertyBasedTesting {
 
     action def PropertyWorkflow {
         item property {
+            out value;
             @FpNodePresentation {
                 :>> label = "property: input ⟶ Bool";
                 :>> role = "hof";
@@ -69,22 +70,30 @@ package PropertyBasedTesting {
         }
         action generate : Generate;
         action check : Check;
-        decide outcome;
+        decide outcome {
+            in value;
+            out passedResult;
+            out failedResult;
+            out allPassed : ScalarValues::Boolean;
+        }
         action shrink : Shrink;
         action report : Report;
         item passed {
+            in value;
             @FpNodePresentation {
                 :>> label = "all generated cases pass";
             }
         }
 
-        flow from property to generate;
-        flow from generate to check;
-        flow from property to check;
-        flow from check to outcome;
-        flow from outcome to passed : "all pass";
-        flow from outcome to shrink : "a case fails";
-        flow from shrink to report;
+        flow from property.value to generate.property;
+        flow from generate._ to check.inputs;
+        flow from property.value to check.property;
+        flow from check._ to outcome.value;
+        flow outcomeToPassed from outcome.passedResult to passed.value { @FpEdgePresentation { :>> label = "all pass"; } }
+        first outcome if outcome.allPassed then outcomeToPassed;
+        flow outcomeToShrink from outcome.failedResult to shrink.failure { @FpEdgePresentation { :>> label = "a case fails"; } }
+        first outcome if not outcome.allPassed then outcomeToShrink;
+        flow from shrink._ to report.counterexample;
     }
 
     view diagram : FpActivityView {

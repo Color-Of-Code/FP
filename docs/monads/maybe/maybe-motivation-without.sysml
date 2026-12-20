@@ -50,6 +50,7 @@ package MaybeMotivationWithout {
     action def LookupUserCityWithout {
         // input
         item userId    : UserId {
+            out value : UserId;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The input: a user ID to look up.";
@@ -77,24 +78,40 @@ package MaybeMotivationWithout {
         }
 
         // one null-guard per step — each pattern-matches its predecessor's output
-        decide checkUser : "Nothing?" {
+        decide checkUser {
+            in value;
+            out absentValue;
+            out presentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "Nothing?";
                 :>> tooltip = "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit.";
             }
         }
-        decide checkAddr : "Nothing?" {
+        decide checkAddr {
+            in value;
+            out absentValue;
+            out presentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "Nothing?";
                 :>> tooltip = "Guard #2: same pattern repeated. Skipping this is a latent bug.";
             }
         }
-        decide checkCity : "Nothing?" {
+        decide checkCity {
+            in value;
+            out absentValue;
+            out presentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "Nothing?";
                 :>> tooltip = "Guard #3: yet another check. Business logic is buried in guards.";
             }
         }
 
         // all null branches converge here
         merge earlyExit {
+            inout value;
             @FpNodePresentation {
                 :>> tooltip = "Any Nothing terminates the chain here — three separate failure paths converge.";
             }
@@ -102,6 +119,7 @@ package MaybeMotivationWithout {
 
         // outputs
         item nothing {
+            in value;
             @FpNodePresentation {
                 :>> label = "Nothing";
                 :>> role = "type";
@@ -109,6 +127,7 @@ package MaybeMotivationWithout {
             }
         }
         item cityName {
+            in value;
             @FpNodePresentation {
                 :>> label = "String";
                 :>> role = "value";
@@ -119,20 +138,26 @@ package MaybeMotivationWithout {
         // --- flows ---
         // Each action's Maybe output is carried directly to its guard,
         // labelled with the type that flows on the edge.
-        flow from userId      to findUser;
-        flow from findUser    to checkUser  : "Maybe User";
-        flow from checkUser   to earlyExit  : "Nothing";
-        flow from checkUser   to findAddress : "Just user";          // confirmed non-null
+        flow from userId.value to findUser.userId;
+        flow from findUser._ to checkUser.value { @FpEdgePresentation { :>> label = "Maybe User"; } }
+        flow checkUserToEarlyExit from checkUser.absentValue to earlyExit.value { @FpEdgePresentation { :>> label = "Nothing"; } }
+        first checkUser if not checkUser.hasValue then checkUserToEarlyExit;
+        flow checkUserToFindAddress from checkUser.presentValue to findAddress.user { @FpEdgePresentation { :>> label = "Just user"; } }
+        first checkUser if checkUser.hasValue then checkUserToFindAddress;          // confirmed non-null
 
-        flow from findAddress to checkAddr  : "Maybe Address";
-        flow from checkAddr   to earlyExit  : "Nothing";
-        flow from checkAddr   to findCity   : "Just address";        // confirmed non-null
+        flow from findAddress._ to checkAddr.value { @FpEdgePresentation { :>> label = "Maybe Address"; } }
+        flow checkAddrToEarlyExit from checkAddr.absentValue to earlyExit.value { @FpEdgePresentation { :>> label = "Nothing"; } }
+        first checkAddr if not checkAddr.hasValue then checkAddrToEarlyExit;
+        flow checkAddrToFindCity from checkAddr.presentValue to findCity.address { @FpEdgePresentation { :>> label = "Just address"; } }
+        first checkAddr if checkAddr.hasValue then checkAddrToFindCity;        // confirmed non-null
 
-        flow from findCity    to checkCity  : "Maybe City";
-        flow from checkCity   to earlyExit  : "Nothing";
-        flow from checkCity   to cityName   : "Just city → name";    // happy-path extract
+        flow from findCity._ to checkCity.value { @FpEdgePresentation { :>> label = "Maybe City"; } }
+        flow checkCityToEarlyExit from checkCity.absentValue to earlyExit.value { @FpEdgePresentation { :>> label = "Nothing"; } }
+        first checkCity if not checkCity.hasValue then checkCityToEarlyExit;
+        flow checkCityToCityName from checkCity.presentValue to cityName.value { @FpEdgePresentation { :>> label = "Just city → name"; } }
+        first checkCity if checkCity.hasValue then checkCityToCityName;    // happy-path extract
 
-        flow from earlyExit   to nothing;
+        flow from earlyExit.value to nothing.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

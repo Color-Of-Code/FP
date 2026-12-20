@@ -26,6 +26,7 @@ package HigherOrderFunctions {
 
     action def AdderExample {
         item five {
+            out value;
             @FpNodePresentation {
                 :>> label = "5";
                 :>> role = "value";
@@ -46,6 +47,7 @@ package HigherOrderFunctions {
             }
         }
         item add5 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "add5: x ↦ x + 5";
                 :>> role = "hof";
@@ -57,6 +59,7 @@ package HigherOrderFunctions {
             }
         }
         item three {
+            out value;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
@@ -77,6 +80,7 @@ package HigherOrderFunctions {
             }
         }
         item eight {
+            in value;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
@@ -87,11 +91,11 @@ package HigherOrderFunctions {
             }
         }
 
-        flow from five to adder;
-        flow from adder to add5;
-        flow from add5 to apply;
-        flow from three to apply;
-        flow from apply to eight;
+        flow from five.value to adder.n;
+        flow from adder._ to add5.value;
+        flow from add5.value to apply.function;
+        flow from three.value to apply.value;
+        flow from apply._ to eight.value;
     }
 
     view diagram : FpActivityView {

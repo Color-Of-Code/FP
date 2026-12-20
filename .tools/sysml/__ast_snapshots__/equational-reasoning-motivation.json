@@ -97,6 +97,12 @@
               {
                 "kind": "object",
                 "id": "start",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "counter 0",
                 "role": "value",
                 "laneId": "state",
@@ -107,6 +113,12 @@
               {
                 "kind": "object",
                 "id": "finish",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "counter 2",
                 "role": "value",
                 "laneId": "state",
@@ -117,6 +129,12 @@
               {
                 "kind": "object",
                 "id": "sum",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "sum 3",
                 "role": "value",
                 "laneId": "sum",
@@ -130,36 +148,36 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "start",
-                "to": "tick1"
+                "from": "start.value",
+                "to": "tick1.before"
               },
               {
                 "kind": "flow",
-                "from": "tick1",
-                "to": "tick2",
+                "from": "tick1.after",
+                "to": "tick2.before",
                 "label": "counter 1"
               },
               {
                 "kind": "flow",
-                "from": "tick2",
-                "to": "finish"
+                "from": "tick2.after",
+                "to": "finish.value"
               },
               {
                 "kind": "flow",
-                "from": "tick2",
-                "to": "add",
+                "from": "tick2.result",
+                "to": "add.right",
                 "label": "value 2"
               },
               {
                 "kind": "flow",
-                "from": "tick1",
-                "to": "add",
+                "from": "tick1.result",
+                "to": "add.left",
                 "label": "value 1"
               },
               {
                 "kind": "flow",
-                "from": "add",
-                "to": "sum"
+                "from": "add._",
+                "to": "sum.value"
               }
             ],
             "successions": [],
@@ -248,6 +266,12 @@
             {
               "kind": "object",
               "id": "start",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "counter 0",
               "role": "value",
               "laneId": "state",
@@ -258,6 +282,12 @@
             {
               "kind": "object",
               "id": "finish",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "counter 2",
               "role": "value",
               "laneId": "state",
@@ -268,6 +298,12 @@
             {
               "kind": "object",
               "id": "sum",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "sum 3",
               "role": "value",
               "laneId": "sum",
@@ -281,36 +317,36 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "start",
-              "to": "tick1"
+              "from": "start.value",
+              "to": "tick1.before"
             },
             {
               "kind": "flow",
-              "from": "tick1",
-              "to": "tick2",
+              "from": "tick1.after",
+              "to": "tick2.before",
               "label": "counter 1"
             },
             {
               "kind": "flow",
-              "from": "tick2",
-              "to": "finish"
+              "from": "tick2.after",
+              "to": "finish.value"
             },
             {
               "kind": "flow",
-              "from": "tick2",
-              "to": "add",
+              "from": "tick2.result",
+              "to": "add.right",
               "label": "value 2"
             },
             {
               "kind": "flow",
-              "from": "tick1",
-              "to": "add",
+              "from": "tick1.result",
+              "to": "add.left",
               "label": "value 1"
             },
             {
               "kind": "flow",
-              "from": "add",
-              "to": "sum"
+              "from": "add._",
+              "to": "sum.value"
             }
           ],
           "successions": [],

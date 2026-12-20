@@ -5,17 +5,19 @@ rendering metadata. The authoritative grammar is [`sysml.langium`](sysml.langium
 and rendering declarations are in [`FpDiagram.sysml`](FpDiagram.sysml). Regenerate parser sources
 with `make -C .tools langium-gen`.
 
-Only presentation references are linked against the FP library; the parser does not link general
-SysML types and relationships. The FP library and the [interop fixtures](test-utils/interop/) were
-validated with the OMG SysML v2 Pilot Implementation release `2026-09.1` and its bundled standard
-library. This does not establish portability for the lesson corpus.
+Only presentation references are linked against the FP library. The renderer checks that
+relationship ends name declared features, but it does not resolve general SysML types. The FP
+library and the [interop fixtures](test-utils/interop/) were validated with the OMG SysML v2 Pilot
+Implementation release `2026-09.1` and its bundled standard library. This does not establish
+portability for the lesson corpus.
 
 ## Supported constructs
 
 - Packages and imports.
 - `action def` definitions with parameters, actions, items, integer-valued attributes, decisions,
-  merges, and flows.
+  merges, flows, and successions.
 - `part def` definitions with parts, ports, and connections.
+- Comments with an optional `about` target.
 - User-defined metadata definitions and annotations.
 - View definitions, view usages, documentation comments, `expose`, and `render`.
 
@@ -33,6 +35,7 @@ rendering definition is not a valid `render` target. The metadata definitions im
 
 - `FpNodePresentation`: node captions, role, tooltip, and explicit lane/member ordering.
 - `FpViewPresentation`: short diagram name and layout direction.
+- `FpEdgePresentation`: the visible label of a flow, succession, or connection.
 
 Supplied view directions must be `LR` or `TB`, and supplied lane-order values must be finite
 numbers. Omitted values keep their existing defaults; zero and gaps in lane-member order are
@@ -52,9 +55,32 @@ action evaluate {
 Use `@FpViewPresentation` the same way inside a view. The local parser does not accept `#`
 presentation prefixes; a standard `#` prefix cannot contain a body.
 
-The project's `note` shorthand has no body. Annotate a note by name with
-`@FpNodePresentation about hint { :>> role = "note"; }` in the same action or part definition. The
-local parser supports `about` presentation targets only for notes.
+A comment has no metadata body. Annotate a comment by name with
+`@FpNodePresentation about hint { :>> tooltip = "…"; }` in the same action or part definition. The
+local parser supports `about` presentation targets only for comments.
+
+## Relationships
+
+Relationships name their ends; the renderer draws them but does not infer them from order or
+proximity.
+
+- **Object flow:** `flow [name] from a.x to b.y;` connects an `out` feature of `a` to an `in`
+  feature of `b`. An action's features are the parameters of its `action def`. An `item`, `decide`,
+  or `merge` node owns its features in its body, for example `item input { out value; }`. Reordering
+  parameters does not change which pin a flow reaches.
+- **Succession:** `first a then b;` orders two nodes and draws a dashed control flow. Write
+  `first test if test.ok then toNext;` or `first test if not test.ok then toOther;` to guard a named
+  flow that leaves decision `test`. The guard must name a `Boolean` `out` feature of that decision,
+  and each flow takes at most one controlling succession.
+- **Connection:** `connection [name] connect a to b;` wires an IBD boundary port or a `part.port`. A
+  source must be able to send and a target to receive: an input boundary port or a part's `out` port
+  can be a source.
+- **Port:** a port owns exactly one directed feature that gives its direction and type, for example
+  `port input { in value : ScalarValues::Integer; }`.
+- **Comment:** `comment why about test /* Only valid input reaches check. */` attaches the text to a
+  node. Omit `about test` for an unattached comment.
+- **Edge label:** put `@FpEdgePresentation { :>> label = "valid"; }` in the relationship body. A
+  guarded flow without a label shows its guard.
 
 ## Names, types, and captions
 
@@ -85,7 +111,7 @@ package Example {
     private import FpDiagram::*;
 
     action def Map {
-        in value;
+        in fn;
         out result {
             @FpNodePresentation { :>> label = ""; }
         }
@@ -93,6 +119,7 @@ package Example {
 
     action def MapFlow {
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ b";
                 :>> role = "hof";
@@ -113,7 +140,7 @@ package Example {
                 :>> laneMemberOrder = "0";
             }
         }
-        flow from f to map;
+        flow from f.value to map.fn;
     }
 
     view diagram : FpActivityView {
@@ -137,10 +164,9 @@ tooltips and visual roles come from `FpNodePresentation`.
 
 ## Practical constraints
 
-- Graph node IDs must be unique within a diagram. Flows, successions, connections, and note
-  attachments must refer to declared endpoints. IBD connections may refer to boundary ports by name
-  or to a part port as `part.port`.
-- Write `note hint on node : "Text";` for an attached note or omit `on node` for an unattached note.
+- Graph node IDs and named relationships must be unique within a diagram. Flows, successions,
+  connections, and comments must refer to declared endpoints. IBD connections may refer to boundary
+  ports by name or to a part port as `part.port`.
 - Put math-heavy captions such as `"F(a ⟶ b)"` in presentation metadata, not type positions.
 - Metadata field values are string literals; lane orders are numeric strings.
 - Lane and lane-member ordering must be explicit to keep the motivation diagrams aligned.

@@ -16,25 +16,29 @@ package FoldSignature {
     private import FpDiagram::*;
 
     part def fold {
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "b ⟶ a ⟶ b";
                 :>> tooltip = "f : b ⟶ a ⟶ b — combining function: takes accumulator and element, returns the new accumulator";
             }
         }
-        port in  init {
+        port init {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "init : b — initial accumulator, the \"zero\" of the fold";
             }
         }
-        port in  xs {
+        port xs {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "[a]";
                 :>> tooltip = "xs : [a] — the input list, consumed one element per round";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "result : b — the final accumulated value";
@@ -47,23 +51,27 @@ package FoldSignature {
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the list.\n[]      → the 'nil' exit fires: nothing left to combine\nx : rest → head x and tail rest leave separately";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "[a]";
                     :>> label = "";
                 }
             }
-            port out nil {
+            port nil {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "[]";
                 }
             }
-            port out x {
+            port x {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out rest {
+            port rest {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "[a]";
                 }
@@ -75,22 +83,26 @@ package FoldSignature {
                 :>> role = "function";
                 :>> tooltip = "Combine the accumulator with the head: f acc x gives the next accumulator.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ a ⟶ b";
                 }
             }
-            port in  acc {
+            port acc {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port in  x {
+            port x {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -103,22 +115,26 @@ package FoldSignature {
                 :>> role = "function";
                 :>> tooltip = "The recursive call: fold itself, with the same f, the new accumulator and the shorter tail.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ a ⟶ b";
                 }
             }
-            port in  acc {
+            port acc {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port in  rest {
+            port rest {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "[a]";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -131,17 +147,20 @@ package FoldSignature {
                 :>> role = "function";
                 :>> tooltip = "Base case: the list is exhausted, the accumulator is the result.";
             }
-            port in  nil {
+            port nil {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "[]";
                 }
             }
-            port in  acc {
+            port acc {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -149,15 +168,15 @@ package FoldSignature {
             }
         }
 
-        connection connect xs        to split._ : "list";
-        connection connect f         to step.f : "combiner";
-        connection connect init      to step.acc : "accumulator";
-        connection connect split.x   to step.x : "head";
-        connection connect step._    to again.acc : "acc' (internal only)";
-        connection connect f         to again.f : "unchanged";
-        connection connect split.rest to again.rest : "shorter tail";
-        connection connect split.nil to stop.nil : "empty";
-        connection connect init      to stop.acc : "accumulator";
+        connection connect xs to split._ { @FpEdgePresentation { :>> label = "list"; } }
+        connection connect f to step.f { @FpEdgePresentation { :>> label = "combiner"; } }
+        connection connect init to step.acc { @FpEdgePresentation { :>> label = "accumulator"; } }
+        connection connect split.x to step.x { @FpEdgePresentation { :>> label = "head"; } }
+        connection connect step._ to again.acc { @FpEdgePresentation { :>> label = "acc' (internal only)"; } }
+        connection connect f to again.f { @FpEdgePresentation { :>> label = "unchanged"; } }
+        connection connect split.rest to again.rest { @FpEdgePresentation { :>> label = "shorter tail"; } }
+        connection connect split.nil to stop.nil { @FpEdgePresentation { :>> label = "empty"; } }
+        connection connect init to stop.acc { @FpEdgePresentation { :>> label = "accumulator"; } }
         connection connect again._   to result;
         connection connect stop._    to result;
     }

@@ -49,26 +49,33 @@ two nodes. In those cases the same information rides cleanly on the **flow edge*
 (or just `Type`):
 
 ```sysml
-// ✗ Cluttered — three boxes carry no information beyond their type.
-action find_user : FindUser;
+// ✗ Cluttered — two boxes carry no information beyond their type.
+action findUser : FindUser;
 item userOrNull {
+    inout value;
     @FpNodePresentation { :>> label = "User | null"; }
 }
-decide checkUser : "null?";
-item user : User;
-action find_address : FindAddress;
-flow from find_user   to userOrNull;
-flow from userOrNull  to checkUser;
-flow from checkUser   to user           : "non-null";
-flow from user        to find_address;
+decide checkUser { in value; out user; out isPresent : ScalarValues::Boolean; }
+item user { inout value; }
+action findAddress : FindAddress;
+flow from findUser._ to userOrNull.value;
+flow from userOrNull.value to checkUser.value;
+flow toUser from checkUser.user to user.value;
+first checkUser if checkUser.isPresent then toUser;
+flow from user.value to findAddress.user;
 
 // ✓ Clean — the decision IS the pattern-match; the next action consumes
 // the unwrapped value directly.  Edge labels carry the types.
-action find_user : FindUser;
-decide checkUser : "null?";
-action find_address : FindAddress;
-flow from find_user   to checkUser     : "User | null";
-flow from checkUser   to find_address  : "user : User";   // confirmed non-null
+action findUser : FindUser;
+decide checkUser { in value; out user; out isPresent : ScalarValues::Boolean; }
+action findAddress : FindAddress;
+flow from findUser._ to checkUser.value {
+    @FpEdgePresentation { :>> label = "User | null"; }
+}
+flow toAddress from checkUser.user to findAddress.user {
+    @FpEdgePresentation { :>> label = "user : User"; }   // confirmed non-null
+}
+first checkUser if checkUser.isPresent then toAddress;
 ```
 
 The general rule: if the only reason the box exists is to write `: Type` on it, delete it and put
@@ -92,8 +99,10 @@ universal across languages, and do not survive translation to other notations. N
 The Langium grammar reserves the lowercase keywords used for SysML constructs. Common collisions:
 
 - `in`, `out`, `inout` — direction modifiers
-- `flow`, `from`, `to`, `via` — flow / connection syntax
-- `package`, `part`, `port`, `action`, `item`, `connection`, `def`, `succession`, `then`
+- `flow`, `from`, `to`, `connect` — flow / connection syntax
+- `first`, `if`, `not`, `then` — succession syntax
+- `comment`, `about` — comment syntax
+- `package`, `part`, `port`, `action`, `item`, `connection`, `def`
 - `view`, `expose`
 
 If a node's conceptual name is a keyword, use an unrestricted name such as `'out'` or choose a
@@ -121,7 +130,7 @@ compare what each view explains:
 
 Put tooltips in an `@FpNodePresentation` usage inside the node's body, with `:>> tooltip = "…";`
 inside the metadata body. See the [grammar guide](../sysml/grammar.md#project-library) for the
-syntax and note targets.
+syntax and comment targets.
 
 Tooltips are the place to put the things the picture cannot show:
 
@@ -136,51 +145,59 @@ Tooltips are the place to put the things the picture cannot show:
 Do not use a tooltip to restate the visible node label.
 
 Tooltips are invisible at first glance. For the **most important** clarification — the one you want
-every reader to see without hovering — use a `note` instead (see §6). Use both: a short note pinned
-to the diagram, and a richer tooltip on the same node for readers who hover.
+every reader to see without hovering — use a `comment` instead (see §6). Use both: a short comment
+pinned to the diagram, and a richer tooltip on the same node for readers who hover.
 
-## 6. Notes pin commentary to the right spot
+## 6. Comments pin commentary to the right spot
 
 When a clarification is too important to live only in a tooltip, but too long to fit in the title or
-in a node label, use a `note`:
+in a node label, use a `comment … about`:
 
 ```sysml
-note shortCircuit on matchEa :
-    "Pattern match short-circuits:\nLeft skips f entirely.";
-note errorIdentity on widen :
-    "Type widens, value preserved bit-identical.\nThis is what 'error preserved verbatim' means.";
+comment shortCircuit about matchEa /* Pattern match short-circuits:\nLeft skips f entirely. */
+comment errorIdentity about widen /* Type widens, value preserved.\nThe error is not rewrapped. */
 ```
 
-Notes render as **yellow corner-folded rectangles** (UML convention) connected to their target by a
-dashed grey line. The layout engine treats notes as real nodes, so they reserve space and do not
+Comments render as **yellow corner-folded notes** (UML convention) connected to their target by a
+dashed grey line. The layout engine treats them as real nodes, so they reserve space and do not
 overlap. `\n` in the text produces a line break.
 
-When to reach for a note vs. another mechanism:
+When to reach for a comment vs. another mechanism:
 
 | Need                                                       | Use                              |
 | ---------------------------------------------------------- | -------------------------------- |
 | One-line operation signature read at a glance              | the view's `doc` text            |
 | Per-language alias list                                    | `doc` suffix `— also called: …`  |
 | Hover-only deep explanation                                | `tooltip`                        |
-| Visible callout pinned to a specific node, 1–4 short lines | `note`                           |
+| Visible callout pinned to a specific node, 1–4 short lines | `comment … about`                |
 | Long discursive prose                                      | the surrounding Markdown chapter |
 
 Anti-patterns:
 
-- A note on every node — clutter equal to the original black box.
-- A note that says something the picture already shows (don't pin "this is the input" on the input).
-- A title so long it gets clipped, when the body of the title belongs in notes anyway.
+- A comment on every node — clutter equal to the original black box.
+- A comment that says something the picture already shows (don't pin "this is the input" on the
+  input).
+- A title so long it gets clipped, when the body of the title belongs in comments anyway.
 
 ## 7. Edge labels are part of the contract
 
 Use [guard labels](../../specs/diagrams.md#activity-constructs) to name each case. For example, an
 Either short-circuit edge can say what happens to the value and which work is skipped:
 
-```text
-flow from matchEa to a0  : "Right a0";
-flow from matchEa to e0  : "Left e0  (f skipped)";
-flow from widen   to ec  : "Left e0 : Either e b";
+```sysml
+flow toRight from matchEa.right to a0.value {
+    @FpEdgePresentation { :>> label = "Right a0"; }
+}
+flow toLeft from matchEa.left to e0.value {
+    @FpEdgePresentation { :>> label = "Left e0  (f skipped)"; }
+}
+flow from widen._ to ec.value {
+    @FpEdgePresentation { :>> label = "Left e0 : Either e b"; }
+}
 ```
+
+Guard each branch that leaves a decision with a succession such as
+`first matchEa if matchEa.isRight then toRight;`.
 
 Three good reasons to label an edge:
 
@@ -211,8 +228,8 @@ Diagrams that invent fresh names (`x`, `y`, `tmp`) detach from the prose and slo
 
 If a wire appears to reach the wrong pin, compare its rendered endpoint with the named endpoint in
 the source. Fix wrong connections in the source; if the source is right, investigate the renderer.
-Do not add fake nodes or use `succession` to force placement: it changes control flow. See
-[layout architecture](architecture.md#layout) for placement and routing internals.
+Do not add fake nodes or use a `first … then` succession to force placement: it changes control
+flow. See [layout architecture](architecture.md#layout) for placement and routing internals.
 
 ## 10. Verify while authoring
 

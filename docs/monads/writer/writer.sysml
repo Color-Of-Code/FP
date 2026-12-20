@@ -21,6 +21,7 @@ package WriterOverview {
 
     action def WriterProcess {
         item input {
+            out value;
             @FpNodePresentation {
                 :>> label = "Writer [String] Int";
                 :>> role = "value";
@@ -34,6 +35,7 @@ package WriterOverview {
             }
         }
         item doubleWithLog {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Writer [String] Int";
                 :>> role = "hof";
@@ -47,6 +49,7 @@ package WriterOverview {
             }
         }
         item addOneWithLog {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Writer [String] Int";
                 :>> role = "hof";
@@ -54,6 +57,7 @@ package WriterOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "Writer [String] Int";
                 :>> role = "type";
@@ -61,12 +65,12 @@ package WriterOverview {
             }
         }
 
-        flow from input to bind1 : "Writer [String] Int";
-        flow from doubleWithLog to bind1 : "Int ⟶ Writer [String] Int";
-        flow from bind1 to bind2 : "Writer [String] Int";
-        flow from addOneWithLog to bind2 : "Int ⟶ Writer [String] Int";
-        flow from bind2 to result : "Writer [String] Int";
-        succession bind1 then bind2;
+        flow from input.value to bind1.wa { @FpEdgePresentation { :>> label = "Writer [String] Int"; } }
+        flow from doubleWithLog.value to bind1.f { @FpEdgePresentation { :>> label = "Int ⟶ Writer [String] Int"; } }
+        flow from bind1.wb to bind2.wa { @FpEdgePresentation { :>> label = "Writer [String] Int"; } }
+        flow from addOneWithLog.value to bind2.f { @FpEdgePresentation { :>> label = "Int ⟶ Writer [String] Int"; } }
+        flow from bind2.wb to result.value { @FpEdgePresentation { :>> label = "Writer [String] Int"; } }
+        first bind1 then bind2;
     }
 
     view diagram : FpActivityView {

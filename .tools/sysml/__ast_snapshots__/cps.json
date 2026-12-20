@@ -82,16 +82,36 @@
               {
                 "kind": "object",
                 "id": "x",
-                "type": "Int"
+                "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "directResult",
-                "type": "Int"
+                "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "next",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int -> Result",
                 "role": "hof",
                 "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
@@ -99,7 +119,14 @@
               {
                 "kind": "object",
                 "id": "cpsResult",
-                "type": "Result"
+                "type": "Result",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Result",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -107,38 +134,38 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "h"
+                "from": "x.value",
+                "to": "h.value"
               },
               {
                 "kind": "flow",
-                "from": "h",
-                "to": "g"
+                "from": "h.result",
+                "to": "g.value"
               },
               {
                 "kind": "flow",
-                "from": "g",
-                "to": "f"
+                "from": "g.result",
+                "to": "f.value"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "directResult"
+                "from": "f.result",
+                "to": "directResult.value"
               },
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "hCps"
+                "from": "x.value",
+                "to": "hCps.value"
               },
               {
                 "kind": "flow",
-                "from": "next",
-                "to": "hCps"
+                "from": "next.value",
+                "to": "hCps.next"
               },
               {
                 "kind": "flow",
-                "from": "hCps",
-                "to": "cpsResult"
+                "from": "hCps.result",
+                "to": "cpsResult.value"
               }
             ],
             "successions": [],
@@ -187,16 +214,36 @@
             {
               "kind": "object",
               "id": "x",
-              "type": "Int"
+              "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "directResult",
-              "type": "Int"
+              "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "next",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int -> Result",
               "role": "hof",
               "tooltip": "The continuation says what to do with h's result; here it represents the rest of the computation."
@@ -204,7 +251,14 @@
             {
               "kind": "object",
               "id": "cpsResult",
-              "type": "Result"
+              "type": "Result",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Result",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -212,38 +266,38 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "h"
+              "from": "x.value",
+              "to": "h.value"
             },
             {
               "kind": "flow",
-              "from": "h",
-              "to": "g"
+              "from": "h.result",
+              "to": "g.value"
             },
             {
               "kind": "flow",
-              "from": "g",
-              "to": "f"
+              "from": "g.result",
+              "to": "f.value"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "directResult"
+              "from": "f.result",
+              "to": "directResult.value"
             },
             {
               "kind": "flow",
-              "from": "x",
-              "to": "hCps"
+              "from": "x.value",
+              "to": "hCps.value"
             },
             {
               "kind": "flow",
-              "from": "next",
-              "to": "hCps"
+              "from": "next.value",
+              "to": "hCps.next"
             },
             {
               "kind": "flow",
-              "from": "hCps",
-              "to": "cpsResult"
+              "from": "hCps.result",
+              "to": "cpsResult.value"
             }
           ],
           "successions": [],

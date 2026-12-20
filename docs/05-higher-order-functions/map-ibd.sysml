@@ -9,19 +9,22 @@ package MapSignature {
     private import FpDiagram::*;
 
     part def map {
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ b";
                 :>> tooltip = "f : a ⟶ b — plain function applied to every element";
             }
         }
-        port in  xs {
+        port xs {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "List a";
                 :>> tooltip = "xs : List a — the input list";
             }
         }
-        port out ys {
+        port ys {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "List b";
                 :>> tooltip = "ys : List b — one mapped result for each input element";
@@ -34,18 +37,21 @@ package MapSignature {
                 :>> role = "function";
                 :>> tooltip = "Conceptually separate list elements from their order and length.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "List a";
                     :>> label = "";
                 }
             }
-            port out a_i {
+            port a_i {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out shape {
+            port shape {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "shape";
                 }
@@ -57,17 +63,20 @@ package MapSignature {
                 :>> role = "function";
                 :>> tooltip = "Conceptually apply f to each element.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -80,17 +89,20 @@ package MapSignature {
                 :>> role = "function";
                 :>> tooltip = "Collect mapped values in their original order.";
             }
-            port in  b_i {
+            port b_i {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port in  shape {
+            port shape {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "shape";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "List b";
                     :>> label = "";
@@ -100,9 +112,9 @@ package MapSignature {
 
         connection connect xs          to split._;
         connection connect f           to call.f;
-        connection connect split.a_i   to call.a : "each element";
-        connection connect split.shape to refill.shape : "shape";
-        connection connect call._      to refill.b_i : "results";
+        connection connect split.a_i to call.a { @FpEdgePresentation { :>> label = "each element"; } }
+        connection connect split.shape to refill.shape { @FpEdgePresentation { :>> label = "shape"; } }
+        connection connect call._ to refill.b_i { @FpEdgePresentation { :>> label = "results"; } }
         connection connect refill._    to ys;
     }
 

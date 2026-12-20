@@ -22,6 +22,7 @@ package MapExample {
 
     action def MapSquare {
         item square {
+            out value;
             @FpNodePresentation {
                 :>> label = "x ↦ x * x";
                 :>> role = "hof";
@@ -29,6 +30,7 @@ package MapExample {
             }
         }
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "[1, 2, 3]";
                 :>> role = "value";
@@ -41,6 +43,7 @@ package MapExample {
             }
         }
         item squares {
+            in value;
             @FpNodePresentation {
                 :>> label = "[1, 4, 9]";
                 :>> role = "value";
@@ -48,9 +51,9 @@ package MapExample {
             }
         }
 
-        flow from square to map;
-        flow from values to map;
-        flow from map to squares;
+        flow from square.value to map.function;
+        flow from values.value to map.values;
+        flow from map._ to squares.value;
     }
 
     view diagram : FpActivityView {

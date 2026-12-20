@@ -164,6 +164,13 @@
                 "kind": "object",
                 "id": "initial",
                 "type": "A",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "A",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Plain input value of type A — does not include the state.",
                 "laneId": "plain",
@@ -174,6 +181,12 @@
               {
                 "kind": "object",
                 "id": "step1Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A ⟶ State s B",
                 "role": "hof",
                 "tooltip": "step1 : A → State s B. HOF argument — its input is A, not State s A.",
@@ -185,6 +198,12 @@
               {
                 "kind": "object",
                 "id": "step2Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "B ⟶ State s C",
                 "role": "hof",
                 "tooltip": "step2 : B → State s C. Same: supplied to bind as the continuation.",
@@ -196,6 +215,12 @@
               {
                 "kind": "object",
                 "id": "step3Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "C ⟶ State s D",
                 "role": "hof",
                 "tooltip": "step3 : C → State s D. Same: supplied to bind as the continuation.",
@@ -207,6 +232,12 @@
               {
                 "kind": "object",
                 "id": "outResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "(D, sFinal)",
                 "role": "type",
                 "tooltip": "runState s0 supplies the initial state and returns the final value alongside the final state.",
@@ -221,47 +252,47 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "initial",
-                "to": "pureA"
+                "from": "initial.value",
+                "to": "pureA.a"
               },
               {
                 "kind": "flow",
-                "from": "pureA",
-                "to": "bindStep1",
+                "from": "pureA._",
+                "to": "bindStep1.ma",
                 "label": "State s A"
               },
               {
                 "kind": "flow",
-                "from": "bindStep1",
-                "to": "bindStep2",
+                "from": "bindStep1._",
+                "to": "bindStep2.ma",
                 "label": "State s B"
               },
               {
                 "kind": "flow",
-                "from": "bindStep2",
-                "to": "bindStep3",
+                "from": "bindStep2._",
+                "to": "bindStep3.ma",
                 "label": "State s C"
               },
               {
                 "kind": "flow",
-                "from": "bindStep3",
-                "to": "outResult",
+                "from": "bindStep3._",
+                "to": "outResult.value",
                 "label": "runState s0"
               },
               {
                 "kind": "flow",
-                "from": "step1Fn",
-                "to": "bindStep1"
+                "from": "step1Fn.value",
+                "to": "bindStep1.f"
               },
               {
                 "kind": "flow",
-                "from": "step2Fn",
-                "to": "bindStep2"
+                "from": "step2Fn.value",
+                "to": "bindStep2.f"
               },
               {
                 "kind": "flow",
-                "from": "step3Fn",
-                "to": "bindStep3"
+                "from": "step3Fn.value",
+                "to": "bindStep3.f"
               }
             ],
             "successions": [],
@@ -371,6 +402,13 @@
               "kind": "object",
               "id": "initial",
               "type": "A",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "A",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Plain input value of type A — does not include the state.",
               "laneId": "plain",
@@ -381,6 +419,12 @@
             {
               "kind": "object",
               "id": "step1Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A ⟶ State s B",
               "role": "hof",
               "tooltip": "step1 : A → State s B. HOF argument — its input is A, not State s A.",
@@ -392,6 +436,12 @@
             {
               "kind": "object",
               "id": "step2Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "B ⟶ State s C",
               "role": "hof",
               "tooltip": "step2 : B → State s C. Same: supplied to bind as the continuation.",
@@ -403,6 +453,12 @@
             {
               "kind": "object",
               "id": "step3Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "C ⟶ State s D",
               "role": "hof",
               "tooltip": "step3 : C → State s D. Same: supplied to bind as the continuation.",
@@ -414,6 +470,12 @@
             {
               "kind": "object",
               "id": "outResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "(D, sFinal)",
               "role": "type",
               "tooltip": "runState s0 supplies the initial state and returns the final value alongside the final state.",
@@ -428,47 +490,47 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "initial",
-              "to": "pureA"
+              "from": "initial.value",
+              "to": "pureA.a"
             },
             {
               "kind": "flow",
-              "from": "pureA",
-              "to": "bindStep1",
+              "from": "pureA._",
+              "to": "bindStep1.ma",
               "label": "State s A"
             },
             {
               "kind": "flow",
-              "from": "bindStep1",
-              "to": "bindStep2",
+              "from": "bindStep1._",
+              "to": "bindStep2.ma",
               "label": "State s B"
             },
             {
               "kind": "flow",
-              "from": "bindStep2",
-              "to": "bindStep3",
+              "from": "bindStep2._",
+              "to": "bindStep3.ma",
               "label": "State s C"
             },
             {
               "kind": "flow",
-              "from": "bindStep3",
-              "to": "outResult",
+              "from": "bindStep3._",
+              "to": "outResult.value",
               "label": "runState s0"
             },
             {
               "kind": "flow",
-              "from": "step1Fn",
-              "to": "bindStep1"
+              "from": "step1Fn.value",
+              "to": "bindStep1.f"
             },
             {
               "kind": "flow",
-              "from": "step2Fn",
-              "to": "bindStep2"
+              "from": "step2Fn.value",
+              "to": "bindStep2.f"
             },
             {
               "kind": "flow",
-              "from": "step3Fn",
-              "to": "bindStep3"
+              "from": "step3Fn.value",
+              "to": "bindStep3.f"
             }
           ],
           "successions": [],

@@ -120,11 +120,23 @@
               {
                 "kind": "object",
                 "id": "selected",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "test(0), test(1), test(-1), …"
               },
               {
                 "kind": "object",
                 "id": "invariant",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "property holds for all inputs"
               }
             ],
@@ -133,28 +145,28 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "selected",
-                "to": "examples"
+                "from": "selected.value",
+                "to": "examples.cases"
               },
               {
                 "kind": "flow",
-                "from": "invariant",
-                "to": "generate"
+                "from": "invariant.value",
+                "to": "generate.property"
               },
               {
                 "kind": "flow",
-                "from": "generate",
-                "to": "check"
+                "from": "generate._",
+                "to": "check.inputs"
               },
               {
                 "kind": "flow",
-                "from": "invariant",
-                "to": "check"
+                "from": "invariant.value",
+                "to": "check.property"
               },
               {
                 "kind": "flow",
-                "from": "check",
-                "to": "shrink",
+                "from": "check._",
+                "to": "shrink.failure",
                 "label": "on failure"
               }
             ],
@@ -196,11 +208,23 @@
             {
               "kind": "object",
               "id": "selected",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "test(0), test(1), test(-1), …"
             },
             {
               "kind": "object",
               "id": "invariant",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "property holds for all inputs"
             }
           ],
@@ -209,28 +233,28 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "selected",
-              "to": "examples"
+              "from": "selected.value",
+              "to": "examples.cases"
             },
             {
               "kind": "flow",
-              "from": "invariant",
-              "to": "generate"
+              "from": "invariant.value",
+              "to": "generate.property"
             },
             {
               "kind": "flow",
-              "from": "generate",
-              "to": "check"
+              "from": "generate._",
+              "to": "check.inputs"
             },
             {
               "kind": "flow",
-              "from": "invariant",
-              "to": "check"
+              "from": "invariant.value",
+              "to": "check.property"
             },
             {
               "kind": "flow",
-              "from": "check",
-              "to": "shrink",
+              "from": "check._",
+              "to": "shrink.failure",
               "label": "on failure"
             }
           ],

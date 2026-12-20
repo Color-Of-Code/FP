@@ -120,6 +120,12 @@
               {
                 "kind": "object",
                 "id": "property",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "property: input ⟶ Bool",
                 "role": "hof",
                 "tooltip": "A universally stated law expressed as an executable predicate."
@@ -127,56 +133,102 @@
               {
                 "kind": "object",
                 "id": "passed",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "all generated cases pass"
               }
             ],
             "decisions": [
               {
                 "kind": "decision",
-                "id": "outcome"
+                "id": "outcome",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "passedResult",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "failedResult",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "allPassed",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ]
               }
             ],
             "merges": [],
             "flows": [
               {
                 "kind": "flow",
-                "from": "property",
-                "to": "generate"
+                "from": "property.value",
+                "to": "generate.property"
               },
               {
                 "kind": "flow",
-                "from": "generate",
-                "to": "check"
+                "from": "generate._",
+                "to": "check.inputs"
               },
               {
                 "kind": "flow",
-                "from": "property",
-                "to": "check"
+                "from": "property.value",
+                "to": "check.property"
               },
               {
                 "kind": "flow",
-                "from": "check",
-                "to": "outcome"
+                "from": "check._",
+                "to": "outcome.value"
               },
               {
                 "kind": "flow",
-                "from": "outcome",
-                "to": "passed",
+                "id": "outcomeToPassed",
+                "from": "outcome.passedResult",
+                "to": "passed.value",
                 "label": "all pass"
               },
               {
                 "kind": "flow",
-                "from": "outcome",
-                "to": "shrink",
+                "id": "outcomeToShrink",
+                "from": "outcome.failedResult",
+                "to": "shrink.failure",
                 "label": "a case fails"
               },
               {
                 "kind": "flow",
-                "from": "shrink",
-                "to": "report"
+                "from": "shrink._",
+                "to": "report.counterexample"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "outcome",
+                "to": "outcomeToPassed",
+                "guard": {
+                  "condition": "outcome.allPassed",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "outcome",
+                "to": "outcomeToShrink",
+                "guard": {
+                  "condition": "outcome.allPassed",
+                  "negated": true
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -218,6 +270,12 @@
             {
               "kind": "object",
               "id": "property",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "property: input ⟶ Bool",
               "role": "hof",
               "tooltip": "A universally stated law expressed as an executable predicate."
@@ -225,56 +283,102 @@
             {
               "kind": "object",
               "id": "passed",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "all generated cases pass"
             }
           ],
           "decisions": [
             {
               "kind": "decision",
-              "id": "outcome"
+              "id": "outcome",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "passedResult",
+                  "direction": "out"
+                },
+                {
+                  "id": "failedResult",
+                  "direction": "out"
+                },
+                {
+                  "id": "allPassed",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ]
             }
           ],
           "merges": [],
           "flows": [
             {
               "kind": "flow",
-              "from": "property",
-              "to": "generate"
+              "from": "property.value",
+              "to": "generate.property"
             },
             {
               "kind": "flow",
-              "from": "generate",
-              "to": "check"
+              "from": "generate._",
+              "to": "check.inputs"
             },
             {
               "kind": "flow",
-              "from": "property",
-              "to": "check"
+              "from": "property.value",
+              "to": "check.property"
             },
             {
               "kind": "flow",
-              "from": "check",
-              "to": "outcome"
+              "from": "check._",
+              "to": "outcome.value"
             },
             {
               "kind": "flow",
-              "from": "outcome",
-              "to": "passed",
+              "id": "outcomeToPassed",
+              "from": "outcome.passedResult",
+              "to": "passed.value",
               "label": "all pass"
             },
             {
               "kind": "flow",
-              "from": "outcome",
-              "to": "shrink",
+              "id": "outcomeToShrink",
+              "from": "outcome.failedResult",
+              "to": "shrink.failure",
               "label": "a case fails"
             },
             {
               "kind": "flow",
-              "from": "shrink",
-              "to": "report"
+              "from": "shrink._",
+              "to": "report.counterexample"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "outcome",
+              "to": "outcomeToPassed",
+              "guard": {
+                "condition": "outcome.allPassed",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "outcome",
+              "to": "outcomeToShrink",
+              "guard": {
+                "condition": "outcome.allPassed",
+                "negated": true
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

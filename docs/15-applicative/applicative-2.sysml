@@ -20,6 +20,7 @@ package ApplicativeFmapPure {
 
     action def FmapProcess {
         item f {  // plain function, NOT wrapped
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ b";
                 :>> role = "hof";
@@ -27,6 +28,7 @@ package ApplicativeFmapPure {
             }
         }
         item Fa   : Fa {          // value in context
+            out value : Fa;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fa — value inside context F";
@@ -39,29 +41,31 @@ package ApplicativeFmapPure {
             }
         }
         item Fb   : Fb {          // result in context
+            in value : Fb;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fb — result inside context F";
             }
         }
 
-        flow from f    to fmapF;
-        flow from Fa   to fmapF;
-        flow from fmapF to Fb;
+        flow from f.value to fmapF.f;
+        flow from Fa.value to fmapF.fa;
+        flow from fmapF.fb to Fb.value;
     }
 
     action def PureProcess {
-        item x  : a;    // plain value
+        item x  : a { out value : a; }    // plain value
         action pur : PureOp;
         item Fa : Fa {   // lifted into context
+            in value : Fa;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fa — value inside context F";
             }
         }
 
-        flow from x   to pur;
-        flow from pur to Fa;
+        flow from x.value to pur.x;
+        flow from pur.fa to Fa.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

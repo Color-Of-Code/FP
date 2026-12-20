@@ -19,27 +19,30 @@ package MonadPureBind {
     }
 
     action def PureProcess {
-        item a  : a;    // plain value
+        item a  : a { out value : a; }    // plain value
         action pur : PureLift;
         item Ma : Ma {   // lifted into monad
+            in value : Ma;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Ma — the monadic value to unwrap";
             }
         }
 
-        flow from a   to pur;
-        flow from pur to Ma;
+        flow from a.value to pur.a;
+        flow from pur.Ma to Ma.value;
     }
 
     action def BindProcess {
         item Ma   : Ma {            // monadic value to unwrap
+            out value : Ma;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Ma — the monadic value to unwrap";
             }
         }
         item f {  // effectful function, HOF input
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Mb";
                 :>> role = "hof";
@@ -53,15 +56,16 @@ package MonadPureBind {
             }
         }
         item Mb   : Mb {            // result
+            in value : Mb;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Mb — the result of applying the effectful function";
             }
         }
 
-        flow from Ma to 'bind';
-        flow from f  to 'bind';
-        flow from 'bind' to Mb;
+        flow from Ma.value to 'bind'.ma;
+        flow from f.value to 'bind'.f;
+        flow from 'bind'.mb to Mb.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

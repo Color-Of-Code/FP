@@ -68,6 +68,12 @@
               {
                 "kind": "object",
                 "id": "program",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "forall F. Algebra F => F Result",
                 "role": "function",
                 "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
@@ -75,11 +81,23 @@
               {
                 "kind": "object",
                 "id": "ioResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "IO Result"
               },
               {
                 "kind": "object",
                 "id": "testResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "State Log Result"
               }
             ],
@@ -88,23 +106,23 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "program",
-                "to": "production"
+                "from": "program.value",
+                "to": "production.program"
               },
               {
                 "kind": "flow",
-                "from": "production",
-                "to": "ioResult"
+                "from": "production.result",
+                "to": "ioResult.value"
               },
               {
                 "kind": "flow",
-                "from": "program",
-                "to": "test"
+                "from": "program.value",
+                "to": "test.program"
               },
               {
                 "kind": "flow",
-                "from": "test",
-                "to": "testResult"
+                "from": "test.result",
+                "to": "testResult.value"
               }
             ],
             "successions": [],
@@ -147,6 +165,12 @@
             {
               "kind": "object",
               "id": "program",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "forall F. Algebra F => F Result",
               "role": "function",
               "tooltip": "One polymorphic program describes the required algebra, not a concrete effect."
@@ -154,11 +178,23 @@
             {
               "kind": "object",
               "id": "ioResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "IO Result"
             },
             {
               "kind": "object",
               "id": "testResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "State Log Result"
             }
           ],
@@ -167,23 +203,23 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "program",
-              "to": "production"
+              "from": "program.value",
+              "to": "production.program"
             },
             {
               "kind": "flow",
-              "from": "production",
-              "to": "ioResult"
+              "from": "production.result",
+              "to": "ioResult.value"
             },
             {
               "kind": "flow",
-              "from": "program",
-              "to": "test"
+              "from": "program.value",
+              "to": "test.program"
             },
             {
               "kind": "flow",
-              "from": "test",
-              "to": "testResult"
+              "from": "test.result",
+              "to": "testResult.value"
             }
           ],
           "successions": [],

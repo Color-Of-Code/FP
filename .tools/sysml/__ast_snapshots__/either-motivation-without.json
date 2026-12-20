@@ -97,12 +97,25 @@
                 "kind": "object",
                 "id": "raw",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Raw input — for example a request body or untrusted user data."
               },
               {
                 "kind": "object",
                 "id": "errOut",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Left e",
                 "role": "type",
                 "tooltip": "Left e — returned when any step failed. Caller must also inspect this."
@@ -110,6 +123,12 @@
               {
                 "kind": "object",
                 "id": "saved",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Right Saved",
                 "role": "value",
                 "tooltip": "Right Saved — the happy-path result, reached only when all three checks pass."
@@ -119,18 +138,75 @@
               {
                 "kind": "decision",
                 "id": "checkParse",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "leftError",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "rightValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "isRight",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Left?",
                 "tooltip": "Guard #1: pattern-matches Either e Parsed. The Right branch unwraps parsed for validate; Left joins errorRail."
               },
               {
                 "kind": "decision",
                 "id": "checkValidate",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "leftError",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "rightValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "isRight",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Left?",
                 "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
               },
               {
                 "kind": "decision",
                 "id": "checkSave",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "leftError",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "rightValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "isRight",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Left?",
                 "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
               }
@@ -139,76 +215,143 @@
               {
                 "kind": "merge",
                 "id": "errorRail",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "tooltip": "Any Left terminates the chain here — three separate failure paths converge."
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "raw",
-                "to": "parse"
+                "from": "raw.value",
+                "to": "parse.raw"
               },
               {
                 "kind": "flow",
-                "from": "parse",
-                "to": "checkParse",
+                "from": "parse._",
+                "to": "checkParse.value",
                 "label": "Either e Parsed"
               },
               {
                 "kind": "flow",
-                "from": "checkParse",
-                "to": "errorRail",
+                "id": "checkParseToErrorRail",
+                "from": "checkParse.leftError",
+                "to": "errorRail.value",
                 "label": "Left e"
               },
               {
                 "kind": "flow",
-                "from": "checkParse",
-                "to": "validate",
+                "id": "checkParseToValidate",
+                "from": "checkParse.rightValue",
+                "to": "validate.parsed",
                 "label": "Right parsed"
               },
               {
                 "kind": "flow",
-                "from": "validate",
-                "to": "checkValidate",
+                "from": "validate._",
+                "to": "checkValidate.value",
                 "label": "Either e Valid"
               },
               {
                 "kind": "flow",
-                "from": "checkValidate",
-                "to": "errorRail",
+                "id": "checkValidateToErrorRail",
+                "from": "checkValidate.leftError",
+                "to": "errorRail.value",
                 "label": "Left e"
               },
               {
                 "kind": "flow",
-                "from": "checkValidate",
-                "to": "save",
+                "id": "checkValidateToSave",
+                "from": "checkValidate.rightValue",
+                "to": "save.valid",
                 "label": "Right valid"
               },
               {
                 "kind": "flow",
-                "from": "save",
-                "to": "checkSave",
+                "from": "save._",
+                "to": "checkSave.value",
                 "label": "Either e Saved"
               },
               {
                 "kind": "flow",
-                "from": "checkSave",
-                "to": "errorRail",
+                "id": "checkSaveToErrorRail",
+                "from": "checkSave.leftError",
+                "to": "errorRail.value",
                 "label": "Left e"
               },
               {
                 "kind": "flow",
-                "from": "checkSave",
-                "to": "saved",
+                "id": "checkSaveToSaved",
+                "from": "checkSave.rightValue",
+                "to": "saved.value",
                 "label": "Right saved"
               },
               {
                 "kind": "flow",
-                "from": "errorRail",
-                "to": "errOut"
+                "from": "errorRail.value",
+                "to": "errOut.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "checkParse",
+                "to": "checkParseToErrorRail",
+                "guard": {
+                  "condition": "checkParse.isRight",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkParse",
+                "to": "checkParseToValidate",
+                "guard": {
+                  "condition": "checkParse.isRight",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkValidate",
+                "to": "checkValidateToErrorRail",
+                "guard": {
+                  "condition": "checkValidate.isRight",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkValidate",
+                "to": "checkValidateToSave",
+                "guard": {
+                  "condition": "checkValidate.isRight",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkSave",
+                "to": "checkSaveToErrorRail",
+                "guard": {
+                  "condition": "checkSave.isRight",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkSave",
+                "to": "checkSaveToSaved",
+                "guard": {
+                  "condition": "checkSave.isRight",
+                  "negated": false
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -266,12 +409,25 @@
               "kind": "object",
               "id": "raw",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Raw input — for example a request body or untrusted user data."
             },
             {
               "kind": "object",
               "id": "errOut",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Left e",
               "role": "type",
               "tooltip": "Left e — returned when any step failed. Caller must also inspect this."
@@ -279,6 +435,12 @@
             {
               "kind": "object",
               "id": "saved",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Right Saved",
               "role": "value",
               "tooltip": "Right Saved — the happy-path result, reached only when all three checks pass."
@@ -288,18 +450,75 @@
             {
               "kind": "decision",
               "id": "checkParse",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "leftError",
+                  "direction": "out"
+                },
+                {
+                  "id": "rightValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "isRight",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Left?",
               "tooltip": "Guard #1: pattern-matches Either e Parsed. The Right branch unwraps parsed for validate; Left joins errorRail."
             },
             {
               "kind": "decision",
               "id": "checkValidate",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "leftError",
+                  "direction": "out"
+                },
+                {
+                  "id": "rightValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "isRight",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Left?",
               "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
             },
             {
               "kind": "decision",
               "id": "checkSave",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "leftError",
+                  "direction": "out"
+                },
+                {
+                  "id": "rightValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "isRight",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Left?",
               "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
             }
@@ -308,76 +527,143 @@
             {
               "kind": "merge",
               "id": "errorRail",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "tooltip": "Any Left terminates the chain here — three separate failure paths converge."
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "raw",
-              "to": "parse"
+              "from": "raw.value",
+              "to": "parse.raw"
             },
             {
               "kind": "flow",
-              "from": "parse",
-              "to": "checkParse",
+              "from": "parse._",
+              "to": "checkParse.value",
               "label": "Either e Parsed"
             },
             {
               "kind": "flow",
-              "from": "checkParse",
-              "to": "errorRail",
+              "id": "checkParseToErrorRail",
+              "from": "checkParse.leftError",
+              "to": "errorRail.value",
               "label": "Left e"
             },
             {
               "kind": "flow",
-              "from": "checkParse",
-              "to": "validate",
+              "id": "checkParseToValidate",
+              "from": "checkParse.rightValue",
+              "to": "validate.parsed",
               "label": "Right parsed"
             },
             {
               "kind": "flow",
-              "from": "validate",
-              "to": "checkValidate",
+              "from": "validate._",
+              "to": "checkValidate.value",
               "label": "Either e Valid"
             },
             {
               "kind": "flow",
-              "from": "checkValidate",
-              "to": "errorRail",
+              "id": "checkValidateToErrorRail",
+              "from": "checkValidate.leftError",
+              "to": "errorRail.value",
               "label": "Left e"
             },
             {
               "kind": "flow",
-              "from": "checkValidate",
-              "to": "save",
+              "id": "checkValidateToSave",
+              "from": "checkValidate.rightValue",
+              "to": "save.valid",
               "label": "Right valid"
             },
             {
               "kind": "flow",
-              "from": "save",
-              "to": "checkSave",
+              "from": "save._",
+              "to": "checkSave.value",
               "label": "Either e Saved"
             },
             {
               "kind": "flow",
-              "from": "checkSave",
-              "to": "errorRail",
+              "id": "checkSaveToErrorRail",
+              "from": "checkSave.leftError",
+              "to": "errorRail.value",
               "label": "Left e"
             },
             {
               "kind": "flow",
-              "from": "checkSave",
-              "to": "saved",
+              "id": "checkSaveToSaved",
+              "from": "checkSave.rightValue",
+              "to": "saved.value",
               "label": "Right saved"
             },
             {
               "kind": "flow",
-              "from": "errorRail",
-              "to": "errOut"
+              "from": "errorRail.value",
+              "to": "errOut.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "checkParse",
+              "to": "checkParseToErrorRail",
+              "guard": {
+                "condition": "checkParse.isRight",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkParse",
+              "to": "checkParseToValidate",
+              "guard": {
+                "condition": "checkParse.isRight",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkValidate",
+              "to": "checkValidateToErrorRail",
+              "guard": {
+                "condition": "checkValidate.isRight",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkValidate",
+              "to": "checkValidateToSave",
+              "guard": {
+                "condition": "checkValidate.isRight",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkSave",
+              "to": "checkSaveToErrorRail",
+              "guard": {
+                "condition": "checkSave.isRight",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkSave",
+              "to": "checkSaveToSaved",
+              "guard": {
+                "condition": "checkSave.isRight",
+                "negated": false
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

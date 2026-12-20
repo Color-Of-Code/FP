@@ -19,6 +19,7 @@ package ReaderPureImpl {
 
     action def ReaderPureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package ReaderPureImpl {
             }
         }
         item ra {
+            in value;
             @FpNodePresentation {
                 :>> label = "Reader r a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package ReaderPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to ra : "\\r -> a0";
+        flow from a0.value to wrap.a;
+        flow from wrap.ra to ra.value { @FpEdgePresentation { :>> label = "\\r -> a0"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

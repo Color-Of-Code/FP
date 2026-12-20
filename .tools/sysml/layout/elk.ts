@@ -277,8 +277,15 @@ function buildElkGraph(
     ];
     const clockwise = [...slots].sort((a, b) => clockwiseRank(a.slot) - clockwiseRank(b.slot));
     // Control-flow edges attach to zero-size ports on the top side (east side
-    // in TB layouts) after any pins there, so they never land on a pin.
-    const controlSide: Side = ctx.rankdir === "TB" ? "E" : "N";
+    // in TB layouts) after any pins there, so they never land on a pin. When
+    // no object flow uses the node's flow-facing side, a pure sequence keeps
+    // that side instead, so `first a then b` chains read straight.
+    const crossSide: Side = ctx.rankdir === "TB" ? "E" : "N";
+    const dataOut = edges.some(e => isObjectFlow(e) && e.from === n.id);
+    const dataIn = edges.some(e => isObjectFlow(e) && e.to === n.id);
+    const controlSide = (e: GEdge): Side => e.from === n.id
+      ? (dataOut ? crossSide : ctx.rankdir === "TB" ? "S" : "E")
+      : (dataIn ? crossSide : ctx.rankdir === "TB" ? "N" : "W");
     const controlPorts = edges.flatMap((e, i) =>
       isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     return {
@@ -289,7 +296,7 @@ function buildElkGraph(
         width: 0, height: 0,
         layoutOptions: {
           "port.index": String(slots.length + k),
-          "port.side":  ELK_SIDE[controlSide],
+          "port.side":  ELK_SIDE[controlSide(edges[edgeIndex]!)],
         },
       })), ...slots.map(({ slot, direction }): ElkPort => ({
         id: portIdOf(n.id, direction, slot.pin),

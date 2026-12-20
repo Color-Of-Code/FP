@@ -112,36 +112,78 @@
               {
                 "kind": "object",
                 "id": "shared",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Shared State"
               },
               {
                 "kind": "object",
                 "id": "unsafe",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Race or deadlock"
               },
               {
                 "kind": "object",
                 "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Immutable Values"
               },
               {
                 "kind": "object",
                 "id": "results",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Parallel Results"
               },
               {
                 "kind": "object",
                 "id": "atomic",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Atomic Result"
               },
               {
                 "kind": "object",
                 "id": "message",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Immutable Message"
               },
               {
                 "kind": "object",
                 "id": "isolated",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Isolated State"
               }
             ],
@@ -150,43 +192,43 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "shared",
-                "to": "locking"
+                "from": "shared.value",
+                "to": "locking.shared"
               },
               {
                 "kind": "flow",
-                "from": "locking",
-                "to": "unsafe"
+                "from": "locking.outcome",
+                "to": "unsafe.value"
               },
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "parallel"
+                "from": "values.value",
+                "to": "parallel.values"
               },
               {
                 "kind": "flow",
-                "from": "parallel",
-                "to": "results"
+                "from": "parallel.results",
+                "to": "results.value"
               },
               {
                 "kind": "flow",
-                "from": "shared",
-                "to": "transaction"
+                "from": "shared.value",
+                "to": "transaction.shared"
               },
               {
                 "kind": "flow",
-                "from": "transaction",
-                "to": "atomic"
+                "from": "transaction.result",
+                "to": "atomic.value"
               },
               {
                 "kind": "flow",
-                "from": "message",
-                "to": "actor"
+                "from": "message.value",
+                "to": "actor.message"
               },
               {
                 "kind": "flow",
-                "from": "actor",
-                "to": "isolated"
+                "from": "actor.delivered",
+                "to": "isolated.value"
               }
             ],
             "successions": [],
@@ -233,36 +275,78 @@
             {
               "kind": "object",
               "id": "shared",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Shared State"
             },
             {
               "kind": "object",
               "id": "unsafe",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Race or deadlock"
             },
             {
               "kind": "object",
               "id": "values",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Immutable Values"
             },
             {
               "kind": "object",
               "id": "results",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Parallel Results"
             },
             {
               "kind": "object",
               "id": "atomic",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Atomic Result"
             },
             {
               "kind": "object",
               "id": "message",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Immutable Message"
             },
             {
               "kind": "object",
               "id": "isolated",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Isolated State"
             }
           ],
@@ -271,43 +355,43 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "shared",
-              "to": "locking"
+              "from": "shared.value",
+              "to": "locking.shared"
             },
             {
               "kind": "flow",
-              "from": "locking",
-              "to": "unsafe"
+              "from": "locking.outcome",
+              "to": "unsafe.value"
             },
             {
               "kind": "flow",
-              "from": "values",
-              "to": "parallel"
+              "from": "values.value",
+              "to": "parallel.values"
             },
             {
               "kind": "flow",
-              "from": "parallel",
-              "to": "results"
+              "from": "parallel.results",
+              "to": "results.value"
             },
             {
               "kind": "flow",
-              "from": "shared",
-              "to": "transaction"
+              "from": "shared.value",
+              "to": "transaction.shared"
             },
             {
               "kind": "flow",
-              "from": "transaction",
-              "to": "atomic"
+              "from": "transaction.result",
+              "to": "atomic.value"
             },
             {
               "kind": "flow",
-              "from": "message",
-              "to": "actor"
+              "from": "message.value",
+              "to": "actor.message"
             },
             {
               "kind": "flow",
-              "from": "actor",
-              "to": "isolated"
+              "from": "actor.delivered",
+              "to": "isolated.value"
             }
           ],
           "successions": [],

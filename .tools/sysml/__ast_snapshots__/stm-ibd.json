@@ -129,7 +129,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "b"
@@ -194,7 +194,7 @@
             },
             {
               "kind": "connection",
-              "from": "commit._",
+              "from": "commit.result",
               "to": "result"
             }
           ],

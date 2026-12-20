@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "s1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "STM a",
                 "role": "value",
                 "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
@@ -56,6 +62,12 @@
               {
                 "kind": "object",
                 "id": "s2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "STM a",
                 "role": "value",
                 "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
@@ -63,6 +75,12 @@
               {
                 "kind": "object",
                 "id": "sr",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
@@ -73,18 +91,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "s1",
-                "to": "oe"
+                "from": "s1.value",
+                "to": "oe.s1"
               },
               {
                 "kind": "flow",
-                "from": "s2",
-                "to": "oe"
+                "from": "s2.value",
+                "to": "oe.s2"
               },
               {
                 "kind": "flow",
-                "from": "oe",
-                "to": "sr",
+                "from": "oe.sr",
+                "to": "sr.value",
                 "label": "run s1; on retry, run s2"
               }
             ],
@@ -123,6 +141,12 @@
             {
               "kind": "object",
               "id": "s1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "STM a",
               "role": "value",
               "tooltip": "s1 : STM a — primary transaction.  If it commits, sr is its result."
@@ -130,6 +154,12 @@
             {
               "kind": "object",
               "id": "s2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "STM a",
               "role": "value",
               "tooltip": "s2 : STM a — alternative transaction tried only if s1 calls retry."
@@ -137,6 +167,12 @@
             {
               "kind": "object",
               "id": "sr",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "STM a",
               "role": "type",
               "tooltip": "STM a — result of whichever branch commits.  Never blocks unless both branches retry."
@@ -147,18 +183,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "s1",
-              "to": "oe"
+              "from": "s1.value",
+              "to": "oe.s1"
             },
             {
               "kind": "flow",
-              "from": "s2",
-              "to": "oe"
+              "from": "s2.value",
+              "to": "oe.s2"
             },
             {
               "kind": "flow",
-              "from": "oe",
-              "to": "sr",
+              "from": "oe.sr",
+              "to": "sr.value",
               "label": "run s1; on retry, run s2"
             }
           ],

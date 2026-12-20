@@ -162,11 +162,23 @@
               {
                 "kind": "object",
                 "id": "eagerSource",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "load N records"
               },
               {
                 "kind": "object",
                 "id": "lazySource",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "source (possibly infinite)"
               }
             ],
@@ -175,33 +187,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "eagerSource",
-                "to": "eagerFilter"
+                "from": "eagerSource.value",
+                "to": "eagerFilter.values"
               },
               {
                 "kind": "flow",
-                "from": "eagerFilter",
-                "to": "eagerMap"
+                "from": "eagerFilter._",
+                "to": "eagerMap.values"
               },
               {
                 "kind": "flow",
-                "from": "eagerMap",
-                "to": "eagerTake"
+                "from": "eagerMap._",
+                "to": "eagerTake.values"
               },
               {
                 "kind": "flow",
-                "from": "lazySource",
-                "to": "filter"
+                "from": "lazySource.value",
+                "to": "filter.values"
               },
               {
                 "kind": "flow",
-                "from": "filter",
-                "to": "map"
+                "from": "filter._",
+                "to": "map.values"
               },
               {
                 "kind": "flow",
-                "from": "map",
-                "to": "take"
+                "from": "map._",
+                "to": "take.values"
               }
             ],
             "successions": [],
@@ -252,11 +264,23 @@
             {
               "kind": "object",
               "id": "eagerSource",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "load N records"
             },
             {
               "kind": "object",
               "id": "lazySource",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "source (possibly infinite)"
             }
           ],
@@ -265,33 +289,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "eagerSource",
-              "to": "eagerFilter"
+              "from": "eagerSource.value",
+              "to": "eagerFilter.values"
             },
             {
               "kind": "flow",
-              "from": "eagerFilter",
-              "to": "eagerMap"
+              "from": "eagerFilter._",
+              "to": "eagerMap.values"
             },
             {
               "kind": "flow",
-              "from": "eagerMap",
-              "to": "eagerTake"
+              "from": "eagerMap._",
+              "to": "eagerTake.values"
             },
             {
               "kind": "flow",
-              "from": "lazySource",
-              "to": "filter"
+              "from": "lazySource.value",
+              "to": "filter.values"
             },
             {
               "kind": "flow",
-              "from": "filter",
-              "to": "map"
+              "from": "filter._",
+              "to": "map.values"
             },
             {
               "kind": "flow",
-              "from": "map",
-              "to": "take"
+              "from": "map._",
+              "to": "take.values"
             }
           ],
           "successions": [],

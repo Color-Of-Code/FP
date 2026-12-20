@@ -46,6 +46,7 @@ package ParserBindImpl {
     action def ParserBindProcess {
         // ── success path ───────────────────────────────────────────────────
         item pa {
+            out value;
             @FpNodePresentation {
                 :>> label = "Parser a";
                 :>> role = "type";
@@ -53,6 +54,7 @@ package ParserBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Parser b";
                 :>> role = "hof";
@@ -60,6 +62,7 @@ package ParserBindImpl {
             }
         }
         item input   : String {           // full input string
+            out value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "String — the full input. pa consumes a prefix; rest is passed forward (like State monad).";
@@ -72,12 +75,14 @@ package ParserBindImpl {
             }
         }
         item a_val   : a {                // parsed value
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a — the parsed value. Passed to f to build the next parser.";
             }
         }
         item rest    : String {           // remaining input after pa consumed its prefix
+            inout value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading.";
@@ -90,6 +95,7 @@ package ParserBindImpl {
             }
         }
         item pb {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Parser b";
                 :>> role = "type";
@@ -103,12 +109,14 @@ package ParserBindImpl {
             }
         }
         item b       : b {
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the final parsed value";
             }
         }
         item rest2   : String {           // remaining after both parsers
+            in value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "String — input still unconsumed after both parsers ran";
@@ -117,12 +125,14 @@ package ParserBindImpl {
 
         // ── failure path ───────────────────────────────────────────────────
         item fail_in  : Nothing {         // pa returned Nothing
+            out value : Nothing;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Nothing — pa failed. No (a, rest) was produced.";
             }
         }
         item fail_out : Nothing {         // propagated — f never called
+            in value : Nothing;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)";
@@ -130,23 +140,23 @@ package ParserBindImpl {
         }
 
         // success path flows
-        flow from pa      to run_pa;
-        flow from input   to run_pa;
-        flow from run_pa  to a_val;
-        flow from run_pa  to rest;         // remaining input threaded to next parser
-        flow from a_val   to apply_f;
-        flow from f       to apply_f;
-        flow from apply_f to pb;
-        flow from pb      to run_pb;
-        flow from rest    to run_pb;       // rest (not input!) flows to second parser
-        flow from run_pb  to b;
-        flow from run_pb  to rest2;
+        flow from pa.value to run_pa.pa;
+        flow from input.value to run_pa.input;
+        flow from run_pa.a_val to a_val.value;
+        flow from run_pa.rest to rest.value;         // remaining input threaded to next parser
+        flow from a_val.value to apply_f.a_val;
+        flow from f.value to apply_f.f;
+        flow from apply_f.pb to pb.value;
+        flow from pb.value to run_pb.pb;
+        flow from rest.value to run_pb.rest;       // rest (not input!) flows to second parser
+        flow from run_pb.b to b.value;
+        flow from run_pb.rest2 to rest2.value;
 
         // failure path: Nothing propagates unchanged — f is never called
-        flow from fail_in to fail_out : "f skipped";
+        flow from fail_in.value to fail_out.value { @FpEdgePresentation { :>> label = "f skipped"; } }
 
-        succession run_pa then apply_f;
-        succession apply_f then run_pb;
+        first run_pa then apply_f;
+        first apply_f then run_pb;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

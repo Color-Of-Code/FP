@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "sNew",
                 "type": "s",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "s",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "sNew — the new state value to install (replaces whatever state was current)."
               },
               {
                 "kind": "object",
                 "id": "su",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "State s ()",
                 "role": "type",
                 "tooltip": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "sNew",
-                "to": "put"
+                "from": "sNew.value",
+                "to": "put.sNew"
               },
               {
                 "kind": "flow",
-                "from": "put",
-                "to": "su",
+                "from": "put.su",
+                "to": "su.value",
                 "label": "\\\\_ -> ((), sNew)"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "sNew",
               "type": "s",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "s",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "sNew — the new state value to install (replaces whatever state was current)."
             },
             {
               "kind": "object",
               "id": "su",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "State s ()",
               "role": "type",
               "tooltip": "State s () — value is unit, state is now sNew. Subsequent steps see sNew."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "sNew",
-              "to": "put"
+              "from": "sNew.value",
+              "to": "put.sNew"
             },
             {
               "kind": "flow",
-              "from": "put",
-              "to": "su",
+              "from": "put.su",
+              "to": "su.value",
               "label": "\\\\_ -> ((), sNew)"
             }
           ],

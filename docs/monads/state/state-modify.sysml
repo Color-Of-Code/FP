@@ -22,6 +22,7 @@ package StateModifyImpl {
 
     action def StateModifyProcess {
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "s ⟶ s";
                 :>> role = "value";
@@ -35,6 +36,7 @@ package StateModifyImpl {
             }
         }
         item su {
+            in value;
             @FpNodePresentation {
                 :>> label = "State s ()";
                 :>> role = "type";
@@ -42,8 +44,8 @@ package StateModifyImpl {
             }
         }
 
-        flow from f   to mdf;
-        flow from mdf to su : "\\s -> ((), f s)";
+        flow from f.value to mdf.f;
+        flow from mdf.su to su.value { @FpEdgePresentation { :>> label = "\\s -> ((), f s)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

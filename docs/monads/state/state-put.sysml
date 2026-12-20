@@ -18,6 +18,7 @@ package StatePutImpl {
 
     action def StatePutProcess {
         item sNew : s {
+            out value : s;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "sNew — the new state value to install (replaces whatever state was current).";
@@ -30,6 +31,7 @@ package StatePutImpl {
             }
         }
         item su {
+            in value;
             @FpNodePresentation {
                 :>> label = "State s ()";
                 :>> role = "type";
@@ -37,8 +39,8 @@ package StatePutImpl {
             }
         }
 
-        flow from sNew to put;
-        flow from put  to su : "\\_ -> ((), sNew)";
+        flow from sNew.value to put.sNew;
+        flow from put.su to su.value { @FpEdgePresentation { :>> label = "\\_ -> ((), sNew)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

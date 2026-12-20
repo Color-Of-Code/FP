@@ -42,6 +42,7 @@ package ReaderBindImpl {
 
     action def ReaderBindProcess {
         item ra {
+            out value;
             @FpNodePresentation {
                 :>> label = "Reader r a";
                 :>> role = "type";
@@ -49,6 +50,7 @@ package ReaderBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Reader r b";
                 :>> role = "hof";
@@ -56,6 +58,7 @@ package ReaderBindImpl {
             }
         }
         item env    : r {              // shared read-only environment
+            out value : r;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "r — the shared read-only environment. The SAME instance flows to both run_ra and run_rb. It is NEVER modified.";
@@ -74,6 +77,7 @@ package ReaderBindImpl {
             }
         }
         item rb {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Reader r b";
                 :>> role = "type";
@@ -87,23 +91,24 @@ package ReaderBindImpl {
             }
         }
         item b       : b {
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the final result. The environment was never modified throughout.";
             }
         }
 
-        flow from ra    to run_ra;
-        flow from env   to run_ra;          // env supplied to first step
-        flow from run_ra to apply_f : "a";
-        flow from f     to apply_f;
-        flow from apply_f to rb;
-        flow from rb    to run_rb;
-        flow from env   to run_rb;          // SAME env supplied to second step — unmodified
-        flow from run_rb to b;
+        flow from ra.value to run_ra.ra;
+        flow from env.value to run_ra.env;          // env supplied to first step
+        flow from run_ra.a to apply_f.a { @FpEdgePresentation { :>> label = "a"; } }
+        flow from f.value to apply_f.f;
+        flow from apply_f.rb to rb.value;
+        flow from rb.value to run_rb.rb;
+        flow from env.value to run_rb.env;          // SAME env supplied to second step — unmodified
+        flow from run_rb.b to b.value;
 
-        succession run_ra then apply_f;
-        succession apply_f then run_rb;
+        first run_ra then apply_f;
+        first apply_f then run_rb;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

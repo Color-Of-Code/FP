@@ -44,6 +44,7 @@ package EitherBindImpl {
     action def EitherBindProcess {
         // inputs
         item ea {
+            out value;
             @FpNodePresentation {
                 :>> label = "Either e a";
                 :>> role = "type";
@@ -51,6 +52,7 @@ package EitherBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Either e b";
                 :>> role = "hof";
@@ -60,6 +62,10 @@ package EitherBindImpl {
 
         // pattern match: tests the constructor AND destructures both payloads
         decide matchEa {
+            in value;
+            out rightValue;
+            out leftError;
+            out isRight : ScalarValues::Boolean;
             @FpNodePresentation {
                 :>> tooltip = "Pattern match on the sum-type constructor.\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\nExactly one branch fires per invocation; the runtime never executes both.";
             }
@@ -83,6 +89,7 @@ package EitherBindImpl {
 
         // both branches converge here
         merge joinResult {
+            inout value;
             @FpNodePresentation {
                 :>> tooltip = "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice.";
             }
@@ -90,6 +97,7 @@ package EitherBindImpl {
 
         // single output
         item ec {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either e b";
                 :>> role = "type";
@@ -98,36 +106,35 @@ package EitherBindImpl {
         }
 
         // ── main flow ────────────────────────────────────────────
-        flow from ea to matchEa;
+        flow from ea.value to matchEa.value;
 
         // Right branch: destructured a0 flows directly into f
-        flow from matchEa to apply_f  : "Right a0  (a0 : a)";
-        flow from f       to apply_f;
-        flow from apply_f to joinResult : "f(a0) — Right b' or Left e'";
+        flow matchEaToApply_f from matchEa.rightValue to apply_f.a0 { @FpEdgePresentation { :>> label = "Right a0  (a0 : a)"; } }
+        first matchEa if matchEa.isRight then matchEaToApply_f;
+        flow from f.value to apply_f.f;
+        flow from apply_f.eb to joinResult.value { @FpEdgePresentation { :>> label = "f(a0) — Right b' or Left e'"; } }
 
         // Left branch: destructured e0 flows directly into widen (UNCHANGED, only type widens)
-        flow from matchEa to widen    : "Left e0  (e0 : e, f skipped)";
-        flow from widen   to joinResult : "Left e0 : Either e b";
+        flow matchEaToWiden from matchEa.leftError to widen.e0 { @FpEdgePresentation { :>> label = "Left e0  (e0 : e, f skipped)"; } }
+        first matchEa if not matchEa.isRight then matchEaToWiden;
+        flow from widen.eLeft to joinResult.value { @FpEdgePresentation { :>> label = "Left e0 : Either e b"; } }
 
         // single output
-        flow from joinResult to ec;
+        flow from joinResult.value to ec.value;
 
         // ── notes (UML-style annotations pinned to specific nodes) ──
         @FpNodePresentation about shortCircuit {
             :>> role = "note";
         }
-        note shortCircuit on matchEa :
-            "Pattern match short-circuits:\nLeft skips f entirely.";
+        comment shortCircuit about matchEa /* Pattern match short-circuits:\nLeft skips f entirely. */
         @FpNodePresentation about errorIdentity {
             :>> role = "note";
         }
-        note errorIdentity on widen :
-            "Type widens, value preserved bit-identical.\nThis is what 'error preserved verbatim' means.";
+        comment errorIdentity about widen /* Type widens, value preserved bit-identical.\nThis is what 'error preserved verbatim' means. */
         @FpNodePresentation about fResultPassThrough {
             :>> role = "note";
         }
-        note fResultPassThrough on apply_f :
-            "Whatever f returns (Right b' or Left e')\nis forwarded UNCHANGED — bind never\ninspects or rewraps f's result.";
+        comment fResultPassThrough about apply_f /* Whatever f returns (Right b' or Left e')\nis forwarded UNCHANGED — bind never\ninspects or rewraps f's result. */
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

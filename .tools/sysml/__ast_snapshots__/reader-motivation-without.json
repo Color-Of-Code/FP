@@ -109,12 +109,25 @@
                 "kind": "object",
                 "id": "cfg",
                 "type": "Config",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Config",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Config — the environment record. Every helper requires it as an argument."
               },
               {
                 "kind": "object",
                 "id": "url",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "URL",
                 "role": "type",
                 "tooltip": "URL — the result. Most of the signatures involved were boilerplate."
@@ -125,35 +138,35 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "cfg",
-                "to": "getHost"
+                "from": "cfg.value",
+                "to": "getHost.cfg"
               },
               {
                 "kind": "flow",
-                "from": "cfg",
-                "to": "getPort"
+                "from": "cfg.value",
+                "to": "getPort.cfg"
               },
               {
                 "kind": "flow",
-                "from": "cfg",
-                "to": "buildUrl"
+                "from": "cfg.value",
+                "to": "buildUrl.cfg"
               },
               {
                 "kind": "flow",
-                "from": "getHost",
-                "to": "buildUrl",
+                "from": "getHost._",
+                "to": "buildUrl.host",
                 "label": "host : String"
               },
               {
                 "kind": "flow",
-                "from": "getPort",
-                "to": "buildUrl",
+                "from": "getPort._",
+                "to": "buildUrl.portNum",
                 "label": "port : Int"
               },
               {
                 "kind": "flow",
-                "from": "buildUrl",
-                "to": "url"
+                "from": "buildUrl._",
+                "to": "url.value"
               }
             ],
             "successions": [],
@@ -208,12 +221,25 @@
               "kind": "object",
               "id": "cfg",
               "type": "Config",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Config",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Config — the environment record. Every helper requires it as an argument."
             },
             {
               "kind": "object",
               "id": "url",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "URL",
               "role": "type",
               "tooltip": "URL — the result. Most of the signatures involved were boilerplate."
@@ -224,35 +250,35 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "cfg",
-              "to": "getHost"
+              "from": "cfg.value",
+              "to": "getHost.cfg"
             },
             {
               "kind": "flow",
-              "from": "cfg",
-              "to": "getPort"
+              "from": "cfg.value",
+              "to": "getPort.cfg"
             },
             {
               "kind": "flow",
-              "from": "cfg",
-              "to": "buildUrl"
+              "from": "cfg.value",
+              "to": "buildUrl.cfg"
             },
             {
               "kind": "flow",
-              "from": "getHost",
-              "to": "buildUrl",
+              "from": "getHost._",
+              "to": "buildUrl.host",
               "label": "host : String"
             },
             {
               "kind": "flow",
-              "from": "getPort",
-              "to": "buildUrl",
+              "from": "getPort._",
+              "to": "buildUrl.portNum",
               "label": "port : Int"
             },
             {
               "kind": "flow",
-              "from": "buildUrl",
-              "to": "url"
+              "from": "buildUrl._",
+              "to": "url.value"
             }
           ],
           "successions": [],

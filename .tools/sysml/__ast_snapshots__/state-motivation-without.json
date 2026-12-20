@@ -115,12 +115,25 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "A",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "A",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Plain input value of type A."
               },
               {
                 "kind": "object",
                 "id": "s0",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "s0 (initial)",
                 "role": "type",
                 "tooltip": "Initial state, passed in by the caller."
@@ -128,6 +141,12 @@
               {
                 "kind": "object",
                 "id": "s1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "s1",
                 "role": "type",
                 "tooltip": "Intermediate state — must be threaded into step2 by hand."
@@ -135,6 +154,12 @@
               {
                 "kind": "object",
                 "id": "s2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "s2",
                 "role": "type",
                 "tooltip": "Intermediate state — passing s1 here instead of s2 compiles fine but is a silent bug."
@@ -142,6 +167,12 @@
               {
                 "kind": "object",
                 "id": "sFinal",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "s3 (final)",
                 "role": "type",
                 "tooltip": "Final state — caller is also responsible for receiving and forwarding it."
@@ -149,6 +180,12 @@
               {
                 "kind": "object",
                 "id": "outResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "(D, sFinal)",
                 "role": "type",
                 "tooltip": "(d, sFinal) — caller unpacks both."
@@ -159,46 +196,46 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "step1"
+                "from": "a0.value",
+                "to": "step1.a"
               },
               {
                 "kind": "flow",
-                "from": "s0",
-                "to": "step1"
+                "from": "s0.value",
+                "to": "step1.sIn"
               },
               {
                 "kind": "flow",
-                "from": "step1",
-                "to": "s1",
+                "from": "step1._",
+                "to": "s1.value",
                 "label": "(b, s1)"
               },
               {
                 "kind": "flow",
-                "from": "s1",
-                "to": "step2"
+                "from": "s1.value",
+                "to": "step2.b"
               },
               {
                 "kind": "flow",
-                "from": "step2",
-                "to": "s2",
+                "from": "step2._",
+                "to": "s2.value",
                 "label": "(c, s2)"
               },
               {
                 "kind": "flow",
-                "from": "s2",
-                "to": "step3"
+                "from": "s2.value",
+                "to": "step3.c"
               },
               {
                 "kind": "flow",
-                "from": "step3",
-                "to": "sFinal",
+                "from": "step3._",
+                "to": "sFinal.value",
                 "label": "(d, sFinal)"
               },
               {
                 "kind": "flow",
-                "from": "step3",
-                "to": "outResult"
+                "from": "step3._",
+                "to": "outResult.value"
               }
             ],
             "successions": [],
@@ -261,12 +298,25 @@
               "kind": "object",
               "id": "a0",
               "type": "A",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "A",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Plain input value of type A."
             },
             {
               "kind": "object",
               "id": "s0",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "s0 (initial)",
               "role": "type",
               "tooltip": "Initial state, passed in by the caller."
@@ -274,6 +324,12 @@
             {
               "kind": "object",
               "id": "s1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "s1",
               "role": "type",
               "tooltip": "Intermediate state — must be threaded into step2 by hand."
@@ -281,6 +337,12 @@
             {
               "kind": "object",
               "id": "s2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "s2",
               "role": "type",
               "tooltip": "Intermediate state — passing s1 here instead of s2 compiles fine but is a silent bug."
@@ -288,6 +350,12 @@
             {
               "kind": "object",
               "id": "sFinal",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "s3 (final)",
               "role": "type",
               "tooltip": "Final state — caller is also responsible for receiving and forwarding it."
@@ -295,6 +363,12 @@
             {
               "kind": "object",
               "id": "outResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "(D, sFinal)",
               "role": "type",
               "tooltip": "(d, sFinal) — caller unpacks both."
@@ -305,46 +379,46 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "step1"
+              "from": "a0.value",
+              "to": "step1.a"
             },
             {
               "kind": "flow",
-              "from": "s0",
-              "to": "step1"
+              "from": "s0.value",
+              "to": "step1.sIn"
             },
             {
               "kind": "flow",
-              "from": "step1",
-              "to": "s1",
+              "from": "step1._",
+              "to": "s1.value",
               "label": "(b, s1)"
             },
             {
               "kind": "flow",
-              "from": "s1",
-              "to": "step2"
+              "from": "s1.value",
+              "to": "step2.b"
             },
             {
               "kind": "flow",
-              "from": "step2",
-              "to": "s2",
+              "from": "step2._",
+              "to": "s2.value",
               "label": "(c, s2)"
             },
             {
               "kind": "flow",
-              "from": "s2",
-              "to": "step3"
+              "from": "s2.value",
+              "to": "step3.c"
             },
             {
               "kind": "flow",
-              "from": "step3",
-              "to": "sFinal",
+              "from": "step3._",
+              "to": "sFinal.value",
               "label": "(d, sFinal)"
             },
             {
               "kind": "flow",
-              "from": "step3",
-              "to": "outResult"
+              "from": "step3._",
+              "to": "outResult.value"
             }
           ],
           "successions": [],

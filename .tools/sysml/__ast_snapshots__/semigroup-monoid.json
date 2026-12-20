@@ -68,26 +68,59 @@
               {
                 "kind": "object",
                 "id": "x",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "y",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "z",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "empty",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "mempty"
               },
               {
                 "kind": "object",
                 "id": "assocEquals",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "=",
                 "role": "function",
                 "tooltip": "Both associations produce the same result."
@@ -95,6 +128,12 @@
               {
                 "kind": "object",
                 "id": "identityEquals",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "=",
                 "role": "function",
                 "tooltip": "Combining with mempty leaves x unchanged."
@@ -105,73 +144,73 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "xy"
+                "from": "x.value",
+                "to": "xy.left"
               },
               {
                 "kind": "flow",
-                "from": "y",
-                "to": "xy"
+                "from": "y.value",
+                "to": "xy.right"
               },
               {
                 "kind": "flow",
-                "from": "xy",
-                "to": "leftAssoc"
+                "from": "xy._",
+                "to": "leftAssoc.left"
               },
               {
                 "kind": "flow",
-                "from": "z",
-                "to": "leftAssoc"
+                "from": "z.value",
+                "to": "leftAssoc.right"
               },
               {
                 "kind": "flow",
-                "from": "y",
-                "to": "yz"
+                "from": "y.value",
+                "to": "yz.left"
               },
               {
                 "kind": "flow",
-                "from": "z",
-                "to": "yz"
+                "from": "z.value",
+                "to": "yz.right"
               },
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "rightAssoc"
+                "from": "x.value",
+                "to": "rightAssoc.left"
               },
               {
                 "kind": "flow",
-                "from": "yz",
-                "to": "rightAssoc"
+                "from": "yz._",
+                "to": "rightAssoc.right"
               },
               {
                 "kind": "flow",
-                "from": "leftAssoc",
-                "to": "assocEquals"
+                "from": "leftAssoc._",
+                "to": "assocEquals.value"
               },
               {
                 "kind": "flow",
-                "from": "rightAssoc",
-                "to": "assocEquals"
+                "from": "rightAssoc._",
+                "to": "assocEquals.value"
               },
               {
                 "kind": "flow",
-                "from": "empty",
-                "to": "leftIdentity"
+                "from": "empty.value",
+                "to": "leftIdentity.left"
               },
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "leftIdentity"
+                "from": "x.value",
+                "to": "leftIdentity.right"
               },
               {
                 "kind": "flow",
-                "from": "leftIdentity",
-                "to": "identityEquals"
+                "from": "leftIdentity._",
+                "to": "identityEquals.value"
               },
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "identityEquals"
+                "from": "x.value",
+                "to": "identityEquals.value"
               }
             ],
             "successions": [],
@@ -223,26 +262,59 @@
             {
               "kind": "object",
               "id": "x",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "y",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "z",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "empty",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "mempty"
             },
             {
               "kind": "object",
               "id": "assocEquals",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "=",
               "role": "function",
               "tooltip": "Both associations produce the same result."
@@ -250,6 +322,12 @@
             {
               "kind": "object",
               "id": "identityEquals",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "=",
               "role": "function",
               "tooltip": "Combining with mempty leaves x unchanged."
@@ -260,73 +338,73 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "xy"
+              "from": "x.value",
+              "to": "xy.left"
             },
             {
               "kind": "flow",
-              "from": "y",
-              "to": "xy"
+              "from": "y.value",
+              "to": "xy.right"
             },
             {
               "kind": "flow",
-              "from": "xy",
-              "to": "leftAssoc"
+              "from": "xy._",
+              "to": "leftAssoc.left"
             },
             {
               "kind": "flow",
-              "from": "z",
-              "to": "leftAssoc"
+              "from": "z.value",
+              "to": "leftAssoc.right"
             },
             {
               "kind": "flow",
-              "from": "y",
-              "to": "yz"
+              "from": "y.value",
+              "to": "yz.left"
             },
             {
               "kind": "flow",
-              "from": "z",
-              "to": "yz"
+              "from": "z.value",
+              "to": "yz.right"
             },
             {
               "kind": "flow",
-              "from": "x",
-              "to": "rightAssoc"
+              "from": "x.value",
+              "to": "rightAssoc.left"
             },
             {
               "kind": "flow",
-              "from": "yz",
-              "to": "rightAssoc"
+              "from": "yz._",
+              "to": "rightAssoc.right"
             },
             {
               "kind": "flow",
-              "from": "leftAssoc",
-              "to": "assocEquals"
+              "from": "leftAssoc._",
+              "to": "assocEquals.value"
             },
             {
               "kind": "flow",
-              "from": "rightAssoc",
-              "to": "assocEquals"
+              "from": "rightAssoc._",
+              "to": "assocEquals.value"
             },
             {
               "kind": "flow",
-              "from": "empty",
-              "to": "leftIdentity"
+              "from": "empty.value",
+              "to": "leftIdentity.left"
             },
             {
               "kind": "flow",
-              "from": "x",
-              "to": "leftIdentity"
+              "from": "x.value",
+              "to": "leftIdentity.right"
             },
             {
               "kind": "flow",
-              "from": "leftIdentity",
-              "to": "identityEquals"
+              "from": "leftIdentity._",
+              "to": "identityEquals.value"
             },
             {
               "kind": "flow",
-              "from": "x",
-              "to": "identityEquals"
+              "from": "x.value",
+              "to": "identityEquals.value"
             }
           ],
           "successions": [],

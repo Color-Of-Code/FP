@@ -16,19 +16,22 @@ package ApplicativeSignature {
     private import FpDiagram::*;
 
     part def ap {
-        port in  ff {
+        port ff {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "F (a ⟶ b)";
                 :>> tooltip = "F (a ⟶ b) — a function already lifted into the applicative context";
             }
         }
-        port in  fa {
+        port fa {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "F a";
                 :>> tooltip = "F a — value inside the same context F";
             }
         }
-        port out fb {
+        port fb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "F b";
                 :>> tooltip = "F b — result in context F";
@@ -41,17 +44,20 @@ package ApplicativeSignature {
                 :>> role = "function";
                 :>> tooltip = "pair :: F x ⟶ F y ⟶ F (x, y) — the Applicative-specific part (the monoidal structure of F). Combines both contexts: Maybe needs both Just, List takes all combinations, Validation accumulates both errors, IO runs both effects in order.";
             }
-            port in  ff {
+            port ff {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F (a ⟶ b)";
                 }
             }
-            port in  fa {
+            port fa {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F ((a ⟶ b), a)";
                     :>> label = "";
@@ -64,13 +70,15 @@ package ApplicativeSignature {
                 :>> role = "function";
                 :>> tooltip = "fmap apply :: F ((a ⟶ b), a) ⟶ F b — from Functor. apply (f, a) = f a, mapped under the combined context.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F ((a ⟶ b), a)";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F b";
                     :>> label = "";
@@ -78,10 +86,10 @@ package ApplicativeSignature {
             }
         }
 
-        connection connect ff       to pair.ff : "wrapped function";
-        connection connect fa       to pair.fa : "wrapped value";
-        connection connect pair._   to fmap._ : "paired (internal only)";
-        connection connect fmap._   to fb;
+        connection connect ff to pair.ff { @FpEdgePresentation { :>> label = "wrapped function"; } }
+        connection connect fa to pair.fa { @FpEdgePresentation { :>> label = "wrapped value"; } }
+        connection connect pair._ to fmap._ { @FpEdgePresentation { :>> label = "paired (internal only)"; } }
+        connection connect fmap.result   to fb;
     }
 
     view diagram : FpIbdView {

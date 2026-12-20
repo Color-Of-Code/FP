@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "computation",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "State Int Int",
                 "role": "function",
                 "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
@@ -57,12 +63,25 @@
                 "kind": "object",
                 "id": "initial",
                 "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Initial counter state s₀ = 0."
               },
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "(Int, Int)",
                 "role": "value",
                 "tooltip": "(result = 1, final state = 1)"
@@ -73,20 +92,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "computation",
-                "to": "runState",
+                "from": "computation.value",
+                "to": "runState.computation",
                 "label": "State Int Int"
               },
               {
                 "kind": "flow",
-                "from": "initial",
-                "to": "runState",
+                "from": "initial.value",
+                "to": "runState.initial",
                 "label": "Int"
               },
               {
                 "kind": "flow",
-                "from": "runState",
-                "to": "result",
+                "from": "runState.resultState",
+                "to": "result.value",
                 "label": "(Int, Int)"
               }
             ],
@@ -125,6 +144,12 @@
             {
               "kind": "object",
               "id": "computation",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "State Int Int",
               "role": "function",
               "tooltip": "A State computation is a function s ⟶ (a, s); this example increments the counter and returns it."
@@ -133,12 +158,25 @@
               "kind": "object",
               "id": "initial",
               "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Initial counter state s₀ = 0."
             },
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "(Int, Int)",
               "role": "value",
               "tooltip": "(result = 1, final state = 1)"
@@ -149,20 +187,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "computation",
-              "to": "runState",
+              "from": "computation.value",
+              "to": "runState.computation",
               "label": "State Int Int"
             },
             {
               "kind": "flow",
-              "from": "initial",
-              "to": "runState",
+              "from": "initial.value",
+              "to": "runState.initial",
               "label": "Int"
             },
             {
               "kind": "flow",
-              "from": "runState",
-              "to": "result",
+              "from": "runState.resultState",
+              "to": "result.value",
               "label": "(Int, Int)"
             }
           ],

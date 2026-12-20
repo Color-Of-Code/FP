@@ -21,6 +21,7 @@ package EitherOverview {
 
     action def EitherProcess {
         item input {
+            out value;
             @FpNodePresentation {
                 :>> label = "Either Error String";
                 :>> role = "value";
@@ -28,6 +29,7 @@ package EitherOverview {
             }
         }
         item parseAge {
+            out value;
             @FpNodePresentation {
                 :>> label = "String ⟶ Either Error Int";
                 :>> role = "hof";
@@ -41,6 +43,7 @@ package EitherOverview {
             }
         }
         item validateAge {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Either Error Int";
                 :>> role = "hof";
@@ -54,6 +57,7 @@ package EitherOverview {
             }
         }
         item formatAge {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Either Error String";
                 :>> role = "hof";
@@ -67,6 +71,7 @@ package EitherOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either Error String";
                 :>> role = "type";
@@ -74,15 +79,15 @@ package EitherOverview {
             }
         }
 
-        flow from input to bind1 : "Either Error String";
-        flow from parseAge to bind1 : "String ⟶ Either Error Int";
-        flow from bind1 to bind2 : "Either Error Int";
-        flow from validateAge to bind2 : "Int ⟶ Either Error Int";
-        flow from bind2 to bind3 : "Either Error Int";
-        flow from formatAge to bind3 : "Int ⟶ Either Error String";
-        flow from bind3 to result : "Either Error String";
-        succession bind1 then bind2;
-        succession bind2 then bind3;
+        flow from input.value to bind1.ma { @FpEdgePresentation { :>> label = "Either Error String"; } }
+        flow from parseAge.value to bind1.f { @FpEdgePresentation { :>> label = "String ⟶ Either Error Int"; } }
+        flow from bind1.mb to bind2.ma { @FpEdgePresentation { :>> label = "Either Error Int"; } }
+        flow from validateAge.value to bind2.f { @FpEdgePresentation { :>> label = "Int ⟶ Either Error Int"; } }
+        flow from bind2.mb to bind3.ma { @FpEdgePresentation { :>> label = "Either Error Int"; } }
+        flow from formatAge.value to bind3.f { @FpEdgePresentation { :>> label = "Int ⟶ Either Error String"; } }
+        flow from bind3.mb to result.value { @FpEdgePresentation { :>> label = "Either Error String"; } }
+        first bind1 then bind2;
+        first bind2 then bind3;
     }
 
     view diagram : FpActivityView {

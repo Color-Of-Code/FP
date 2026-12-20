@@ -77,6 +77,7 @@ package IOMotivationWith {
     action def ComputeWith {
         // input
         item path {
+            out value;
             @FpNodePresentation {
                 :>> label = "FilePath";
                 :>> role = "value";
@@ -102,6 +103,7 @@ package IOMotivationWith {
 
         // bind in readFile
         item readFileFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "FilePath ⟶ IO Config";
                 :>> role = "hof";
@@ -126,6 +128,7 @@ package IOMotivationWith {
         // bind in the log-then-compute continuation (a single function
         // because both effects need cfg in scope)
         item logCompFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Config ⟶ IO Int";
                 :>> role = "hof";
@@ -149,6 +152,7 @@ package IOMotivationWith {
 
         // output
         item ioResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "IO Int";
                 :>> role = "type";
@@ -161,17 +165,16 @@ package IOMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from path        to purePath;
-        flow from purePath    to bindRead    : "IO FilePath";
-        flow from bindRead    to bindLogComp : "IO Config";
-        flow from bindLogComp to ioResult    : "IO Int";
+        flow from path.value to purePath.a;
+        flow from purePath._ to bindRead.ma { @FpEdgePresentation { :>> label = "IO FilePath"; } }
+        flow from bindRead._ to bindLogComp.ma { @FpEdgePresentation { :>> label = "IO Config"; } }
+        flow from bindLogComp._ to ioResult.value { @FpEdgePresentation { :>> label = "IO Int"; } }
 
         // each effectful function is supplied to its bind as the f argument
-        flow from readFileFn  to bindRead;
-        flow from logCompFn   to bindLogComp;
+        flow from readFileFn.value to bindRead.f;
+        flow from logCompFn.value to bindLogComp.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

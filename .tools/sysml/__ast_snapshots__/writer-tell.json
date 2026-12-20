@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "w0",
                 "type": "w",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "w",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1)."
               },
               {
                 "kind": "object",
                 "id": "wu",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Writer w ()",
                 "role": "type",
                 "tooltip": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "w0",
-                "to": "tell"
+                "from": "w0.value",
+                "to": "tell.w0"
               },
               {
                 "kind": "flow",
-                "from": "tell",
-                "to": "wu",
+                "from": "tell.wu",
+                "to": "wu.value",
                 "label": "((), w0)"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "w0",
               "type": "w",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "w",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "w0 — a log fragment of monoid type w (e.g. \"step done\\\\n\", [event], 1)."
             },
             {
               "kind": "object",
               "id": "wu",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Writer w ()",
               "role": "type",
               "tooltip": "Writer w () = ((), w0). Subsequent bind concatenates this fragment with later logs via the monoid <>."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "w0",
-              "to": "tell"
+              "from": "w0.value",
+              "to": "tell.w0"
             },
             {
               "kind": "flow",
-              "from": "tell",
-              "to": "wu",
+              "from": "tell.wu",
+              "to": "wu.value",
               "label": "((), w0)"
             }
           ],

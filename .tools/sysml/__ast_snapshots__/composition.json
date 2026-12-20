@@ -70,12 +70,24 @@
               {
                 "kind": "object",
                 "id": "three",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "3",
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "four",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "4",
                 "role": "value",
                 "tooltip": "The intermediate result from add1."
@@ -83,6 +95,12 @@
               {
                 "kind": "object",
                 "id": "eight",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "8",
                 "role": "value"
               }
@@ -92,23 +110,23 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "three",
-                "to": "add1"
+                "from": "three.value",
+                "to": "add1.value"
               },
               {
                 "kind": "flow",
-                "from": "add1",
-                "to": "four"
+                "from": "add1._",
+                "to": "four.value"
               },
               {
                 "kind": "flow",
-                "from": "four",
-                "to": "double"
+                "from": "four.value",
+                "to": "double.value"
               },
               {
                 "kind": "flow",
-                "from": "double",
-                "to": "eight"
+                "from": "double._",
+                "to": "eight.value"
               }
             ],
             "successions": [],
@@ -153,12 +171,24 @@
             {
               "kind": "object",
               "id": "three",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "3",
               "role": "value"
             },
             {
               "kind": "object",
               "id": "four",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "4",
               "role": "value",
               "tooltip": "The intermediate result from add1."
@@ -166,6 +196,12 @@
             {
               "kind": "object",
               "id": "eight",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "8",
               "role": "value"
             }
@@ -175,23 +211,23 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "three",
-              "to": "add1"
+              "from": "three.value",
+              "to": "add1.value"
             },
             {
               "kind": "flow",
-              "from": "add1",
-              "to": "four"
+              "from": "add1._",
+              "to": "four.value"
             },
             {
               "kind": "flow",
-              "from": "four",
-              "to": "double"
+              "from": "four.value",
+              "to": "double.value"
             },
             {
               "kind": "flow",
-              "from": "double",
-              "to": "eight"
+              "from": "double._",
+              "to": "eight.value"
             }
           ],
           "successions": [],

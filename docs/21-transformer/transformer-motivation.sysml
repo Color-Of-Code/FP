@@ -49,9 +49,9 @@ package TransformerMotivation {
     }
 
     action def ThreadingComparison {
-        item input : Input;
-        item 'state' : State;
-        item log : Log;
+        item input : Input { out value : Input; }
+        item 'state' : State { out value : State; }
+        item log : Log { out value : Log; }
         action manual : ManualProcess {
             @FpNodePresentation {
                 :>> role = "function";
@@ -59,17 +59,20 @@ package TransformerMotivation {
             }
         }
         item manualResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either Error (Value, State, Log)";
             }
         }
 
         item 'first' {
+            out value;
             @FpNodePresentation {
                 :>> label = "App a";
             }
         }
         item step {
+            out value;
             @FpNodePresentation {
                 :>> label = "Value -> App Value";
                 :>> role = "hof";
@@ -83,26 +86,28 @@ package TransformerMotivation {
             }
         }
         item combined {
+            inout value;
             @FpNodePresentation {
                 :>> label = "App Value";
             }
         }
         action run : RunStack;
         item stackResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either Error (Value, State, Log)";
             }
         }
 
-        flow from input to manual;
-        flow from 'state' to manual;
-        flow from log to manual;
-        flow from manual to manualResult;
-        flow from 'first' to 'bind';
-        flow from step to 'bind';
-        flow from 'bind' to combined;
-        flow from combined to run;
-        flow from run to stackResult;
+        flow from input.value to manual.input;
+        flow from 'state'.value to manual.'state';
+        flow from log.value to manual.log;
+        flow from manual.result to manualResult.value;
+        flow from 'first'.value to 'bind'.ma;
+        flow from step.value to 'bind'.f;
+        flow from 'bind'.mb to combined.value;
+        flow from combined.value to run.computation;
+        flow from run.result to stackResult.value;
     }
 
     view diagram : FpActivityView {

@@ -18,12 +18,14 @@ package MonadActivity {
     action def MonadChain {
         // input values
         item Ma  : Ma {           // initial wrapped value
+            out value : Ma;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Ma — the initial wrapped value";
             }
         }
         item f {  // HOF: first step function
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Mb";
                 :>> role = "hof";
@@ -31,6 +33,7 @@ package MonadActivity {
             }
         }
         item g {  // HOF: second step function
+            out value;
             @FpNodePresentation {
                 :>> label = "b ⟶ Mc";
                 :>> role = "hof";
@@ -54,11 +57,13 @@ package MonadActivity {
 
         // intermediate and final monadic values
         item Mb  : Mb {           // result of first bind
+            inout value : Mb;
             @FpNodePresentation {
                 :>> role = "type";
             }
         }
         item Mc  : Mc {           // result of second bind (final)
+            in value : Mc;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Mc — final result, effects from all steps collected";
@@ -66,16 +71,16 @@ package MonadActivity {
         }
 
         // object flows — data token movement
-        flow from Ma   to bind1;
-        flow from f    to bind1;
-        flow from bind1 to Mb;
+        flow from Ma.value to bind1.ma;
+        flow from f.value to bind1.f;
+        flow from bind1.mb to Mb.value;
 
-        flow from Mb   to bind2;
-        flow from g    to bind2;
-        flow from bind2 to Mc;
+        flow from Mb.value to bind2.ma;
+        flow from g.value to bind2.f;
+        flow from bind2.mb to Mc.value;
 
         // control flow — bind1 completes before bind2 begins
-        succession bind1 then bind2;
+        first bind1 then bind2;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

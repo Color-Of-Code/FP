@@ -19,6 +19,7 @@ package ParserPureImpl {
 
     action def ParserPureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package ParserPureImpl {
             }
         }
         item pa {
+            in value;
             @FpNodePresentation {
                 :>> label = "Parser a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package ParserPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to pa : "\\input -> Just (a0, input)";
+        flow from a0.value to wrap.a;
+        flow from wrap.pa to pa.value { @FpEdgePresentation { :>> label = "\\input -> Just (a0, input)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

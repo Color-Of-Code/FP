@@ -122,43 +122,93 @@
               {
                 "kind": "object",
                 "id": "a",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "M a"
               },
               {
                 "kind": "object",
                 "id": "mf",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a -> M b",
                 "role": "hof"
               },
               {
                 "kind": "object",
                 "id": "mb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "M b"
               },
               {
                 "kind": "object",
                 "id": "wa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "W a"
               },
               {
                 "kind": "object",
                 "id": "focused",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "wf",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "W a -> b",
                 "role": "hof"
               },
               {
                 "kind": "object",
                 "id": "wb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "W b"
               }
             ],
@@ -167,53 +217,53 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a",
-                "to": "pure"
+                "from": "a.value",
+                "to": "pure.a"
               },
               {
                 "kind": "flow",
-                "from": "pure",
-                "to": "ma"
+                "from": "pure.ma",
+                "to": "ma.value"
               },
               {
                 "kind": "flow",
-                "from": "ma",
-                "to": "bind"
+                "from": "ma.value",
+                "to": "bind.ma"
               },
               {
                 "kind": "flow",
-                "from": "mf",
-                "to": "bind"
+                "from": "mf.value",
+                "to": "bind.f"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "mb"
+                "from": "bind.mb",
+                "to": "mb.value"
               },
               {
                 "kind": "flow",
-                "from": "wa",
-                "to": "extract"
+                "from": "wa.value",
+                "to": "extract.wa"
               },
               {
                 "kind": "flow",
-                "from": "extract",
-                "to": "focused"
+                "from": "extract.a",
+                "to": "focused.value"
               },
               {
                 "kind": "flow",
-                "from": "wa",
-                "to": "extend"
+                "from": "wa.value",
+                "to": "extend.wa"
               },
               {
                 "kind": "flow",
-                "from": "wf",
-                "to": "extend"
+                "from": "wf.value",
+                "to": "extend.f"
               },
               {
                 "kind": "flow",
-                "from": "extend",
-                "to": "wb"
+                "from": "extend.wb",
+                "to": "wb.value"
               }
             ],
             "successions": [],
@@ -257,43 +307,93 @@
             {
               "kind": "object",
               "id": "a",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "ma",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "M a"
             },
             {
               "kind": "object",
               "id": "mf",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a -> M b",
               "role": "hof"
             },
             {
               "kind": "object",
               "id": "mb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "M b"
             },
             {
               "kind": "object",
               "id": "wa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "W a"
             },
             {
               "kind": "object",
               "id": "focused",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "wf",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "W a -> b",
               "role": "hof"
             },
             {
               "kind": "object",
               "id": "wb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "W b"
             }
           ],
@@ -302,53 +402,53 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a",
-              "to": "pure"
+              "from": "a.value",
+              "to": "pure.a"
             },
             {
               "kind": "flow",
-              "from": "pure",
-              "to": "ma"
+              "from": "pure.ma",
+              "to": "ma.value"
             },
             {
               "kind": "flow",
-              "from": "ma",
-              "to": "bind"
+              "from": "ma.value",
+              "to": "bind.ma"
             },
             {
               "kind": "flow",
-              "from": "mf",
-              "to": "bind"
+              "from": "mf.value",
+              "to": "bind.f"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "mb"
+              "from": "bind.mb",
+              "to": "mb.value"
             },
             {
               "kind": "flow",
-              "from": "wa",
-              "to": "extract"
+              "from": "wa.value",
+              "to": "extract.wa"
             },
             {
               "kind": "flow",
-              "from": "extract",
-              "to": "focused"
+              "from": "extract.a",
+              "to": "focused.value"
             },
             {
               "kind": "flow",
-              "from": "wa",
-              "to": "extend"
+              "from": "wa.value",
+              "to": "extend.wa"
             },
             {
               "kind": "flow",
-              "from": "wf",
-              "to": "extend"
+              "from": "wf.value",
+              "to": "extend.f"
             },
             {
               "kind": "flow",
-              "from": "extend",
-              "to": "wb"
+              "from": "extend.wb",
+              "to": "wb.value"
             }
           ],
           "successions": [],

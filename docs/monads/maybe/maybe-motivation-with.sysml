@@ -92,6 +92,7 @@ package MaybeMotivationWith {
     action def LookupUserCityWith {
         // input
         item userId       : UserId {
+            out value : UserId;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The input: a plain UserId.";
@@ -117,6 +118,7 @@ package MaybeMotivationWith {
         // every subsequent step is bind applied to the previous Maybe
         // and the next fallible function (passed in as an HOF value).
         item findUserFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "UserId ⟶ Maybe User";
                 :>> role = "hof";
@@ -139,6 +141,7 @@ package MaybeMotivationWith {
         }
 
         item findAddrFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "User ⟶ Maybe Address";
                 :>> role = "hof";
@@ -161,6 +164,7 @@ package MaybeMotivationWith {
         }
 
         item findCityFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Address ⟶ Maybe City";
                 :>> role = "hof";
@@ -183,6 +187,7 @@ package MaybeMotivationWith {
         }
 
         item liftNameFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "City ⟶ Maybe String";
                 :>> role = "hof";
@@ -206,6 +211,7 @@ package MaybeMotivationWith {
 
         // output
         item cityName {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe String";
                 :>> role = "type";
@@ -218,21 +224,20 @@ package MaybeMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from userId   to pureId;
-        flow from pureId   to bindUser   : "Maybe UserId";
-        flow from bindUser to bindAddr   : "Maybe User";
-        flow from bindAddr to bindCity   : "Maybe Address";
-        flow from bindCity to bindName   : "Maybe City";
-        flow from bindName to cityName   : "Maybe String";
+        flow from userId.value to pureId.a;
+        flow from pureId._ to bindUser.ma { @FpEdgePresentation { :>> label = "Maybe UserId"; } }
+        flow from bindUser._ to bindAddr.ma { @FpEdgePresentation { :>> label = "Maybe User"; } }
+        flow from bindAddr._ to bindCity.ma { @FpEdgePresentation { :>> label = "Maybe Address"; } }
+        flow from bindCity._ to bindName.ma { @FpEdgePresentation { :>> label = "Maybe City"; } }
+        flow from bindName._ to cityName.value { @FpEdgePresentation { :>> label = "Maybe String"; } }
 
         // each fallible function is supplied to its bind as the f argument
-        flow from findUserFn  to bindUser;
-        flow from findAddrFn  to bindAddr;
-        flow from findCityFn  to bindCity;
-        flow from liftNameFn  to bindName;
+        flow from findUserFn.value to bindUser.f;
+        flow from findAddrFn.value to bindAddr.f;
+        flow from findCityFn.value to bindCity.f;
+        flow from liftNameFn.value to bindName.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

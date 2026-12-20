@@ -17,12 +17,14 @@ package ParserOverview {
 
     action def ParserProcess {
         item input : String {
+            out value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "42 rest — the complete input supplied to the parser.";
             }
         }
         item parser {
+            out value;
             @FpNodePresentation {
                 :>> label = "Parser Int";
                 :>> role = "function";
@@ -36,6 +38,7 @@ package ParserOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe (Int, String)";
                 :>> role = "type";
@@ -43,9 +46,9 @@ package ParserOverview {
             }
         }
 
-        flow from input to runParser : String;
-        flow from parser to runParser : "Parser Int";
-        flow from runParser to result : "Maybe (Int, String)";
+        flow from input.value to runParser.input { @FpEdgePresentation { :>> label = "String"; } }
+        flow from parser.value to runParser.parser { @FpEdgePresentation { :>> label = "Parser Int"; } }
+        flow from runParser.result to result.value { @FpEdgePresentation { :>> label = "Maybe (Int, String)"; } }
     }
 
     view diagram : FpActivityView {

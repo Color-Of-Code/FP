@@ -57,12 +57,25 @@
                 "kind": "object",
                 "id": "Ma",
                 "type": "Ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Ma",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Ma — the initial wrapped value"
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Mb",
                 "role": "hof",
                 "tooltip": "(a ⟶ Mb) — effectful function, received as a data token (HOF)"
@@ -70,6 +83,12 @@
               {
                 "kind": "object",
                 "id": "g",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b ⟶ Mc",
                 "role": "hof",
                 "tooltip": "(b ⟶ Mc) — second step function, also a HOF input"
@@ -78,12 +97,26 @@
                 "kind": "object",
                 "id": "Mb",
                 "type": "Mb",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Mb",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "Mc",
                 "type": "Mc",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Mc",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Mc — final result, effects from all steps collected"
               }
@@ -93,33 +126,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "Ma",
-                "to": "bind1"
+                "from": "Ma.value",
+                "to": "bind1.ma"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "bind1"
+                "from": "f.value",
+                "to": "bind1.f"
               },
               {
                 "kind": "flow",
-                "from": "bind1",
-                "to": "Mb"
+                "from": "bind1.mb",
+                "to": "Mb.value"
               },
               {
                 "kind": "flow",
-                "from": "Mb",
-                "to": "bind2"
+                "from": "Mb.value",
+                "to": "bind2.ma"
               },
               {
                 "kind": "flow",
-                "from": "g",
-                "to": "bind2"
+                "from": "g.value",
+                "to": "bind2.f"
               },
               {
                 "kind": "flow",
-                "from": "bind2",
-                "to": "Mc"
+                "from": "bind2.mb",
+                "to": "Mc.value"
               }
             ],
             "successions": [
@@ -176,12 +209,25 @@
               "kind": "object",
               "id": "Ma",
               "type": "Ma",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Ma",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Ma — the initial wrapped value"
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Mb",
               "role": "hof",
               "tooltip": "(a ⟶ Mb) — effectful function, received as a data token (HOF)"
@@ -189,6 +235,12 @@
             {
               "kind": "object",
               "id": "g",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b ⟶ Mc",
               "role": "hof",
               "tooltip": "(b ⟶ Mc) — second step function, also a HOF input"
@@ -197,12 +249,26 @@
               "kind": "object",
               "id": "Mb",
               "type": "Mb",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Mb",
+                  "direction": "inout"
+                }
+              ],
               "role": "type"
             },
             {
               "kind": "object",
               "id": "Mc",
               "type": "Mc",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Mc",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Mc — final result, effects from all steps collected"
             }
@@ -212,33 +278,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "Ma",
-              "to": "bind1"
+              "from": "Ma.value",
+              "to": "bind1.ma"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "bind1"
+              "from": "f.value",
+              "to": "bind1.f"
             },
             {
               "kind": "flow",
-              "from": "bind1",
-              "to": "Mb"
+              "from": "bind1.mb",
+              "to": "Mb.value"
             },
             {
               "kind": "flow",
-              "from": "Mb",
-              "to": "bind2"
+              "from": "Mb.value",
+              "to": "bind2.ma"
             },
             {
               "kind": "flow",
-              "from": "g",
-              "to": "bind2"
+              "from": "g.value",
+              "to": "bind2.f"
             },
             {
               "kind": "flow",
-              "from": "bind2",
-              "to": "Mc"
+              "from": "bind2.mb",
+              "to": "Mc.value"
             }
           ],
           "successions": [

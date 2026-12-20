@@ -44,6 +44,13 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a0 — any plain value to be lifted into the monadic context."
               },
@@ -51,6 +58,13 @@
                 "kind": "object",
                 "id": "Ma",
                 "type": "Ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Ma",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind."
               }
@@ -60,13 +74,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "lift"
+                "from": "a0.value",
+                "to": "lift.a"
               },
               {
                 "kind": "flow",
-                "from": "lift",
-                "to": "Ma"
+                "from": "lift.Ma",
+                "to": "Ma.value"
               }
             ],
             "successions": [],
@@ -103,6 +117,13 @@
               "kind": "object",
               "id": "a0",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "a0 — any plain value to be lifted into the monadic context."
             },
@@ -110,6 +131,13 @@
               "kind": "object",
               "id": "Ma",
               "type": "Ma",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Ma",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind."
             }
@@ -119,13 +147,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "lift"
+              "from": "a0.value",
+              "to": "lift.a"
             },
             {
               "kind": "flow",
-              "from": "lift",
-              "to": "Ma"
+              "from": "lift.Ma",
+              "to": "Ma.value"
             }
           ],
           "successions": [],

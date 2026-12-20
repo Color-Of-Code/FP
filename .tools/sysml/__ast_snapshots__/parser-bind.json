@@ -129,6 +129,12 @@
               {
                 "kind": "object",
                 "id": "pa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Parser a",
                 "role": "type",
                 "tooltip": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing"
@@ -136,6 +142,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Parser b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Parser b) — the next parser, built from the parsed value a"
@@ -144,6 +156,13 @@
                 "kind": "object",
                 "id": "input",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad)."
               },
@@ -151,6 +170,13 @@
                 "kind": "object",
                 "id": "a_val",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a — the parsed value. Passed to f to build the next parser."
               },
@@ -158,12 +184,25 @@
                 "kind": "object",
                 "id": "rest",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading."
               },
               {
                 "kind": "object",
                 "id": "pb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Parser b",
                 "role": "type",
                 "tooltip": "Parser b — the second parser"
@@ -172,6 +211,13 @@
                 "kind": "object",
                 "id": "b",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the final parsed value"
               },
@@ -179,6 +225,13 @@
                 "kind": "object",
                 "id": "rest2",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "String — input still unconsumed after both parsers ran"
               },
@@ -186,6 +239,13 @@
                 "kind": "object",
                 "id": "fail_in",
                 "type": "Nothing",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Nothing",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Nothing — pa failed. No (a, rest) was produced."
               },
@@ -193,6 +253,13 @@
                 "kind": "object",
                 "id": "fail_out",
                 "type": "Nothing",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Nothing",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)"
               }
@@ -202,63 +269,63 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "pa",
-                "to": "run_pa"
+                "from": "pa.value",
+                "to": "run_pa.pa"
               },
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "run_pa"
+                "from": "input.value",
+                "to": "run_pa.input"
               },
               {
                 "kind": "flow",
-                "from": "run_pa",
-                "to": "a_val"
+                "from": "run_pa.a_val",
+                "to": "a_val.value"
               },
               {
                 "kind": "flow",
-                "from": "run_pa",
-                "to": "rest"
+                "from": "run_pa.rest",
+                "to": "rest.value"
               },
               {
                 "kind": "flow",
-                "from": "a_val",
-                "to": "apply_f"
+                "from": "a_val.value",
+                "to": "apply_f.a_val"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "apply_f"
+                "from": "f.value",
+                "to": "apply_f.f"
               },
               {
                 "kind": "flow",
-                "from": "apply_f",
-                "to": "pb"
+                "from": "apply_f.pb",
+                "to": "pb.value"
               },
               {
                 "kind": "flow",
-                "from": "pb",
-                "to": "run_pb"
+                "from": "pb.value",
+                "to": "run_pb.pb"
               },
               {
                 "kind": "flow",
-                "from": "rest",
-                "to": "run_pb"
+                "from": "rest.value",
+                "to": "run_pb.rest"
               },
               {
                 "kind": "flow",
-                "from": "run_pb",
-                "to": "b"
+                "from": "run_pb.b",
+                "to": "b.value"
               },
               {
                 "kind": "flow",
-                "from": "run_pb",
-                "to": "rest2"
+                "from": "run_pb.rest2",
+                "to": "rest2.value"
               },
               {
                 "kind": "flow",
-                "from": "fail_in",
-                "to": "fail_out",
+                "from": "fail_in.value",
+                "to": "fail_out.value",
                 "label": "f skipped"
               }
             ],
@@ -340,6 +407,12 @@
             {
               "kind": "object",
               "id": "pa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Parser a",
               "role": "type",
               "tooltip": "Parser a — a function String ⟶ Maybe (a, String): consumes a prefix, returns (a, rest) or Nothing"
@@ -347,6 +420,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Parser b",
               "role": "hof",
               "tooltip": "(a ⟶ Parser b) — the next parser, built from the parsed value a"
@@ -355,6 +434,13 @@
               "kind": "object",
               "id": "input",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "String — the full input. pa consumes a prefix; rest is passed forward (like State monad)."
             },
@@ -362,6 +448,13 @@
               "kind": "object",
               "id": "a_val",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "a — the parsed value. Passed to f to build the next parser."
             },
@@ -369,12 +462,25 @@
               "kind": "object",
               "id": "rest",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "String — unconsumed input after pa ran. Flows to run_pb (not input). This is the State-like threading."
             },
             {
               "kind": "object",
               "id": "pb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Parser b",
               "role": "type",
               "tooltip": "Parser b — the second parser"
@@ -383,6 +489,13 @@
               "kind": "object",
               "id": "b",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the final parsed value"
             },
@@ -390,6 +503,13 @@
               "kind": "object",
               "id": "rest2",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "String — input still unconsumed after both parsers ran"
             },
@@ -397,6 +517,13 @@
               "kind": "object",
               "id": "fail_in",
               "type": "Nothing",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Nothing",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Nothing — pa failed. No (a, rest) was produced."
             },
@@ -404,6 +531,13 @@
               "kind": "object",
               "id": "fail_out",
               "type": "Nothing",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Nothing",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Nothing — propagated unchanged. f is never called. (Same short-circuit as Maybe bind.)"
             }
@@ -413,63 +547,63 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "pa",
-              "to": "run_pa"
+              "from": "pa.value",
+              "to": "run_pa.pa"
             },
             {
               "kind": "flow",
-              "from": "input",
-              "to": "run_pa"
+              "from": "input.value",
+              "to": "run_pa.input"
             },
             {
               "kind": "flow",
-              "from": "run_pa",
-              "to": "a_val"
+              "from": "run_pa.a_val",
+              "to": "a_val.value"
             },
             {
               "kind": "flow",
-              "from": "run_pa",
-              "to": "rest"
+              "from": "run_pa.rest",
+              "to": "rest.value"
             },
             {
               "kind": "flow",
-              "from": "a_val",
-              "to": "apply_f"
+              "from": "a_val.value",
+              "to": "apply_f.a_val"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "apply_f"
+              "from": "f.value",
+              "to": "apply_f.f"
             },
             {
               "kind": "flow",
-              "from": "apply_f",
-              "to": "pb"
+              "from": "apply_f.pb",
+              "to": "pb.value"
             },
             {
               "kind": "flow",
-              "from": "pb",
-              "to": "run_pb"
+              "from": "pb.value",
+              "to": "run_pb.pb"
             },
             {
               "kind": "flow",
-              "from": "rest",
-              "to": "run_pb"
+              "from": "rest.value",
+              "to": "run_pb.rest"
             },
             {
               "kind": "flow",
-              "from": "run_pb",
-              "to": "b"
+              "from": "run_pb.b",
+              "to": "b.value"
             },
             {
               "kind": "flow",
-              "from": "run_pb",
-              "to": "rest2"
+              "from": "run_pb.rest2",
+              "to": "rest2.value"
             },
             {
               "kind": "flow",
-              "from": "fail_in",
-              "to": "fail_out",
+              "from": "fail_in.value",
+              "to": "fail_out.value",
               "label": "f skipped"
             }
           ],

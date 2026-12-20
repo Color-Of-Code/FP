@@ -15,15 +15,17 @@
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Integer",
+                  "type": "ScalarValues::Integer",
                   "direction": "in",
-                  "label": ""
+                  "label": "",
+                  "typeLabel": "Integer"
                 },
                 {
                   "kind": "port",
                   "id": "y",
-                  "type": "Integer",
-                  "direction": "out"
+                  "type": "ScalarValues::Integer",
+                  "direction": "out",
+                  "typeLabel": "Integer"
                 }
               ],
               "typeLabel": "Integer ⟶ Integer",
@@ -34,14 +36,16 @@
             {
               "kind": "port",
               "id": "x",
-              "type": "Integer",
-              "direction": "in"
+              "type": "ScalarValues::Integer",
+              "direction": "in",
+              "typeLabel": "Integer"
             },
             {
               "kind": "port",
               "id": "result",
-              "type": "Integer",
-              "direction": "out"
+              "type": "ScalarValues::Integer",
+              "direction": "out",
+              "typeLabel": "Integer"
             }
           ],
           "connections": [

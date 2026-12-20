@@ -155,7 +155,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "Maybe (b, String)"
@@ -238,7 +238,7 @@
             },
             {
               "kind": "connection",
-              "from": "fail._",
+              "from": "fail.result",
               "to": "result"
             }
           ],

@@ -37,6 +37,7 @@ package ParserMotivationWithout {
     action def DigitLetterWithout {
         // input
         item input : String {
+            out value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "input : String — the full input string, threaded through the whole chain.";
@@ -58,19 +59,30 @@ package ParserMotivationWithout {
         }
 
         // one Nothing-guard per step
-        decide check1 : "Nothing?" {
+        decide check1 {
+            in value;
+            out absentValue;
+            out presentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "Nothing?";
                 :>> tooltip = "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug.";
             }
         }
-        decide check2 : "Nothing?" {
+        decide check2 {
+            in value;
+            out absentValue;
+            out presentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "Nothing?";
                 :>> tooltip = "Guard #2: same pattern repeated. Skip and you'll return garbage.";
             }
         }
 
         // all failure branches converge here
         merge failRail {
+            inout value;
             @FpNodePresentation {
                 :>> tooltip = "Any Nothing short-circuits the whole chain — both failure paths converge here.";
             }
@@ -78,6 +90,7 @@ package ParserMotivationWithout {
 
         // outputs
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "((d, l), rest2)";
                 :>> role = "type";
@@ -85,6 +98,7 @@ package ParserMotivationWithout {
             }
         }
         item failed {
+            in value;
             @FpNodePresentation {
                 :>> label = "Nothing";
                 :>> role = "type";
@@ -93,16 +107,20 @@ package ParserMotivationWithout {
         }
 
         // happy path — leftover is unwrapped from the pair and threaded by hand
-        flow from input        to parseDigit;
-        flow from parseDigit   to check1      : "Maybe (Char, String)";
-        flow from check1       to failRail    : "Nothing";
-        flow from check1       to parseLetter : "Just (d, rest1) — pass rest1";
+        flow from input.value to parseDigit.input;
+        flow from parseDigit._ to check1.value { @FpEdgePresentation { :>> label = "Maybe (Char, String)"; } }
+        flow check1ToFailRail from check1.absentValue to failRail.value { @FpEdgePresentation { :>> label = "Nothing"; } }
+        first check1 if not check1.hasValue then check1ToFailRail;
+        flow check1ToParseLetter from check1.presentValue to parseLetter.rest { @FpEdgePresentation { :>> label = "Just (d, rest1) — pass rest1"; } }
+        first check1 if check1.hasValue then check1ToParseLetter;
 
-        flow from parseLetter  to check2      : "Maybe (Char, String)";
-        flow from check2       to failRail    : "Nothing";
-        flow from check2       to outResult   : "Just (l, rest2)";
+        flow from parseLetter._ to check2.value { @FpEdgePresentation { :>> label = "Maybe (Char, String)"; } }
+        flow check2ToFailRail from check2.absentValue to failRail.value { @FpEdgePresentation { :>> label = "Nothing"; } }
+        first check2 if not check2.hasValue then check2ToFailRail;
+        flow check2ToOutResult from check2.presentValue to outResult.value { @FpEdgePresentation { :>> label = "Just (l, rest2)"; } }
+        first check2 if check2.hasValue then check2ToOutResult;
 
-        flow from failRail     to failed;
+        flow from failRail.value to failed.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

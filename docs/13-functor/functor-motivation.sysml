@@ -34,7 +34,7 @@ package FunctorMotivation {
             }
         }
 
-        connection connect f to fmap : "function argument";
+        connection connect f to fmap { @FpEdgePresentation { :>> label = "function argument"; } }
     }
 
     view diagram : FpIbdView {

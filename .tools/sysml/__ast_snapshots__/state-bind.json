@@ -123,6 +123,12 @@
               {
                 "kind": "object",
                 "id": "sa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "State s a",
                 "role": "type",
                 "tooltip": "State s a — a computation: given state s returns (a, s')"
@@ -130,6 +136,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ State s b",
                 "role": "hof",
                 "tooltip": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation"
@@ -138,6 +150,13 @@
                 "kind": "object",
                 "id": "s0",
                 "type": "s",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "s",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "s — the initial state entering the bind. Flows into run_sa."
               },
@@ -145,6 +164,13 @@
                 "kind": "object",
                 "id": "s1",
                 "type": "s",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "s",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader."
               },
@@ -152,6 +178,13 @@
                 "kind": "object",
                 "id": "b",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the final value result"
               },
@@ -159,6 +192,13 @@
                 "kind": "object",
                 "id": "s2",
                 "type": "s",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "s",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state."
               }
@@ -168,50 +208,50 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "sa",
-                "to": "run_sa"
+                "from": "sa.value",
+                "to": "run_sa.sa"
               },
               {
                 "kind": "flow",
-                "from": "s0",
-                "to": "run_sa"
+                "from": "s0.value",
+                "to": "run_sa.s0"
               },
               {
                 "kind": "flow",
-                "from": "run_sa",
-                "to": "apply_f",
+                "from": "run_sa.a",
+                "to": "apply_f.a",
                 "label": "a"
               },
               {
                 "kind": "flow",
-                "from": "run_sa",
-                "to": "s1"
+                "from": "run_sa.s1",
+                "to": "s1.value"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "apply_f"
+                "from": "f.value",
+                "to": "apply_f.f"
               },
               {
                 "kind": "flow",
-                "from": "apply_f",
-                "to": "run_sb",
+                "from": "apply_f.sb",
+                "to": "run_sb.sb",
                 "label": "State s b"
               },
               {
                 "kind": "flow",
-                "from": "s1",
-                "to": "run_sb"
+                "from": "s1.value",
+                "to": "run_sb.s1"
               },
               {
                 "kind": "flow",
-                "from": "run_sb",
-                "to": "b"
+                "from": "run_sb.b",
+                "to": "b.value"
               },
               {
                 "kind": "flow",
-                "from": "run_sb",
-                "to": "s2"
+                "from": "run_sb.s2",
+                "to": "s2.value"
               }
             ],
             "successions": [
@@ -284,6 +324,12 @@
             {
               "kind": "object",
               "id": "sa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "State s a",
               "role": "type",
               "tooltip": "State s a — a computation: given state s returns (a, s')"
@@ -291,6 +337,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ State s b",
               "role": "hof",
               "tooltip": "(a ⟶ State s b) — the continuation; given result a, builds the next state computation"
@@ -299,6 +351,13 @@
               "kind": "object",
               "id": "s0",
               "type": "s",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "s",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "s — the initial state entering the bind. Flows into run_sa."
             },
@@ -306,6 +365,13 @@
               "kind": "object",
               "id": "s1",
               "type": "s",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "s",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader."
             },
@@ -313,6 +379,13 @@
               "kind": "object",
               "id": "b",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the final value result"
             },
@@ -320,6 +393,13 @@
               "kind": "object",
               "id": "s2",
               "type": "s",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "s",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state."
             }
@@ -329,50 +409,50 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "sa",
-              "to": "run_sa"
+              "from": "sa.value",
+              "to": "run_sa.sa"
             },
             {
               "kind": "flow",
-              "from": "s0",
-              "to": "run_sa"
+              "from": "s0.value",
+              "to": "run_sa.s0"
             },
             {
               "kind": "flow",
-              "from": "run_sa",
-              "to": "apply_f",
+              "from": "run_sa.a",
+              "to": "apply_f.a",
               "label": "a"
             },
             {
               "kind": "flow",
-              "from": "run_sa",
-              "to": "s1"
+              "from": "run_sa.s1",
+              "to": "s1.value"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "apply_f"
+              "from": "f.value",
+              "to": "apply_f.f"
             },
             {
               "kind": "flow",
-              "from": "apply_f",
-              "to": "run_sb",
+              "from": "apply_f.sb",
+              "to": "run_sb.sb",
               "label": "State s b"
             },
             {
               "kind": "flow",
-              "from": "s1",
-              "to": "run_sb"
+              "from": "s1.value",
+              "to": "run_sb.s1"
             },
             {
               "kind": "flow",
-              "from": "run_sb",
-              "to": "b"
+              "from": "run_sb.b",
+              "to": "b.value"
             },
             {
               "kind": "flow",
-              "from": "run_sb",
-              "to": "s2"
+              "from": "run_sb.s2",
+              "to": "s2.value"
             }
           ],
           "successions": [

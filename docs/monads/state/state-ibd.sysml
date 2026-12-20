@@ -14,19 +14,22 @@ package StateSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  s {
+        port s {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "s";
                 :>> tooltip = "s — the state, supplied each time the State is run";
             }
         }
-        port out b {
+        port b {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "b — the result of running the composed computation";
             }
         }
-        port out s_out {
+        port s_out {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "s''";
                 :>> tooltip = "s'' — the final state, after both steps have run";
@@ -54,22 +57,26 @@ package StateSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the first computation: ma s = (a, s').";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "State s a";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "s";
                 }
             }
-            port out a {
+            port a {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out s1 {
+            port s1 {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "s'";
                 }
@@ -81,17 +88,20 @@ package StateSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next State computation, not yet run.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ State s b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "State s b";
                     :>> label = "";
@@ -104,34 +114,38 @@ package StateSignature {
                 :>> role = "function";
                 :>> tooltip = "The State-specific join: run the computation f built with the state s' that the first step left behind — (f a) s' = (b, s'').";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "State s b";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "s'";
                 }
             }
-            port out b {
+            port b {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out s2 {
+            port s2 {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "s''";
                 }
             }
         }
 
-        connection connect ma          to run_ma.m : "captured";
-        connection connect s           to run_ma.s : "state";
-        connection connect run_ma.a    to call.a : "result";
-        connection connect f           to call.f : "captured";
-        connection connect call._      to run_next.m : "next State";
-        connection connect run_ma.s1   to run_next.s : "state threaded";
+        connection connect ma to run_ma.m { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect s to run_ma.s { @FpEdgePresentation { :>> label = "state"; } }
+        connection connect run_ma.a to call.a { @FpEdgePresentation { :>> label = "result"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect call._ to run_next.m { @FpEdgePresentation { :>> label = "next State"; } }
+        connection connect run_ma.s1 to run_next.s { @FpEdgePresentation { :>> label = "state threaded"; } }
         connection connect run_next.b  to b;
         connection connect run_next.s2 to s_out;
     }

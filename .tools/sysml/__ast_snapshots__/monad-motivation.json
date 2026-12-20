@@ -103,12 +103,24 @@
               {
                 "kind": "object",
                 "id": "ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Maybe a",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a -> Maybe b",
                 "role": "hof",
                 "tooltip": "The next computation may itself return Nothing."
@@ -116,16 +128,34 @@
               {
                 "kind": "object",
                 "id": "nested",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Maybe (Maybe b)"
               },
               {
                 "kind": "object",
                 "id": "flattened",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe b"
               },
               {
                 "kind": "object",
                 "id": "bound",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe b"
               }
             ],
@@ -134,43 +164,43 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "ma",
-                "to": "fmap"
+                "from": "ma.value",
+                "to": "fmap.ma"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "fmap"
+                "from": "f.value",
+                "to": "fmap.f"
               },
               {
                 "kind": "flow",
-                "from": "fmap",
-                "to": "nested"
+                "from": "fmap.nested",
+                "to": "nested.value"
               },
               {
                 "kind": "flow",
-                "from": "nested",
-                "to": "flatten"
+                "from": "nested.value",
+                "to": "flatten.nested"
               },
               {
                 "kind": "flow",
-                "from": "flatten",
-                "to": "flattened"
+                "from": "flatten.result",
+                "to": "flattened.value"
               },
               {
                 "kind": "flow",
-                "from": "ma",
-                "to": "bind"
+                "from": "ma.value",
+                "to": "bind.ma"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "bind"
+                "from": "f.value",
+                "to": "bind.f"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "bound"
+                "from": "bind.result",
+                "to": "bound.value"
               }
             ],
             "successions": [],
@@ -219,12 +249,24 @@
             {
               "kind": "object",
               "id": "ma",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Maybe a",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a -> Maybe b",
               "role": "hof",
               "tooltip": "The next computation may itself return Nothing."
@@ -232,16 +274,34 @@
             {
               "kind": "object",
               "id": "nested",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Maybe (Maybe b)"
             },
             {
               "kind": "object",
               "id": "flattened",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe b"
             },
             {
               "kind": "object",
               "id": "bound",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe b"
             }
           ],
@@ -250,43 +310,43 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "ma",
-              "to": "fmap"
+              "from": "ma.value",
+              "to": "fmap.ma"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "fmap"
+              "from": "f.value",
+              "to": "fmap.f"
             },
             {
               "kind": "flow",
-              "from": "fmap",
-              "to": "nested"
+              "from": "fmap.nested",
+              "to": "nested.value"
             },
             {
               "kind": "flow",
-              "from": "nested",
-              "to": "flatten"
+              "from": "nested.value",
+              "to": "flatten.nested"
             },
             {
               "kind": "flow",
-              "from": "flatten",
-              "to": "flattened"
+              "from": "flatten.result",
+              "to": "flattened.value"
             },
             {
               "kind": "flow",
-              "from": "ma",
-              "to": "bind"
+              "from": "ma.value",
+              "to": "bind.ma"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "bind"
+              "from": "f.value",
+              "to": "bind.f"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "bound"
+              "from": "bind.result",
+              "to": "bound.value"
             }
           ],
           "successions": [],

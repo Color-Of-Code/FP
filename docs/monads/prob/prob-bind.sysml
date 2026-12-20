@@ -55,6 +55,7 @@ package ProbBindImpl {
 
     action def ProbBindProcess {
         item dist_a {
+            out value;
             @FpNodePresentation {
                 :>> label = "Prob a";
                 :>> role = "type";
@@ -62,6 +63,7 @@ package ProbBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Prob b";
                 :>> role = "hof";
@@ -70,24 +72,28 @@ package ProbBindImpl {
         }
         // two representative branches (pattern repeats ∀ a in dist_a)
         item a1      : a {
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Outcome a1 from Prob a";
             }
         }
         item pa1     : Double {        // P(A = a1)
+            inout value : Double;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "P(A = a1) — probability of outcome a1";
             }
         }
         item a2      : a {
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Outcome a2 from Prob a";
             }
         }
         item pa2     : Double {        // P(A = a2)
+            inout value : Double;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "P(A = a2) — probability of outcome a2";
@@ -106,6 +112,7 @@ package ProbBindImpl {
             }
         }
         item sub1 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Prob b";
                 :>> role = "type";
@@ -113,6 +120,7 @@ package ProbBindImpl {
             }
         }
         item sub2 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Prob b";
                 :>> role = "type";
@@ -132,6 +140,7 @@ package ProbBindImpl {
             }
         }
         item w1 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "[(b, pa1·pb)]";
                 :>> role = "value";
@@ -139,6 +148,7 @@ package ProbBindImpl {
             }
         }
         item w2 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "[(b, pa2·pb)]";
                 :>> role = "value";
@@ -152,6 +162,7 @@ package ProbBindImpl {
             }
         }
         item dist_b {
+            in value;
             @FpNodePresentation {
                 :>> label = "Prob b";
                 :>> role = "type";
@@ -159,35 +170,35 @@ package ProbBindImpl {
             }
         }
 
-        flow from dist_a to a1  : "∀ a";
-        flow from dist_a to pa1 : "∀ a";
-        flow from dist_a to a2  : "∀ a";
-        flow from dist_a to pa2 : "∀ a";
+        flow from dist_a.value to a1.value { @FpEdgePresentation { :>> label = "∀ a"; } }
+        flow from dist_a.value to pa1.value { @FpEdgePresentation { :>> label = "∀ a"; } }
+        flow from dist_a.value to a2.value { @FpEdgePresentation { :>> label = "∀ a"; } }
+        flow from dist_a.value to pa2.value { @FpEdgePresentation { :>> label = "∀ a"; } }
 
-        flow from a1  to branch1;
-        flow from pa1 to branch1;
-        flow from f   to branch1;
-        flow from branch1 to sub1;
-        flow from sub1 to weight1;
-        flow from pa1  to weight1;
-        flow from weight1 to w1;
+        flow from a1.value to branch1.a_val;
+        flow from pa1.value to branch1.pa;
+        flow from f.value to branch1.f;
+        flow from branch1.sub_b to sub1.value;
+        flow from sub1.value to weight1.sub_b;
+        flow from pa1.value to weight1.pa;
+        flow from weight1.weighted to w1.value;
 
-        flow from a2  to branch2;
-        flow from pa2 to branch2;
-        flow from f   to branch2;
-        flow from branch2 to sub2;
-        flow from sub2 to weight2;
-        flow from pa2  to weight2;
-        flow from weight2 to w2;
+        flow from a2.value to branch2.a_val;
+        flow from pa2.value to branch2.pa;
+        flow from f.value to branch2.f;
+        flow from branch2.sub_b to sub2.value;
+        flow from sub2.value to weight2.sub_b;
+        flow from pa2.value to weight2.pa;
+        flow from weight2.weighted to w2.value;
 
-        flow from w1 to 'merge';
-        flow from w2 to 'merge';
-        flow from 'merge' to dist_b;
+        flow from w1.value to 'merge'.w1;
+        flow from w2.value to 'merge'.w2;
+        flow from 'merge'.dist_b to dist_b.value;
 
-        succession branch1 then weight1;
-        succession branch2 then weight2;
-        succession weight1 then 'merge';
-        succession weight2 then 'merge';
+        first branch1 then weight1;
+        first branch2 then weight2;
+        first weight1 then 'merge';
+        first weight2 then 'merge';
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

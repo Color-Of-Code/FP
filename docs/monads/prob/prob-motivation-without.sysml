@@ -59,6 +59,7 @@ package ProbMotivationWithout {
     action def CoinThenDieWithout {
         // input
         item coin {
+            out value;
             @FpNodePresentation {
                 :>> label = "Prob CoinFace";
                 :>> role = "type";
@@ -88,6 +89,7 @@ package ProbMotivationWithout {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "[(Int, Float)]";
                 :>> role = "type";
@@ -95,10 +97,10 @@ package ProbMotivationWithout {
             }
         }
 
-        flow from coin     to outer;
-        flow from outer    to multiply : "for (face, p_coin)";
-        flow from multiply to flatten  : "p_coin * p_score";
-        flow from flatten  to outResult;
+        flow from coin.value to outer.coin;
+        flow from outer._ to multiply.pCoin { @FpEdgePresentation { :>> label = "for (face, p_coin)"; } }
+        flow from multiply._ to flatten.nested { @FpEdgePresentation { :>> label = "p_coin * p_score"; } }
+        flow from flatten._ to outResult.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

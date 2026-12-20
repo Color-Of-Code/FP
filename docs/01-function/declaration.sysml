@@ -2,20 +2,31 @@ package FunctionDeclaration {
     private import FpDiagram::*;
 
     part def Signature {
-        port in x : Integer;
-        port out result : Integer;
+        port x {
+            in value : ScalarValues::Integer;
+            @FpNodePresentation { :>> typeLabel = "Integer"; }
+        }
+        port result {
+            out value : ScalarValues::Integer;
+            @FpNodePresentation { :>> typeLabel = "Integer"; }
+        }
 
         part double {
             @FpNodePresentation {
                 :>> typeLabel = "Integer ⟶ Integer";
                 :>> role = "function";
             }
-            port in _ : Integer {
+            port _ {
+                in value : ScalarValues::Integer;
                 @FpNodePresentation {
+                    :>> typeLabel = "Integer";
                     :>> label = "";
                 }
             }
-            port out y : Integer;
+            port y {
+                out value : ScalarValues::Integer;
+                @FpNodePresentation { :>> typeLabel = "Integer"; }
+            }
         }
 
         connection connect x to double._;

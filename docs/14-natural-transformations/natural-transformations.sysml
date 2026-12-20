@@ -65,12 +65,14 @@ package NaturalTransformations {
     }
     action def NaturalitySquare {
         item fa {
+            out value;
             @FpNodePresentation {
                 :>> label = "F a";
                 :>> role = "value";
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "f :: a ⟶ b";
                 :>> role = "hof";
@@ -82,6 +84,7 @@ package NaturalTransformations {
         action alphaA : AlphaA;
         action fmapG : MapG;
         item equals {
+            in value;
             @FpNodePresentation {
                 :>> label = "=";
                 :>> role = "function";
@@ -89,14 +92,14 @@ package NaturalTransformations {
             }
         }
 
-        flow from fa to fmapF;
-        flow from f to fmapF;
-        flow from fmapF to alphaB;
-        flow from fa to alphaA;
-        flow from alphaA to fmapG;
-        flow from f to fmapG;
-        flow from alphaB to equals;
-        flow from fmapG to equals;
+        flow from fa.value to fmapF.function;
+        flow from f.value to fmapF.value;
+        flow from fmapF._ to alphaB.value;
+        flow from fa.value to alphaA.value;
+        flow from alphaA._ to fmapG.function;
+        flow from f.value to fmapG.value;
+        flow from alphaB._ to equals.value;
+        flow from fmapG._ to equals.value;
     }
 
     view diagram : FpActivityView {

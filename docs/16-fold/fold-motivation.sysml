@@ -27,6 +27,7 @@ package FoldMotivation {
 
     action def SumComparison {
         item xs {
+            out value;
             @FpNodePresentation {
                 :>> label = "List Int";
                 :>> role = "type";
@@ -38,9 +39,10 @@ package FoldMotivation {
                 :>> tooltip = "A dedicated loop repeats the traversal for this aggregation.";
             }
         }
-        item manualSum : Int;
+        item manualSum : Int { in value : Int; }
 
         item plus {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int -> Int -> Int";
                 :>> role = "hof";
@@ -48,6 +50,7 @@ package FoldMotivation {
             }
         }
         item zero : Int {
+            out value : Int;
             @FpNodePresentation {
                 :>> role = "value";
             }
@@ -58,14 +61,14 @@ package FoldMotivation {
                 :>> tooltip = "fold reuses the traversal and supplies only the combining function and initial value.";
             }
         }
-        item foldSum : Int;
+        item foldSum : Int { in value : Int; }
 
-        flow from xs to manual;
-        flow from manual to manualSum;
-        flow from xs to fold;
-        flow from plus to fold;
-        flow from zero to fold;
-        flow from fold to foldSum;
+        flow from xs.value to manual.xs;
+        flow from manual.sum to manualSum.value;
+        flow from xs.value to fold.xs;
+        flow from plus.value to fold.f;
+        flow from zero.value to fold.z;
+        flow from fold.sum to foldSum.value;
     }
 
     view diagram : FpActivityView {

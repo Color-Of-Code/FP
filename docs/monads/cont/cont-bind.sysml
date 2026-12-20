@@ -45,6 +45,7 @@ package ContBindImpl {
 
     action def ContBindProcess {
         item m {
+            out value;
             @FpNodePresentation {
                 :>> label = "Cont r a";
                 :>> role = "type";
@@ -52,6 +53,7 @@ package ContBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Cont r b";
                 :>> role = "hof";
@@ -59,6 +61,7 @@ package ContBindImpl {
             }
         }
         item k {         // the downstream continuation (final consumer)
+            out value;
             @FpNodePresentation {
                 :>> label = "b ⟶ r";
                 :>> role = "value";
@@ -72,6 +75,7 @@ package ContBindImpl {
             }
         }
         item k2 {         // composed inner continuation
+            inout value;
             @FpNodePresentation {
                 :>> label = "a ⟶ r";
                 :>> role = "value";
@@ -85,20 +89,21 @@ package ContBindImpl {
             }
         }
         item r   : r {
+            in value : r;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "r — the final result of the entire composed computation";
             }
         }
 
-        flow from f to compose;
-        flow from k to compose;        // k is captured in the closure
-        flow from compose to k2;
-        flow from m  to run;
-        flow from k2 to run;           // m is given the composed continuation
-        flow from run to r;
+        flow from f.value to compose.f;
+        flow from k.value to compose.k;        // k is captured in the closure
+        flow from compose.k2 to k2.value;
+        flow from m.value to run.m;
+        flow from k2.value to run.k2;           // m is given the composed continuation
+        flow from run.r to r.value;
 
-        succession compose then run;
+        first compose then run;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

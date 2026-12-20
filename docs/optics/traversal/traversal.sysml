@@ -36,20 +36,23 @@ package TraversalOptic {
     }
 
     action def TraversalProcess {
-        item source : S;
+        item source : S { out value : S; }
         item optic {
+            out value;
             @FpNodePresentation {
                 :>> label = "Traversal S A";
             }
         }
         action collect : CollectTargets;
         item targets {
+            in value;
             @FpNodePresentation {
                 :>> label = "[A]";
             }
         }
 
         item transform {
+            out value;
             @FpNodePresentation {
                 :>> label = "A ⟶ A";
                 :>> role = "hof";
@@ -57,16 +60,16 @@ package TraversalOptic {
             }
         }
         action modify : ModifyTargets;
-        item updated : S;
+        item updated : S { in value : S; }
 
-        flow from optic to collect : "Traversal S A";
-        flow from source to collect : "S";
-        flow from collect to targets : "zero or more A";
+        flow from optic.value to collect.optic { @FpEdgePresentation { :>> label = "Traversal S A"; } }
+        flow from source.value to collect.source { @FpEdgePresentation { :>> label = "S"; } }
+        flow from collect._ to targets.value { @FpEdgePresentation { :>> label = "zero or more A"; } }
 
-        flow from optic to modify : "Traversal S A";
-        flow from transform to modify : "A ⟶ A";
-        flow from source to modify : "S";
-        flow from modify to updated : "same structure, all foci modified";
+        flow from optic.value to modify.optic { @FpEdgePresentation { :>> label = "Traversal S A"; } }
+        flow from transform.value to modify.transform { @FpEdgePresentation { :>> label = "A ⟶ A"; } }
+        flow from source.value to modify.source { @FpEdgePresentation { :>> label = "S"; } }
+        flow from modify._ to updated.value { @FpEdgePresentation { :>> label = "same structure, all foci modified"; } }
     }
 
     view diagram : FpActivityView {

@@ -126,57 +126,75 @@
               {
                 "kind": "object",
                 "id": "numerator",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "10"
               },
               {
                 "kind": "object",
                 "id": "denominator",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "0"
               }
             ],
             "decisions": [
               {
                 "kind": "decision",
-                "id": "outcome"
+                "id": "outcome",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ]
               }
             ],
             "merges": [],
             "flows": [
               {
                 "kind": "flow",
-                "from": "numerator",
-                "to": "divide"
+                "from": "numerator.value",
+                "to": "divide.numerator"
               },
               {
                 "kind": "flow",
-                "from": "denominator",
-                "to": "divide"
+                "from": "denominator.value",
+                "to": "divide.denominator"
               },
               {
                 "kind": "flow",
-                "from": "divide",
-                "to": "outcome"
+                "from": "divide._",
+                "to": "outcome.value"
               },
               {
                 "kind": "flow",
-                "from": "outcome",
-                "to": "match",
+                "from": "outcome.value",
+                "to": "match.result",
                 "label": "Nothing or Just — handle both"
               },
               {
                 "kind": "flow",
-                "from": "numerator",
-                "to": "nullableDivide"
+                "from": "numerator.value",
+                "to": "nullableDivide.numerator"
               },
               {
                 "kind": "flow",
-                "from": "denominator",
-                "to": "nullableDivide"
+                "from": "denominator.value",
+                "to": "nullableDivide.denominator"
               },
               {
                 "kind": "flow",
-                "from": "nullableDivide",
-                "to": "unchecked",
+                "from": "nullableDivide._",
+                "to": "unchecked.result",
                 "label": "nullable result — unchecked"
               }
             ],
@@ -218,57 +236,75 @@
             {
               "kind": "object",
               "id": "numerator",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "10"
             },
             {
               "kind": "object",
               "id": "denominator",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "0"
             }
           ],
           "decisions": [
             {
               "kind": "decision",
-              "id": "outcome"
+              "id": "outcome",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ]
             }
           ],
           "merges": [],
           "flows": [
             {
               "kind": "flow",
-              "from": "numerator",
-              "to": "divide"
+              "from": "numerator.value",
+              "to": "divide.numerator"
             },
             {
               "kind": "flow",
-              "from": "denominator",
-              "to": "divide"
+              "from": "denominator.value",
+              "to": "divide.denominator"
             },
             {
               "kind": "flow",
-              "from": "divide",
-              "to": "outcome"
+              "from": "divide._",
+              "to": "outcome.value"
             },
             {
               "kind": "flow",
-              "from": "outcome",
-              "to": "match",
+              "from": "outcome.value",
+              "to": "match.result",
               "label": "Nothing or Just — handle both"
             },
             {
               "kind": "flow",
-              "from": "numerator",
-              "to": "nullableDivide"
+              "from": "numerator.value",
+              "to": "nullableDivide.numerator"
             },
             {
               "kind": "flow",
-              "from": "denominator",
-              "to": "nullableDivide"
+              "from": "denominator.value",
+              "to": "nullableDivide.denominator"
             },
             {
               "kind": "flow",
-              "from": "nullableDivide",
-              "to": "unchecked",
+              "from": "nullableDivide._",
+              "to": "unchecked.result",
               "label": "nullable result — unchecked"
             }
           ],

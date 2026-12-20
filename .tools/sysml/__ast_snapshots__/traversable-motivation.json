@@ -80,12 +80,24 @@
               {
                 "kind": "object",
                 "id": "xs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "List Int",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "validate",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int -> Maybe Int",
                 "role": "hof",
                 "tooltip": "A validation that may fail for each element."
@@ -93,11 +105,23 @@
               {
                 "kind": "object",
                 "id": "manualResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe (List Int)"
               },
               {
                 "kind": "object",
                 "id": "traversedResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe (List Int)"
               }
             ],
@@ -106,33 +130,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "manual"
+                "from": "xs.value",
+                "to": "manual.xs"
               },
               {
                 "kind": "flow",
-                "from": "validate",
-                "to": "manual"
+                "from": "validate.value",
+                "to": "manual.validate"
               },
               {
                 "kind": "flow",
-                "from": "manual",
-                "to": "manualResult"
+                "from": "manual.result",
+                "to": "manualResult.value"
               },
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "traverse"
+                "from": "xs.value",
+                "to": "traverse.xs"
               },
               {
                 "kind": "flow",
-                "from": "validate",
-                "to": "traverse"
+                "from": "validate.value",
+                "to": "traverse.validate"
               },
               {
                 "kind": "flow",
-                "from": "traverse",
-                "to": "traversedResult"
+                "from": "traverse.result",
+                "to": "traversedResult.value"
               }
             ],
             "successions": [],
@@ -176,12 +200,24 @@
             {
               "kind": "object",
               "id": "xs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "List Int",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "validate",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int -> Maybe Int",
               "role": "hof",
               "tooltip": "A validation that may fail for each element."
@@ -189,11 +225,23 @@
             {
               "kind": "object",
               "id": "manualResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe (List Int)"
             },
             {
               "kind": "object",
               "id": "traversedResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe (List Int)"
             }
           ],
@@ -202,33 +250,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "manual"
+              "from": "xs.value",
+              "to": "manual.xs"
             },
             {
               "kind": "flow",
-              "from": "validate",
-              "to": "manual"
+              "from": "validate.value",
+              "to": "manual.validate"
             },
             {
               "kind": "flow",
-              "from": "manual",
-              "to": "manualResult"
+              "from": "manual.result",
+              "to": "manualResult.value"
             },
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "traverse"
+              "from": "xs.value",
+              "to": "traverse.xs"
             },
             {
               "kind": "flow",
-              "from": "validate",
-              "to": "traverse"
+              "from": "validate.value",
+              "to": "traverse.validate"
             },
             {
               "kind": "flow",
-              "from": "traverse",
-              "to": "traversedResult"
+              "from": "traverse.result",
+              "to": "traversedResult.value"
             }
           ],
           "successions": [],

@@ -10,8 +10,7 @@ import {
   PIN_SZ,
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { assignActionPins } from "./pins.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
 import { assertValidGraph } from "./validate.ts";
 import { displayName, featureChain } from "../model/names.ts";
 
@@ -25,7 +24,7 @@ export const boundaryPortNodeId = (id: string): string => BOUNDARY_PREFIX + id;
 
 export function structureLabel(node: PartUsage | PortUsage): string {
   const name = displayName(node.id);
-  const type = node.typeLabel ?? (node.type === undefined ? undefined : displayName(node.type));
+  const type = node.typeLabel ?? (node.kind === "part" && node.type !== undefined ? displayName(node.type) : undefined);
   return node.label ?? (type === undefined ? name : `${name} : ${type}`);
 }
 
@@ -76,12 +75,11 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
   );
 
   const nodes = [...partNodes, ...portNodes, ...noteNodes];
-  const nodeMap = buildNodeMap(nodes);
   const connectionEdges: GEdge[] = partDef.connections.map(connection => {
     const src = resolveEndpoint(connection.from);
     const dst = resolveEndpoint(connection.to);
     const srcRole = diagram.shows[src.node] ?? "type";
-    const isHof = (connection.via?.toLowerCase().includes("hof") ?? false) || srcRole === "hof";
+    const isHof = srcRole === "hof";
     return {
       kind: "objectFlow", from: nodeIdOf(src.node), to: nodeIdOf(dst.node), label: connection.label, isHof,
       ...(src.pin === undefined ? {} : { srcPin: src.pin }),
@@ -89,8 +87,7 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
     };
   });
   const edges = [...connectionEdges, ...noteEdges];
-  const pinnedEdges = assignActionPins(edges, nodeMap);
   const lanes = buildLaneSpecs(partDef.lanes, diagram.alignLaneColumns);
 
-  return { nodes, edges: pinnedEdges, lanes, inPorts, outPorts };
+  return { nodes, edges, lanes, inPorts, outPorts };
 }

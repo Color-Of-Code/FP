@@ -74,6 +74,12 @@
               {
                 "kind": "object",
                 "id": "ea",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Either e a",
                 "role": "type",
                 "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
@@ -81,6 +87,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Either e b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
@@ -88,6 +100,12 @@
               {
                 "kind": "object",
                 "id": "ec",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either e b",
                 "role": "type",
                 "tooltip": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."
@@ -97,6 +115,25 @@
               {
                 "kind": "decision",
                 "id": "matchEa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "rightValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "leftError",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "isRight",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "tooltip": "Pattern match on the sum-type constructor.\\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\\nExactly one branch fires per invocation; the runtime never executes both."
               }
             ],
@@ -104,51 +141,78 @@
               {
                 "kind": "merge",
                 "id": "joinResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "tooltip": "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "ea",
-                "to": "matchEa"
+                "from": "ea.value",
+                "to": "matchEa.value"
               },
               {
                 "kind": "flow",
-                "from": "matchEa",
-                "to": "apply_f",
+                "id": "matchEaToApply_f",
+                "from": "matchEa.rightValue",
+                "to": "apply_f.a0",
                 "label": "Right a0  (a0 : a)"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "apply_f"
+                "from": "f.value",
+                "to": "apply_f.f"
               },
               {
                 "kind": "flow",
-                "from": "apply_f",
-                "to": "joinResult",
+                "from": "apply_f.eb",
+                "to": "joinResult.value",
                 "label": "f(a0) — Right b' or Left e'"
               },
               {
                 "kind": "flow",
-                "from": "matchEa",
-                "to": "widen",
+                "id": "matchEaToWiden",
+                "from": "matchEa.leftError",
+                "to": "widen.e0",
                 "label": "Left e0  (e0 : e, f skipped)"
               },
               {
                 "kind": "flow",
-                "from": "widen",
-                "to": "joinResult",
+                "from": "widen.eLeft",
+                "to": "joinResult.value",
                 "label": "Left e0 : Either e b"
               },
               {
                 "kind": "flow",
-                "from": "joinResult",
-                "to": "ec"
+                "from": "joinResult.value",
+                "to": "ec.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "matchEa",
+                "to": "matchEaToApply_f",
+                "guard": {
+                  "condition": "matchEa.isRight",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "matchEa",
+                "to": "matchEaToWiden",
+                "guard": {
+                  "condition": "matchEa.isRight",
+                  "negated": true
+                }
+              }
+            ],
             "notes": [
               {
                 "kind": "note",
@@ -219,6 +283,12 @@
             {
               "kind": "object",
               "id": "ea",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Either e a",
               "role": "type",
               "tooltip": "Either e a — the input.  Either Right a0 (success carrying a value of type a) or Left e0 (failure carrying an error value of type e)."
@@ -226,6 +296,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Either e b",
               "role": "hof",
               "tooltip": "(a ⟶ Either e b) — the continuation.  Invoked ONLY on the Right branch.  Skipped entirely when ea is Left."
@@ -233,6 +309,12 @@
             {
               "kind": "object",
               "id": "ec",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either e b",
               "role": "type",
               "tooltip": "Either e b — the single result of bind.  Carries either f's output (when ea was Right) or the original error e0 (when ea was Left)."
@@ -242,6 +324,25 @@
             {
               "kind": "decision",
               "id": "matchEa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "rightValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "leftError",
+                  "direction": "out"
+                },
+                {
+                  "id": "isRight",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "tooltip": "Pattern match on the sum-type constructor.\\n  Right a0 → a0 : a flows directly into f (no separate unwrap step).\\n  Left  e0 → e0 : e flows directly into widen; the right branch is skipped.\\nExactly one branch fires per invocation; the runtime never executes both."
             }
           ],
@@ -249,51 +350,78 @@
             {
               "kind": "merge",
               "id": "joinResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "tooltip": "Merge node — both branches produce a value of the SAME type Either e b.  Exactly one inflow fires per invocation; the merge is a control-flow join, not a runtime choice."
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "ea",
-              "to": "matchEa"
+              "from": "ea.value",
+              "to": "matchEa.value"
             },
             {
               "kind": "flow",
-              "from": "matchEa",
-              "to": "apply_f",
+              "id": "matchEaToApply_f",
+              "from": "matchEa.rightValue",
+              "to": "apply_f.a0",
               "label": "Right a0  (a0 : a)"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "apply_f"
+              "from": "f.value",
+              "to": "apply_f.f"
             },
             {
               "kind": "flow",
-              "from": "apply_f",
-              "to": "joinResult",
+              "from": "apply_f.eb",
+              "to": "joinResult.value",
               "label": "f(a0) — Right b' or Left e'"
             },
             {
               "kind": "flow",
-              "from": "matchEa",
-              "to": "widen",
+              "id": "matchEaToWiden",
+              "from": "matchEa.leftError",
+              "to": "widen.e0",
               "label": "Left e0  (e0 : e, f skipped)"
             },
             {
               "kind": "flow",
-              "from": "widen",
-              "to": "joinResult",
+              "from": "widen.eLeft",
+              "to": "joinResult.value",
               "label": "Left e0 : Either e b"
             },
             {
               "kind": "flow",
-              "from": "joinResult",
-              "to": "ec"
+              "from": "joinResult.value",
+              "to": "ec.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "matchEa",
+              "to": "matchEaToApply_f",
+              "guard": {
+                "condition": "matchEa.isRight",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "matchEa",
+              "to": "matchEaToWiden",
+              "guard": {
+                "condition": "matchEa.isRight",
+                "negated": true
+              }
+            }
+          ],
           "notes": [
             {
               "kind": "note",

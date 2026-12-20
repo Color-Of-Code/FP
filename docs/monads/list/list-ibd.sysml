@@ -11,19 +11,22 @@ package ListSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "List a";
                 :>> tooltip = "List a — zero or more possible values. An empty list means f is never called.";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ List b";
                 :>> tooltip = "f : a ⟶ List b — user code; each call may return zero, one, or many results";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "List b";
                 :>> tooltip = "List b — all branches expanded and flattened into a single list";
@@ -36,13 +39,15 @@ package ListSignature {
                 :>> role = "function";
                 :>> tooltip = "Fan-out: emits the elements one at a time. [a1, a2, a3] produces three separate a tokens; [] produces none.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "List a";
                     :>> label = "";
                 }
             }
-            port out a_i {
+            port a_i {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
@@ -54,17 +59,20 @@ package ListSignature {
                 :>> role = "function";
                 :>> tooltip = "Applied once per element: f(a1), f(a2), f(a3), …\nEach call returns its own List b.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ List b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "List b";
                     :>> label = "";
@@ -77,13 +85,15 @@ package ListSignature {
                 :>> role = "function";
                 :>> tooltip = "Fan-in: f(a1) ++ f(a2) ++ f(a3) — the per-element lists are concatenated in order. This is the List-specific join.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "List b";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "List b";
                     :>> label = "";
@@ -91,11 +101,11 @@ package ListSignature {
             }
         }
 
-        connection connect ma       to each._ : "wrapped";
-        connection connect f        to call.f : "user code";
-        connection connect each.a_i to call.a : "once per element";
-        connection connect call._   to flatten._ : "a List b per element";
-        connection connect flatten._ to mb;
+        connection connect ma to each._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect each.a_i to call.a { @FpEdgePresentation { :>> label = "once per element"; } }
+        connection connect call._ to flatten._ { @FpEdgePresentation { :>> label = "a List b per element"; } }
+        connection connect flatten.result to mb;
     }
 
     view diagram : FpIbdView {

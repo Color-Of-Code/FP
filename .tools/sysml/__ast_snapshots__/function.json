@@ -17,6 +17,12 @@
               {
                 "kind": "object",
                 "id": "zero",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "0",
                 "role": "value",
                 "laneId": "target0",
@@ -27,6 +33,12 @@
               {
                 "kind": "object",
                 "id": "twiceZero",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "0",
                 "role": "value",
                 "laneId": "target0",
@@ -47,6 +59,12 @@
               {
                 "kind": "object",
                 "id": "one",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "1",
                 "role": "value",
                 "laneId": "target2",
@@ -57,6 +75,12 @@
               {
                 "kind": "object",
                 "id": "twiceOne",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "2",
                 "role": "value",
                 "laneId": "target2",
@@ -77,6 +101,12 @@
               {
                 "kind": "object",
                 "id": "two",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "2",
                 "role": "value",
                 "laneId": "target4",
@@ -87,6 +117,12 @@
               {
                 "kind": "object",
                 "id": "twiceTwo",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "4",
                 "role": "value",
                 "laneId": "target4",
@@ -100,20 +136,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "zero",
-                "to": "twiceZero",
+                "from": "zero.value",
+                "to": "twiceZero.value",
                 "label": "double"
               },
               {
                 "kind": "flow",
-                "from": "one",
-                "to": "twiceOne",
+                "from": "one.value",
+                "to": "twiceOne.value",
                 "label": "double"
               },
               {
                 "kind": "flow",
-                "from": "two",
-                "to": "twiceTwo",
+                "from": "two.value",
+                "to": "twiceTwo.value",
                 "label": "double"
               }
             ],
@@ -193,6 +229,12 @@
             {
               "kind": "object",
               "id": "zero",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "0",
               "role": "value",
               "laneId": "target0",
@@ -203,6 +245,12 @@
             {
               "kind": "object",
               "id": "twiceZero",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "0",
               "role": "value",
               "laneId": "target0",
@@ -223,6 +271,12 @@
             {
               "kind": "object",
               "id": "one",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "1",
               "role": "value",
               "laneId": "target2",
@@ -233,6 +287,12 @@
             {
               "kind": "object",
               "id": "twiceOne",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "2",
               "role": "value",
               "laneId": "target2",
@@ -253,6 +313,12 @@
             {
               "kind": "object",
               "id": "two",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "2",
               "role": "value",
               "laneId": "target4",
@@ -263,6 +329,12 @@
             {
               "kind": "object",
               "id": "twiceTwo",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "4",
               "role": "value",
               "laneId": "target4",
@@ -276,20 +348,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "zero",
-              "to": "twiceZero",
+              "from": "zero.value",
+              "to": "twiceZero.value",
               "label": "double"
             },
             {
               "kind": "flow",
-              "from": "one",
-              "to": "twiceOne",
+              "from": "one.value",
+              "to": "twiceOne.value",
               "label": "double"
             },
             {
               "kind": "flow",
-              "from": "two",
-              "to": "twiceTwo",
+              "from": "two.value",
+              "to": "twiceTwo.value",
               "label": "double"
             }
           ],

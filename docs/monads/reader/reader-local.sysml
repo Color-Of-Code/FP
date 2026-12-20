@@ -28,6 +28,7 @@ package ReaderLocalImpl {
 
     action def ReaderLocalProcess {
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "r ⟶ r";
                 :>> role = "value";
@@ -35,6 +36,7 @@ package ReaderLocalImpl {
             }
         }
         item ma {
+            out value;
             @FpNodePresentation {
                 :>> label = "Reader r a";
                 :>> role = "value";
@@ -48,6 +50,7 @@ package ReaderLocalImpl {
             }
         }
         item mb {
+            in value;
             @FpNodePresentation {
                 :>> label = "Reader r a";
                 :>> role = "type";
@@ -55,9 +58,9 @@ package ReaderLocalImpl {
             }
         }
 
-        flow from f  to lcl;
-        flow from ma to lcl;
-        flow from lcl to mb : "\\r -> runReader ma (f r)";
+        flow from f.value to lcl.f;
+        flow from ma.value to lcl.ma;
+        flow from lcl.mb to mb.value { @FpEdgePresentation { :>> label = "\\r -> runReader ma (f r)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

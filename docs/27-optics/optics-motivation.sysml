@@ -19,17 +19,18 @@ package OpticsMotivation {
     }
 
     action def NestedUpdate {
-        item person : Person;
-        item city : String;
+        item person : Person { out value : Person; }
+        item city : String { out value : String; }
         action rebuild : RebuildPerson {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = "Without a lens, every intermediate immutable record must be reconstructed.";
             }
         }
-        item rebuilt : Person;
+        item rebuilt : Person { in value : Person; }
 
         item path {
+            out value;
             @FpNodePresentation {
                 :>> label = "Lens Person String";
                 :>> role = "hof";
@@ -42,15 +43,15 @@ package OpticsMotivation {
                 :>> tooltip = "set updates the focused field and returns a new Person.";
             }
         }
-        item updated : Person;
+        item updated : Person { in value : Person; }
 
-        flow from person to rebuild;
-        flow from city to rebuild;
-        flow from rebuild to rebuilt;
-        flow from person to set;
-        flow from path to set;
-        flow from city to set;
-        flow from set to updated;
+        flow from person.value to rebuild.person;
+        flow from city.value to rebuild.city;
+        flow from rebuild.updated to rebuilt.value;
+        flow from person.value to set.person;
+        flow from path.value to set.lens;
+        flow from city.value to set.city;
+        flow from set.updated to updated.value;
     }
 
     view diagram : FpActivityView {

@@ -19,6 +19,7 @@ package StatePureImpl {
 
     action def StatePureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package StatePureImpl {
             }
         }
         item sa {
+            in value;
             @FpNodePresentation {
                 :>> label = "State s a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package StatePureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to sa : "\\s -> (a0, s)";
+        flow from a0.value to wrap.a;
+        flow from wrap.sa to sa.value { @FpEdgePresentation { :>> label = "\\s -> (a0, s)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

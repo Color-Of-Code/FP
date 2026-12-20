@@ -21,7 +21,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "m (Either e a)"
@@ -94,7 +94,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "ExceptT e m b"
@@ -143,7 +143,7 @@
             },
             {
               "kind": "connection",
-              "from": "unwrap._",
+              "from": "unwrap.result",
               "to": "bind_m.m",
               "label": "inner computation"
             },
@@ -161,7 +161,7 @@
             },
             {
               "kind": "connection",
-              "from": "wrap._",
+              "from": "wrap.result",
               "to": "mb"
             }
           ],

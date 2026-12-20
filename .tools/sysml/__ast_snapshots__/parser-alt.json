@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "p1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Parser a",
                 "role": "value",
                 "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
@@ -56,6 +62,12 @@
               {
                 "kind": "object",
                 "id": "p2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Parser a",
                 "role": "value",
                 "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
@@ -63,6 +75,12 @@
               {
                 "kind": "object",
                 "id": "pr",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Parser a",
                 "role": "type",
                 "tooltip": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
@@ -73,18 +91,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "p1",
-                "to": "alt"
+                "from": "p1.value",
+                "to": "alt.p1"
               },
               {
                 "kind": "flow",
-                "from": "p2",
-                "to": "alt"
+                "from": "p2.value",
+                "to": "alt.p2"
               },
               {
                 "kind": "flow",
-                "from": "alt",
-                "to": "pr",
+                "from": "alt.pr",
+                "to": "pr.value",
                 "label": "run p1; on failure, run p2"
               }
             ],
@@ -123,6 +141,12 @@
             {
               "kind": "object",
               "id": "p1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Parser a",
               "role": "value",
               "tooltip": "p1 : Parser a — primary alternative.  If it succeeds (or consumes input then fails, depending on the parser library), its result wins."
@@ -130,6 +154,12 @@
             {
               "kind": "object",
               "id": "p2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Parser a",
               "role": "value",
               "tooltip": "p2 : Parser a — fallback alternative.  Tried only when p1 fails without commitment."
@@ -137,6 +167,12 @@
             {
               "kind": "object",
               "id": "pr",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Parser a",
               "role": "type",
               "tooltip": "Parser a — combined parser that succeeds whenever either branch succeeds.  Used to encode grammar disjunction (rule = a | b)."
@@ -147,18 +183,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "p1",
-              "to": "alt"
+              "from": "p1.value",
+              "to": "alt.p1"
             },
             {
               "kind": "flow",
-              "from": "p2",
-              "to": "alt"
+              "from": "p2.value",
+              "to": "alt.p2"
             },
             {
               "kind": "flow",
-              "from": "alt",
-              "to": "pr",
+              "from": "alt.pr",
+              "to": "pr.value",
               "label": "run p1; on failure, run p2"
             }
           ],

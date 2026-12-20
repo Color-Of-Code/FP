@@ -50,6 +50,12 @@
               {
                 "kind": "object",
                 "id": "double",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "double :: Int ⟶ Int",
                 "role": "hof",
                 "tooltip": "An ordinary function is supplied to fmap."
@@ -57,11 +63,23 @@
               {
                 "kind": "object",
                 "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[1, 2, 3]"
               },
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[2, 4, 6]"
               }
             ],
@@ -70,18 +88,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "double",
-                "to": "fmap"
+                "from": "double.value",
+                "to": "fmap.function"
               },
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "fmap"
+                "from": "values.value",
+                "to": "fmap.values"
               },
               {
                 "kind": "flow",
-                "from": "fmap",
-                "to": "result"
+                "from": "fmap._",
+                "to": "result.value"
               }
             ],
             "successions": [],
@@ -115,6 +133,12 @@
             {
               "kind": "object",
               "id": "double",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "double :: Int ⟶ Int",
               "role": "hof",
               "tooltip": "An ordinary function is supplied to fmap."
@@ -122,11 +146,23 @@
             {
               "kind": "object",
               "id": "values",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[1, 2, 3]"
             },
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[2, 4, 6]"
             }
           ],
@@ -135,18 +171,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "double",
-              "to": "fmap"
+              "from": "double.value",
+              "to": "fmap.function"
             },
             {
               "kind": "flow",
-              "from": "values",
-              "to": "fmap"
+              "from": "values.value",
+              "to": "fmap.values"
             },
             {
               "kind": "flow",
-              "from": "fmap",
-              "to": "result"
+              "from": "fmap._",
+              "to": "result.value"
             }
           ],
           "successions": [],

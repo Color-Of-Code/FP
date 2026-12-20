@@ -27,7 +27,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "T (F b)"
@@ -50,7 +50,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "F (T b)"
@@ -99,13 +99,13 @@
             },
             {
               "kind": "connection",
-              "from": "fmap._",
+              "from": "fmap.result",
               "to": "sequence._",
               "label": "effects inside (internal only)"
             },
             {
               "kind": "connection",
-              "from": "sequence._",
+              "from": "sequence.result",
               "to": "ftb"
             }
           ],

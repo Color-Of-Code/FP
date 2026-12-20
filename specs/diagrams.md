@@ -81,9 +81,9 @@ Follow it when writing new `.sysml` files.
 | Function type `a → b` as value argument | `part` / `item` with a signature caption and `role = "hof"`            | both     |
 | Operation signature `f :: A → B → C`    | `part def FContext` with internal `part` nodes + `connection` wires    | IBD      |
 | Operation execution (token flow)        | `action def` + `action` usage + `flow from/to`                         | activity |
-| Structural composition                  | `connection connect A to B`                                            | IBD      |
-| Token movement (data flow)              | `flow from A to B [: "label"]`                                         | activity |
-| Sequencing (ordering constraint)        | `succession A then B`                                                  | activity |
+| Structural composition                  | `connection connect A.p to B.q`                                        | IBD      |
+| Token movement (data flow)              | `flow from A.out to B.in`                                              | activity |
+| Sequencing (ordering constraint)        | `first A then B`                                                       | activity |
 | Container cardinality (`[0..*]`)        | flow label `"∀ a"` or an item caption such as `"List a"`               | activity |
 | Input pin of an action                  | `in <id> : <Type>` inside `action def`                                 | activity |
 | Output pin of an action                 | `out <id> : <Type>` inside `action def`                                | activity |
@@ -106,8 +106,9 @@ through what to look for in these diagrams.
 ### SysML v2 subset and project metadata
 
 The local parser supports a narrow SysML v2 textual subset plus project-defined presentation
-metadata. It resolves presentation references against `FpDiagram` but does not link general model
-types and relationships. Some lesson syntax is still specific to the renderer.
+metadata. It resolves presentation references against `FpDiagram` and checks that relationship ends
+name declared features, but it does not resolve general model types. Relationships name their ends
+explicitly; see [relationships](../.tools/sysml/grammar.md#relationships).
 
 #### Activity view syntax
 
@@ -123,12 +124,14 @@ package <Name> {
 
     // ── action model selected by one view ──────────────────────────────────
     action def <DiagramName> {
-        item <id> : <Type>;         // typed data token
-        action <id> : <ActionDef>;  // operation
-        flow from <id> to <id> [: "<label>"];
-        succession <id> then <id>;
-        decide <id>;
-        merge <id>;
+        item <id> { out value; }    // data token; owns its flow ends
+        action <id> : <ActionDef>;  // operation; its parameters are the flow ends
+        flow [<flowId>] from <id>.<out> to <id>.<in> [{ @FpEdgePresentation { :>> label = "…"; } }];
+        first <id> then <id>;       // control flow
+        decide <id> { in value; out <branch>; out <cond> : ScalarValues::Boolean; }
+        first <id> if [not] <id>.<cond> then <flowId>;  // guards a flow leaving the decision
+        merge <id> { in <a>; in <b>; out value; }
+        comment <id> [about <id>] /* text */
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
@@ -164,15 +167,15 @@ package <Name> {
     port def <PortTypeName>;
 
     part def <BlockName> {
-        port in  <id> : <PortType>;          // port on block boundary (in)
-        port out <id> : <PortType>;          // port on block boundary (out)
+        port <id> { in value : <Type>; }     // boundary port (in)
+        port <id> { out value : <Type>; }    // boundary port (out)
         part <id> : <TypeName>;              // internal node
         part <id> : <TypeName> {             // internal node with typed ports (pins)
-            port in  <pid> : <PortType>;
-            port out <pid> : <PortType>;
+            port <pid> { in value : <Type>; }
+            port <pid> { out value : <Type>; }
         }
-        connection [<id>] connect <a> to <b> [via <ConnType>] [: "<label>"];
-        // <a>/<b>: a part id, a boundary port id, or <part>.<pid>
+        connection [<id>] connect <a> to <b> [{ @FpEdgePresentation { :>> label = "…"; } }];
+        // <a>/<b>: a boundary port id, <part>.<pid>, or a part id without ports
     }
     view diagram : FpIbdView {
         doc /* Type signature of the operation. */
@@ -243,8 +246,12 @@ item la {
 item lb {
     @FpNodePresentation { :>> label = "List b"; }
 }
-flow from la to 'bind' : "∀ a";     // "for every element"
-flow from 'bind' to lb : "[0..*]";  // produces zero or more results
+flow from la.value to 'bind'.elements {
+    @FpEdgePresentation { :>> label = "∀ a"; }      // "for every element"
+}
+flow from 'bind'.results to lb.value {
+    @FpEdgePresentation { :>> label = "[0..*]"; }   // produces zero or more results
+}
 ```
 
 This keeps the diagram abstract and avoids the literal enumeration that only works for a fixed N.
@@ -256,7 +263,7 @@ This keeps the diagram abstract and avoids the literal enumeration that only wor
 | `part def` + internal `part` | Type-signature block with named components                     |
 | `part` with `typeLabel`      | A function signature as a structural component (show as `hof`) |
 | `connection connect A to B`  | Structural wire — types are related / composed                 |
-| Boundary `port in/out`       | The block's call interface — what callers supply / get         |
+| Boundary `port p { in … }`   | The block's call interface — what callers supply / get         |
 | `part <id> { port … }`       | Component with typed parameter ports (`<id>.<port>`)           |
 
 Boundary ports are real connection endpoints and render on the block frame. Use them to separate
@@ -298,17 +305,18 @@ as internal parts wired together. Intermediate types that never leave the block 
 | `action def` + `in`/`out` pins | Type signature of an operation                                |
 | `item <id> : <Type>`           | A typed data token (value, type, or HOF function)             |
 | `action <id> : <ActionDef>`    | An operation that transforms tokens                           |
-| `flow from A to B`             | Object flow — a token moves from node A to node B             |
-| `succession A then B`          | Control flow — A completes before B starts (dashed arrow)     |
+| `flow from A.x to B.y`         | Object flow — a token moves from node A to node B             |
+| `first A then B`               | Control flow — A completes before B starts (dashed arrow)     |
 | `decide <id>`                  | Diamond node — conditional branch (pattern match / guard)     |
 | `merge <id>`                   | Diamond node — joins divergent branches into a single outflow |
-| `part def` + `port in/out`     | IBD structural block with typed boundary ports                |
+| `part def` + `port`            | IBD structural block with typed boundary ports                |
 | `connection connect A to B`    | IBD wire (structural, not a data flow)                        |
 
 **Decision / merge nodes**: Use a `decide` node when the flow depends on the shape or value of an
-incoming token (e.g. a pattern match on `Just a` vs `Nothing`). Outgoing flows from a decision carry
-**guard labels** (the `flow … : "label"` syntax). A corresponding `merge` node joins the branches
-back into a single output. Both render as yellow diamonds.
+incoming token (e.g. a pattern match on `Just a` vs `Nothing`). Name each outgoing flow and guard it
+with `first d if [not] d.cond then flowName;`, where `cond` is a `Boolean` output of the decision.
+The flow shows its `FpEdgePresentation` label, or the guard if it has none. A corresponding `merge`
+node joins the branches back into a single output. Both render as yellow diamonds.
 
 #### Visual notation (SysML v2 compliant)
 
@@ -343,7 +351,10 @@ and routes, see [layout architecture](../.tools/docs/architecture.md#layout).
 An `item` node with role `hof` renders as a rectangle with `«function»` stereotype above the label.
 Its fill, label, and flow use the HOF palette tokens in both color schemes.
 
-A `succession` edge (control flow) renders as a dashed arrow with an open arrowhead.
+A `first … then` succession (control flow) renders as a dashed arrow with an open arrowhead. A
+control-flow wire leaves and enters on the flow-facing sides when that end carries no object flow in
+the same direction. Otherwise it uses the top side (the right side in `TB` views) to stay clear of
+the pins.
 
 The SVG canvas is transparent. `prefers-color-scheme` in the embedded SVG selects the light or dark
 token set; this follows the browser or operating-system preference, not a site's independent theme

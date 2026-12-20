@@ -61,12 +61,14 @@ package WriterMotivationWithout {
     action def WriterChainWithout {
         // input
         item x         : A {
+            out value : A;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Plain input value of type A.";
             }
         }
         item emptyLog {
+            out value;
             @FpNodePresentation {
                 :>> label = "Log = []";
                 :>> role = "type";
@@ -96,6 +98,7 @@ package WriterMotivationWithout {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "(R3, log123)";
                 :>> role = "type";
@@ -103,11 +106,11 @@ package WriterMotivationWithout {
             }
         }
 
-        flow from x        to step1;
-        flow from emptyLog to step1;
-        flow from step1    to step2     : "(r1, log1)";
-        flow from step2    to step3     : "(r2, log2)";
-        flow from step3    to outResult : "(r3, log123)";
+        flow from x.value to step1.x;
+        flow from emptyLog.value to step1.log0;
+        flow from step1._ to step2.r1 { @FpEdgePresentation { :>> label = "(r1, log1)"; } }
+        flow from step2._ to step3.r2 { @FpEdgePresentation { :>> label = "(r2, log2)"; } }
+        flow from step3._ to outResult.value { @FpEdgePresentation { :>> label = "(r3, log123)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

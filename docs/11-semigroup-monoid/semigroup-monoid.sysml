@@ -11,10 +11,11 @@ package SemigroupMonoid {
         }
     }
     action def Laws {
-        item x : a;
-        item y : a;
-        item z : a;
+        item x : a { out value : a; }
+        item y : a { out value : a; }
+        item z : a { out value : a; }
         item empty {
+            out value;
             @FpNodePresentation {
                 :>> label = "mempty";
             }
@@ -25,6 +26,7 @@ package SemigroupMonoid {
         action rightAssoc : Combine;
         action leftIdentity : Combine;
         item assocEquals {
+            in value;
             @FpNodePresentation {
                 :>> label = "=";
                 :>> role = "function";
@@ -32,6 +34,7 @@ package SemigroupMonoid {
             }
         }
         item identityEquals {
+            in value;
             @FpNodePresentation {
                 :>> label = "=";
                 :>> role = "function";
@@ -39,20 +42,20 @@ package SemigroupMonoid {
             }
         }
 
-        flow from x to xy;
-        flow from y to xy;
-        flow from xy to leftAssoc;
-        flow from z to leftAssoc;
-        flow from y to yz;
-        flow from z to yz;
-        flow from x to rightAssoc;
-        flow from yz to rightAssoc;
-        flow from leftAssoc to assocEquals;
-        flow from rightAssoc to assocEquals;
-        flow from empty to leftIdentity;
-        flow from x to leftIdentity;
-        flow from leftIdentity to identityEquals;
-        flow from x to identityEquals;
+        flow from x.value to xy.left;
+        flow from y.value to xy.right;
+        flow from xy._ to leftAssoc.left;
+        flow from z.value to leftAssoc.right;
+        flow from y.value to yz.left;
+        flow from z.value to yz.right;
+        flow from x.value to rightAssoc.left;
+        flow from yz._ to rightAssoc.right;
+        flow from leftAssoc._ to assocEquals.value;
+        flow from rightAssoc._ to assocEquals.value;
+        flow from empty.value to leftIdentity.left;
+        flow from x.value to leftIdentity.right;
+        flow from leftIdentity._ to identityEquals.value;
+        flow from x.value to identityEquals.value;
     }
 
     view diagram : FpActivityView {

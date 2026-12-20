@@ -48,6 +48,7 @@ package ListMotivationWithout {
     action def CartesianWithout {
         // inputs
         item xs {
+            out value;
             @FpNodePresentation {
                 :>> label = "[A]";
                 :>> role = "value";
@@ -55,6 +56,7 @@ package ListMotivationWithout {
             }
         }
         item ys {
+            out value;
             @FpNodePresentation {
                 :>> label = "[B]";
                 :>> role = "value";
@@ -84,6 +86,7 @@ package ListMotivationWithout {
 
         // output
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "[(A, B)]";
                 :>> role = "type";
@@ -91,11 +94,11 @@ package ListMotivationWithout {
             }
         }
 
-        flow from xs     to outer;
-        flow from outer  to inner  : "for x in xs";
-        flow from ys     to inner;
-        flow from inner  to append : "for y in ys";
-        flow from append to result : "result.append((x, y))";
+        flow from xs.value to outer.xs;
+        flow from outer._ to inner.ys { @FpEdgePresentation { :>> label = "for x in xs"; } }
+        flow from ys.value to inner.ys;
+        flow from inner._ to append.x { @FpEdgePresentation { :>> label = "for y in ys"; } }
+        flow from append._ to result.value { @FpEdgePresentation { :>> label = "result.append((x, y))"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

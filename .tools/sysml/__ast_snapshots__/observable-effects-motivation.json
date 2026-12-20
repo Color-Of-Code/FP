@@ -68,17 +68,37 @@
               {
                 "kind": "object",
                 "id": "pairs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Byte Pairs"
               },
               {
                 "kind": "object",
                 "id": "naiveResult",
-                "type": "Boolean"
+                "type": "Boolean",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Boolean",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "constantResult",
-                "type": "Boolean"
+                "type": "Boolean",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Boolean",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -86,23 +106,23 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "pairs",
-                "to": "naive"
+                "from": "pairs.value",
+                "to": "naive.pairs"
               },
               {
                 "kind": "flow",
-                "from": "naive",
-                "to": "naiveResult"
+                "from": "naive.equal",
+                "to": "naiveResult.value"
               },
               {
                 "kind": "flow",
-                "from": "pairs",
-                "to": "constantTime"
+                "from": "pairs.value",
+                "to": "constantTime.pairs"
               },
               {
                 "kind": "flow",
-                "from": "constantTime",
-                "to": "constantResult"
+                "from": "constantTime.equal",
+                "to": "constantResult.value"
               }
             ],
             "successions": [],
@@ -143,17 +163,37 @@
             {
               "kind": "object",
               "id": "pairs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Byte Pairs"
             },
             {
               "kind": "object",
               "id": "naiveResult",
-              "type": "Boolean"
+              "type": "Boolean",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Boolean",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "constantResult",
-              "type": "Boolean"
+              "type": "Boolean",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Boolean",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -161,23 +201,23 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "pairs",
-              "to": "naive"
+              "from": "pairs.value",
+              "to": "naive.pairs"
             },
             {
               "kind": "flow",
-              "from": "naive",
-              "to": "naiveResult"
+              "from": "naive.equal",
+              "to": "naiveResult.value"
             },
             {
               "kind": "flow",
-              "from": "pairs",
-              "to": "constantTime"
+              "from": "pairs.value",
+              "to": "constantTime.pairs"
             },
             {
               "kind": "flow",
-              "from": "constantTime",
-              "to": "constantResult"
+              "from": "constantTime.equal",
+              "to": "constantResult.value"
             }
           ],
           "successions": [],

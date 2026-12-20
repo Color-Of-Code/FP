@@ -29,10 +29,10 @@ package TypeClasses {
             }
         }
 
-        connection connect showClass to intInstance : "implements";
-        connection connect showClass to boolInstance : "implements";
-        connection connect intInstance to client : "selected by type";
-        connection connect boolInstance to client : "selected by type";
+        connection connect showClass to intInstance { @FpEdgePresentation { :>> label = "implements"; } }
+        connection connect showClass to boolInstance { @FpEdgePresentation { :>> label = "implements"; } }
+        connection connect intInstance to client { @FpEdgePresentation { :>> label = "selected by type"; } }
+        connection connect boolInstance to client { @FpEdgePresentation { :>> label = "selected by type"; } }
     }
 
     view diagram : FpIbdView {

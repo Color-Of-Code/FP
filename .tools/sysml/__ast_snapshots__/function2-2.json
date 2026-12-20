@@ -120,6 +120,12 @@
               {
                 "kind": "object",
                 "id": "pairFunction",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "f : (a, b) ⟶ c",
                 "role": "hof",
                 "tooltip": "One argument: the input is a pair.",
@@ -131,6 +137,12 @@
               {
                 "kind": "object",
                 "id": "curriedFunction",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "curry(f) : a ⟶ (b ⟶ c)",
                 "role": "hof",
                 "tooltip": "The curried function takes a first, then returns a function for b.",
@@ -142,6 +154,12 @@
               {
                 "kind": "object",
                 "id": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a",
                 "role": "value",
                 "laneId": "first",
@@ -152,6 +170,12 @@
               {
                 "kind": "object",
                 "id": "partialFunction",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "b ⟶ c",
                 "role": "hof",
                 "tooltip": "The first call returns this function for the second call.",
@@ -163,6 +187,12 @@
               {
                 "kind": "object",
                 "id": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b",
                 "role": "value",
                 "laneId": "second",
@@ -173,6 +203,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "c",
                 "role": "value",
                 "laneId": "second",
@@ -186,43 +222,43 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "pairFunction",
-                "to": "curry"
+                "from": "pairFunction.value",
+                "to": "curry.function"
               },
               {
                 "kind": "flow",
-                "from": "curry",
-                "to": "curriedFunction"
+                "from": "curry._",
+                "to": "curriedFunction.value"
               },
               {
                 "kind": "flow",
-                "from": "curriedFunction",
-                "to": "applyFirst"
+                "from": "curriedFunction.value",
+                "to": "applyFirst.function"
               },
               {
                 "kind": "flow",
-                "from": "a",
-                "to": "applyFirst"
+                "from": "a.value",
+                "to": "applyFirst.a"
               },
               {
                 "kind": "flow",
-                "from": "applyFirst",
-                "to": "partialFunction"
+                "from": "applyFirst._",
+                "to": "partialFunction.value"
               },
               {
                 "kind": "flow",
-                "from": "partialFunction",
-                "to": "applySecond"
+                "from": "partialFunction.value",
+                "to": "applySecond.function"
               },
               {
                 "kind": "flow",
-                "from": "b",
-                "to": "applySecond"
+                "from": "b.value",
+                "to": "applySecond.b"
               },
               {
                 "kind": "flow",
-                "from": "applySecond",
-                "to": "result"
+                "from": "applySecond._",
+                "to": "result.value"
               }
             ],
             "successions": [],
@@ -334,6 +370,12 @@
             {
               "kind": "object",
               "id": "pairFunction",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "f : (a, b) ⟶ c",
               "role": "hof",
               "tooltip": "One argument: the input is a pair.",
@@ -345,6 +387,12 @@
             {
               "kind": "object",
               "id": "curriedFunction",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "curry(f) : a ⟶ (b ⟶ c)",
               "role": "hof",
               "tooltip": "The curried function takes a first, then returns a function for b.",
@@ -356,6 +404,12 @@
             {
               "kind": "object",
               "id": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a",
               "role": "value",
               "laneId": "first",
@@ -366,6 +420,12 @@
             {
               "kind": "object",
               "id": "partialFunction",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "b ⟶ c",
               "role": "hof",
               "tooltip": "The first call returns this function for the second call.",
@@ -377,6 +437,12 @@
             {
               "kind": "object",
               "id": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b",
               "role": "value",
               "laneId": "second",
@@ -387,6 +453,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "c",
               "role": "value",
               "laneId": "second",
@@ -400,43 +472,43 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "pairFunction",
-              "to": "curry"
+              "from": "pairFunction.value",
+              "to": "curry.function"
             },
             {
               "kind": "flow",
-              "from": "curry",
-              "to": "curriedFunction"
+              "from": "curry._",
+              "to": "curriedFunction.value"
             },
             {
               "kind": "flow",
-              "from": "curriedFunction",
-              "to": "applyFirst"
+              "from": "curriedFunction.value",
+              "to": "applyFirst.function"
             },
             {
               "kind": "flow",
-              "from": "a",
-              "to": "applyFirst"
+              "from": "a.value",
+              "to": "applyFirst.a"
             },
             {
               "kind": "flow",
-              "from": "applyFirst",
-              "to": "partialFunction"
+              "from": "applyFirst._",
+              "to": "partialFunction.value"
             },
             {
               "kind": "flow",
-              "from": "partialFunction",
-              "to": "applySecond"
+              "from": "partialFunction.value",
+              "to": "applySecond.function"
             },
             {
               "kind": "flow",
-              "from": "b",
-              "to": "applySecond"
+              "from": "b.value",
+              "to": "applySecond.b"
             },
             {
               "kind": "flow",
-              "from": "applySecond",
-              "to": "result"
+              "from": "applySecond._",
+              "to": "result.value"
             }
           ],
           "successions": [],

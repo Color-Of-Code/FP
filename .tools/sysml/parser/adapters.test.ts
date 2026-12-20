@@ -1,50 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { strOrIdent, optionalStrOrIdent, adaptPackage, adaptDiagramMeta } from "./adapters.ts";
+import { adaptPackage, adaptDiagramMeta } from "./adapters.ts";
 import { requireAt } from "../lib/fp.ts";
-
-// ── strOrIdent ──────────────────────────────────────────────────────────────
-
-describe("strOrIdent", () => {
-  it("returns bare identifiers unchanged", () => {
-    expect(strOrIdent("foo")).toBe("foo");
-  });
-
-  it("strips surrounding quotes", () => {
-    expect(strOrIdent('"hello"')).toBe("hello");
-  });
-
-  it("unescapes backslash-quotes inside quoted strings", () => {
-    expect(strOrIdent('"say \\"hi\\""')).toBe('say "hi"');
-  });
-
-  it("returns empty string for undefined", () => {
-    expect(strOrIdent(undefined)).toBe("");
-  });
-
-  it("returns empty string for empty string", () => {
-    expect(strOrIdent("")).toBe("");
-  });
-});
-
-// ── optionalStrOrIdent ──────────────────────────────────────────────────────
-
-describe("optionalStrOrIdent", () => {
-  it("normalises a defined value", () => {
-    expect(optionalStrOrIdent('"quoted"')).toBe("quoted");
-  });
-
-  it("returns undefined for undefined input when no fallback", () => {
-    expect(optionalStrOrIdent(undefined)).toBeUndefined();
-  });
-
-  it("returns fallback for undefined input", () => {
-    expect(optionalStrOrIdent(undefined, "fb")).toBe("fb");
-  });
-
-  it("ignores fallback when value is defined", () => {
-    expect(optionalStrOrIdent("x", "fb")).toBe("x");
-  });
-});
 
 // ── adaptPackage (integration via Langium round-trip) ───────────────────────
 
@@ -67,6 +23,7 @@ function adaptActivityObjects(...fields: Record<string, string>[]) {
   const items = fields.map((metadata, index) =>
     stub("ItemUsage", {
       id: `item-${index}`,
+      features: [],
       metadata: [presentationMetadata("FpNodePresentation", metadata)],
     }),
   );
@@ -78,6 +35,7 @@ function adaptActivityObjects(...fields: Record<string, string>[]) {
 function adaptActivityObjectWithMetadata(...blocks: Record<string, string>[]) {
   const item = stub("ItemUsage", {
     id: "item",
+    features: [],
     metadata: blocks.map(fields => presentationMetadata("FpNodePresentation", fields)),
   });
   const action = stub("ActionDef", { name: "Example", members: [item] });
@@ -137,18 +95,20 @@ describe("adaptPackage", () => {
       laneOrder: "1",
       laneMemberOrder: String(memberOrder),
     })];
-    const port = stub("InlinePort", { id: "p1", direction: "in", metadata: laneMetadata(0) });
+    const port = stub("InlinePort", {
+      id: "p1",
+      features: [stub("PinDeclaration", { id: "value", direction: "in", type: "Int" })],
+      metadata: laneMetadata(0),
+    });
     const part = stub("PartUsage", { id: "cpu", ports: [], metadata: laneMetadata(2) });
-    const conn = stub("ConnectionUsage", { from: "a", to: "b" });
-    const note = stub("NoteUsage", { id: "n1", target: "cpu", text: "note" });
-    const partDef = stub("PartDef", { name: "Board", members: [port, part, conn, note] });
+    const conn = stub("ConnectionUsage", { from: "a", to: "b", metadata: [] });
+    const partDef = stub("PartDef", { name: "Board", members: [port, part, conn] });
     const pkg = stub("Package", { name: "P", members: [partDef] });
     const result = adaptPackage(pkg as never);
     const pd = requireAt(result.partDefs, 0);
-    expect(pd.ports).toHaveLength(1);
+    expect(pd.ports).toEqual([expect.objectContaining({ id: "p1", direction: "in", type: "Int" })]);
     expect(pd.parts).toHaveLength(1);
     expect(pd.connections).toHaveLength(1);
-    expect(pd.notes).toHaveLength(1);
     expect(pd.lanes).toEqual([{
       kind: "lane",
       id: "application",
@@ -164,6 +124,7 @@ describe("adaptPackage", () => {
     const action = stub("ActionUsage", { id: "a1" });
     const obj = stub("ItemUsage", {
       id: "o1",
+      features: [],
       metadata: [presentationMetadata("FpNodePresentation", {
         role: "value",
         tooltip: "object tip",
@@ -173,14 +134,16 @@ describe("adaptPackage", () => {
         laneMemberOrder: "1",
       })],
     });
-    const decision = stub("DecisionNode", { id: "d1" });
-    const merge = stub("MergeNode", { id: "m1" });
-    const flow = stub("FlowUsage", { from: "a1", to: "o1", label: '"lbl"' });
-    const succ = stub("SuccessionUsage", { from: "a1", to: "d1" });
-    const note = stub("NoteUsage", { id: "n1", target: "a1", text: "txt" });
+    const decision = stub("DecisionNode", { id: "d1", features: [] });
+    const merge = stub("MergeNode", { id: "m1", features: [] });
+    const flow = stub("FlowUsage", {
+      from: "a1.out", to: "o1.value",
+      metadata: [presentationMetadata("FpEdgePresentation", { label: "lbl" })],
+    });
+    const succ = stub("SuccessionUsage", { from: "a1", to: "d1", metadata: [] });
     const actDef = stub("ActionDef", {
       name: "myAct",
-      members: [action, obj, decision, merge, flow, succ, note],
+      members: [action, obj, decision, merge, flow, succ],
     });
     const pkg = stub("Package", { name: "P", members: [actDef] });
     const result = adaptPackage(pkg as never);
@@ -194,7 +157,6 @@ describe("adaptPackage", () => {
     expect(ad.flows).toHaveLength(1);
     expect(requireAt(ad.flows, 0).label).toBe("lbl");
     expect(ad.successions).toHaveLength(1);
-    expect(ad.notes).toHaveLength(1);
     expect(ad.lanes).toHaveLength(1);
     expect(requireAt(ad.lanes, 0)).toEqual({
       kind: "lane",
@@ -224,7 +186,7 @@ describe("adaptPackage", () => {
   });
 
   it("ObjectNode type is undefined when not provided", () => {
-    const obj = stub("ItemUsage", { id: "o" });
+    const obj = stub("ItemUsage", { id: "o", features: [] });
     const actDef = stub("ActionDef", { name: "A", members: [obj] });
     const pkg = stub("Package", { name: "P", members: [actDef] });
     const result = adaptPackage(pkg as never);
@@ -300,17 +262,31 @@ describe("adaptPackage", () => {
     expect(adaptViewDirection("TB")).toBe("TB");
   });
 
-  it("ConnectionUsage adapts via and label", () => {
+  it("ConnectionUsage adapts its name and edge label", () => {
     const conn = stub("ConnectionUsage", {
-      cid: "c1", from: "a", to: "b", via: "p", label: '"Link"',
+      id: "c1", from: "a", to: "b",
+      metadata: [presentationMetadata("FpEdgePresentation", { label: "Link" })],
     });
     const partDef = stub("PartDef", { name: "X", members: [conn] });
     const pkg = stub("Package", { name: "P", members: [partDef] });
     const result = adaptPackage(pkg as never);
     const c = requireAt(requireAt(result.partDefs, 0).connections, 0);
     expect(c.id).toBe("c1");
-    expect(c.via).toBe("p");
     expect(c.label).toBe("Link");
+  });
+
+  it.each([
+    ["no feature", []],
+    ["two features", [{ direction: "in" }, { direction: "out" }]],
+    ["an inout feature", [{ direction: "inout" }]],
+  ])("rejects a port with %s", (_, features) => {
+    const port = stub("InlinePort", {
+      id: "p",
+      features: features.map(f => stub("PinDeclaration", { id: "value", ...f })),
+      metadata: [],
+    });
+    const pkg = stub("Package", { name: "P", members: [stub("PartDef", { name: "X", members: [port] })] });
+    expect(() => adaptPackage(pkg as never)).toThrow("Port 'p' must own exactly one 'in' or 'out' feature.");
   });
 });
 

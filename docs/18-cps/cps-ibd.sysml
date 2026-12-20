@@ -12,19 +12,22 @@ package CpsSignature {
     private import FpDiagram::*;
 
     part def cps_f {
-        port in  x {
+        port x {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a";
                 :>> tooltip = "x : a — the argument, supplied on every call";
             }
         }
-        port in  k {
+        port k {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "b ⟶ r";
                 :>> tooltip = "k : b ⟶ r — the continuation: what to do with the result, i.e. the rest of the computation. Supplied on every call.";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "r";
                 :>> tooltip = "result : r — the answer, produced by k. The function never returns b.";
@@ -45,17 +48,20 @@ package CpsSignature {
                 :>> role = "function";
                 :>> tooltip = "The original computation: f x produces b.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -68,17 +74,20 @@ package CpsSignature {
                 :>> role = "function";
                 :>> tooltip = "Instead of returning b to a caller, hand it to the continuation: k b. Control passes forward; nothing returns here.";
             }
-            port in  k {
+            port k {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ r";
                 }
             }
-            port in  b {
+            port b {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "r";
                     :>> label = "";
@@ -86,10 +95,10 @@ package CpsSignature {
             }
         }
 
-        connection connect f       to run_f.f : "captured";
-        connection connect x       to run_f.a : "argument";
-        connection connect run_f._ to call_k.b : "b (not returned)";
-        connection connect k       to call_k.k : "continuation";
+        connection connect f to run_f.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect x to run_f.a { @FpEdgePresentation { :>> label = "argument"; } }
+        connection connect run_f._ to call_k.b { @FpEdgePresentation { :>> label = "b (not returned)"; } }
+        connection connect k to call_k.k { @FpEdgePresentation { :>> label = "continuation"; } }
         connection connect call_k._ to result;
     }
 

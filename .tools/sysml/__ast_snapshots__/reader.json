@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "reader",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Reader Config String",
                 "role": "function",
                 "tooltip": "A suspended Reader computation: a function from Config to String."
@@ -57,6 +63,13 @@
                 "kind": "object",
                 "id": "env",
                 "type": "Config",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Config",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The shared environment supplied when the Reader computation runs."
               },
@@ -64,6 +77,13 @@
                 "kind": "object",
                 "id": "result",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The result produced by applying the Reader computation to this environment."
               }
@@ -73,20 +93,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "reader",
-                "to": "runReader",
+                "from": "reader.value",
+                "to": "runReader.reader",
                 "label": "Reader Config String"
               },
               {
                 "kind": "flow",
-                "from": "env",
-                "to": "runReader",
+                "from": "env.value",
+                "to": "runReader.env",
                 "label": "Config"
               },
               {
                 "kind": "flow",
-                "from": "runReader",
-                "to": "result",
+                "from": "runReader.result",
+                "to": "result.value",
                 "label": "String"
               }
             ],
@@ -125,6 +145,12 @@
             {
               "kind": "object",
               "id": "reader",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Reader Config String",
               "role": "function",
               "tooltip": "A suspended Reader computation: a function from Config to String."
@@ -133,6 +159,13 @@
               "kind": "object",
               "id": "env",
               "type": "Config",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Config",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "The shared environment supplied when the Reader computation runs."
             },
@@ -140,6 +173,13 @@
               "kind": "object",
               "id": "result",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "The result produced by applying the Reader computation to this environment."
             }
@@ -149,20 +189,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "reader",
-              "to": "runReader",
+              "from": "reader.value",
+              "to": "runReader.reader",
               "label": "Reader Config String"
             },
             {
               "kind": "flow",
-              "from": "env",
-              "to": "runReader",
+              "from": "env.value",
+              "to": "runReader.env",
               "label": "Config"
             },
             {
               "kind": "flow",
-              "from": "runReader",
-              "to": "result",
+              "from": "runReader.result",
+              "to": "result.value",
               "label": "String"
             }
           ],

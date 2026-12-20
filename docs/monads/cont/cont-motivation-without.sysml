@@ -41,6 +41,7 @@ package ContMotivationWithout {
     action def ContChainWithout {
         // input
         item x : A {
+            out value : A;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "x : A — the input to the chain.";
@@ -68,27 +69,43 @@ package ContMotivationWithout {
         }
 
         // one ABORT guard per step
-        decide check1 : "ABORT?" {
+        decide check1 {
+            in value;
+            out abortValue;
+            out continueValue;
+            out didAbort : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "ABORT?";
                 :>> tooltip = "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail.";
             }
         }
-        decide check2 : "ABORT?" {
+        decide check2 {
+            in value;
+            out abortValue;
+            out continueValue;
+            out didAbort : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "ABORT?";
                 :>> tooltip = "Sentinel guard #2 — same shape, different step.";
             }
         }
-        decide check3 : "ABORT?" {
+        decide check3 {
+            in value;
+            out abortValue;
+            out continueValue;
+            out didAbort : ScalarValues::Boolean;
             @FpNodePresentation {
+                :>> label = "ABORT?";
                 :>> tooltip = "Sentinel guard #3 — yet another by-hand check.";
             }
         }
 
         // all ABORT branches converge here
-        merge abortRail;
+        merge abortRail { inout value; }
 
         // outputs
         item aborted {
+            in value;
             @FpNodePresentation {
                 :>> label = "ABORT";
                 :>> role = "type";
@@ -96,6 +113,7 @@ package ContMotivationWithout {
             }
         }
         item final {
+            in value;
             @FpNodePresentation {
                 :>> label = "D";
                 :>> role = "value";
@@ -104,20 +122,26 @@ package ContMotivationWithout {
         }
 
         // happy path
-        flow from x      to step1;
-        flow from step1  to check1    : "B | ABORT";
-        flow from check1 to abortRail : "ABORT";
-        flow from check1 to step2     : "b : B";
+        flow from x.value to step1.a;
+        flow from step1._ to check1.value { @FpEdgePresentation { :>> label = "B | ABORT"; } }
+        flow check1ToAbortRail from check1.abortValue to abortRail.value { @FpEdgePresentation { :>> label = "ABORT"; } }
+        first check1 if check1.didAbort then check1ToAbortRail;
+        flow check1ToStep2 from check1.continueValue to step2.b { @FpEdgePresentation { :>> label = "b : B"; } }
+        first check1 if not check1.didAbort then check1ToStep2;
 
-        flow from step2  to check2    : "C | ABORT";
-        flow from check2 to abortRail : "ABORT";
-        flow from check2 to step3     : "c : C";
+        flow from step2._ to check2.value { @FpEdgePresentation { :>> label = "C | ABORT"; } }
+        flow check2ToAbortRail from check2.abortValue to abortRail.value { @FpEdgePresentation { :>> label = "ABORT"; } }
+        first check2 if check2.didAbort then check2ToAbortRail;
+        flow check2ToStep3 from check2.continueValue to step3.c { @FpEdgePresentation { :>> label = "c : C"; } }
+        first check2 if not check2.didAbort then check2ToStep3;
 
-        flow from step3  to check3    : "D | ABORT";
-        flow from check3 to abortRail : "ABORT";
-        flow from check3 to final     : "d : D";
+        flow from step3._ to check3.value { @FpEdgePresentation { :>> label = "D | ABORT"; } }
+        flow check3ToAbortRail from check3.abortValue to abortRail.value { @FpEdgePresentation { :>> label = "ABORT"; } }
+        first check3 if check3.didAbort then check3ToAbortRail;
+        flow check3ToFinal from check3.continueValue to final.value { @FpEdgePresentation { :>> label = "d : D"; } }
+        first check3 if not check3.didAbort then check3ToFinal;
 
-        flow from abortRail to aborted;
+        flow from abortRail.value to aborted.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

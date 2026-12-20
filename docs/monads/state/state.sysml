@@ -17,6 +17,7 @@ package StateOverview {
 
     action def StateProcess {
         item computation {
+            out value;
             @FpNodePresentation {
                 :>> label = "State Int Int";
                 :>> role = "function";
@@ -24,6 +25,7 @@ package StateOverview {
             }
         }
         item initial : Int {
+            out value : Int;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Initial counter state s₀ = 0.";
@@ -36,6 +38,7 @@ package StateOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "(Int, Int)";
                 :>> role = "value";
@@ -43,9 +46,9 @@ package StateOverview {
             }
         }
 
-        flow from computation to runState : "State Int Int";
-        flow from initial to runState : Int;
-        flow from runState to result : "(Int, Int)";
+        flow from computation.value to runState.computation { @FpEdgePresentation { :>> label = "State Int Int"; } }
+        flow from initial.value to runState.initial { @FpEdgePresentation { :>> label = "Int"; } }
+        flow from runState.resultState to result.value { @FpEdgePresentation { :>> label = "(Int, Int)"; } }
     }
 
     view diagram : FpActivityView {

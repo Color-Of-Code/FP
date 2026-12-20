@@ -19,6 +19,7 @@ package EquationalReasoningMotivation {
 
     action def StatefulCalls {
         item start {
+            out value;
             @FpNodePresentation {
                 :>> label = "counter 0";
                 :>> role = "value";
@@ -47,6 +48,7 @@ package EquationalReasoningMotivation {
             }
         }
         item finish {
+            in value;
             @FpNodePresentation {
                 :>> label = "counter 2";
                 :>> role = "value";
@@ -66,6 +68,7 @@ package EquationalReasoningMotivation {
             }
         }
         item sum {
+            in value;
             @FpNodePresentation {
                 :>> label = "sum 3";
                 :>> role = "value";
@@ -76,12 +79,12 @@ package EquationalReasoningMotivation {
             }
         }
 
-        flow from start to tick1;
-        flow from tick1 to tick2 : "counter 1";
-        flow from tick2 to finish;
-        flow from tick2 to add : "value 2";
-        flow from tick1 to add : "value 1";
-        flow from add to sum;
+        flow from start.value to tick1.before;
+        flow from tick1.'after' to tick2.before { @FpEdgePresentation { :>> label = "counter 1"; } }
+        flow from tick2.'after' to finish.value;
+        flow from tick2.result to add.right { @FpEdgePresentation { :>> label = "value 2"; } }
+        flow from tick1.result to add.left { @FpEdgePresentation { :>> label = "value 1"; } }
+        flow from add._ to sum.value;
     }
 
     view diagram : FpActivityView {

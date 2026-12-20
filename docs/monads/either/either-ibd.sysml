@@ -10,19 +10,22 @@ package EitherSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "Either e a";
                 :>> tooltip = "Either e a — Right a (carry a) or Left e (carry error e)";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ Either e b";
                 :>> tooltip = "f : a ⟶ Either e b — user code; may itself return Left e";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "Either e b";
                 :>> tooltip = "Either e b — Right b (all steps succeeded) or Left e (first error propagated, unchanged)";
@@ -35,18 +38,21 @@ package EitherSignature {
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the constructor.\nRight a → the payload a leaves through 'right'\nLeft e  → the error e leaves through 'left'";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Either e a";
                     :>> label = "";
                 }
             }
-            port out right {
+            port right {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out left {
+            port left {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "e";
                 }
@@ -58,17 +64,20 @@ package EitherSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the payload. Only reachable on the Right path — on Left, f is never called.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Either e b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Either e b";
                     :>> label = "";
@@ -81,12 +90,14 @@ package EitherSignature {
                 :>> role = "function";
                 :>> tooltip = "Short-circuit: the error value is rewrapped as Left e, unchanged — unlike Maybe, the reason is preserved.";
             }
-            port in  e {
+            port e {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "e";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Either e b";
                     :>> label = "";
@@ -94,10 +105,10 @@ package EitherSignature {
             }
         }
 
-        connection connect ma         to match._ : "wrapped";
-        connection connect f          to call.f : "user code";
-        connection connect match.right to call.a : "payload";
-        connection connect match.left to skip.e : "error kept";
+        connection connect ma to match._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect match.right to call.a { @FpEdgePresentation { :>> label = "payload"; } }
+        connection connect match.left to skip.e { @FpEdgePresentation { :>> label = "error kept"; } }
         connection connect call._     to mb;
         connection connect skip._     to mb;
     }

@@ -14,7 +14,8 @@ package STMSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "b — the result once atomically has committed the whole transaction";
@@ -49,17 +50,20 @@ package STMSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the first action against the log, producing a.";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "STM a";
                 }
             }
-            port in  log {
+            port log {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "log";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -72,17 +76,20 @@ package STMSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next atomic action, not yet run.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ STM b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "STM b";
                     :>> label = "";
@@ -95,17 +102,20 @@ package STMSignature {
                 :>> role = "function";
                 :>> tooltip = "The STM-specific join: run the action f built against the SAME log, so both steps form one atomic unit.";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "STM b";
                 }
             }
-            port in  log {
+            port log {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "log";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -118,13 +128,15 @@ package STMSignature {
                 :>> role = "function";
                 :>> tooltip = "atomically: validate the log against the current TVar values. If nothing conflicts, publish all writes at once; otherwise (or on retry) discard the log and start over.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -132,14 +144,14 @@ package STMSignature {
             }
         }
 
-        connection connect ma         to run_ma.m : "captured";
-        connection connect log        to run_ma.log : "shared log";
-        connection connect run_ma._   to call.a : "result";
-        connection connect f          to call.f : "captured";
-        connection connect call._     to run_next.m : "next action";
-        connection connect log        to run_next.log : "same log";
-        connection connect run_next._ to commit._ : "tentative result";
-        connection connect commit._   to result;
+        connection connect ma to run_ma.m { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect log to run_ma.log { @FpEdgePresentation { :>> label = "shared log"; } }
+        connection connect run_ma._ to call.a { @FpEdgePresentation { :>> label = "result"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect call._ to run_next.m { @FpEdgePresentation { :>> label = "next action"; } }
+        connection connect log to run_next.log { @FpEdgePresentation { :>> label = "same log"; } }
+        connection connect run_next._ to commit._ { @FpEdgePresentation { :>> label = "tentative result"; } }
+        connection connect commit.result   to result;
     }
 
     view diagram : FpIbdView {

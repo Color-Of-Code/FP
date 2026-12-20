@@ -74,6 +74,7 @@ package ProbMotivationWith {
 
         // bind in rollDie as the conditional distribution
         item rollDieFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "CoinFace ⟶ Prob Int";
                 :>> role = "hof";
@@ -97,6 +98,7 @@ package ProbMotivationWith {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Prob Int";
                 :>> role = "type";
@@ -109,14 +111,13 @@ package ProbMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from biasedCoin to bindRoll  : "Prob CoinFace";
-        flow from bindRoll   to outResult : "runProb";
+        flow from biasedCoin._ to bindRoll.ma { @FpEdgePresentation { :>> label = "Prob CoinFace"; } }
+        flow from bindRoll._ to outResult.value { @FpEdgePresentation { :>> label = "runProb"; } }
 
         // the conditional distribution is supplied as the f argument
-        flow from rollDieFn  to bindRoll;
+        flow from rollDieFn.value to bindRoll.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

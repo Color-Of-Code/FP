@@ -14,13 +14,15 @@ package ContSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  k {
+        port k {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "b ⟶ r";
                 :>> tooltip = "k : b ⟶ r — the final continuation: what to do with b once everything is done. Supplied each time the Cont is run.";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "r";
                 :>> tooltip = "r — the final answer of the whole computation; callCC can capture k to exit early";
@@ -48,17 +50,20 @@ package ContSignature {
                 :>> role = "function";
                 :>> tooltip = "Builds the new continuation k' = \\a -> f a k.\nWhen k' receives a, it runs f a and hands it the ORIGINAL continuation k — this is the Cont-specific join.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Cont r b";
                 }
             }
-            port in  k {
+            port k {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ r";
                 }
             }
-            port out k2 {
+            port k2 {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ r";
                 }
@@ -70,17 +75,20 @@ package ContSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the original computation, handing it k' instead of k. It decides if and when to call k' (once, many times, or never — callCC, early exit).";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Cont r a";
                 }
             }
-            port in  k2 {
+            port k2 {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ r";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "r";
                     :>> label = "";
@@ -88,10 +96,10 @@ package ContSignature {
             }
         }
 
-        connection connect f         to bridge.f : "captured";
-        connection connect k         to bridge.k : "final continuation";
-        connection connect bridge.k2 to run.k2 : "new continuation k'";
-        connection connect ma        to run.m : "captured";
+        connection connect f to bridge.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect k to bridge.k { @FpEdgePresentation { :>> label = "final continuation"; } }
+        connection connect bridge.k2 to run.k2 { @FpEdgePresentation { :>> label = "new continuation k'"; } }
+        connection connect ma to run.m { @FpEdgePresentation { :>> label = "captured"; } }
         connection connect run._     to result;
     }
 

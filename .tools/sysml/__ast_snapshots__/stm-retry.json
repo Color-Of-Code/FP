@@ -37,6 +37,12 @@
               {
                 "kind": "object",
                 "id": "sa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
@@ -47,8 +53,8 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "retry",
-                "to": "sa",
+                "from": "retry.sa",
+                "to": "sa.value",
                 "label": "block; rollback; re-run on TVar change"
               }
             ],
@@ -83,6 +89,12 @@
             {
               "kind": "object",
               "id": "sa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "STM a",
               "role": "type",
               "tooltip": "STM a — type-polymorphic in a because retry never returns through the value channel; the runtime handles the resumption."
@@ -93,8 +105,8 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "retry",
-              "to": "sa",
+              "from": "retry.sa",
+              "to": "sa.value",
               "label": "block; rollback; re-run on TVar change"
             }
           ],

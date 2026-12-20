@@ -20,6 +20,7 @@ package WriterPureImpl {
 
     action def WriterPureProcess {
         item a0  : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -32,6 +33,7 @@ package WriterPureImpl {
             }
         }
         item wa {
+            in value;
             @FpNodePresentation {
                 :>> label = "(a, mempty)";
                 :>> role = "type";
@@ -39,8 +41,8 @@ package WriterPureImpl {
             }
         }
 
-        flow from a0  to wrap;
-        flow from wrap to wa;
+        flow from a0.value to wrap.a;
+        flow from wrap.wa to wa.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

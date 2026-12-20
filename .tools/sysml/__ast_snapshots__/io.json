@@ -56,6 +56,12 @@
               {
                 "kind": "object",
                 "id": "readLine",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "IO String",
                 "role": "type",
                 "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
@@ -63,6 +69,12 @@
               {
                 "kind": "object",
                 "id": "greet",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "String ⟶ IO Unit",
                 "role": "hof",
                 "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
@@ -70,6 +82,12 @@
               {
                 "kind": "object",
                 "id": "confirm",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Unit ⟶ IO Unit",
                 "role": "hof",
                 "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
@@ -77,6 +95,12 @@
               {
                 "kind": "object",
                 "id": "program",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "IO Unit",
                 "role": "type",
                 "tooltip": "The complete description of the sequenced effects; running it performs them in order."
@@ -87,32 +111,32 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "readLine",
-                "to": "bind1",
+                "from": "readLine.value",
+                "to": "bind1.ia",
                 "label": "IO String"
               },
               {
                 "kind": "flow",
-                "from": "greet",
-                "to": "bind1",
+                "from": "greet.value",
+                "to": "bind1.f",
                 "label": "String ⟶ IO Unit"
               },
               {
                 "kind": "flow",
-                "from": "bind1",
-                "to": "bind2",
+                "from": "bind1.ib",
+                "to": "bind2.ia",
                 "label": "IO Unit"
               },
               {
                 "kind": "flow",
-                "from": "confirm",
-                "to": "bind2",
+                "from": "confirm.value",
+                "to": "bind2.f",
                 "label": "Unit ⟶ IO Unit"
               },
               {
                 "kind": "flow",
-                "from": "bind2",
-                "to": "program",
+                "from": "bind2.ib",
+                "to": "program.value",
                 "label": "IO Unit"
               }
             ],
@@ -168,6 +192,12 @@
             {
               "kind": "object",
               "id": "readLine",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "IO String",
               "role": "type",
               "tooltip": "getLine : IO String — a description of reading a line, not an already-read string."
@@ -175,6 +205,12 @@
             {
               "kind": "object",
               "id": "greet",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "String ⟶ IO Unit",
               "role": "hof",
               "tooltip": "greet : String ⟶ IO Unit — constructs an output action using the name."
@@ -182,6 +218,12 @@
             {
               "kind": "object",
               "id": "confirm",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Unit ⟶ IO Unit",
               "role": "hof",
               "tooltip": "confirm : Unit ⟶ IO Unit — constructs the final output action."
@@ -189,6 +231,12 @@
             {
               "kind": "object",
               "id": "program",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "IO Unit",
               "role": "type",
               "tooltip": "The complete description of the sequenced effects; running it performs them in order."
@@ -199,32 +247,32 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "readLine",
-              "to": "bind1",
+              "from": "readLine.value",
+              "to": "bind1.ia",
               "label": "IO String"
             },
             {
               "kind": "flow",
-              "from": "greet",
-              "to": "bind1",
+              "from": "greet.value",
+              "to": "bind1.f",
               "label": "String ⟶ IO Unit"
             },
             {
               "kind": "flow",
-              "from": "bind1",
-              "to": "bind2",
+              "from": "bind1.ib",
+              "to": "bind2.ia",
               "label": "IO Unit"
             },
             {
               "kind": "flow",
-              "from": "confirm",
-              "to": "bind2",
+              "from": "confirm.value",
+              "to": "bind2.f",
               "label": "Unit ⟶ IO Unit"
             },
             {
               "kind": "flow",
-              "from": "bind2",
-              "to": "program",
+              "from": "bind2.ib",
+              "to": "program.value",
               "label": "IO Unit"
             }
           ],

@@ -15,13 +15,15 @@ package RecursionSchemesSignature {
     private import FpDiagram::*;
 
     part def reducer {
-        port in  t {
+        port t {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "Fix F";
                 :>> tooltip = "t : Fix F — the structure to reduce, supplied on every call";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "a";
                 :>> tooltip = "result : a — the whole structure reduced to a single value";
@@ -42,13 +44,15 @@ package RecursionSchemesSignature {
                 :>> role = "function";
                 :>> tooltip = "unFix :: Fix F ⟶ F (Fix F) — peel one layer: the node's constructor with its children still unreduced.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Fix F";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F (Fix F)";
                     :>> label = "";
@@ -61,18 +65,21 @@ package RecursionSchemesSignature {
                 :>> role = "function";
                 :>> tooltip = "fmap (cata alg) :: F (Fix F) ⟶ F a — the recursion. cata alg is this very block, applied to every child under F; the shape of the layer is kept.";
             }
-            port in  alg {
+            port alg {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F a ⟶ a";
                 }
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F (Fix F)";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F a";
                     :>> label = "";
@@ -85,18 +92,21 @@ package RecursionSchemesSignature {
                 :>> role = "function";
                 :>> tooltip = "alg :: F a ⟶ a — applied exactly once per node, on a layer whose children are already reduced.";
             }
-            port in  alg {
+            port alg {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F a ⟶ a";
                 }
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F a";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -104,12 +114,12 @@ package RecursionSchemesSignature {
             }
         }
 
-        connection connect t          to unfix._ : "structure";
-        connection connect unfix._    to recurse._ : "children (internal only)";
-        connection connect alg        to recurse.alg : "same algebra";
-        connection connect recurse._  to apply._ : "children reduced";
-        connection connect alg        to apply.alg : "algebra";
-        connection connect apply._    to result;
+        connection connect t to unfix._ { @FpEdgePresentation { :>> label = "structure"; } }
+        connection connect unfix.result to recurse._ { @FpEdgePresentation { :>> label = "children (internal only)"; } }
+        connection connect alg to recurse.alg { @FpEdgePresentation { :>> label = "same algebra"; } }
+        connection connect recurse.result to apply._ { @FpEdgePresentation { :>> label = "children reduced"; } }
+        connection connect alg to apply.alg { @FpEdgePresentation { :>> label = "algebra"; } }
+        connection connect apply.result    to result;
     }
 
     view diagram : FpIbdView {

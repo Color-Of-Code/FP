@@ -55,6 +55,7 @@ package ConcurrencyMotivation {
 
     action def ConcurrencyChoices {
         item shared {
+            out value;
             @FpNodePresentation {
                 :>> label = "Shared State";
             }
@@ -66,18 +67,21 @@ package ConcurrencyMotivation {
             }
         }
         item unsafe {
+            in value;
             @FpNodePresentation {
                 :>> label = "Race or deadlock";
             }
         }
 
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "Immutable Values";
             }
         }
         action 'parallel' : PureParallelism;
         item results {
+            in value;
             @FpNodePresentation {
                 :>> label = "Parallel Results";
             }
@@ -85,31 +89,34 @@ package ConcurrencyMotivation {
 
         action transaction : Transaction;
         item atomic {
+            in value;
             @FpNodePresentation {
                 :>> label = "Atomic Result";
             }
         }
 
         item 'message' {
+            out value;
             @FpNodePresentation {
                 :>> label = "Immutable Message";
             }
         }
         action 'actor' : ActorMessage;
         item isolated {
+            in value;
             @FpNodePresentation {
                 :>> label = "Isolated State";
             }
         }
 
-        flow from shared to locking;
-        flow from locking to unsafe;
-        flow from values to 'parallel';
-        flow from 'parallel' to results;
-        flow from shared to transaction;
-        flow from transaction to atomic;
-        flow from 'message' to 'actor';
-        flow from 'actor' to isolated;
+        flow from shared.value to locking.shared;
+        flow from locking.outcome to unsafe.value;
+        flow from values.value to 'parallel'.values;
+        flow from 'parallel'.results to results.value;
+        flow from shared.value to transaction.shared;
+        flow from transaction.result to atomic.value;
+        flow from 'message'.value to 'actor'.'message';
+        flow from 'actor'.delivered to isolated.value;
     }
 
     view diagram : FpActivityView {

@@ -74,6 +74,12 @@
               {
                 "kind": "object",
                 "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "List Outcome",
                 "role": "value",
                 "tooltip": "[Heads, Tails]"
@@ -81,6 +87,12 @@
               {
                 "kind": "object",
                 "id": "dist",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Prob Outcome",
                 "role": "type",
                 "tooltip": "A distribution of outcomes with probabilities that sum to 1."
@@ -88,6 +100,12 @@
               {
                 "kind": "object",
                 "id": "predicate",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Outcome ⟶ Bool",
                 "role": "hof",
                 "tooltip": "isHeads : Outcome ⟶ Bool"
@@ -96,6 +114,13 @@
                 "kind": "object",
                 "id": "p",
                 "type": "Double",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Double",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The total probability of Heads; for a fair two-outcome list this is 0.5."
               }
@@ -105,32 +130,32 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "uniform",
+                "from": "values.value",
+                "to": "uniform.values",
                 "label": "List Outcome"
               },
               {
                 "kind": "flow",
-                "from": "uniform",
-                "to": "dist",
+                "from": "uniform.dist",
+                "to": "dist.value",
                 "label": "Prob Outcome"
               },
               {
                 "kind": "flow",
-                "from": "dist",
-                "to": "probability",
+                "from": "dist.value",
+                "to": "probability.dist",
                 "label": "Prob Outcome"
               },
               {
                 "kind": "flow",
-                "from": "predicate",
-                "to": "probability",
+                "from": "predicate.value",
+                "to": "probability.pred",
                 "label": "Outcome ⟶ Bool"
               },
               {
                 "kind": "flow",
-                "from": "probability",
-                "to": "p",
+                "from": "probability.p",
+                "to": "p.value",
                 "label": "Double"
               }
             ],
@@ -186,6 +211,12 @@
             {
               "kind": "object",
               "id": "values",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "List Outcome",
               "role": "value",
               "tooltip": "[Heads, Tails]"
@@ -193,6 +224,12 @@
             {
               "kind": "object",
               "id": "dist",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Prob Outcome",
               "role": "type",
               "tooltip": "A distribution of outcomes with probabilities that sum to 1."
@@ -200,6 +237,12 @@
             {
               "kind": "object",
               "id": "predicate",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Outcome ⟶ Bool",
               "role": "hof",
               "tooltip": "isHeads : Outcome ⟶ Bool"
@@ -208,6 +251,13 @@
               "kind": "object",
               "id": "p",
               "type": "Double",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Double",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "The total probability of Heads; for a fair two-outcome list this is 0.5."
             }
@@ -217,32 +267,32 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "values",
-              "to": "uniform",
+              "from": "values.value",
+              "to": "uniform.values",
               "label": "List Outcome"
             },
             {
               "kind": "flow",
-              "from": "uniform",
-              "to": "dist",
+              "from": "uniform.dist",
+              "to": "dist.value",
               "label": "Prob Outcome"
             },
             {
               "kind": "flow",
-              "from": "dist",
-              "to": "probability",
+              "from": "dist.value",
+              "to": "probability.dist",
               "label": "Prob Outcome"
             },
             {
               "kind": "flow",
-              "from": "predicate",
-              "to": "probability",
+              "from": "predicate.value",
+              "to": "probability.pred",
               "label": "Outcome ⟶ Bool"
             },
             {
               "kind": "flow",
-              "from": "probability",
-              "to": "p",
+              "from": "probability.p",
+              "to": "p.value",
               "label": "Double"
             }
           ],

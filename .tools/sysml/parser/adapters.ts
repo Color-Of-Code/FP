@@ -3,27 +3,16 @@
  * renderer-facing types defined in `../model/ast.ts`.
  */
 
+import { CstUtils, GrammarUtils, type CstNode } from "langium";
 import * as G from "../generated/ast.ts";
 import { fromPairs, groupBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
   ActivityDef, ActionDef, ActionUsage, ConnectionUsage, DiagramMeta,
-  DecisionNode, FlowUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage, ObjectNode,
+  DecisionNode, DirectedFeature, FlowUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage, ObjectNode,
   PackageDecl, PartDef, PartUsage, PortDef, PortUsage, PresentationMaps, PresentedNode, Role,
-  ViewUsage,
+  SuccessionUsage, ViewUsage,
 } from "../types.ts";
 import { diagramTypeOf } from "../model/resolve.ts";
-
-const stripQuotes = (value: string | undefined): string =>
-  value?.startsWith('"') ? value.slice(1, -1).replace(/\\"/g, '"') : (value ?? "");
-
-export const strOrIdent: (value: string | undefined) => string = stripQuotes;
-
-export function optionalStrOrIdent(
-  value: string | undefined,
-  fallback?: string,
-): string | undefined {
-  return value !== undefined ? strOrIdent(value) : fallback;
-}
 
 function presentationName(metadata: G.MetadataUsage): string {
   return metadata.name.replace(/^FpDiagram::/, "");
@@ -63,12 +52,14 @@ function nodePresentation(metadata: readonly G.MetadataUsage[] = []): NodePresen
   };
 }
 
-function adaptPortLike(g: G.PinDeclaration | G.InlinePort): PortUsage {
+function adaptFeature(g: G.PinDeclaration): DirectedFeature {
+  return { id: g.id, type: g.type, direction: g.direction, value: g.value };
+}
+
+function adaptPin(g: G.PinDeclaration): PortUsage {
   return {
     kind: "port",
-    id: g.id,
-    type: g.type,
-    direction: g.direction,
+    ...adaptFeature(g),
     ...nodePresentation(g.metadata),
   };
 }
@@ -77,37 +68,65 @@ function adaptPortDef(g: G.PortDef): PortDef {
   return { kind: "portDef", name: g.name };
 }
 
+/** A port's direction and payload type come from the one directed feature it owns. */
+function adaptPort(port: G.InlinePort): PortUsage {
+  const [feature, ...extra] = port.features;
+  if (!feature || extra.length > 0 || feature.direction === "inout") {
+    throw new Error(`Port '${port.id}' must own exactly one 'in' or 'out' feature.`);
+  }
+  return {
+    kind: "port", id: port.id, type: feature.type, direction: feature.direction,
+    ...nodePresentation(port.metadata),
+  };
+}
+
 function adaptPartUsage(g: G.PartUsage): PartUsage {
   const id = g.id;
   return {
     kind: "part",
     id,
     type: g.type,
-    ports: g.ports.map(adaptPortLike),
+    ports: g.ports.map(adaptPort),
     ...nodePresentation(g.metadata),
   };
+}
+
+function edgeLabel(metadata: readonly G.MetadataUsage[]): string | undefined {
+  return metadata.filter(item => presentationName(item) === "FpEdgePresentation")
+    .flatMap(item => item.fields).find(field => field.key === "label")?.value;
 }
 
 function adaptConnection(g: G.ConnectionUsage): ConnectionUsage {
   return {
     kind: "connection",
-    id: g.cid ?? undefined,
+    id: g.id,
     from: g.from,
     to: g.to,
-    via: g.via ?? undefined,
-    label: optionalStrOrIdent(g.label),
+    label: edgeLabel(g.metadata),
   };
+}
+
+function skipWhitespace(node: CstNode | undefined): CstNode | undefined {
+  return node?.hidden && node.text.trim() === "" ? skipWhitespace(CstUtils.getNextNode(node)) : node;
 }
 
 function noteAdapter(members: readonly (G.ActionBodyMember | G.PartDefMember)[]) {
   const annotations = members.filter(G.isMetadataUsage);
-  return (note: G.NoteUsage): NoteUsage => ({
-    kind: "note",
-    id: note.id,
-    target: note.target ?? "",
-    text: strOrIdent(note.text),
-    ...nodePresentation(annotations.filter(annotation => annotation.target === note.id)),
-  });
+  return (note: G.CommentUsage): NoteUsage => {
+    const last = GrammarUtils.findNodeForProperty(note.$cstNode, note.target === undefined ? "id" : "target");
+    // Block comments are hidden tokens elsewhere in SysML.
+    const body = skipWhitespace(last && CstUtils.getNextNode(last));
+    if (!body?.hidden || !body.text.startsWith("/*")) {
+      throw new Error(`Comment '${note.id}' requires a block comment body.`);
+    }
+    return {
+      kind: "note",
+      id: note.id,
+      target: note.target ?? "",
+      text: body.text.slice(2, -2).trim(),
+      ...nodePresentation(annotations.filter(annotation => annotation.target === note.id)),
+    };
+  };
 }
 
 function adaptActionUsage(g: G.ActionUsage): ActionUsage {
@@ -126,41 +145,44 @@ function adaptObjectNode(g: G.ItemUsage | G.AttributeUsage): ObjectNode {
     id: g.id,
     type: g.type,
     ...(G.isAttributeUsage(g) ? { value: g.value } : {}),
+    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
     ...nodePresentation(g.metadata),
   };
 }
 
 function adaptDecisionNode(g: G.DecisionNode): DecisionNode {
-  const presentation = nodePresentation(g.metadata);
   return {
     kind: "decision",
     id: g.id,
-    ...presentation,
-    label: presentation.label ?? optionalStrOrIdent(g.label),
+    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+    ...nodePresentation(g.metadata),
   };
 }
 
 function adaptMergeNode(g: G.MergeNode): MergeNode {
-  const presentation = nodePresentation(g.metadata);
   return {
     kind: "merge",
     id: g.id,
-    ...presentation,
-    label: presentation.label ?? optionalStrOrIdent(g.label),
+    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature) } : {}),
+    ...nodePresentation(g.metadata),
   };
 }
 
 function adaptFlowUsage(g: G.FlowUsage): FlowUsage {
   return {
     kind: "flow",
+    id: g.id,
     from: g.from,
     to: g.to,
-    label: optionalStrOrIdent(g.label),
+    label: edgeLabel(g.metadata),
   };
 }
 
-function adaptSuccession(g: G.SuccessionUsage) {
-  return { kind: "succession" as const, from: g.from, to: g.to };
+function adaptSuccession(g: G.SuccessionUsage): SuccessionUsage {
+  return { kind: "succession", from: g.from, to: g.to,
+    guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
+    label: edgeLabel(g.metadata),
+  };
 }
 
 function pairsFor<N extends { id: string }, V>(
@@ -213,9 +235,9 @@ function adaptPartDef(g: G.PartDef): PartDef {
   const [parts, ports, connections, notes] = partitionByKind(
     g.members,
     [G.isPartUsage, adaptPartUsage],
-    [G.isInlinePort, adaptPortLike],
+    [G.isInlinePort, adaptPort],
     [G.isConnectionUsage, adaptConnection],
-    [G.isNoteUsage, noteAdapter(g.members)],
+    [G.isCommentUsage, noteAdapter(g.members)],
   );
   const maps = presentationMaps([...parts, ...notes]);
   const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))]);
@@ -236,7 +258,7 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
     [G.isMergeNode, adaptMergeNode],
     [G.isFlowUsage, adaptFlowUsage],
     [G.isSuccessionUsage, adaptSuccession],
-    [G.isNoteUsage, noteAdapter(g.members)],
+    [G.isCommentUsage, noteAdapter(g.members)],
   );
   const nodes = [...actions, ...objects, ...decisions, ...merges, ...notes];
   return {
@@ -255,7 +277,7 @@ function adaptActivityDef(g: G.ActionDef): ActivityDef {
 }
 
 function adaptActionDef(g: G.ActionDef): ActionDef {
-  const pins = g.members.filter(G.isPinDeclaration).map(adaptPortLike);
+  const pins = g.members.filter(G.isPinDeclaration).map(adaptPin);
   const duplicate = Object.entries(groupBy(pins, pin => pin.id)).find(([, matches]) => matches.length > 1);
   if (duplicate) {
     throw new Error(`Duplicate parameter name '${duplicate[0]}' in action definition '${g.name}'.`);

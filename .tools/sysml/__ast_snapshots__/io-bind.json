@@ -99,6 +99,12 @@
               {
                 "kind": "object",
                 "id": "ia",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "IO a",
                 "role": "type",
                 "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
@@ -106,6 +112,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ IO b",
                 "role": "hof",
                 "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
@@ -114,6 +126,13 @@
                 "kind": "object",
                 "id": "b",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract."
               }
@@ -123,30 +142,30 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "ia",
-                "to": "exec_a"
+                "from": "ia.value",
+                "to": "exec_a.ia"
               },
               {
                 "kind": "flow",
-                "from": "exec_a",
-                "to": "build",
+                "from": "exec_a.a",
+                "to": "build.a",
                 "label": "a"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "build"
+                "from": "f.value",
+                "to": "build.f"
               },
               {
                 "kind": "flow",
-                "from": "build",
-                "to": "exec_b",
+                "from": "build.ib",
+                "to": "exec_b.ib",
                 "label": "IO b"
               },
               {
                 "kind": "flow",
-                "from": "exec_b",
-                "to": "b"
+                "from": "exec_b.b",
+                "to": "b.value"
               }
             ],
             "successions": [
@@ -213,6 +232,12 @@
             {
               "kind": "object",
               "id": "ia",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "IO a",
               "role": "type",
               "tooltip": "IO a — a description (recipe) of a side-effectful computation. Nothing has run yet."
@@ -220,6 +245,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ IO b",
               "role": "hof",
               "tooltip": "(a ⟶ IO b) — given result a, constructs the next IO action description"
@@ -228,6 +259,13 @@
               "kind": "object",
               "id": "b",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract."
             }
@@ -237,30 +275,30 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "ia",
-              "to": "exec_a"
+              "from": "ia.value",
+              "to": "exec_a.ia"
             },
             {
               "kind": "flow",
-              "from": "exec_a",
-              "to": "build",
+              "from": "exec_a.a",
+              "to": "build.a",
               "label": "a"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "build"
+              "from": "f.value",
+              "to": "build.f"
             },
             {
               "kind": "flow",
-              "from": "build",
-              "to": "exec_b",
+              "from": "build.ib",
+              "to": "exec_b.ib",
               "label": "IO b"
             },
             {
               "kind": "flow",
-              "from": "exec_b",
-              "to": "b"
+              "from": "exec_b.b",
+              "to": "b.value"
             }
           ],
           "successions": [

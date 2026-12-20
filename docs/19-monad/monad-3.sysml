@@ -15,12 +15,14 @@ package MaybeMonadExample {
 
     action def MaybeBindProcess {
         item Ma   : MaybeA {           // Maybe a — Just a or Nothing
+            out value : MaybeA;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Maybe<a> — Nothing propagates automatically (short-circuit)";
             }
         }
         item f {  // effectful fn, HOF input
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Maybe b";
                 :>> role = "hof";
@@ -34,15 +36,16 @@ package MaybeMonadExample {
             }
         }
         item Mb   : MaybeB {           // Maybe b — result
+            in value : MaybeB;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Maybe<b> — Nothing or Just (result of f a)";
             }
         }
 
-        flow from Ma to 'bind';
-        flow from f  to 'bind';
-        flow from 'bind' to Mb;
+        flow from Ma.value to 'bind'.ma;
+        flow from f.value to 'bind'.f;
+        flow from 'bind'.mb to Mb.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

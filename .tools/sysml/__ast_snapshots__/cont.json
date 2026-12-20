@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "computation",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Cont r a",
                 "role": "type",
                 "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
@@ -56,6 +62,12 @@
               {
                 "kind": "object",
                 "id": "k",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ r",
                 "role": "hof",
                 "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
@@ -64,6 +76,13 @@
                 "kind": "object",
                 "id": "result",
                 "type": "r",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "r",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The final result produced when the computation calls k with its value."
               }
@@ -73,20 +92,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "computation",
-                "to": "runCont",
+                "from": "computation.value",
+                "to": "runCont.computation",
                 "label": "Cont r a"
               },
               {
                 "kind": "flow",
-                "from": "k",
-                "to": "runCont",
+                "from": "k.value",
+                "to": "runCont.k",
                 "label": "a ⟶ r"
               },
               {
                 "kind": "flow",
-                "from": "runCont",
-                "to": "result",
+                "from": "runCont.result",
+                "to": "result.value",
                 "label": "r"
               }
             ],
@@ -125,6 +144,12 @@
             {
               "kind": "object",
               "id": "computation",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Cont r a",
               "role": "type",
               "tooltip": "Cont r a = (a ⟶ r) ⟶ r — a computation waiting for a continuation."
@@ -132,6 +157,12 @@
             {
               "kind": "object",
               "id": "k",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ r",
               "role": "hof",
               "tooltip": "k : a ⟶ r — the rest of the computation, supplied by the caller."
@@ -140,6 +171,13 @@
               "kind": "object",
               "id": "result",
               "type": "r",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "r",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "The final result produced when the computation calls k with its value."
             }
@@ -149,20 +187,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "computation",
-              "to": "runCont",
+              "from": "computation.value",
+              "to": "runCont.computation",
               "label": "Cont r a"
             },
             {
               "kind": "flow",
-              "from": "k",
-              "to": "runCont",
+              "from": "k.value",
+              "to": "runCont.k",
               "label": "a ⟶ r"
             },
             {
               "kind": "flow",
-              "from": "runCont",
-              "to": "result",
+              "from": "runCont.result",
+              "to": "result.value",
               "label": "r"
             }
           ],

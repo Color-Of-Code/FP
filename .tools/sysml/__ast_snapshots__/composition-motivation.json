@@ -17,6 +17,12 @@
               {
                 "kind": "object",
                 "id": "leftInput",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "3",
                 "role": "value",
                 "laneId": "left",
@@ -27,6 +33,12 @@
               {
                 "kind": "object",
                 "id": "leftFour",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "4",
                 "role": "value",
                 "laneId": "left",
@@ -37,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "leftEight",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "8",
                 "role": "value",
                 "laneId": "left",
@@ -47,6 +65,12 @@
               {
                 "kind": "object",
                 "id": "leftSixtyFour",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "64",
                 "role": "value",
                 "laneId": "left",
@@ -57,6 +81,12 @@
               {
                 "kind": "object",
                 "id": "equal",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "=",
                 "role": "function",
                 "tooltip": "The results of the two groupings are equal.",
@@ -68,6 +98,12 @@
               {
                 "kind": "object",
                 "id": "rightInput",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "3",
                 "role": "value",
                 "laneId": "right",
@@ -78,6 +114,12 @@
               {
                 "kind": "object",
                 "id": "rightFour",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "4",
                 "role": "value",
                 "laneId": "right",
@@ -88,6 +130,12 @@
               {
                 "kind": "object",
                 "id": "rightEight",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "8",
                 "role": "value",
                 "laneId": "right",
@@ -98,6 +146,12 @@
               {
                 "kind": "object",
                 "id": "rightSixtyFour",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "64",
                 "role": "value",
                 "laneId": "right",
@@ -111,49 +165,49 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "leftInput",
-                "to": "leftFour",
+                "from": "leftInput.value",
+                "to": "leftFour.value",
                 "label": "add1"
               },
               {
                 "kind": "flow",
-                "from": "leftFour",
-                "to": "leftEight",
+                "from": "leftFour.value",
+                "to": "leftEight.value",
                 "label": "[double"
               },
               {
                 "kind": "flow",
-                "from": "leftEight",
-                "to": "leftSixtyFour",
+                "from": "leftEight.value",
+                "to": "leftSixtyFour.value",
                 "label": "square]"
               },
               {
                 "kind": "flow",
-                "from": "rightInput",
-                "to": "rightFour",
+                "from": "rightInput.value",
+                "to": "rightFour.value",
                 "label": "[add1"
               },
               {
                 "kind": "flow",
-                "from": "rightFour",
-                "to": "rightEight",
+                "from": "rightFour.value",
+                "to": "rightEight.value",
                 "label": "double]"
               },
               {
                 "kind": "flow",
-                "from": "rightEight",
-                "to": "rightSixtyFour",
+                "from": "rightEight.value",
+                "to": "rightSixtyFour.value",
                 "label": "square"
               },
               {
                 "kind": "flow",
-                "from": "leftSixtyFour",
-                "to": "equal"
+                "from": "leftSixtyFour.value",
+                "to": "equal.value"
               },
               {
                 "kind": "flow",
-                "from": "rightSixtyFour",
-                "to": "equal"
+                "from": "rightSixtyFour.value",
+                "to": "equal.value"
               }
             ],
             "successions": [],
@@ -219,6 +273,12 @@
             {
               "kind": "object",
               "id": "leftInput",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "3",
               "role": "value",
               "laneId": "left",
@@ -229,6 +289,12 @@
             {
               "kind": "object",
               "id": "leftFour",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "4",
               "role": "value",
               "laneId": "left",
@@ -239,6 +305,12 @@
             {
               "kind": "object",
               "id": "leftEight",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "8",
               "role": "value",
               "laneId": "left",
@@ -249,6 +321,12 @@
             {
               "kind": "object",
               "id": "leftSixtyFour",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "64",
               "role": "value",
               "laneId": "left",
@@ -259,6 +337,12 @@
             {
               "kind": "object",
               "id": "equal",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "=",
               "role": "function",
               "tooltip": "The results of the two groupings are equal.",
@@ -270,6 +354,12 @@
             {
               "kind": "object",
               "id": "rightInput",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "3",
               "role": "value",
               "laneId": "right",
@@ -280,6 +370,12 @@
             {
               "kind": "object",
               "id": "rightFour",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "4",
               "role": "value",
               "laneId": "right",
@@ -290,6 +386,12 @@
             {
               "kind": "object",
               "id": "rightEight",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "8",
               "role": "value",
               "laneId": "right",
@@ -300,6 +402,12 @@
             {
               "kind": "object",
               "id": "rightSixtyFour",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "64",
               "role": "value",
               "laneId": "right",
@@ -313,49 +421,49 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "leftInput",
-              "to": "leftFour",
+              "from": "leftInput.value",
+              "to": "leftFour.value",
               "label": "add1"
             },
             {
               "kind": "flow",
-              "from": "leftFour",
-              "to": "leftEight",
+              "from": "leftFour.value",
+              "to": "leftEight.value",
               "label": "[double"
             },
             {
               "kind": "flow",
-              "from": "leftEight",
-              "to": "leftSixtyFour",
+              "from": "leftEight.value",
+              "to": "leftSixtyFour.value",
               "label": "square]"
             },
             {
               "kind": "flow",
-              "from": "rightInput",
-              "to": "rightFour",
+              "from": "rightInput.value",
+              "to": "rightFour.value",
               "label": "[add1"
             },
             {
               "kind": "flow",
-              "from": "rightFour",
-              "to": "rightEight",
+              "from": "rightFour.value",
+              "to": "rightEight.value",
               "label": "double]"
             },
             {
               "kind": "flow",
-              "from": "rightEight",
-              "to": "rightSixtyFour",
+              "from": "rightEight.value",
+              "to": "rightSixtyFour.value",
               "label": "square"
             },
             {
               "kind": "flow",
-              "from": "leftSixtyFour",
-              "to": "equal"
+              "from": "leftSixtyFour.value",
+              "to": "equal.value"
             },
             {
               "kind": "flow",
-              "from": "rightSixtyFour",
-              "to": "equal"
+              "from": "rightSixtyFour.value",
+              "to": "equal.value"
             }
           ],
           "successions": [],

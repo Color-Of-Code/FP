@@ -146,6 +146,12 @@
               {
                 "kind": "object",
                 "id": "readPortFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "String ⟶ Reader Config (String, Int)",
                 "role": "hof",
                 "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
@@ -157,6 +163,12 @@
               {
                 "kind": "object",
                 "id": "pureUrlFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "(String, Int) ⟶ Reader Config URL",
                 "role": "hof",
                 "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
@@ -168,6 +180,12 @@
               {
                 "kind": "object",
                 "id": "url",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "URL",
                 "role": "type",
                 "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
@@ -182,31 +200,31 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "asksHost",
-                "to": "bindHost",
+                "from": "asksHost._",
+                "to": "bindHost.ma",
                 "label": "Reader Config String"
               },
               {
                 "kind": "flow",
-                "from": "bindHost",
-                "to": "bindPair",
+                "from": "bindHost._",
+                "to": "bindPair.ma",
                 "label": "Reader Config (String, Int)"
               },
               {
                 "kind": "flow",
-                "from": "bindPair",
-                "to": "url",
+                "from": "bindPair._",
+                "to": "url.value",
                 "label": "runReader env"
               },
               {
                 "kind": "flow",
-                "from": "readPortFn",
-                "to": "bindHost"
+                "from": "readPortFn.value",
+                "to": "bindHost.f"
               },
               {
                 "kind": "flow",
-                "from": "pureUrlFn",
-                "to": "bindPair"
+                "from": "pureUrlFn.value",
+                "to": "bindPair.f"
               }
             ],
             "successions": [],
@@ -295,6 +313,12 @@
             {
               "kind": "object",
               "id": "readPortFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "String ⟶ Reader Config (String, Int)",
               "role": "hof",
               "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
@@ -306,6 +330,12 @@
             {
               "kind": "object",
               "id": "pureUrlFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "(String, Int) ⟶ Reader Config URL",
               "role": "hof",
               "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
@@ -317,6 +347,12 @@
             {
               "kind": "object",
               "id": "url",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "URL",
               "role": "type",
               "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
@@ -331,31 +367,31 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "asksHost",
-              "to": "bindHost",
+              "from": "asksHost._",
+              "to": "bindHost.ma",
               "label": "Reader Config String"
             },
             {
               "kind": "flow",
-              "from": "bindHost",
-              "to": "bindPair",
+              "from": "bindHost._",
+              "to": "bindPair.ma",
               "label": "Reader Config (String, Int)"
             },
             {
               "kind": "flow",
-              "from": "bindPair",
-              "to": "url",
+              "from": "bindPair._",
+              "to": "url.value",
               "label": "runReader env"
             },
             {
               "kind": "flow",
-              "from": "readPortFn",
-              "to": "bindHost"
+              "from": "readPortFn.value",
+              "to": "bindHost.f"
             },
             {
               "kind": "flow",
-              "from": "pureUrlFn",
-              "to": "bindPair"
+              "from": "pureUrlFn.value",
+              "to": "bindPair.f"
             }
           ],
           "successions": [],

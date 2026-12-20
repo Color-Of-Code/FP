@@ -17,13 +17,14 @@ package CpsStructure {
     }
 
     action def CpsProcess {
-        item x : Int;
+        item x : Int { out value : Int; }
         action h : DirectStep;
         action g : DirectStep;
         action f : DirectStep;
-        item directResult : Int;
+        item directResult : Int { in value : Int; }
 
         item next {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int -> Result";
                 :>> role = "hof";
@@ -36,15 +37,15 @@ package CpsStructure {
                 :>> tooltip = "In CPS the function calls its continuation instead of returning an intermediate value.";
             }
         }
-        item cpsResult : Result;
+        item cpsResult : Result { in value : Result; }
 
-        flow from x to h;
-        flow from h to g;
-        flow from g to f;
-        flow from f to directResult;
-        flow from x to hCps;
-        flow from next to hCps;
-        flow from hCps to cpsResult;
+        flow from x.value to h.value;
+        flow from h.result to g.value;
+        flow from g.result to f.value;
+        flow from f.result to directResult.value;
+        flow from x.value to hCps.value;
+        flow from next.value to hCps.next;
+        flow from hCps.result to cpsResult.value;
     }
 
     view diagram : FpActivityView {

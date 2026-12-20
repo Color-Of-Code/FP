@@ -19,6 +19,7 @@ package ProbPureImpl {
 
     action def ProbPureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package ProbPureImpl {
             }
         }
         item da {
+            in value;
             @FpNodePresentation {
                 :>> label = "Dist a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package ProbPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to da : "[(a0, 1.0)]";
+        flow from a0.value to wrap.a;
+        flow from wrap.da to da.value { @FpEdgePresentation { :>> label = "[(a0, 1.0)]"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

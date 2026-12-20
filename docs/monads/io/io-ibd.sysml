@@ -14,7 +14,8 @@ package IOSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "b — the result once the whole composed recipe has been executed by the runtime";
@@ -42,13 +43,15 @@ package IOSignature {
                 :>> role = "function";
                 :>> tooltip = "Execute the first recipe: its side effects happen now, producing a.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "IO a";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -61,17 +64,20 @@ package IOSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next recipe, not yet executed. The choice of the next effect can depend on a.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ IO b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "IO b";
                     :>> label = "";
@@ -84,13 +90,15 @@ package IOSignature {
                 :>> role = "function";
                 :>> tooltip = "The IO-specific join: execute the recipe f built. Its effects happen strictly after those of ma — order of effects = order of binds.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "IO b";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -98,11 +106,11 @@ package IOSignature {
             }
         }
 
-        connection connect ma         to run_ma._ : "captured";
-        connection connect run_ma._   to call.a : "effects done, result a";
-        connection connect f          to call.f : "captured";
-        connection connect call._     to run_next._ : "next recipe";
-        connection connect run_next._ to result;
+        connection connect ma to run_ma._ { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect run_ma.result to call.a { @FpEdgePresentation { :>> label = "effects done, result a"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect call._ to run_next._ { @FpEdgePresentation { :>> label = "next recipe"; } }
+        connection connect run_next.result to result;
     }
 
     view diagram : FpIbdView {

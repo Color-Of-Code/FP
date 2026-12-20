@@ -131,21 +131,45 @@
               {
                 "kind": "object",
                 "id": "parsedX",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "parsedY",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "manualResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe Int"
               },
               {
                 "kind": "object",
                 "id": "wrappedPlus",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Maybe (Int -> Int -> Int)",
                 "role": "hof",
                 "tooltip": "The addition function lifted into Maybe."
@@ -153,11 +177,23 @@
               {
                 "kind": "object",
                 "id": "partial",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Maybe (Int -> Int)"
               },
               {
                 "kind": "object",
                 "id": "applicativeResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe Int"
               }
             ],
@@ -166,58 +202,58 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "parseX",
-                "to": "parsedX"
+                "from": "parseX.result",
+                "to": "parsedX.value"
               },
               {
                 "kind": "flow",
-                "from": "parseY",
-                "to": "parsedY"
+                "from": "parseY.result",
+                "to": "parsedY.value"
               },
               {
                 "kind": "flow",
-                "from": "parsedX",
-                "to": "manual"
+                "from": "parsedX.value",
+                "to": "manual.x"
               },
               {
                 "kind": "flow",
-                "from": "parsedY",
-                "to": "manual"
+                "from": "parsedY.value",
+                "to": "manual.y"
               },
               {
                 "kind": "flow",
-                "from": "manual",
-                "to": "manualResult"
+                "from": "manual.result",
+                "to": "manualResult.value"
               },
               {
                 "kind": "flow",
-                "from": "wrappedPlus",
-                "to": "apFirst"
+                "from": "wrappedPlus.value",
+                "to": "apFirst.fn"
               },
               {
                 "kind": "flow",
-                "from": "parsedX",
-                "to": "apFirst"
+                "from": "parsedX.value",
+                "to": "apFirst.x"
               },
               {
                 "kind": "flow",
-                "from": "apFirst",
-                "to": "partial"
+                "from": "apFirst.partial",
+                "to": "partial.value"
               },
               {
                 "kind": "flow",
-                "from": "partial",
-                "to": "apNext"
+                "from": "partial.value",
+                "to": "apNext.fn"
               },
               {
                 "kind": "flow",
-                "from": "parsedY",
-                "to": "apNext"
+                "from": "parsedY.value",
+                "to": "apNext.y"
               },
               {
                 "kind": "flow",
-                "from": "apNext",
-                "to": "applicativeResult"
+                "from": "apNext.result",
+                "to": "applicativeResult.value"
               }
             ],
             "successions": [],
@@ -275,21 +311,45 @@
             {
               "kind": "object",
               "id": "parsedX",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "parsedY",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "manualResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe Int"
             },
             {
               "kind": "object",
               "id": "wrappedPlus",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Maybe (Int -> Int -> Int)",
               "role": "hof",
               "tooltip": "The addition function lifted into Maybe."
@@ -297,11 +357,23 @@
             {
               "kind": "object",
               "id": "partial",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Maybe (Int -> Int)"
             },
             {
               "kind": "object",
               "id": "applicativeResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe Int"
             }
           ],
@@ -310,58 +382,58 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "parseX",
-              "to": "parsedX"
+              "from": "parseX.result",
+              "to": "parsedX.value"
             },
             {
               "kind": "flow",
-              "from": "parseY",
-              "to": "parsedY"
+              "from": "parseY.result",
+              "to": "parsedY.value"
             },
             {
               "kind": "flow",
-              "from": "parsedX",
-              "to": "manual"
+              "from": "parsedX.value",
+              "to": "manual.x"
             },
             {
               "kind": "flow",
-              "from": "parsedY",
-              "to": "manual"
+              "from": "parsedY.value",
+              "to": "manual.y"
             },
             {
               "kind": "flow",
-              "from": "manual",
-              "to": "manualResult"
+              "from": "manual.result",
+              "to": "manualResult.value"
             },
             {
               "kind": "flow",
-              "from": "wrappedPlus",
-              "to": "apFirst"
+              "from": "wrappedPlus.value",
+              "to": "apFirst.fn"
             },
             {
               "kind": "flow",
-              "from": "parsedX",
-              "to": "apFirst"
+              "from": "parsedX.value",
+              "to": "apFirst.x"
             },
             {
               "kind": "flow",
-              "from": "apFirst",
-              "to": "partial"
+              "from": "apFirst.partial",
+              "to": "partial.value"
             },
             {
               "kind": "flow",
-              "from": "partial",
-              "to": "apNext"
+              "from": "partial.value",
+              "to": "apNext.fn"
             },
             {
               "kind": "flow",
-              "from": "parsedY",
-              "to": "apNext"
+              "from": "parsedY.value",
+              "to": "apNext.y"
             },
             {
               "kind": "flow",
-              "from": "apNext",
-              "to": "applicativeResult"
+              "from": "apNext.result",
+              "to": "applicativeResult.value"
             }
           ],
           "successions": [],

@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Maybe a",
                 "role": "type",
                 "tooltip": "Maybe a — the input value. Either Just a0 or Nothing."
@@ -56,6 +62,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Maybe b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0."
@@ -63,6 +75,12 @@
               {
                 "kind": "object",
                 "id": "mb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe b",
                 "role": "type",
                 "tooltip": "Maybe b — the single result of bind."
@@ -72,6 +90,25 @@
               {
                 "kind": "decision",
                 "id": "matchMa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "tooltip": "Pattern match: simultaneously tests the constructor and destructures the payload.\\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\\nNothing → skip f entirely."
               }
             ],
@@ -79,44 +116,71 @@
               {
                 "kind": "merge",
                 "id": "joinResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "tooltip": "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "ma",
-                "to": "matchMa"
+                "from": "ma.value",
+                "to": "matchMa.value"
               },
               {
                 "kind": "flow",
-                "from": "matchMa",
-                "to": "apply_f",
+                "id": "matchMaToApply_f",
+                "from": "matchMa.presentValue",
+                "to": "apply_f.a0",
                 "label": "Just a0  (a0 : a)"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "apply_f"
+                "from": "f.value",
+                "to": "apply_f.f"
               },
               {
                 "kind": "flow",
-                "from": "apply_f",
-                "to": "joinResult"
+                "from": "apply_f.mb",
+                "to": "joinResult.value"
               },
               {
                 "kind": "flow",
-                "from": "matchMa",
-                "to": "joinResult",
+                "id": "matchMaToJoinResult",
+                "from": "matchMa.absentValue",
+                "to": "joinResult.value",
                 "label": "Nothing (: Maybe b)"
               },
               {
                 "kind": "flow",
-                "from": "joinResult",
-                "to": "mb"
+                "from": "joinResult.value",
+                "to": "mb.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "matchMa",
+                "to": "matchMaToApply_f",
+                "guard": {
+                  "condition": "matchMa.hasValue",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "matchMa",
+                "to": "matchMaToJoinResult",
+                "guard": {
+                  "condition": "matchMa.hasValue",
+                  "negated": true
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -153,6 +217,12 @@
             {
               "kind": "object",
               "id": "ma",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Maybe a",
               "role": "type",
               "tooltip": "Maybe a — the input value. Either Just a0 or Nothing."
@@ -160,6 +230,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Maybe b",
               "role": "hof",
               "tooltip": "(a ⟶ Maybe b) — the continuation. Only called when ma is Just a0."
@@ -167,6 +243,12 @@
             {
               "kind": "object",
               "id": "mb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe b",
               "role": "type",
               "tooltip": "Maybe b — the single result of bind."
@@ -176,6 +258,25 @@
             {
               "kind": "decision",
               "id": "matchMa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "tooltip": "Pattern match: simultaneously tests the constructor and destructures the payload.\\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\\nNothing → skip f entirely."
             }
           ],
@@ -183,44 +284,71 @@
             {
               "kind": "merge",
               "id": "joinResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "tooltip": "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit)."
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "ma",
-              "to": "matchMa"
+              "from": "ma.value",
+              "to": "matchMa.value"
             },
             {
               "kind": "flow",
-              "from": "matchMa",
-              "to": "apply_f",
+              "id": "matchMaToApply_f",
+              "from": "matchMa.presentValue",
+              "to": "apply_f.a0",
               "label": "Just a0  (a0 : a)"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "apply_f"
+              "from": "f.value",
+              "to": "apply_f.f"
             },
             {
               "kind": "flow",
-              "from": "apply_f",
-              "to": "joinResult"
+              "from": "apply_f.mb",
+              "to": "joinResult.value"
             },
             {
               "kind": "flow",
-              "from": "matchMa",
-              "to": "joinResult",
+              "id": "matchMaToJoinResult",
+              "from": "matchMa.absentValue",
+              "to": "joinResult.value",
               "label": "Nothing (: Maybe b)"
             },
             {
               "kind": "flow",
-              "from": "joinResult",
-              "to": "mb"
+              "from": "joinResult.value",
+              "to": "mb.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "matchMa",
+              "to": "matchMaToApply_f",
+              "guard": {
+                "condition": "matchMa.hasValue",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "matchMa",
+              "to": "matchMaToJoinResult",
+              "guard": {
+                "condition": "matchMa.hasValue",
+                "negated": true
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

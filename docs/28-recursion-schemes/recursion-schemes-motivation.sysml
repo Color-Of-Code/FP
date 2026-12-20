@@ -17,6 +17,7 @@ package RecursionSchemesMotivation {
 
     action def EvaluateWithCata {
         item expr {
+            out value;
             @FpNodePresentation {
                 :>> label = "Fix ExprF";
                 :>> role = "type";
@@ -24,6 +25,7 @@ package RecursionSchemesMotivation {
             }
         }
         item evalAlg {
+            out value;
             @FpNodePresentation {
                 :>> label = "ExprF Int -> Int";
                 :>> role = "hof";
@@ -36,11 +38,11 @@ package RecursionSchemesMotivation {
                 :>> tooltip = "cata owns the traversal; the algebra contains no recursive calls.";
             }
         }
-        item value : Int;
+        item value : Int { in value : Int; }
 
-        flow from expr to cata;
-        flow from evalAlg to cata;
-        flow from cata to value;
+        flow from expr.value to cata.expr;
+        flow from evalAlg.value to cata.algebra;
+        flow from cata.result to value.value;
     }
 
     view diagram : FpActivityView {

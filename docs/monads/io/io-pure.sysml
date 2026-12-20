@@ -19,6 +19,7 @@ package IOPureImpl {
 
     action def IOPureProcess {
         item a0  : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package IOPureImpl {
             }
         }
         item ia {
+            in value;
             @FpNodePresentation {
                 :>> label = "IO a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package IOPureImpl {
             }
         }
 
-        flow from a0  to wrap;
-        flow from wrap to ia : "IO (return a0)";
+        flow from a0.value to wrap.a;
+        flow from wrap.ia to ia.value { @FpEdgePresentation { :>> label = "IO (return a0)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

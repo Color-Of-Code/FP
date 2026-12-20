@@ -13,13 +13,15 @@ package ArrowsSignature {
     private import FpDiagram::*;
 
     part def lifted {
-        port in  p {
+        port p {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "(b, d)";
                 :>> tooltip = "p : (b, d) — the pair the lifted arrow runs on, supplied on every call";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "(c, d)";
                 :>> tooltip = "result : (c, d) — the arrow's output paired with the untouched second component";
@@ -40,18 +42,21 @@ package ArrowsSignature {
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart: b is for the arrow, d is set aside.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(b, d)";
                     :>> label = "";
                 }
             }
-            port out b {
+            port b {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out d {
+            port d {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "d";
                 }
@@ -63,17 +68,20 @@ package ArrowsSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the arrow on b only — it never sees d.";
             }
-            port in  arrow {
+            port arrow {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "A b c";
                 }
             }
-            port in  b {
+            port b {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "c";
                     :>> label = "";
@@ -86,17 +94,20 @@ package ArrowsSignature {
                 :>> role = "function";
                 :>> tooltip = "Put the pair back together: the arrow's result and the untouched d.";
             }
-            port in  c {
+            port c {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "c";
                 }
             }
-            port in  d {
+            port d {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "d";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "(c, d)";
                     :>> label = "";
@@ -104,11 +115,11 @@ package ArrowsSignature {
             }
         }
 
-        connection connect p         to split._ : "pair";
-        connection connect arrow     to run.arrow : "captured";
-        connection connect split.b   to run.b : "first component";
-        connection connect split.d   to join_pair.d : "bypasses the arrow";
-        connection connect run._     to join_pair.c : "result";
+        connection connect p to split._ { @FpEdgePresentation { :>> label = "pair"; } }
+        connection connect arrow to run.arrow { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect split.b to run.b { @FpEdgePresentation { :>> label = "first component"; } }
+        connection connect split.d to join_pair.d { @FpEdgePresentation { :>> label = "bypasses the arrow"; } }
+        connection connect run._ to join_pair.c { @FpEdgePresentation { :>> label = "result"; } }
         connection connect join_pair._ to result;
     }
 

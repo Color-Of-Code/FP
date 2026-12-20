@@ -3,6 +3,7 @@ package FunctionMapping {
 
     action def Mapping {
         item zero {
+            out value;
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
@@ -13,6 +14,7 @@ package FunctionMapping {
             }
         }
         item twiceZero {
+            in value;
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
@@ -35,6 +37,7 @@ package FunctionMapping {
         }
 
         item one {
+            out value;
             @FpNodePresentation {
                 :>> label = "1";
                 :>> role = "value";
@@ -45,6 +48,7 @@ package FunctionMapping {
             }
         }
         item twiceOne {
+            in value;
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
@@ -67,6 +71,7 @@ package FunctionMapping {
         }
 
         item two {
+            out value;
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
@@ -77,6 +82,7 @@ package FunctionMapping {
             }
         }
         item twiceTwo {
+            in value;
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
@@ -87,9 +93,9 @@ package FunctionMapping {
             }
         }
 
-        flow from zero to twiceZero : "double";
-        flow from one to twiceOne : "double";
-        flow from two to twiceTwo : "double";
+        flow from zero.value to twiceZero.value { @FpEdgePresentation { :>> label = "double"; } }
+        flow from one.value to twiceOne.value { @FpEdgePresentation { :>> label = "double"; } }
+        flow from two.value to twiceTwo.value { @FpEdgePresentation { :>> label = "double"; } }
     }
 
     view diagram : FpActivityView {

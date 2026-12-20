@@ -46,6 +46,13 @@ export interface PortDef {
   name: string;
 }
 
+export interface DirectedFeature {
+  id: string;
+  direction: "in" | "out" | "inout";
+  type?: string;
+  value?: string;
+}
+
 export interface PortUsage extends PresentedNode {
   kind: "port";
   type?: string;
@@ -61,7 +68,6 @@ export interface PartUsage extends PresentedNode {
 export interface ConnectionUsage extends Endpoints {
   kind: "connection";
   id?: string;
-  via?: string;
   label?: string;
 }
 
@@ -94,11 +100,13 @@ export interface ObjectNode extends PresentedNode {
   type?: string;
   /** Decimal literal text, preserved without number conversion. */
   value?: string;
+  features?: DirectedFeature[];
 }
 
 /** Decision and merge nodes differ only by `kind`. */
 export interface ControlNode<K extends "decision" | "merge"> extends PresentedNode {
   kind: K;
+  features?: DirectedFeature[];
 }
 
 export type DecisionNode = ControlNode<"decision">;
@@ -106,11 +114,14 @@ export type MergeNode = ControlNode<"merge">;
 
 export interface FlowUsage extends Endpoints {
   kind: "flow";
+  id?: string;
   label?: string;
 }
 
 export interface SuccessionUsage extends Endpoints {
   kind: "succession";
+  guard?: { condition: string; negated: boolean };
+  label?: string;
 }
 
 /**

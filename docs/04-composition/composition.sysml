@@ -20,6 +20,7 @@ package Composition {
 
     action def ConcreteComposition {
         item three {
+            out value;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
@@ -32,6 +33,7 @@ package Composition {
             }
         }
         item four {
+            inout value;
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
@@ -45,16 +47,17 @@ package Composition {
             }
         }
         item eight {
+            in value;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
             }
         }
 
-        flow from three to add1;
-        flow from add1 to four;
-        flow from four to double;
-        flow from double to eight;
+        flow from three.value to add1.value;
+        flow from add1._ to four.value;
+        flow from four.value to double.value;
+        flow from double._ to eight.value;
     }
 
     view diagram : FpActivityView {

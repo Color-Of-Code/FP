@@ -21,6 +21,7 @@ package ObservableEffectsMotivation {
 
     action def ComparisonTiming {
         item pairs {
+            out value;
             @FpNodePresentation {
                 :>> label = "Byte Pairs";
             }
@@ -31,7 +32,7 @@ package ObservableEffectsMotivation {
                 :>> tooltip = "A short-circuiting comparison stops at the first mismatch.";
             }
         }
-        item naiveResult : Boolean;
+        item naiveResult : Boolean { in value : Boolean; }
 
         action constantTime : ConstantTimeCompare {
             @FpNodePresentation {
@@ -39,12 +40,12 @@ package ObservableEffectsMotivation {
                 :>> tooltip = "Accumulate differences across every byte without a secret-dependent early exit.";
             }
         }
-        item constantResult : Boolean;
+        item constantResult : Boolean { in value : Boolean; }
 
-        flow from pairs to naive;
-        flow from naive to naiveResult;
-        flow from pairs to constantTime;
-        flow from constantTime to constantResult;
+        flow from pairs.value to naive.pairs;
+        flow from naive.equal to naiveResult.value;
+        flow from pairs.value to constantTime.pairs;
+        flow from constantTime.equal to constantResult.value;
     }
 
     view diagram : FpActivityView {

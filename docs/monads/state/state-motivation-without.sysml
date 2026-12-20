@@ -60,12 +60,14 @@ package StateMotivationWithout {
     action def StateChainWithout {
         // input
         item a0 : A {
+            out value : A;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Plain input value of type A.";
             }
         }
         item s0 {
+            out value;
             @FpNodePresentation {
                 :>> label = "s0 (initial)";
                 :>> role = "type";
@@ -75,6 +77,7 @@ package StateMotivationWithout {
 
         // intermediate states must be threaded by hand
         item s1 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "s1";
                 :>> role = "type";
@@ -82,6 +85,7 @@ package StateMotivationWithout {
             }
         }
         item s2 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "s2";
                 :>> role = "type";
@@ -89,6 +93,7 @@ package StateMotivationWithout {
             }
         }
         item sFinal {
+            in value;
             @FpNodePresentation {
                 :>> label = "s3 (final)";
                 :>> role = "type";
@@ -117,6 +122,7 @@ package StateMotivationWithout {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "(D, sFinal)";
                 :>> role = "type";
@@ -124,14 +130,14 @@ package StateMotivationWithout {
             }
         }
 
-        flow from a0    to step1;
-        flow from s0    to step1;
-        flow from step1 to s1     : "(b, s1)";
-        flow from s1    to step2;
-        flow from step2 to s2     : "(c, s2)";
-        flow from s2    to step3;
-        flow from step3 to sFinal : "(d, sFinal)";
-        flow from step3 to outResult;
+        flow from a0.value to step1.a;
+        flow from s0.value to step1.sIn;
+        flow from step1._ to s1.value { @FpEdgePresentation { :>> label = "(b, s1)"; } }
+        flow from s1.value to step2.b;
+        flow from step2._ to s2.value { @FpEdgePresentation { :>> label = "(c, s2)"; } }
+        flow from s2.value to step3.c;
+        flow from step3._ to sFinal.value { @FpEdgePresentation { :>> label = "(d, sFinal)"; } }
+        flow from step3._ to outResult.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

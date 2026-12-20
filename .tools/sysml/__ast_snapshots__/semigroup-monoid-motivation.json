@@ -56,6 +56,12 @@
               {
                 "kind": "object",
                 "id": "combine",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "(<>) :: a ⟶ a ⟶ a",
                 "role": "hof",
                 "tooltip": "The type's associative operation is supplied as a value."
@@ -63,6 +69,12 @@
               {
                 "kind": "object",
                 "id": "identity",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "mempty :: a",
                 "role": "value",
                 "tooltip": "The monoid identity starts the fold."
@@ -70,6 +82,12 @@
               {
                 "kind": "object",
                 "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "values :: List a"
               }
             ],
@@ -78,18 +96,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "combine",
-                "to": "mconcat"
+                "from": "combine.value",
+                "to": "mconcat.combine"
               },
               {
                 "kind": "flow",
-                "from": "identity",
-                "to": "mconcat"
+                "from": "identity.value",
+                "to": "mconcat.identity"
               },
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "mconcat"
+                "from": "values.value",
+                "to": "mconcat.values"
               }
             ],
             "successions": [],
@@ -125,6 +143,12 @@
             {
               "kind": "object",
               "id": "combine",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "(<>) :: a ⟶ a ⟶ a",
               "role": "hof",
               "tooltip": "The type's associative operation is supplied as a value."
@@ -132,6 +156,12 @@
             {
               "kind": "object",
               "id": "identity",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "mempty :: a",
               "role": "value",
               "tooltip": "The monoid identity starts the fold."
@@ -139,6 +169,12 @@
             {
               "kind": "object",
               "id": "values",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "values :: List a"
             }
           ],
@@ -147,18 +183,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "combine",
-              "to": "mconcat"
+              "from": "combine.value",
+              "to": "mconcat.combine"
             },
             {
               "kind": "flow",
-              "from": "identity",
-              "to": "mconcat"
+              "from": "identity.value",
+              "to": "mconcat.identity"
             },
             {
               "kind": "flow",
-              "from": "values",
-              "to": "mconcat"
+              "from": "values.value",
+              "to": "mconcat.values"
             }
           ],
           "successions": [],

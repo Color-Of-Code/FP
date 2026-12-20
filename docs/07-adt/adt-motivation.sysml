@@ -66,28 +66,30 @@ package AdtMotivation {
 
     action def AbsenceHandling {
         item numerator {
+            out value;
             @FpNodePresentation {
                 :>> label = "10";
             }
         }
         item denominator {
+            out value;
             @FpNodePresentation {
                 :>> label = "0";
             }
         }
         action divide : SafeDivide;
-        decide outcome;
+        decide outcome { inout value; }
         action match : MatchMaybe;
         action nullableDivide : NullableDivide;
         action unchecked : UncheckedUse;
 
-        flow from numerator to divide;
-        flow from denominator to divide;
-        flow from divide to outcome;
-        flow from outcome to match : "Nothing or Just — handle both";
-        flow from numerator to nullableDivide;
-        flow from denominator to nullableDivide;
-        flow from nullableDivide to unchecked : "nullable result — unchecked";
+        flow from numerator.value to divide.numerator;
+        flow from denominator.value to divide.denominator;
+        flow from divide._ to outcome.value;
+        flow from outcome.value to match.result { @FpEdgePresentation { :>> label = "Nothing or Just — handle both"; } }
+        flow from numerator.value to nullableDivide.numerator;
+        flow from denominator.value to nullableDivide.denominator;
+        flow from nullableDivide._ to unchecked.result { @FpEdgePresentation { :>> label = "nullable result — unchecked"; } }
     }
 
     view diagram : FpActivityView {

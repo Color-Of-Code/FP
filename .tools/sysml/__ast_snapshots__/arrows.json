@@ -99,6 +99,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "B -> C",
                 "role": "hof",
                 "tooltip": "A pure function is embedded into the arrow abstraction."
@@ -106,16 +112,34 @@
               {
                 "kind": "object",
                 "id": "arrow",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "A B C"
               },
               {
                 "kind": "object",
                 "id": "paired",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "A (B,D) (C,D)"
               },
               {
                 "kind": "object",
                 "id": "next",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A C D",
                 "role": "hof",
                 "tooltip": "The next arrow consumes the previous arrow's output type."
@@ -123,6 +147,12 @@
               {
                 "kind": "object",
                 "id": "composed",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "A B D"
               }
             ],
@@ -131,38 +161,38 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "arr"
+                "from": "f.value",
+                "to": "arr.f"
               },
               {
                 "kind": "flow",
-                "from": "arr",
-                "to": "arrow"
+                "from": "arr.arrow",
+                "to": "arrow.value"
               },
               {
                 "kind": "flow",
-                "from": "arrow",
-                "to": "first"
+                "from": "arrow.value",
+                "to": "first.arrow"
               },
               {
                 "kind": "flow",
-                "from": "first",
-                "to": "paired"
+                "from": "first.paired",
+                "to": "paired.value"
               },
               {
                 "kind": "flow",
-                "from": "arrow",
-                "to": "compose"
+                "from": "arrow.value",
+                "to": "compose.left"
               },
               {
                 "kind": "flow",
-                "from": "next",
-                "to": "compose"
+                "from": "next.value",
+                "to": "compose.right"
               },
               {
                 "kind": "flow",
-                "from": "compose",
-                "to": "composed"
+                "from": "compose.result",
+                "to": "composed.value"
               }
             ],
             "successions": [],
@@ -216,6 +246,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "B -> C",
               "role": "hof",
               "tooltip": "A pure function is embedded into the arrow abstraction."
@@ -223,16 +259,34 @@
             {
               "kind": "object",
               "id": "arrow",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "A B C"
             },
             {
               "kind": "object",
               "id": "paired",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "A (B,D) (C,D)"
             },
             {
               "kind": "object",
               "id": "next",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A C D",
               "role": "hof",
               "tooltip": "The next arrow consumes the previous arrow's output type."
@@ -240,6 +294,12 @@
             {
               "kind": "object",
               "id": "composed",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "A B D"
             }
           ],
@@ -248,38 +308,38 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "arr"
+              "from": "f.value",
+              "to": "arr.f"
             },
             {
               "kind": "flow",
-              "from": "arr",
-              "to": "arrow"
+              "from": "arr.arrow",
+              "to": "arrow.value"
             },
             {
               "kind": "flow",
-              "from": "arrow",
-              "to": "first"
+              "from": "arrow.value",
+              "to": "first.arrow"
             },
             {
               "kind": "flow",
-              "from": "first",
-              "to": "paired"
+              "from": "first.paired",
+              "to": "paired.value"
             },
             {
               "kind": "flow",
-              "from": "arrow",
-              "to": "compose"
+              "from": "arrow.value",
+              "to": "compose.left"
             },
             {
               "kind": "flow",
-              "from": "next",
-              "to": "compose"
+              "from": "next.value",
+              "to": "compose.right"
             },
             {
               "kind": "flow",
-              "from": "compose",
-              "to": "composed"
+              "from": "compose.result",
+              "to": "composed.value"
             }
           ],
           "successions": [],

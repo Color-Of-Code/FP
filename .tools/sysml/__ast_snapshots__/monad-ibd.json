@@ -27,7 +27,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "M (M b)"
@@ -50,7 +50,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "M b"
@@ -99,13 +99,13 @@
             },
             {
               "kind": "connection",
-              "from": "fmap._",
+              "from": "fmap.result",
               "to": "join._",
               "label": "nested (internal only)"
             },
             {
               "kind": "connection",
-              "from": "join._",
+              "from": "join.result",
               "to": "mb"
             }
           ],

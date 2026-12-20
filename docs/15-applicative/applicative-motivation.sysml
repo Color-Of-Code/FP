@@ -67,11 +67,13 @@ package ApplicativeMotivation {
         action parseX : ParseInt;
         action parseY : ParseInt;
         item parsedX {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
             }
         }
         item parsedY {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
             }
@@ -84,12 +86,14 @@ package ApplicativeMotivation {
             }
         }
         item manualResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
             }
         }
 
         item wrappedPlus {
+            out value;
             @FpNodePresentation {
                 :>> label = "Maybe (Int -> Int -> Int)";
                 :>> role = "hof";
@@ -103,28 +107,30 @@ package ApplicativeMotivation {
             }
         }
         item partial {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Maybe (Int -> Int)";
             }
         }
         action apNext : ApplyNext;
         item applicativeResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
             }
         }
 
-        flow from parseX to parsedX;
-        flow from parseY to parsedY;
-        flow from parsedX to manual;
-        flow from parsedY to manual;
-        flow from manual to manualResult;
-        flow from wrappedPlus to apFirst;
-        flow from parsedX to apFirst;
-        flow from apFirst to partial;
-        flow from partial to apNext;
-        flow from parsedY to apNext;
-        flow from apNext to applicativeResult;
+        flow from parseX.result to parsedX.value;
+        flow from parseY.result to parsedY.value;
+        flow from parsedX.value to manual.x;
+        flow from parsedY.value to manual.y;
+        flow from manual.result to manualResult.value;
+        flow from wrappedPlus.value to apFirst.fn;
+        flow from parsedX.value to apFirst.x;
+        flow from apFirst.partial to partial.value;
+        flow from partial.value to apNext.fn;
+        flow from parsedY.value to apNext.y;
+        flow from apNext.result to applicativeResult.value;
     }
 
     view diagram : FpActivityView {

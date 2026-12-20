@@ -21,6 +21,7 @@ package IOMotivationWithout {
     action def ComputeWithout {
         // input
         item x : Int {
+            out value : Int;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "x : Int — the only input the caller sees.";
@@ -37,6 +38,7 @@ package IOMotivationWithout {
 
         // output
         item result  : Int {
+            in value : Int;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "result : Int — looks like a pure return, but its computation depended on a file and a log call.";
@@ -60,10 +62,10 @@ package IOMotivationWithout {
             }
         }
 
-        flow from x       to compute;
-        flow from compute to result;
-        flow from compute to hiddenReadConfig : "hidden";
-        flow from compute to hiddenWriteLog   : "hidden";
+        flow from x.value to compute.x;
+        flow from compute._ to result.value;
+        first compute then hiddenReadConfig { @FpEdgePresentation { :>> label = "hidden"; } }
+        first compute then hiddenWriteLog { @FpEdgePresentation { :>> label = "hidden"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

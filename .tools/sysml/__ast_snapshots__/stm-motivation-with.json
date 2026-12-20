@@ -102,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "writeAThenFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ STM Int",
                 "role": "hof",
                 "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
@@ -113,6 +119,12 @@
               {
                 "kind": "object",
                 "id": "writeBFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ STM ()",
                 "role": "hof",
                 "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
@@ -124,6 +136,12 @@
               {
                 "kind": "object",
                 "id": "commit",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "IO ()",
                 "role": "type",
                 "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
@@ -138,31 +156,31 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "readA",
-                "to": "bindWriteA",
+                "from": "readA._",
+                "to": "bindWriteA.ma",
                 "label": "STM Int"
               },
               {
                 "kind": "flow",
-                "from": "bindWriteA",
-                "to": "bindWriteB",
+                "from": "bindWriteA._",
+                "to": "bindWriteB.ma",
                 "label": "STM Int"
               },
               {
                 "kind": "flow",
-                "from": "bindWriteB",
-                "to": "commit",
+                "from": "bindWriteB._",
+                "to": "commit.value",
                 "label": "atomically"
               },
               {
                 "kind": "flow",
-                "from": "writeAThenFn",
-                "to": "bindWriteA"
+                "from": "writeAThenFn.value",
+                "to": "bindWriteA.f"
               },
               {
                 "kind": "flow",
-                "from": "writeBFn",
-                "to": "bindWriteB"
+                "from": "writeBFn.value",
+                "to": "bindWriteB.f"
               }
             ],
             "successions": [],
@@ -251,6 +269,12 @@
             {
               "kind": "object",
               "id": "writeAThenFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ STM Int",
               "role": "hof",
               "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
@@ -262,6 +286,12 @@
             {
               "kind": "object",
               "id": "writeBFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ STM ()",
               "role": "hof",
               "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
@@ -273,6 +303,12 @@
             {
               "kind": "object",
               "id": "commit",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "IO ()",
               "role": "type",
               "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
@@ -287,31 +323,31 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "readA",
-              "to": "bindWriteA",
+              "from": "readA._",
+              "to": "bindWriteA.ma",
               "label": "STM Int"
             },
             {
               "kind": "flow",
-              "from": "bindWriteA",
-              "to": "bindWriteB",
+              "from": "bindWriteA._",
+              "to": "bindWriteB.ma",
               "label": "STM Int"
             },
             {
               "kind": "flow",
-              "from": "bindWriteB",
-              "to": "commit",
+              "from": "bindWriteB._",
+              "to": "commit.value",
               "label": "atomically"
             },
             {
               "kind": "flow",
-              "from": "writeAThenFn",
-              "to": "bindWriteA"
+              "from": "writeAThenFn.value",
+              "to": "bindWriteA.f"
             },
             {
               "kind": "flow",
-              "from": "writeBFn",
-              "to": "bindWriteB"
+              "from": "writeBFn.value",
+              "to": "bindWriteB.f"
             }
           ],
           "successions": [],

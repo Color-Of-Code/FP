@@ -65,12 +65,26 @@
               {
                 "kind": "object",
                 "id": "a",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "Ma",
                 "type": "Ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Ma",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Ma — the monadic value to unwrap"
               }
@@ -80,13 +94,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a",
-                "to": "pur"
+                "from": "a.value",
+                "to": "pur.a"
               },
               {
                 "kind": "flow",
-                "from": "pur",
-                "to": "Ma"
+                "from": "pur.Ma",
+                "to": "Ma.value"
               }
             ],
             "successions": [],
@@ -121,12 +135,25 @@
                 "kind": "object",
                 "id": "Ma",
                 "type": "Ma",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Ma",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Ma — the monadic value to unwrap"
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Mb",
                 "role": "hof",
                 "tooltip": "(a ⟶ Mb) — effectful function, passed as a data token (HOF)"
@@ -135,6 +162,13 @@
                 "kind": "object",
                 "id": "Mb",
                 "type": "Mb",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Mb",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Mb — the result of applying the effectful function"
               }
@@ -144,18 +178,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "Ma",
-                "to": "bind"
+                "from": "Ma.value",
+                "to": "bind.ma"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "bind"
+                "from": "f.value",
+                "to": "bind.f"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "Mb"
+                "from": "bind.mb",
+                "to": "Mb.value"
               }
             ],
             "successions": [],
@@ -191,12 +225,26 @@
             {
               "kind": "object",
               "id": "a",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "Ma",
               "type": "Ma",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Ma",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Ma — the monadic value to unwrap"
             }
@@ -206,13 +254,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a",
-              "to": "pur"
+              "from": "a.value",
+              "to": "pur.a"
             },
             {
               "kind": "flow",
-              "from": "pur",
-              "to": "Ma"
+              "from": "pur.Ma",
+              "to": "Ma.value"
             }
           ],
           "successions": [],
@@ -242,12 +290,25 @@
               "kind": "object",
               "id": "Ma",
               "type": "Ma",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Ma",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Ma — the monadic value to unwrap"
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Mb",
               "role": "hof",
               "tooltip": "(a ⟶ Mb) — effectful function, passed as a data token (HOF)"
@@ -256,6 +317,13 @@
               "kind": "object",
               "id": "Mb",
               "type": "Mb",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Mb",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Mb — the result of applying the effectful function"
             }
@@ -265,18 +333,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "Ma",
-              "to": "bind"
+              "from": "Ma.value",
+              "to": "bind.ma"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "bind"
+              "from": "f.value",
+              "to": "bind.f"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "Mb"
+              "from": "bind.mb",
+              "to": "Mb.value"
             }
           ],
           "successions": [],

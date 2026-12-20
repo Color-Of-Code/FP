@@ -23,6 +23,7 @@ package ApplicativeActivity {
     action def ApplicativeProcess {
         // HOF input: the wrapped function flowing in as a data token
         item fff {  // wrapped function, HOF input
+            out value;
             @FpNodePresentation {
                 :>> label = "F(a ⟶ b)";
                 :>> role = "hof";
@@ -30,6 +31,7 @@ package ApplicativeActivity {
             }
         }
         item fa   : Fa {             // argument in same context
+            out value : Fa;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fa — the argument value, also wrapped in the same context F";
@@ -44,29 +46,31 @@ package ApplicativeActivity {
         }
 
         item fb   : Fb {             // result in context
+            in value : Fb;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fb — result in context F; same context shape as input";
             }
         }
 
-        flow from fff  to apStar;
-        flow from fa   to apStar;
-        flow from apStar to fb;
+        flow from fff.value to apStar.fff;
+        flow from fa.value to apStar.fa;
+        flow from apStar.fb to fb.value;
     }
 
     action def PureProcess {
-        item x  : a;    // plain value
+        item x  : a { out value : a; }    // plain value
         action pur : PureOp;
         item fa : Fa {   // lifted into context
+            in value : Fa;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Fa — the argument value, also wrapped in the same context F";
             }
         }
 
-        flow from x   to pur;
-        flow from pur to fa;
+        flow from x.value to pur.x;
+        flow from pur.fa to fa.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

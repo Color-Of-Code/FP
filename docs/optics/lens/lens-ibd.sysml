@@ -13,13 +13,15 @@ package LensSignature {
     private import FpDiagram::*;
 
     part def updater {
-        port in  s {
+        port s {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "s";
                 :>> tooltip = "s : the whole structure — actual parameter, supplied on every call";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "s";
                 :>> tooltip = "result : s — a copy of the input with the focused field updated; nothing is mutated";
@@ -47,17 +49,20 @@ package LensSignature {
                 :>> role = "function";
                 :>> tooltip = "get l s :: a — read the focused field.";
             }
-            port in  l {
+            port l {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Lens s a";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "s";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -70,17 +75,20 @@ package LensSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply the update to the focus. f never sees the rest of s.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ a";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -93,22 +101,26 @@ package LensSignature {
                 :>> role = "function";
                 :>> tooltip = "set l a' s :: s — return a copy of s with the focus replaced by a'. Everything outside the focus comes from the original s.";
             }
-            port in  l {
+            port l {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Lens s a";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "s";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "s";
                     :>> label = "";
@@ -116,13 +128,13 @@ package LensSignature {
             }
         }
 
-        connection connect l       to get.l : "lens";
-        connection connect s       to get.s : "read";
-        connection connect get._   to call.a : "focus";
-        connection connect f       to call.f : "update";
-        connection connect l       to set.l : "same lens";
-        connection connect call._  to set.a : "new focus a'";
-        connection connect s       to set.s : "original bypasses f";
+        connection connect l to get.l { @FpEdgePresentation { :>> label = "lens"; } }
+        connection connect s to get.s { @FpEdgePresentation { :>> label = "read"; } }
+        connection connect get._ to call.a { @FpEdgePresentation { :>> label = "focus"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "update"; } }
+        connection connect l to set.l { @FpEdgePresentation { :>> label = "same lens"; } }
+        connection connect call._ to set.a { @FpEdgePresentation { :>> label = "new focus a'"; } }
+        connection connect s to set.s { @FpEdgePresentation { :>> label = "original bypasses f"; } }
         connection connect set._   to result;
     }
 

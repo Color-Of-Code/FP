@@ -81,6 +81,7 @@ package WriterMotivationWith {
     action def WriterChainWith {
         // input
         item x         : A {
+            out value : A;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Plain input value of type A.";
@@ -105,6 +106,7 @@ package WriterMotivationWith {
 
         // each subsequent step is bind + a producing function (HOF argument)
         item step1Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "A ⟶ Writer w R1";
                 :>> role = "hof";
@@ -127,6 +129,7 @@ package WriterMotivationWith {
         }
 
         item step2Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "R1 ⟶ Writer w R2";
                 :>> role = "hof";
@@ -149,6 +152,7 @@ package WriterMotivationWith {
         }
 
         item step3Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "R2 ⟶ Writer w R3";
                 :>> role = "hof";
@@ -172,6 +176,7 @@ package WriterMotivationWith {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "(R3, log123)";
                 :>> role = "type";
@@ -184,19 +189,18 @@ package WriterMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from x         to pureX;
-        flow from pureX     to bindStep1 : "Writer w A";
-        flow from bindStep1 to bindStep2 : "Writer w R1";
-        flow from bindStep2 to bindStep3 : "Writer w R2";
-        flow from bindStep3 to outResult : "runWriter";
+        flow from x.value to pureX.a;
+        flow from pureX._ to bindStep1.ma { @FpEdgePresentation { :>> label = "Writer w A"; } }
+        flow from bindStep1._ to bindStep2.ma { @FpEdgePresentation { :>> label = "Writer w R1"; } }
+        flow from bindStep2._ to bindStep3.ma { @FpEdgePresentation { :>> label = "Writer w R2"; } }
+        flow from bindStep3._ to outResult.value { @FpEdgePresentation { :>> label = "runWriter"; } }
 
         // each producing function is supplied to its bind as the f argument
-        flow from step1Fn   to bindStep1;
-        flow from step2Fn   to bindStep2;
-        flow from step3Fn   to bindStep3;
+        flow from step1Fn.value to bindStep1.f;
+        flow from step2Fn.value to bindStep2.f;
+        flow from step3Fn.value to bindStep3.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

@@ -21,6 +21,7 @@ package MaybePureImpl {
     action def MaybePureProcess {
         // input: any plain value
         item a0 : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value to be lifted into the Maybe context.";
@@ -37,6 +38,7 @@ package MaybePureImpl {
 
         // output: always Just a0, never Nothing
         item just_a0 {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe a";
                 :>> role = "type";
@@ -44,8 +46,8 @@ package MaybePureImpl {
             }
         }
 
-        flow from a0 to wrap;
-        flow from wrap to just_a0 : "Just a0";
+        flow from a0.value to wrap.a;
+        flow from wrap.maybe_a to just_a0.value { @FpEdgePresentation { :>> label = "Just a0"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

@@ -49,6 +49,12 @@
               {
                 "kind": "object",
                 "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "List Int",
                 "role": "value",
                 "tooltip": "List [1, 2] — bind applies the function once to each element."
@@ -56,6 +62,12 @@
               {
                 "kind": "object",
                 "id": "expand",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ List Int",
                 "role": "hof",
                 "tooltip": "expand(x) = [x, x * 10]"
@@ -63,6 +75,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "List Int",
                 "role": "type",
                 "tooltip": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
@@ -73,20 +91,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "values",
-                "to": "bind",
+                "from": "values.value",
+                "to": "bind.values",
                 "label": "List Int"
               },
               {
                 "kind": "flow",
-                "from": "expand",
-                "to": "bind",
+                "from": "expand.value",
+                "to": "bind.f",
                 "label": "Int ⟶ List Int"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "result",
+                "from": "bind.result",
+                "to": "result.value",
                 "label": "List Int"
               }
             ],
@@ -125,6 +143,12 @@
             {
               "kind": "object",
               "id": "values",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "List Int",
               "role": "value",
               "tooltip": "List [1, 2] — bind applies the function once to each element."
@@ -132,6 +156,12 @@
             {
               "kind": "object",
               "id": "expand",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ List Int",
               "role": "hof",
               "tooltip": "expand(x) = [x, x * 10]"
@@ -139,6 +169,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "List Int",
               "role": "type",
               "tooltip": "List [1, 10, 2, 20] — all produced lists concatenated in input order."
@@ -149,20 +185,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "values",
-              "to": "bind",
+              "from": "values.value",
+              "to": "bind.values",
               "label": "List Int"
             },
             {
               "kind": "flow",
-              "from": "expand",
-              "to": "bind",
+              "from": "expand.value",
+              "to": "bind.f",
               "label": "Int ⟶ List Int"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "result",
+              "from": "bind.result",
+              "to": "result.value",
               "label": "List Int"
             }
           ],

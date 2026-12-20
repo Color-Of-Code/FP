@@ -37,6 +37,12 @@
               {
                 "kind": "object",
                 "id": "ra",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Reader r r",
                 "role": "type",
                 "tooltip": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
@@ -47,8 +53,8 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "ask",
-                "to": "ra",
+                "from": "ask.ra",
+                "to": "ra.value",
                 "label": "\\\\r -> r"
               }
             ],
@@ -83,6 +89,12 @@
             {
               "kind": "object",
               "id": "ra",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Reader r r",
               "role": "type",
               "tooltip": "Reader r r — a reader whose result is the environment itself.  Use 'asks f' for a projected field."
@@ -93,8 +105,8 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "ask",
-              "to": "ra",
+              "from": "ask.ra",
+              "to": "ra.value",
               "label": "\\\\r -> r"
             }
           ],

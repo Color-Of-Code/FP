@@ -44,9 +44,9 @@ package Immutability {
             }
         }
 
-        connection connect xs to shared : "head";
+        connection connect xs to shared { @FpEdgePresentation { :>> label = "head"; } }
         connection connect ys to head;
-        connection connect head to shared : "tail";
+        connection connect head to shared { @FpEdgePresentation { :>> label = "tail"; } }
     }
 
     view diagram : FpIbdView {

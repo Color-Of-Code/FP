@@ -19,6 +19,7 @@ package ContPureImpl {
 
     action def ContPureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package ContPureImpl {
             }
         }
         item ca {
+            in value;
             @FpNodePresentation {
                 :>> label = "Cont r a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package ContPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to ca : "\\k -> k a0";
+        flow from a0.value to wrap.a;
+        flow from wrap.ca to ca.value { @FpEdgePresentation { :>> label = "\\k -> k a0"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

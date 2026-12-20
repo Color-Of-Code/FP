@@ -44,6 +44,7 @@ package CurryingPartialMap {
 
     action def CurryingPartialMap {
         item five {
+            out value;
             @FpNodePresentation {
                 :>> label = "5";
                 :>> role = "value";
@@ -64,6 +65,7 @@ package CurryingPartialMap {
             }
         }
         item add5 {
+            inout value;
             @FpNodePresentation {
                 :>> label = "add5: b ↦ 5 + b";
                 :>> role = "hof";
@@ -76,6 +78,7 @@ package CurryingPartialMap {
         }
 
         item three {
+            out value;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
@@ -96,6 +99,7 @@ package CurryingPartialMap {
             }
         }
         item eight {
+            in value;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
@@ -107,6 +111,7 @@ package CurryingPartialMap {
         }
 
         item numbers {
+            out value;
             @FpNodePresentation {
                 :>> label = "[1, 2, 3]";
                 :>> role = "value";
@@ -127,6 +132,7 @@ package CurryingPartialMap {
             }
         }
         item results {
+            in value;
             @FpNodePresentation {
                 :>> label = "[6, 7, 8]";
                 :>> role = "value";
@@ -138,14 +144,14 @@ package CurryingPartialMap {
             }
         }
 
-        flow from five to curriedAdd : "first argument";
-        flow from curriedAdd to add5 : "returns";
-        flow from add5 to apply;
-        flow from three to apply;
-        flow from apply to eight;
-        flow from add5 to map;
-        flow from numbers to map;
-        flow from map to results;
+        flow from five.value to curriedAdd.value { @FpEdgePresentation { :>> label = "first argument"; } }
+        flow from curriedAdd._ to add5.value { @FpEdgePresentation { :>> label = "returns"; } }
+        flow from add5.value to apply.function;
+        flow from three.value to apply.value;
+        flow from apply._ to eight.value;
+        flow from add5.value to map.function;
+        flow from numbers.value to map.values;
+        flow from map._ to results.value;
     }
 
     view diagram : FpActivityView {

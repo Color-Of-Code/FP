@@ -12,19 +12,22 @@ package CurrySignature {
     private import FpDiagram::*;
 
     part def curried {
-        port in  a {
+        port a {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a";
                 :>> tooltip = "a : first argument — actual parameter of the 1st call: (curry f) a";
             }
         }
-        port in  b {
+        port b {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "b : second argument — actual parameter of the 2nd call: ((curry f) a) b";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "c";
                 :>> tooltip = "result : c — available only after both calls";
@@ -45,17 +48,20 @@ package CurrySignature {
                 :>> role = "function";
                 :>> tooltip = "Pack the two separately delivered arguments into the pair that f expects.";
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port in  b {
+            port b {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "(a, b)";
                     :>> label = "";
@@ -68,17 +74,20 @@ package CurrySignature {
                 :>> role = "function";
                 :>> tooltip = "The original function, applied to the pair.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(a, b) ⟶ c";
                 }
             }
-            port in  p {
+            port p {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(a, b)";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "c";
                     :>> label = "";
@@ -86,10 +95,10 @@ package CurrySignature {
             }
         }
 
-        connection connect a       to pack.a : "1st call";
-        connection connect b       to pack.b : "2nd call";
-        connection connect pack._  to run.p : "pair (internal only)";
-        connection connect f       to run.f : "captured";
+        connection connect a to pack.a { @FpEdgePresentation { :>> label = "1st call"; } }
+        connection connect b to pack.b { @FpEdgePresentation { :>> label = "2nd call"; } }
+        connection connect pack._ to run.p { @FpEdgePresentation { :>> label = "pair (internal only)"; } }
+        connection connect f to run.f { @FpEdgePresentation { :>> label = "captured"; } }
         connection connect run._   to result;
     }
 

@@ -23,6 +23,7 @@ package ReaderAskImpl {
             }
         }
         item ra {
+            in value;
             @FpNodePresentation {
                 :>> label = "Reader r r";
                 :>> role = "type";
@@ -30,7 +31,7 @@ package ReaderAskImpl {
             }
         }
 
-        flow from ask to ra : "\\r -> r";
+        flow from ask.ra to ra.value { @FpEdgePresentation { :>> label = "\\r -> r"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

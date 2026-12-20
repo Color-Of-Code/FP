@@ -28,6 +28,7 @@ package STMOrElseImpl {
 
     action def STMOrElseProcess {
         item s1 {
+            out value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "value";
@@ -35,6 +36,7 @@ package STMOrElseImpl {
             }
         }
         item s2 {
+            out value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "value";
@@ -48,6 +50,7 @@ package STMOrElseImpl {
             }
         }
         item sr {
+            in value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "type";
@@ -55,9 +58,9 @@ package STMOrElseImpl {
             }
         }
 
-        flow from s1 to oe;
-        flow from s2 to oe;
-        flow from oe to sr : "run s1; on retry, run s2";
+        flow from s1.value to oe.s1;
+        flow from s2.value to oe.s2;
+        flow from oe.sr to sr.value { @FpEdgePresentation { :>> label = "run s1; on retry, run s2"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

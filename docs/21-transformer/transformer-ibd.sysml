@@ -15,19 +15,22 @@ package TransformerSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "ExceptT e m a";
                 :>> tooltip = "ExceptT e m a ≅ m (Either e a) — an m-computation that may fail with e";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ ExceptT e m b";
                 :>> tooltip = "f : a ⟶ ExceptT e m b — user code; may itself fail";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "ExceptT e m b";
                 :>> tooltip = "ExceptT e m b — the composed computation";
@@ -40,13 +43,15 @@ package TransformerSignature {
                 :>> role = "function";
                 :>> tooltip = "runExceptT: look through the newtype at the m (Either e a) it wraps.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "ExceptT e m a";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "m (Either e a)";
                     :>> label = "";
@@ -59,12 +64,14 @@ package TransformerSignature {
                 :>> role = "function";
                 :>> tooltip = "Build the continuation for m's bind.\n\\r -> case r of\n  Left e  -> return (Left e)   -- short-circuit: f is skipped\n  Right a -> runExceptT (f a)  -- run the next step";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ ExceptT e m b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Either e a ⟶ m (Either e b)";
                     :>> label = "";
@@ -77,17 +84,20 @@ package TransformerSignature {
                 :>> role = "function";
                 :>> tooltip = "The bind of the monad m underneath — the layer below does the actual sequencing (IO runs effects in order, Writer appends logs, State threads state, …).";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "m (Either e a)";
                 }
             }
-            port in  k {
+            port k {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Either e a ⟶ m (Either e b)";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "m (Either e b)";
                     :>> label = "";
@@ -100,13 +110,15 @@ package TransformerSignature {
                 :>> role = "function";
                 :>> tooltip = "ExceptT: put the newtype back around the result.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "m (Either e b)";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "ExceptT e m b";
                     :>> label = "";
@@ -114,12 +126,12 @@ package TransformerSignature {
             }
         }
 
-        connection connect ma        to unwrap._ : "wrapped";
-        connection connect f         to next.f : "user code";
-        connection connect unwrap._  to bind_m.m : "inner computation";
-        connection connect next._    to bind_m.k : "continuation";
-        connection connect bind_m._  to wrap._ : "composed in m";
-        connection connect wrap._    to mb;
+        connection connect ma to unwrap._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to next.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect unwrap.result to bind_m.m { @FpEdgePresentation { :>> label = "inner computation"; } }
+        connection connect next._ to bind_m.k { @FpEdgePresentation { :>> label = "continuation"; } }
+        connection connect bind_m._ to wrap._ { @FpEdgePresentation { :>> label = "composed in m"; } }
+        connection connect wrap.result    to mb;
     }
 
     view diagram : FpIbdView {

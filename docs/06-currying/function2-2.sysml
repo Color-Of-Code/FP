@@ -53,6 +53,7 @@ package Function2Currying {
 
     action def Currying {
         item pairFunction {
+            out value;
             @FpNodePresentation {
                 :>> label = "f : (a, b) ⟶ c";
                 :>> role = "hof";
@@ -74,6 +75,7 @@ package Function2Currying {
             }
         }
         item curriedFunction {
+            inout value;
             @FpNodePresentation {
                 :>> label = "curry(f) : a ⟶ (b ⟶ c)";
                 :>> role = "hof";
@@ -85,6 +87,7 @@ package Function2Currying {
             }
         }
         item a {
+            out value;
             @FpNodePresentation {
                 :>> label = "a";
                 :>> role = "value";
@@ -105,6 +108,7 @@ package Function2Currying {
             }
         }
         item partialFunction {
+            inout value;
             @FpNodePresentation {
                 :>> label = "b ⟶ c";
                 :>> role = "hof";
@@ -116,6 +120,7 @@ package Function2Currying {
             }
         }
         item b {
+            out value;
             @FpNodePresentation {
                 :>> label = "b";
                 :>> role = "value";
@@ -136,6 +141,7 @@ package Function2Currying {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "c";
                 :>> role = "value";
@@ -146,14 +152,14 @@ package Function2Currying {
             }
         }
 
-        flow from pairFunction to curry;
-        flow from curry to curriedFunction;
-        flow from curriedFunction to applyFirst;
-        flow from a to applyFirst;
-        flow from applyFirst to partialFunction;
-        flow from partialFunction to applySecond;
-        flow from b to applySecond;
-        flow from applySecond to result;
+        flow from pairFunction.value to curry.function;
+        flow from curry._ to curriedFunction.value;
+        flow from curriedFunction.value to applyFirst.function;
+        flow from a.value to applyFirst.a;
+        flow from applyFirst._ to partialFunction.value;
+        flow from partialFunction.value to applySecond.function;
+        flow from b.value to applySecond.b;
+        flow from applySecond._ to result.value;
     }
 
     view diagram : FpActivityView {

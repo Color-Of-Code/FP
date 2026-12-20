@@ -25,6 +25,7 @@ package MaybeBindImpl {
     action def MaybeBindProcess {
         // inputs
         item ma {
+            out value;
             @FpNodePresentation {
                 :>> label = "Maybe a";
                 :>> role = "type";
@@ -32,6 +33,7 @@ package MaybeBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Maybe b";
                 :>> role = "hof";
@@ -43,6 +45,10 @@ package MaybeBindImpl {
         // Just branch  → a : a  (payload already unwrapped by the match)
         // Nothing branch → short-circuit directly to output
         decide matchMa {
+            in value;
+            out presentValue;
+            out absentValue;
+            out hasValue : ScalarValues::Boolean;
             @FpNodePresentation {
                 :>> tooltip = "Pattern match: simultaneously tests the constructor and destructures the payload.\nJust a0 → a0 (: a) flows directly to f — no separate unwrap step.\nNothing → skip f entirely.";
             }
@@ -58,6 +64,7 @@ package MaybeBindImpl {
 
         // merge both paths
         merge joinResult {
+            inout value;
             @FpNodePresentation {
                 :>> tooltip = "Merge: both paths produce Maybe b (Just-path result or Nothing short-circuit).";
             }
@@ -65,6 +72,7 @@ package MaybeBindImpl {
 
         // output
         item mb {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe b";
                 :>> role = "type";
@@ -73,18 +81,20 @@ package MaybeBindImpl {
         }
 
         // main flow
-        flow from ma to matchMa;
+        flow from ma.value to matchMa.value;
 
         // Just branch: decision destructures; the type 'a0 : a' rides on the edge
-        flow from matchMa to apply_f : "Just a0  (a0 : a)";
-        flow from f       to apply_f;
-        flow from apply_f to joinResult;
+        flow matchMaToApply_f from matchMa.presentValue to apply_f.a0 { @FpEdgePresentation { :>> label = "Just a0  (a0 : a)"; } }
+        first matchMa if matchMa.hasValue then matchMaToApply_f;
+        flow from f.value to apply_f.f;
+        flow from apply_f.mb to joinResult.value;
 
         // Nothing branch: short-circuit — same constructor, type shifts to Maybe b
-        flow from matchMa to joinResult : "Nothing (: Maybe b)";
+        flow matchMaToJoinResult from matchMa.absentValue to joinResult.value { @FpEdgePresentation { :>> label = "Nothing (: Maybe b)"; } }
+        first matchMa if not matchMa.hasValue then matchMaToJoinResult;
 
         // single output
-        flow from joinResult to mb;
+        flow from joinResult.value to mb.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

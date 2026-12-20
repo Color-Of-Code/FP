@@ -2,25 +2,26 @@ import { describe, it, expect } from "vitest";
 import { parse } from "../parser.ts";
 import { modelToSvg } from "./index.ts";
 
-const source = (target: string): string => `
+const source = (target: string, source = "b"): string => `
 package P {
     private import FpDiagram::*;
     part def add5 {
-        port in  b      : Int;
-        port out result : Int;
+        port b { in value : Int; }
+        port result { out value : Int; }
         part a {
             @FpNodePresentation { :>> typeLabel = "Int = 5"; }
         }
         part add {
             @FpNodePresentation { :>> typeLabel = "(Int, Int) ⟶ Int"; }
-            port in  a : Int;
-            port in  b : Int;
-            port out _ : Int {
+            port a { in value : Int; }
+            port b { in value : Int; }
+            port _ {
+                out value : Int;
                 @FpNodePresentation { :>> label = ""; }
             }
         }
         connection connect a to add.a;
-        connection connect b to ${target};
+        connection connect ${source} to ${target};
         connection connect add._ to result;
     }
     view diagram : FpIbdView {
@@ -48,10 +49,16 @@ describe("renderIbd ports", () => {
     );
   });
 
+  it("rejects an output boundary port as a connection source", async () => {
+    await expect(modelToSvg(parse(source("add.b", "result")), "t")).rejects.toThrow(
+      "connection 'result' -> 'add.b': boundary port 'result' is not an input port",
+    );
+  });
+
   it("links quoted feature-chain segments that contain dots", async () => {
     const quoted = source("add.b")
       .replace("part add {", "part 'add.block' {")
-      .replace("port in  b : Int;", "port in 'right.value' : Int;")
+      .replace("            port b {", "            port 'right.value' {")
       .replaceAll(/add\.(?:a|b|_)\b/g, path =>
         `'add.block' . ${path === "add.b" ? "'right.value'" : path.slice(4)}`,
       );

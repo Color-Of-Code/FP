@@ -102,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "xs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[A]",
                 "role": "value",
                 "tooltip": "xs : [A] — the first list, iterated by the outer loop."
@@ -109,6 +115,12 @@
               {
                 "kind": "object",
                 "id": "ys",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[B]",
                 "role": "value",
                 "tooltip": "ys : [B] — the second list, iterated by the inner loop for every x."
@@ -116,6 +128,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[(A, B)]",
                 "role": "type",
                 "tooltip": "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure."
@@ -126,30 +144,30 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "outer"
+                "from": "xs.value",
+                "to": "outer.xs"
               },
               {
                 "kind": "flow",
-                "from": "outer",
-                "to": "inner",
+                "from": "outer._",
+                "to": "inner.ys",
                 "label": "for x in xs"
               },
               {
                 "kind": "flow",
-                "from": "ys",
-                "to": "inner"
+                "from": "ys.value",
+                "to": "inner.ys"
               },
               {
                 "kind": "flow",
-                "from": "inner",
-                "to": "append",
+                "from": "inner._",
+                "to": "append.x",
                 "label": "for y in ys"
               },
               {
                 "kind": "flow",
-                "from": "append",
-                "to": "result",
+                "from": "append._",
+                "to": "result.value",
                 "label": "result.append((x, y))"
               }
             ],
@@ -206,6 +224,12 @@
             {
               "kind": "object",
               "id": "xs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[A]",
               "role": "value",
               "tooltip": "xs : [A] — the first list, iterated by the outer loop."
@@ -213,6 +237,12 @@
             {
               "kind": "object",
               "id": "ys",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[B]",
               "role": "value",
               "tooltip": "ys : [B] — the second list, iterated by the inner loop for every x."
@@ -220,6 +250,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[(A, B)]",
               "role": "type",
               "tooltip": "[(A, B)] — the result list built by side effect. Adding a 3rd dimension means rewriting the whole structure."
@@ -230,30 +266,30 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "outer"
+              "from": "xs.value",
+              "to": "outer.xs"
             },
             {
               "kind": "flow",
-              "from": "outer",
-              "to": "inner",
+              "from": "outer._",
+              "to": "inner.ys",
               "label": "for x in xs"
             },
             {
               "kind": "flow",
-              "from": "ys",
-              "to": "inner"
+              "from": "ys.value",
+              "to": "inner.ys"
             },
             {
               "kind": "flow",
-              "from": "inner",
-              "to": "append",
+              "from": "inner._",
+              "to": "append.x",
               "label": "for y in ys"
             },
             {
               "kind": "flow",
-              "from": "append",
-              "to": "result",
+              "from": "append._",
+              "to": "result.value",
               "label": "result.append((x, y))"
             }
           ],

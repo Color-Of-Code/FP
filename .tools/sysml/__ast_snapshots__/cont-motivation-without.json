@@ -97,12 +97,25 @@
                 "kind": "object",
                 "id": "x",
                 "type": "A",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "A",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "x : A — the input to the chain."
               },
               {
                 "kind": "object",
                 "id": "aborted",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "ABORT",
                 "role": "type",
                 "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
@@ -110,6 +123,12 @@
               {
                 "kind": "object",
                 "id": "final",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "D",
                 "role": "value",
                 "tooltip": "D — the happy-path output; reached only when no step aborted."
@@ -119,18 +138,75 @@
               {
                 "kind": "decision",
                 "id": "check1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "abortValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "continueValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "didAbort",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "ABORT?",
                 "tooltip": "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail."
               },
               {
                 "kind": "decision",
                 "id": "check2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "abortValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "continueValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "didAbort",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "ABORT?",
                 "tooltip": "Sentinel guard #2 — same shape, different step."
               },
               {
                 "kind": "decision",
                 "id": "check3",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "abortValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "continueValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "didAbort",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "ABORT?",
                 "tooltip": "Sentinel guard #3 — yet another by-hand check."
               }
@@ -138,76 +214,143 @@
             "merges": [
               {
                 "kind": "merge",
-                "id": "abortRail"
+                "id": "abortRail",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ]
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "step1"
+                "from": "x.value",
+                "to": "step1.a"
               },
               {
                 "kind": "flow",
-                "from": "step1",
-                "to": "check1",
+                "from": "step1._",
+                "to": "check1.value",
                 "label": "B | ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check1",
-                "to": "abortRail",
+                "id": "check1ToAbortRail",
+                "from": "check1.abortValue",
+                "to": "abortRail.value",
                 "label": "ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check1",
-                "to": "step2",
+                "id": "check1ToStep2",
+                "from": "check1.continueValue",
+                "to": "step2.b",
                 "label": "b : B"
               },
               {
                 "kind": "flow",
-                "from": "step2",
-                "to": "check2",
+                "from": "step2._",
+                "to": "check2.value",
                 "label": "C | ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check2",
-                "to": "abortRail",
+                "id": "check2ToAbortRail",
+                "from": "check2.abortValue",
+                "to": "abortRail.value",
                 "label": "ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check2",
-                "to": "step3",
+                "id": "check2ToStep3",
+                "from": "check2.continueValue",
+                "to": "step3.c",
                 "label": "c : C"
               },
               {
                 "kind": "flow",
-                "from": "step3",
-                "to": "check3",
+                "from": "step3._",
+                "to": "check3.value",
                 "label": "D | ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check3",
-                "to": "abortRail",
+                "id": "check3ToAbortRail",
+                "from": "check3.abortValue",
+                "to": "abortRail.value",
                 "label": "ABORT"
               },
               {
                 "kind": "flow",
-                "from": "check3",
-                "to": "final",
+                "id": "check3ToFinal",
+                "from": "check3.continueValue",
+                "to": "final.value",
                 "label": "d : D"
               },
               {
                 "kind": "flow",
-                "from": "abortRail",
-                "to": "aborted"
+                "from": "abortRail.value",
+                "to": "aborted.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "check1",
+                "to": "check1ToAbortRail",
+                "guard": {
+                  "condition": "check1.didAbort",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check1",
+                "to": "check1ToStep2",
+                "guard": {
+                  "condition": "check1.didAbort",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check2",
+                "to": "check2ToAbortRail",
+                "guard": {
+                  "condition": "check2.didAbort",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check2",
+                "to": "check2ToStep3",
+                "guard": {
+                  "condition": "check2.didAbort",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check3",
+                "to": "check3ToAbortRail",
+                "guard": {
+                  "condition": "check3.didAbort",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check3",
+                "to": "check3ToFinal",
+                "guard": {
+                  "condition": "check3.didAbort",
+                  "negated": true
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -264,12 +407,25 @@
               "kind": "object",
               "id": "x",
               "type": "A",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "A",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "x : A — the input to the chain."
             },
             {
               "kind": "object",
               "id": "aborted",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "ABORT",
               "role": "type",
               "tooltip": "ABORT — produced by any step that wished to short-circuit and re-emitted by every subsequent caller."
@@ -277,6 +433,12 @@
             {
               "kind": "object",
               "id": "final",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "D",
               "role": "value",
               "tooltip": "D — the happy-path output; reached only when no step aborted."
@@ -286,18 +448,75 @@
             {
               "kind": "decision",
               "id": "check1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "abortValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "continueValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "didAbort",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "ABORT?",
               "tooltip": "Sentinel guard #1 — pattern-matches on ABORT. The non-ABORT branch carries b to step2; ABORT joins abortRail."
             },
             {
               "kind": "decision",
               "id": "check2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "abortValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "continueValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "didAbort",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "ABORT?",
               "tooltip": "Sentinel guard #2 — same shape, different step."
             },
             {
               "kind": "decision",
               "id": "check3",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "abortValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "continueValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "didAbort",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "ABORT?",
               "tooltip": "Sentinel guard #3 — yet another by-hand check."
             }
@@ -305,76 +524,143 @@
           "merges": [
             {
               "kind": "merge",
-              "id": "abortRail"
+              "id": "abortRail",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ]
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "step1"
+              "from": "x.value",
+              "to": "step1.a"
             },
             {
               "kind": "flow",
-              "from": "step1",
-              "to": "check1",
+              "from": "step1._",
+              "to": "check1.value",
               "label": "B | ABORT"
             },
             {
               "kind": "flow",
-              "from": "check1",
-              "to": "abortRail",
+              "id": "check1ToAbortRail",
+              "from": "check1.abortValue",
+              "to": "abortRail.value",
               "label": "ABORT"
             },
             {
               "kind": "flow",
-              "from": "check1",
-              "to": "step2",
+              "id": "check1ToStep2",
+              "from": "check1.continueValue",
+              "to": "step2.b",
               "label": "b : B"
             },
             {
               "kind": "flow",
-              "from": "step2",
-              "to": "check2",
+              "from": "step2._",
+              "to": "check2.value",
               "label": "C | ABORT"
             },
             {
               "kind": "flow",
-              "from": "check2",
-              "to": "abortRail",
+              "id": "check2ToAbortRail",
+              "from": "check2.abortValue",
+              "to": "abortRail.value",
               "label": "ABORT"
             },
             {
               "kind": "flow",
-              "from": "check2",
-              "to": "step3",
+              "id": "check2ToStep3",
+              "from": "check2.continueValue",
+              "to": "step3.c",
               "label": "c : C"
             },
             {
               "kind": "flow",
-              "from": "step3",
-              "to": "check3",
+              "from": "step3._",
+              "to": "check3.value",
               "label": "D | ABORT"
             },
             {
               "kind": "flow",
-              "from": "check3",
-              "to": "abortRail",
+              "id": "check3ToAbortRail",
+              "from": "check3.abortValue",
+              "to": "abortRail.value",
               "label": "ABORT"
             },
             {
               "kind": "flow",
-              "from": "check3",
-              "to": "final",
+              "id": "check3ToFinal",
+              "from": "check3.continueValue",
+              "to": "final.value",
               "label": "d : D"
             },
             {
               "kind": "flow",
-              "from": "abortRail",
-              "to": "aborted"
+              "from": "abortRail.value",
+              "to": "aborted.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "check1",
+              "to": "check1ToAbortRail",
+              "guard": {
+                "condition": "check1.didAbort",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check1",
+              "to": "check1ToStep2",
+              "guard": {
+                "condition": "check1.didAbort",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check2",
+              "to": "check2ToAbortRail",
+              "guard": {
+                "condition": "check2.didAbort",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check2",
+              "to": "check2ToStep3",
+              "guard": {
+                "condition": "check2.didAbort",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check3",
+              "to": "check3ToAbortRail",
+              "guard": {
+                "condition": "check3.didAbort",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check3",
+              "to": "check3ToFinal",
+              "guard": {
+                "condition": "check3.didAbort",
+                "negated": true
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

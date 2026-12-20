@@ -97,6 +97,7 @@ package ContMotivationWith {
 
         // each step is bind + a continuation-producing function
         item step1Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "b ⟶ Cont r c";
                 :>> role = "hof";
@@ -119,6 +120,7 @@ package ContMotivationWith {
         }
 
         item step2Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "c ⟶ Cont r d";
                 :>> role = "hof";
@@ -141,6 +143,7 @@ package ContMotivationWith {
         }
 
         item step3Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "d ⟶ Cont r e";
                 :>> role = "hof";
@@ -164,6 +167,7 @@ package ContMotivationWith {
 
         // output
         item outVal {
+            in value;
             @FpNodePresentation {
                 :>> label = "r";
                 :>> role = "type";
@@ -176,23 +180,21 @@ package ContMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from callCC    to bindStep1 : "Cont r b";
-        flow from bindStep1 to bindStep2 : "Cont r c";
-        flow from bindStep2 to bindStep3 : "Cont r d";
-        flow from bindStep3 to outVal    : "runCont";
+        flow from callCC._ to bindStep1.ma { @FpEdgePresentation { :>> label = "Cont r b"; } }
+        flow from bindStep1._ to bindStep2.ma { @FpEdgePresentation { :>> label = "Cont r c"; } }
+        flow from bindStep2._ to bindStep3.ma { @FpEdgePresentation { :>> label = "Cont r d"; } }
+        flow from bindStep3._ to outVal.value { @FpEdgePresentation { :>> label = "runCont"; } }
 
         // each step function is supplied to its bind as the f argument
-        flow from step1Fn   to bindStep1;
-        flow from step2Fn   to bindStep2;
-        flow from step3Fn   to bindStep3;
+        flow from step1Fn.value to bindStep1.f;
+        flow from step2Fn.value to bindStep2.f;
+        flow from step3Fn.value to bindStep3.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
 
-
-
         // captured continuation: calling exit a inside any step jumps
         // directly to the runCont call site, bypassing every bind
-        flow from callCC    to outVal    : "exit a — direct jump (skips all binds)";
+        flow from callCC._ to outVal.value { @FpEdgePresentation { :>> label = "exit a — direct jump (skips all binds)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

@@ -86,21 +86,48 @@
               {
                 "kind": "object",
                 "id": "person",
-                "type": "Person"
+                "type": "Person",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Person",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "city",
-                "type": "String"
+                "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "rebuilt",
-                "type": "Person"
+                "type": "Person",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Person",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "path",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Lens Person String",
                 "role": "hof",
                 "tooltip": "A composed lens focuses from Person through Address to the city name."
@@ -108,7 +135,14 @@
               {
                 "kind": "object",
                 "id": "updated",
-                "type": "Person"
+                "type": "Person",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Person",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -116,38 +150,38 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "person",
-                "to": "rebuild"
+                "from": "person.value",
+                "to": "rebuild.person"
               },
               {
                 "kind": "flow",
-                "from": "city",
-                "to": "rebuild"
+                "from": "city.value",
+                "to": "rebuild.city"
               },
               {
                 "kind": "flow",
-                "from": "rebuild",
-                "to": "rebuilt"
+                "from": "rebuild.updated",
+                "to": "rebuilt.value"
               },
               {
                 "kind": "flow",
-                "from": "person",
-                "to": "set"
+                "from": "person.value",
+                "to": "set.person"
               },
               {
                 "kind": "flow",
-                "from": "path",
-                "to": "set"
+                "from": "path.value",
+                "to": "set.lens"
               },
               {
                 "kind": "flow",
-                "from": "city",
-                "to": "set"
+                "from": "city.value",
+                "to": "set.city"
               },
               {
                 "kind": "flow",
-                "from": "set",
-                "to": "updated"
+                "from": "set.updated",
+                "to": "updated.value"
               }
             ],
             "successions": [],
@@ -190,21 +224,48 @@
             {
               "kind": "object",
               "id": "person",
-              "type": "Person"
+              "type": "Person",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Person",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "city",
-              "type": "String"
+              "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "rebuilt",
-              "type": "Person"
+              "type": "Person",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Person",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "path",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Lens Person String",
               "role": "hof",
               "tooltip": "A composed lens focuses from Person through Address to the city name."
@@ -212,7 +273,14 @@
             {
               "kind": "object",
               "id": "updated",
-              "type": "Person"
+              "type": "Person",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Person",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -220,38 +288,38 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "person",
-              "to": "rebuild"
+              "from": "person.value",
+              "to": "rebuild.person"
             },
             {
               "kind": "flow",
-              "from": "city",
-              "to": "rebuild"
+              "from": "city.value",
+              "to": "rebuild.city"
             },
             {
               "kind": "flow",
-              "from": "rebuild",
-              "to": "rebuilt"
+              "from": "rebuild.updated",
+              "to": "rebuilt.value"
             },
             {
               "kind": "flow",
-              "from": "person",
-              "to": "set"
+              "from": "person.value",
+              "to": "set.person"
             },
             {
               "kind": "flow",
-              "from": "path",
-              "to": "set"
+              "from": "path.value",
+              "to": "set.lens"
             },
             {
               "kind": "flow",
-              "from": "city",
-              "to": "set"
+              "from": "city.value",
+              "to": "set.city"
             },
             {
               "kind": "flow",
-              "from": "set",
-              "to": "updated"
+              "from": "set.updated",
+              "to": "updated.value"
             }
           ],
           "successions": [],

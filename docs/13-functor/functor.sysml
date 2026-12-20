@@ -22,6 +22,7 @@ package Functor {
 
     action def Mapping {
         item double {
+            out value;
             @FpNodePresentation {
                 :>> label = "double :: Int ⟶ Int";
                 :>> role = "hof";
@@ -29,6 +30,7 @@ package Functor {
             }
         }
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "[1, 2, 3]";
             }
@@ -40,14 +42,15 @@ package Functor {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "[2, 4, 6]";
             }
         }
 
-        flow from double to fmap;
-        flow from values to fmap;
-        flow from fmap to result;
+        flow from double.value to fmap.function;
+        flow from values.value to fmap.values;
+        flow from fmap._ to result.value;
     }
 
     view diagram : FpActivityView {

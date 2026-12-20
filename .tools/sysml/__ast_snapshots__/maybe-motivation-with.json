@@ -194,6 +194,13 @@
                 "kind": "object",
                 "id": "userId",
                 "type": "UserId",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "UserId",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The input: a plain UserId.",
                 "laneId": "plain",
@@ -204,6 +211,12 @@
               {
                 "kind": "object",
                 "id": "findUserFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "UserId ⟶ Maybe User",
                 "role": "hof",
                 "tooltip": "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.",
@@ -215,6 +228,12 @@
               {
                 "kind": "object",
                 "id": "findAddrFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "User ⟶ Maybe Address",
                 "role": "hof",
                 "tooltip": "find_address : User → Maybe Address. Same: supplied to bind as the continuation.",
@@ -226,6 +245,12 @@
               {
                 "kind": "object",
                 "id": "findCityFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Address ⟶ Maybe City",
                 "role": "hof",
                 "tooltip": "find_city : Address → Maybe City. Same: supplied to bind as the continuation.",
@@ -237,6 +262,12 @@
               {
                 "kind": "object",
                 "id": "liftNameFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "City ⟶ Maybe String",
                 "role": "hof",
                 "tooltip": "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.",
@@ -248,6 +279,12 @@
               {
                 "kind": "object",
                 "id": "cityName",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe String",
                 "role": "type",
                 "tooltip": "Maybe String — Just city.name on success; Nothing if any step failed.\\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.",
@@ -262,58 +299,58 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "userId",
-                "to": "pureId"
+                "from": "userId.value",
+                "to": "pureId.a"
               },
               {
                 "kind": "flow",
-                "from": "pureId",
-                "to": "bindUser",
+                "from": "pureId._",
+                "to": "bindUser.ma",
                 "label": "Maybe UserId"
               },
               {
                 "kind": "flow",
-                "from": "bindUser",
-                "to": "bindAddr",
+                "from": "bindUser._",
+                "to": "bindAddr.ma",
                 "label": "Maybe User"
               },
               {
                 "kind": "flow",
-                "from": "bindAddr",
-                "to": "bindCity",
+                "from": "bindAddr._",
+                "to": "bindCity.ma",
                 "label": "Maybe Address"
               },
               {
                 "kind": "flow",
-                "from": "bindCity",
-                "to": "bindName",
+                "from": "bindCity._",
+                "to": "bindName.ma",
                 "label": "Maybe City"
               },
               {
                 "kind": "flow",
-                "from": "bindName",
-                "to": "cityName",
+                "from": "bindName._",
+                "to": "cityName.value",
                 "label": "Maybe String"
               },
               {
                 "kind": "flow",
-                "from": "findUserFn",
-                "to": "bindUser"
+                "from": "findUserFn.value",
+                "to": "bindUser.f"
               },
               {
                 "kind": "flow",
-                "from": "findAddrFn",
-                "to": "bindAddr"
+                "from": "findAddrFn.value",
+                "to": "bindAddr.f"
               },
               {
                 "kind": "flow",
-                "from": "findCityFn",
-                "to": "bindCity"
+                "from": "findCityFn.value",
+                "to": "bindCity.f"
               },
               {
                 "kind": "flow",
-                "from": "liftNameFn",
-                "to": "bindName"
+                "from": "liftNameFn.value",
+                "to": "bindName.f"
               }
             ],
             "successions": [],
@@ -440,6 +477,13 @@
               "kind": "object",
               "id": "userId",
               "type": "UserId",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "UserId",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "The input: a plain UserId.",
               "laneId": "plain",
@@ -450,6 +494,12 @@
             {
               "kind": "object",
               "id": "findUserFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "UserId ⟶ Maybe User",
               "role": "hof",
               "tooltip": "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.",
@@ -461,6 +511,12 @@
             {
               "kind": "object",
               "id": "findAddrFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "User ⟶ Maybe Address",
               "role": "hof",
               "tooltip": "find_address : User → Maybe Address. Same: supplied to bind as the continuation.",
@@ -472,6 +528,12 @@
             {
               "kind": "object",
               "id": "findCityFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Address ⟶ Maybe City",
               "role": "hof",
               "tooltip": "find_city : Address → Maybe City. Same: supplied to bind as the continuation.",
@@ -483,6 +545,12 @@
             {
               "kind": "object",
               "id": "liftNameFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "City ⟶ Maybe String",
               "role": "hof",
               "tooltip": "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.",
@@ -494,6 +562,12 @@
             {
               "kind": "object",
               "id": "cityName",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe String",
               "role": "type",
               "tooltip": "Maybe String — Just city.name on success; Nothing if any step failed.\\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.",
@@ -508,58 +582,58 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "userId",
-              "to": "pureId"
+              "from": "userId.value",
+              "to": "pureId.a"
             },
             {
               "kind": "flow",
-              "from": "pureId",
-              "to": "bindUser",
+              "from": "pureId._",
+              "to": "bindUser.ma",
               "label": "Maybe UserId"
             },
             {
               "kind": "flow",
-              "from": "bindUser",
-              "to": "bindAddr",
+              "from": "bindUser._",
+              "to": "bindAddr.ma",
               "label": "Maybe User"
             },
             {
               "kind": "flow",
-              "from": "bindAddr",
-              "to": "bindCity",
+              "from": "bindAddr._",
+              "to": "bindCity.ma",
               "label": "Maybe Address"
             },
             {
               "kind": "flow",
-              "from": "bindCity",
-              "to": "bindName",
+              "from": "bindCity._",
+              "to": "bindName.ma",
               "label": "Maybe City"
             },
             {
               "kind": "flow",
-              "from": "bindName",
-              "to": "cityName",
+              "from": "bindName._",
+              "to": "cityName.value",
               "label": "Maybe String"
             },
             {
               "kind": "flow",
-              "from": "findUserFn",
-              "to": "bindUser"
+              "from": "findUserFn.value",
+              "to": "bindUser.f"
             },
             {
               "kind": "flow",
-              "from": "findAddrFn",
-              "to": "bindAddr"
+              "from": "findAddrFn.value",
+              "to": "bindAddr.f"
             },
             {
               "kind": "flow",
-              "from": "findCityFn",
-              "to": "bindCity"
+              "from": "findCityFn.value",
+              "to": "bindCity.f"
             },
             {
               "kind": "flow",
-              "from": "liftNameFn",
-              "to": "bindName"
+              "from": "liftNameFn.value",
+              "to": "bindName.f"
             }
           ],
           "successions": [],

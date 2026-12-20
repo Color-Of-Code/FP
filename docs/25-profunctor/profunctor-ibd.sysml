@@ -14,7 +14,8 @@ package ProfunctorSignature {
     private import FpDiagram::*;
 
     part def adapted {
-        port in  x {
+        port x {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "A'";
                 :>> laneId = "applications";
@@ -26,7 +27,8 @@ package ProfunctorSignature {
                 :>> tooltip = "x : A' — actual parameter, supplied on every call of the adapted function";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "B'";
                 :>> laneId = "applications";
@@ -83,17 +85,20 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "A' ⟶ A";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "A'";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "A";
                     :>> label = "";
@@ -110,17 +115,20 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
-            port in  h {
+            port h {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "A ⟶ B";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "A";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "B";
                     :>> label = "";
@@ -137,17 +145,20 @@ package ProfunctorSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
-            port in  g {
+            port g {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "B ⟶ B'";
                 }
             }
-            port in  b {
+            port b {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "B";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "B'";
                     :>> label = "";
@@ -155,12 +166,12 @@ package ProfunctorSignature {
             }
         }
 
-        connection connect x       to pre.a : "new input";
-        connection connect f       to pre.f : "contravariant";
-        connection connect pre._   to run.a : "A (internal only)";
-        connection connect h       to run.h : "unchanged";
-        connection connect run._   to post.b : "B (internal only)";
-        connection connect g       to post.g : "covariant";
+        connection connect x to pre.a { @FpEdgePresentation { :>> label = "new input"; } }
+        connection connect f to pre.f { @FpEdgePresentation { :>> label = "contravariant"; } }
+        connection connect pre._ to run.a { @FpEdgePresentation { :>> label = "A (internal only)"; } }
+        connection connect h to run.h { @FpEdgePresentation { :>> label = "unchanged"; } }
+        connection connect run._ to post.b { @FpEdgePresentation { :>> label = "B (internal only)"; } }
+        connection connect g to post.g { @FpEdgePresentation { :>> label = "covariant"; } }
         connection connect post._  to result;
     }
 

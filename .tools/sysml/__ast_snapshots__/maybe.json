@@ -63,6 +63,12 @@
               {
                 "kind": "object",
                 "id": "input",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Maybe Int",
                 "role": "value",
                 "tooltip": "Just 10"
@@ -70,6 +76,12 @@
               {
                 "kind": "object",
                 "id": "divideByTwo",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
@@ -77,6 +89,12 @@
               {
                 "kind": "object",
                 "id": "divideByZero",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
@@ -84,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "divideByOne",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Maybe Int",
                 "role": "hof",
                 "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
@@ -91,6 +115,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe Int",
                 "role": "type",
                 "tooltip": "Nothing — the first failed step short-circuits the remaining chain."
@@ -101,44 +131,44 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "bind1",
+                "from": "input.value",
+                "to": "bind1.ma",
                 "label": "Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "divideByTwo",
-                "to": "bind1",
+                "from": "divideByTwo.value",
+                "to": "bind1.f",
                 "label": "Int ⟶ Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "bind1",
-                "to": "bind2",
+                "from": "bind1.mb",
+                "to": "bind2.ma",
                 "label": "Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "divideByZero",
-                "to": "bind2",
+                "from": "divideByZero.value",
+                "to": "bind2.f",
                 "label": "Int ⟶ Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "bind2",
-                "to": "bind3",
+                "from": "bind2.mb",
+                "to": "bind3.ma",
                 "label": "Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "divideByOne",
-                "to": "bind3",
+                "from": "divideByOne.value",
+                "to": "bind3.f",
                 "label": "Int ⟶ Maybe Int"
               },
               {
                 "kind": "flow",
-                "from": "bind3",
-                "to": "result",
+                "from": "bind3.mb",
+                "to": "result.value",
                 "label": "Maybe Int"
               }
             ],
@@ -210,6 +240,12 @@
             {
               "kind": "object",
               "id": "input",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Maybe Int",
               "role": "value",
               "tooltip": "Just 10"
@@ -217,6 +253,12 @@
             {
               "kind": "object",
               "id": "divideByTwo",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(2) : Int ⟶ Maybe Int"
@@ -224,6 +266,12 @@
             {
               "kind": "object",
               "id": "divideByZero",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(0) : Int ⟶ Maybe Int"
@@ -231,6 +279,12 @@
             {
               "kind": "object",
               "id": "divideByOne",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Maybe Int",
               "role": "hof",
               "tooltip": "safeDivide(1) : Int ⟶ Maybe Int — skipped because the input is Nothing."
@@ -238,6 +292,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe Int",
               "role": "type",
               "tooltip": "Nothing — the first failed step short-circuits the remaining chain."
@@ -248,44 +308,44 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "bind1",
+              "from": "input.value",
+              "to": "bind1.ma",
               "label": "Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "divideByTwo",
-              "to": "bind1",
+              "from": "divideByTwo.value",
+              "to": "bind1.f",
               "label": "Int ⟶ Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "bind1",
-              "to": "bind2",
+              "from": "bind1.mb",
+              "to": "bind2.ma",
               "label": "Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "divideByZero",
-              "to": "bind2",
+              "from": "divideByZero.value",
+              "to": "bind2.f",
               "label": "Int ⟶ Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "bind2",
-              "to": "bind3",
+              "from": "bind2.mb",
+              "to": "bind3.ma",
               "label": "Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "divideByOne",
-              "to": "bind3",
+              "from": "divideByOne.value",
+              "to": "bind3.f",
               "label": "Int ⟶ Maybe Int"
             },
             {
               "kind": "flow",
-              "from": "bind3",
-              "to": "result",
+              "from": "bind3.mb",
+              "to": "result.value",
               "label": "Maybe Int"
             }
           ],

@@ -40,6 +40,7 @@ package HigherOrderFunctionsMotivation {
 
     action def MapAndFilter {
         item mapValues {
+            out value;
             @FpNodePresentation {
                 :>> label = "[1, 2, 3, 4]";
                 :>> role = "value";
@@ -50,6 +51,7 @@ package HigherOrderFunctionsMotivation {
             }
         }
         item square {
+            out value;
             @FpNodePresentation {
                 :>> label = "x ↦ x * x";
                 :>> role = "hof";
@@ -71,6 +73,7 @@ package HigherOrderFunctionsMotivation {
             }
         }
         item squares {
+            in value;
             @FpNodePresentation {
                 :>> label = "[1, 4, 9, 16]";
                 :>> role = "value";
@@ -82,6 +85,7 @@ package HigherOrderFunctionsMotivation {
         }
 
         item filterValues {
+            out value;
             @FpNodePresentation {
                 :>> label = "[1, 2, 3, 4]";
                 :>> role = "value";
@@ -92,6 +96,7 @@ package HigherOrderFunctionsMotivation {
             }
         }
         item even {
+            out value;
             @FpNodePresentation {
                 :>> label = "x ↦ x is even";
                 :>> role = "hof";
@@ -113,6 +118,7 @@ package HigherOrderFunctionsMotivation {
             }
         }
         item evens {
+            in value;
             @FpNodePresentation {
                 :>> label = "[2, 4]";
                 :>> role = "value";
@@ -123,12 +129,12 @@ package HigherOrderFunctionsMotivation {
             }
         }
 
-        flow from mapValues to map;
-        flow from square to map;
-        flow from map to squares;
-        flow from filterValues to 'filter';
-        flow from even to 'filter';
-        flow from 'filter' to evens;
+        flow from mapValues.value to map.function;
+        flow from square.value to map.values;
+        flow from map._ to squares.value;
+        flow from filterValues.value to 'filter'.predicate;
+        flow from even.value to 'filter'.values;
+        flow from 'filter'._ to evens.value;
     }
 
     view diagram : FpActivityView {

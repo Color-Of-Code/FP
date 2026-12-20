@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a0 — any plain value."
               },
               {
                 "kind": "object",
                 "id": "sa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "State s a",
                 "role": "type",
                 "tooltip": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "wrap"
+                "from": "a0.value",
+                "to": "wrap.a"
               },
               {
                 "kind": "flow",
-                "from": "wrap",
-                "to": "sa",
+                "from": "wrap.sa",
+                "to": "sa.value",
                 "label": "\\\\s -> (a0, s)"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "a0",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "a0 — any plain value."
             },
             {
               "kind": "object",
               "id": "sa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "State s a",
               "role": "type",
               "tooltip": "State s a = (s ⟶ (a, s)). Run this with any state s and you get (a0, s) — the state is preserved exactly."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "wrap"
+              "from": "a0.value",
+              "to": "wrap.a"
             },
             {
               "kind": "flow",
-              "from": "wrap",
-              "to": "sa",
+              "from": "wrap.sa",
+              "to": "sa.value",
               "label": "\\\\s -> (a0, s)"
             }
           ],

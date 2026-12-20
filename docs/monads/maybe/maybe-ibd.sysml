@@ -11,19 +11,22 @@ package MaybeSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "Maybe a";
                 :>> tooltip = "Maybe a — Just a (has a value) or Nothing (absent)";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ Maybe b";
                 :>> tooltip = "f : a ⟶ Maybe b — user code; may itself return Nothing";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "Maybe b";
                 :>> tooltip = "Maybe b — Just b (every step succeeded) or Nothing (first failure propagated)";
@@ -36,18 +39,21 @@ package MaybeSignature {
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the constructor.\nJust a  → the payload a leaves through 'just'\nNothing → the 'nothing' exit fires; there is no a to pass on";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe a";
                     :>> label = "";
                 }
             }
-            port out just {
+            port just {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out nothing {
+            port nothing {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Nothing";
                 }
@@ -59,17 +65,20 @@ package MaybeSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the payload. Only reachable on the Just path — on Nothing, f is never called.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Maybe b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe b";
                     :>> label = "";
@@ -82,13 +91,15 @@ package MaybeSignature {
                 :>> role = "function";
                 :>> tooltip = "Short-circuit: the absence is returned unchanged, retyped as Maybe b.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Nothing";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe b";
                     :>> label = "";
@@ -96,12 +107,12 @@ package MaybeSignature {
             }
         }
 
-        connection connect ma            to match._ : "wrapped";
-        connection connect f             to call.f : "user code";
-        connection connect match.just    to call.a : "payload";
-        connection connect match.nothing to skip._ : "f skipped";
+        connection connect ma to match._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect match.just to call.a { @FpEdgePresentation { :>> label = "payload"; } }
+        connection connect match.nothing to skip._ { @FpEdgePresentation { :>> label = "f skipped"; } }
         connection connect call._        to mb;
-        connection connect skip._        to mb;
+        connection connect skip.result        to mb;
     }
 
     view diagram : FpIbdView {

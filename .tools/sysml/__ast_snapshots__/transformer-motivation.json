@@ -127,31 +127,70 @@
               {
                 "kind": "object",
                 "id": "input",
-                "type": "Input"
+                "type": "Input",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Input",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "state",
-                "type": "State"
+                "type": "State",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "State",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "log",
-                "type": "Log"
+                "type": "Log",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Log",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "manualResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either Error (Value, State, Log)"
               },
               {
                 "kind": "object",
                 "id": "first",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "App a"
               },
               {
                 "kind": "object",
                 "id": "step",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Value -> App Value",
                 "role": "hof",
                 "tooltip": "Each step returns the same combined effect stack."
@@ -159,11 +198,23 @@
               {
                 "kind": "object",
                 "id": "combined",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "App Value"
               },
               {
                 "kind": "object",
                 "id": "stackResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either Error (Value, State, Log)"
               }
             ],
@@ -172,48 +223,48 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "manual"
+                "from": "input.value",
+                "to": "manual.input"
               },
               {
                 "kind": "flow",
-                "from": "state",
-                "to": "manual"
+                "from": "state.value",
+                "to": "manual.state"
               },
               {
                 "kind": "flow",
-                "from": "log",
-                "to": "manual"
+                "from": "log.value",
+                "to": "manual.log"
               },
               {
                 "kind": "flow",
-                "from": "manual",
-                "to": "manualResult"
+                "from": "manual.result",
+                "to": "manualResult.value"
               },
               {
                 "kind": "flow",
-                "from": "first",
-                "to": "bind"
+                "from": "first.value",
+                "to": "bind.ma"
               },
               {
                 "kind": "flow",
-                "from": "step",
-                "to": "bind"
+                "from": "step.value",
+                "to": "bind.f"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "combined"
+                "from": "bind.mb",
+                "to": "combined.value"
               },
               {
                 "kind": "flow",
-                "from": "combined",
-                "to": "run"
+                "from": "combined.value",
+                "to": "run.computation"
               },
               {
                 "kind": "flow",
-                "from": "run",
-                "to": "stackResult"
+                "from": "run.result",
+                "to": "stackResult.value"
               }
             ],
             "successions": [],
@@ -261,31 +312,70 @@
             {
               "kind": "object",
               "id": "input",
-              "type": "Input"
+              "type": "Input",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Input",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "state",
-              "type": "State"
+              "type": "State",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "State",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "log",
-              "type": "Log"
+              "type": "Log",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Log",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "manualResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either Error (Value, State, Log)"
             },
             {
               "kind": "object",
               "id": "first",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "App a"
             },
             {
               "kind": "object",
               "id": "step",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Value -> App Value",
               "role": "hof",
               "tooltip": "Each step returns the same combined effect stack."
@@ -293,11 +383,23 @@
             {
               "kind": "object",
               "id": "combined",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "App Value"
             },
             {
               "kind": "object",
               "id": "stackResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either Error (Value, State, Log)"
             }
           ],
@@ -306,48 +408,48 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "manual"
+              "from": "input.value",
+              "to": "manual.input"
             },
             {
               "kind": "flow",
-              "from": "state",
-              "to": "manual"
+              "from": "state.value",
+              "to": "manual.state"
             },
             {
               "kind": "flow",
-              "from": "log",
-              "to": "manual"
+              "from": "log.value",
+              "to": "manual.log"
             },
             {
               "kind": "flow",
-              "from": "manual",
-              "to": "manualResult"
+              "from": "manual.result",
+              "to": "manualResult.value"
             },
             {
               "kind": "flow",
-              "from": "first",
-              "to": "bind"
+              "from": "first.value",
+              "to": "bind.ma"
             },
             {
               "kind": "flow",
-              "from": "step",
-              "to": "bind"
+              "from": "step.value",
+              "to": "bind.f"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "combined"
+              "from": "bind.mb",
+              "to": "combined.value"
             },
             {
               "kind": "flow",
-              "from": "combined",
-              "to": "run"
+              "from": "combined.value",
+              "to": "run.computation"
             },
             {
               "kind": "flow",
-              "from": "run",
-              "to": "stackResult"
+              "from": "run.result",
+              "to": "stackResult.value"
             }
           ],
           "successions": [],

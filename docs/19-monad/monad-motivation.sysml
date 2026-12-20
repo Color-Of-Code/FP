@@ -52,12 +52,14 @@ package MonadMotivation {
 
     action def BindComparison {
         item ma {
+            out value;
             @FpNodePresentation {
                 :>> label = "Maybe a";
                 :>> role = "type";
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a -> Maybe b";
                 :>> role = "hof";
@@ -72,12 +74,14 @@ package MonadMotivation {
             }
         }
         item nested {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Maybe (Maybe b)";
             }
         }
         action flatten : Flatten;
         item flattened {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe b";
             }
@@ -90,19 +94,20 @@ package MonadMotivation {
             }
         }
         item bound {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe b";
             }
         }
 
-        flow from ma to fmap;
-        flow from f to fmap;
-        flow from fmap to nested;
-        flow from nested to flatten;
-        flow from flatten to flattened;
-        flow from ma to 'bind';
-        flow from f to 'bind';
-        flow from 'bind' to bound;
+        flow from ma.value to fmap.ma;
+        flow from f.value to fmap.f;
+        flow from fmap.nested to nested.value;
+        flow from nested.value to flatten.nested;
+        flow from flatten.result to flattened.value;
+        flow from ma.value to 'bind'.ma;
+        flow from f.value to 'bind'.f;
+        flow from 'bind'.result to bound.value;
     }
 
     view diagram : FpActivityView {

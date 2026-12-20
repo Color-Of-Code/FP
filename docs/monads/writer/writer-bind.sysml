@@ -39,6 +39,7 @@ package WriterBindImpl {
 
     action def WriterBindProcess {
         item wa {
+            out value;
             @FpNodePresentation {
                 :>> label = "(a, w1)";
                 :>> role = "type";
@@ -46,6 +47,7 @@ package WriterBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ (b, w2)";
                 :>> role = "hof";
@@ -59,12 +61,14 @@ package WriterBindImpl {
             }
         }
         item a_val   : a {
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a — the value to pass to f";
             }
         }
         item w1      : w {              // first log fragment: bypasses f
+            inout value : w;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "w — the first log fragment. Flows DIRECTLY to combine, bypassing apply. It must not be dropped.";
@@ -77,12 +81,14 @@ package WriterBindImpl {
             }
         }
         item b_val   : b {
+            inout value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the result value from f(a)";
             }
         }
         item w2      : w {              // second log fragment: produced by f
+            inout value : w;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "w — the second log fragment, produced by f(a). Combined with w1 from the first step.";
@@ -95,6 +101,7 @@ package WriterBindImpl {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "(b, w1<>w2)";
                 :>> role = "type";
@@ -102,20 +109,20 @@ package WriterBindImpl {
             }
         }
 
-        flow from wa       to extract;
-        flow from extract  to a_val;
-        flow from extract  to w1;        // w1 flows around apply to combine
-        flow from a_val    to apply;
-        flow from f        to apply;
-        flow from apply    to b_val;
-        flow from apply    to w2;
-        flow from b_val    to combine;
-        flow from w1       to combine;   // w1 meets w2 here
-        flow from w2       to combine;
-        flow from combine  to result;
+        flow from wa.value to extract.wa;
+        flow from extract.a_val to a_val.value;
+        flow from extract.w1 to w1.value;        // w1 flows around apply to combine
+        flow from a_val.value to apply.a_val;
+        flow from f.value to apply.f;
+        flow from apply.b_val to b_val.value;
+        flow from apply.w2 to w2.value;
+        flow from b_val.value to combine.b_val;
+        flow from w1.value to combine.w1;   // w1 meets w2 here
+        flow from w2.value to combine.w2;
+        flow from combine.result to result.value;
 
-        succession extract then apply;
-        succession apply   then combine;
+        first extract then apply;
+        first apply then combine;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

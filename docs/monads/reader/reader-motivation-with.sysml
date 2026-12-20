@@ -92,6 +92,7 @@ package ReaderMotivationWith {
 
         // bind threads the unwrapped host into the next Reader-producing function
         item readPortFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "String ⟶ Reader Config (String, Int)";
                 :>> role = "hof";
@@ -116,6 +117,7 @@ package ReaderMotivationWith {
         // and once both host and port are in scope, the final pure step
         // wraps the constructed URL back into Reader
         item pureUrlFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "(String, Int) ⟶ Reader Config URL";
                 :>> role = "hof";
@@ -139,6 +141,7 @@ package ReaderMotivationWith {
 
         // output
         item url {
+            in value;
             @FpNodePresentation {
                 :>> label = "URL";
                 :>> role = "type";
@@ -151,16 +154,15 @@ package ReaderMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from asksHost to bindHost : "Reader Config String";
-        flow from bindHost to bindPair : "Reader Config (String, Int)";
-        flow from bindPair to url      : "runReader env";
+        flow from asksHost._ to bindHost.ma { @FpEdgePresentation { :>> label = "Reader Config String"; } }
+        flow from bindHost._ to bindPair.ma { @FpEdgePresentation { :>> label = "Reader Config (String, Int)"; } }
+        flow from bindPair._ to url.value { @FpEdgePresentation { :>> label = "runReader env"; } }
 
         // each Reader-producing function is supplied to its bind as the f argument
-        flow from readPortFn to bindHost;
-        flow from pureUrlFn  to bindPair;
+        flow from readPortFn.value to bindHost.f;
+        flow from pureUrlFn.value to bindPair.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

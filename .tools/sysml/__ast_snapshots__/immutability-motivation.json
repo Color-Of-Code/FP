@@ -17,6 +17,12 @@
               {
                 "kind": "object",
                 "id": "mutA",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a",
                 "role": "value",
                 "tooltip": "Alias a refers to the same mutable user as b.",
@@ -28,6 +34,12 @@
               {
                 "kind": "object",
                 "id": "mutB",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b",
                 "role": "value",
                 "tooltip": "Alias b refers to the same mutable user as a.",
@@ -39,6 +51,12 @@
               {
                 "kind": "object",
                 "id": "mutatedUser",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "User: age 30 → 31",
                 "role": "type",
                 "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
@@ -50,6 +68,12 @@
               {
                 "kind": "object",
                 "id": "copyA",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a",
                 "role": "value",
                 "tooltip": "Alias a still refers to the original user.",
@@ -61,6 +85,12 @@
               {
                 "kind": "object",
                 "id": "copyB",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b",
                 "role": "value",
                 "tooltip": "Alias b still refers to the original user.",
@@ -72,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "original",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "User: age 30",
                 "role": "type",
                 "tooltip": "The original user remains at age 30.",
@@ -83,6 +119,12 @@
               {
                 "kind": "object",
                 "id": "older",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "older: age 31",
                 "role": "value",
                 "tooltip": "Only the new value has age 31.",
@@ -97,28 +139,28 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "mutA",
-                "to": "mutatedUser"
+                "from": "mutA.value",
+                "to": "mutatedUser.value"
               },
               {
                 "kind": "flow",
-                "from": "mutB",
-                "to": "mutatedUser"
+                "from": "mutB.value",
+                "to": "mutatedUser.value"
               },
               {
                 "kind": "flow",
-                "from": "copyA",
-                "to": "original"
+                "from": "copyA.value",
+                "to": "original.value"
               },
               {
                 "kind": "flow",
-                "from": "copyB",
-                "to": "original"
+                "from": "copyB.value",
+                "to": "original.value"
               },
               {
                 "kind": "flow",
-                "from": "original",
-                "to": "older",
+                "from": "original.value",
+                "to": "older.value",
                 "label": "copy"
               }
             ],
@@ -187,6 +229,12 @@
             {
               "kind": "object",
               "id": "mutA",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a",
               "role": "value",
               "tooltip": "Alias a refers to the same mutable user as b.",
@@ -198,6 +246,12 @@
             {
               "kind": "object",
               "id": "mutB",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b",
               "role": "value",
               "tooltip": "Alias b refers to the same mutable user as a.",
@@ -209,6 +263,12 @@
             {
               "kind": "object",
               "id": "mutatedUser",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "User: age 30 → 31",
               "role": "type",
               "tooltip": "The shared record starts at age 30 and mutation changes it to 31.",
@@ -220,6 +280,12 @@
             {
               "kind": "object",
               "id": "copyA",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a",
               "role": "value",
               "tooltip": "Alias a still refers to the original user.",
@@ -231,6 +297,12 @@
             {
               "kind": "object",
               "id": "copyB",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b",
               "role": "value",
               "tooltip": "Alias b still refers to the original user.",
@@ -242,6 +314,12 @@
             {
               "kind": "object",
               "id": "original",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "User: age 30",
               "role": "type",
               "tooltip": "The original user remains at age 30.",
@@ -253,6 +331,12 @@
             {
               "kind": "object",
               "id": "older",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "older: age 31",
               "role": "value",
               "tooltip": "Only the new value has age 31.",
@@ -267,28 +351,28 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "mutA",
-              "to": "mutatedUser"
+              "from": "mutA.value",
+              "to": "mutatedUser.value"
             },
             {
               "kind": "flow",
-              "from": "mutB",
-              "to": "mutatedUser"
+              "from": "mutB.value",
+              "to": "mutatedUser.value"
             },
             {
               "kind": "flow",
-              "from": "copyA",
-              "to": "original"
+              "from": "copyA.value",
+              "to": "original.value"
             },
             {
               "kind": "flow",
-              "from": "copyB",
-              "to": "original"
+              "from": "copyB.value",
+              "to": "original.value"
             },
             {
               "kind": "flow",
-              "from": "original",
-              "to": "older",
+              "from": "original.value",
+              "to": "older.value",
               "label": "copy"
             }
           ],

@@ -39,12 +39,14 @@ package TraversableMotivation {
 
     action def ValidationComparison {
         item xs {
+            out value;
             @FpNodePresentation {
                 :>> label = "List Int";
                 :>> role = "type";
             }
         }
         item validate {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int -> Maybe Int";
                 :>> role = "hof";
@@ -59,6 +61,7 @@ package TraversableMotivation {
             }
         }
         item manualResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe (List Int)";
             }
@@ -71,17 +74,18 @@ package TraversableMotivation {
             }
         }
         item traversedResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe (List Int)";
             }
         }
 
-        flow from xs to manual;
-        flow from validate to manual;
-        flow from manual to manualResult;
-        flow from xs to traverse;
-        flow from validate to traverse;
-        flow from traverse to traversedResult;
+        flow from xs.value to manual.xs;
+        flow from validate.value to manual.validate;
+        flow from manual.result to manualResult.value;
+        flow from xs.value to traverse.xs;
+        flow from validate.value to traverse.validate;
+        flow from traverse.result to traversedResult.value;
     }
 
     view diagram : FpActivityView {

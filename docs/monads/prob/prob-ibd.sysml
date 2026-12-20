@@ -12,19 +12,22 @@ package ProbSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "Prob a";
                 :>> tooltip = "Prob a = [(a, p)] — each possible outcome a paired with its probability p. Probabilities sum to 1.";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ Prob b";
                 :>> tooltip = "f : a ⟶ Prob b — user code; conditional distribution: given outcome a, a distribution over b";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "Prob b";
                 :>> tooltip = "Prob b — the marginal distribution over b";
@@ -37,18 +40,21 @@ package ProbSignature {
                 :>> role = "function";
                 :>> tooltip = "Fan-out over the outcomes: each (a, pa) is emitted separately; the probability pa is kept apart from the value.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob a";
                     :>> label = "";
                 }
             }
-            port out a {
+            port a {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out pa {
+            port pa {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "pa";
                 }
@@ -60,17 +66,20 @@ package ProbSignature {
                 :>> role = "function";
                 :>> tooltip = "Applied once per outcome; returns the conditional distribution P(B | A=a).";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Prob b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob b";
                     :>> label = "";
@@ -83,17 +92,20 @@ package ProbSignature {
                 :>> role = "function";
                 :>> tooltip = "Multiply every probability pb in f a by pa: each (b, pb) becomes (b, pa*pb).";
             }
-            port in  d {
+            port d {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob b";
                 }
             }
-            port in  pa {
+            port pa {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "pa";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob b";
                     :>> label = "";
@@ -106,13 +118,15 @@ package ProbSignature {
                 :>> role = "function";
                 :>> tooltip = "The Prob-specific join: concatenate all weighted branches and add the weights of equal outcomes b.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob b";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Prob b";
                     :>> label = "";
@@ -120,13 +134,13 @@ package ProbSignature {
             }
         }
 
-        connection connect ma          to outcomes._ : "wrapped";
-        connection connect f           to call.f : "user code";
-        connection connect outcomes.a  to call.a : "once per outcome";
-        connection connect call._      to weight.d : "P(B | A=a)";
-        connection connect outcomes.pa to weight.pa : "pa bypasses f";
-        connection connect weight._    to merge_branches._ : "weighted branch";
-        connection connect merge_branches._ to mb;
+        connection connect ma to outcomes._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect outcomes.a to call.a { @FpEdgePresentation { :>> label = "once per outcome"; } }
+        connection connect call._ to weight.d { @FpEdgePresentation { :>> label = "P(B | A=a)"; } }
+        connection connect outcomes.pa to weight.pa { @FpEdgePresentation { :>> label = "pa bypasses f"; } }
+        connection connect weight._ to merge_branches._ { @FpEdgePresentation { :>> label = "weighted branch"; } }
+        connection connect merge_branches.result to mb;
     }
 
     view diagram : FpIbdView {

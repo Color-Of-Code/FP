@@ -47,6 +47,7 @@ package ArrowOperations {
 
     action def ArrowInterface {
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "B -> C";
                 :>> role = "hof";
@@ -60,6 +61,7 @@ package ArrowOperations {
             }
         }
         item arrow {
+            inout value;
             @FpNodePresentation {
                 :>> label = "A B C";
             }
@@ -72,12 +74,14 @@ package ArrowOperations {
             }
         }
         item paired {
+            in value;
             @FpNodePresentation {
                 :>> label = "A (B,D) (C,D)";
             }
         }
 
         item next {
+            out value;
             @FpNodePresentation {
                 :>> label = "A C D";
                 :>> role = "hof";
@@ -91,18 +95,19 @@ package ArrowOperations {
             }
         }
         item composed {
+            in value;
             @FpNodePresentation {
                 :>> label = "A B D";
             }
         }
 
-        flow from f to arr;
-        flow from arr to arrow;
-        flow from arrow to 'first';
-        flow from 'first' to paired;
-        flow from arrow to compose;
-        flow from next to compose;
-        flow from compose to composed;
+        flow from f.value to arr.f;
+        flow from arr.arrow to arrow.value;
+        flow from arrow.value to 'first'.arrow;
+        flow from 'first'.paired to paired.value;
+        flow from arrow.value to compose.left;
+        flow from next.value to compose.right;
+        flow from compose.result to composed.value;
     }
 
     view diagram : FpActivityView {

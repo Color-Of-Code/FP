@@ -74,6 +74,7 @@ package LazyEvaluation {
 
     action def EvaluationStrategies {
         item expressions {
+            out value;
             @FpNodePresentation {
                 :>> label = "f(1 + 1, 2 * 3)";
             }
@@ -83,23 +84,25 @@ package LazyEvaluation {
         action defer : Defer;
         action demand : Demand;
         item naturals {
+            out value;
             @FpNodePresentation {
                 :>> label = "nats = 0 : 1 : 2 : …";
             }
         }
         item count {
+            out value;
             @FpNodePresentation {
                 :>> label = "5";
             }
         }
         action takeFive : Take;
 
-        flow from expressions to eager;
-        flow from eager to call;
-        flow from expressions to defer;
-        flow from defer to demand;
-        flow from naturals to takeFive;
-        flow from count to takeFive;
+        flow from expressions.value to eager.arguments;
+        flow from eager._ to call.arguments;
+        flow from expressions.value to defer.arguments;
+        flow from defer._ to demand.thunks;
+        flow from naturals.value to takeFive.stream;
+        flow from count.value to takeFive.count;
     }
 
     view diagram : FpActivityView {

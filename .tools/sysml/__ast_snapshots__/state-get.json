@@ -37,6 +37,12 @@
               {
                 "kind": "object",
                 "id": "gs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "State s s",
                 "role": "type",
                 "tooltip": "State s s — a stateful computation that observes s without modifying it."
@@ -47,8 +53,8 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "get",
-                "to": "gs",
+                "from": "get.gs",
+                "to": "gs.value",
                 "label": "\\\\s -> (s, s)"
               }
             ],
@@ -83,6 +89,12 @@
             {
               "kind": "object",
               "id": "gs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "State s s",
               "role": "type",
               "tooltip": "State s s — a stateful computation that observes s without modifying it."
@@ -93,8 +105,8 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "get",
-              "to": "gs",
+              "from": "get.gs",
+              "to": "gs.value",
               "label": "\\\\s -> (s, s)"
             }
           ],

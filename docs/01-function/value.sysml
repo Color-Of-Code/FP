@@ -15,7 +15,7 @@ package IntegerValue {
             }
         }
 
-        connection connect value to Integer : "belongs to (∈)";
+        connection connect value to Integer { @FpEdgePresentation { :>> label = "belongs to (∈)"; } }
     }
 
     view diagram : FpIbdView {

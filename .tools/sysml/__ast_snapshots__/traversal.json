@@ -84,21 +84,46 @@
               {
                 "kind": "object",
                 "id": "source",
-                "type": "S"
+                "type": "S",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "S",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "optic",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Traversal S A"
               },
               {
                 "kind": "object",
                 "id": "targets",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[A]"
               },
               {
                 "kind": "object",
                 "id": "transform",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A ⟶ A",
                 "role": "hof",
                 "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
@@ -106,7 +131,14 @@
               {
                 "kind": "object",
                 "id": "updated",
-                "type": "S"
+                "type": "S",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "S",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -114,44 +146,44 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "optic",
-                "to": "collect",
+                "from": "optic.value",
+                "to": "collect.optic",
                 "label": "Traversal S A"
               },
               {
                 "kind": "flow",
-                "from": "source",
-                "to": "collect",
+                "from": "source.value",
+                "to": "collect.source",
                 "label": "S"
               },
               {
                 "kind": "flow",
-                "from": "collect",
-                "to": "targets",
+                "from": "collect._",
+                "to": "targets.value",
                 "label": "zero or more A"
               },
               {
                 "kind": "flow",
-                "from": "optic",
-                "to": "modify",
+                "from": "optic.value",
+                "to": "modify.optic",
                 "label": "Traversal S A"
               },
               {
                 "kind": "flow",
-                "from": "transform",
-                "to": "modify",
+                "from": "transform.value",
+                "to": "modify.transform",
                 "label": "A ⟶ A"
               },
               {
                 "kind": "flow",
-                "from": "source",
-                "to": "modify",
+                "from": "source.value",
+                "to": "modify.source",
                 "label": "S"
               },
               {
                 "kind": "flow",
-                "from": "modify",
-                "to": "updated",
+                "from": "modify._",
+                "to": "updated.value",
                 "label": "same structure, all foci modified"
               }
             ],
@@ -187,21 +219,46 @@
             {
               "kind": "object",
               "id": "source",
-              "type": "S"
+              "type": "S",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "S",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "optic",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Traversal S A"
             },
             {
               "kind": "object",
               "id": "targets",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[A]"
             },
             {
               "kind": "object",
               "id": "transform",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A ⟶ A",
               "role": "hof",
               "tooltip": "Applied to every focused A; there may be zero, one, or many targets."
@@ -209,7 +266,14 @@
             {
               "kind": "object",
               "id": "updated",
-              "type": "S"
+              "type": "S",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "S",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -217,44 +281,44 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "optic",
-              "to": "collect",
+              "from": "optic.value",
+              "to": "collect.optic",
               "label": "Traversal S A"
             },
             {
               "kind": "flow",
-              "from": "source",
-              "to": "collect",
+              "from": "source.value",
+              "to": "collect.source",
               "label": "S"
             },
             {
               "kind": "flow",
-              "from": "collect",
-              "to": "targets",
+              "from": "collect._",
+              "to": "targets.value",
               "label": "zero or more A"
             },
             {
               "kind": "flow",
-              "from": "optic",
-              "to": "modify",
+              "from": "optic.value",
+              "to": "modify.optic",
               "label": "Traversal S A"
             },
             {
               "kind": "flow",
-              "from": "transform",
-              "to": "modify",
+              "from": "transform.value",
+              "to": "modify.transform",
               "label": "A ⟶ A"
             },
             {
               "kind": "flow",
-              "from": "source",
-              "to": "modify",
+              "from": "source.value",
+              "to": "modify.source",
               "label": "S"
             },
             {
               "kind": "flow",
-              "from": "modify",
-              "to": "updated",
+              "from": "modify._",
+              "to": "updated.value",
               "label": "same structure, all foci modified"
             }
           ],

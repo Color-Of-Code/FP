@@ -30,6 +30,7 @@ package ComonadOperations {
 
     action def ComonadProcess {
         item wa {
+            out value;
             @FpNodePresentation {
                 :>> label = "W a";
                 :>> role = "type";
@@ -42,9 +43,10 @@ package ComonadOperations {
                 :>> tooltip = "extract observes the focused value.";
             }
         }
-        item a : a;
+        item a : a { in value : a; }
 
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "W a -> b";
                 :>> role = "hof";
@@ -58,16 +60,17 @@ package ComonadOperations {
             }
         }
         item wb {
+            in value;
             @FpNodePresentation {
                 :>> label = "W b";
             }
         }
 
-        flow from wa to extract;
-        flow from extract to a;
-        flow from wa to extend;
-        flow from f to extend;
-        flow from extend to wb;
+        flow from wa.value to extract.wa;
+        flow from extract.a to a.value;
+        flow from wa.value to extend.wa;
+        flow from f.value to extend.f;
+        flow from extend.wb to wb.value;
     }
 
     view diagram : FpActivityView {

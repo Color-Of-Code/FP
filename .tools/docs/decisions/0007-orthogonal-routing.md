@@ -86,9 +86,9 @@ Landed as a single rewrite touching:
 - [sysml/render/wires.ts](../../sysml/render/wires.ts) — polyline emission from `edge.sections[0]`
   with `stroke-linejoin/linecap: round`. Final segment shortened by `ARROW_DEPTH` so the marker tip
   lands exactly on the boundary. Label placed at the midpoint of the longest segment.
-- [sysml/build/pins.ts](../../sysml/build/pins.ts) — replaced slot-index logic with
-  `assignActionPins(edges, nodeMap)` which sets `e.srcPin` / `e.dstPin` to **pin names** matched by
-  shared name, then by object id, then by declaration order.
+- `sysml/build/pins.ts` (since removed: flow ends now name their pins) — replaced slot-index logic
+  with `assignActionPins(edges, nodeMap)` which sets `e.srcPin` / `e.dstPin` to **pin names**
+  matched by shared name, then by object id, then by declaration order.
 - [sysml/build/activity.ts](../../sysml/build/activity.ts) and
   [sysml/build/ibd.ts](../../sysml/build/ibd.ts) — build graph data and assign action pins.
   [sysml/render/activity.ts](../../sysml/render/activity.ts) and

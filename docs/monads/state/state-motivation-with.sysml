@@ -81,6 +81,7 @@ package StateMotivationWith {
     action def StateChainWith {
         // input
         item initial   : A {
+            out value : A;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Plain input value of type A — does not include the state.";
@@ -105,6 +106,7 @@ package StateMotivationWith {
 
         // each subsequent step is bind + a producing function (HOF argument)
         item step1Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "A ⟶ State s B";
                 :>> role = "hof";
@@ -127,6 +129,7 @@ package StateMotivationWith {
         }
 
         item step2Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "B ⟶ State s C";
                 :>> role = "hof";
@@ -149,6 +152,7 @@ package StateMotivationWith {
         }
 
         item step3Fn {
+            out value;
             @FpNodePresentation {
                 :>> label = "C ⟶ State s D";
                 :>> role = "hof";
@@ -172,6 +176,7 @@ package StateMotivationWith {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "(D, sFinal)";
                 :>> role = "type";
@@ -184,19 +189,18 @@ package StateMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from initial   to pureA;
-        flow from pureA     to bindStep1 : "State s A";
-        flow from bindStep1 to bindStep2 : "State s B";
-        flow from bindStep2 to bindStep3 : "State s C";
-        flow from bindStep3 to outResult : "runState s0";
+        flow from initial.value to pureA.a;
+        flow from pureA._ to bindStep1.ma { @FpEdgePresentation { :>> label = "State s A"; } }
+        flow from bindStep1._ to bindStep2.ma { @FpEdgePresentation { :>> label = "State s B"; } }
+        flow from bindStep2._ to bindStep3.ma { @FpEdgePresentation { :>> label = "State s C"; } }
+        flow from bindStep3._ to outResult.value { @FpEdgePresentation { :>> label = "runState s0"; } }
 
         // each producing function is supplied to its bind as the f argument
-        flow from step1Fn   to bindStep1;
-        flow from step2Fn   to bindStep2;
-        flow from step3Fn   to bindStep3;
+        flow from step1Fn.value to bindStep1.f;
+        flow from step2Fn.value to bindStep2.f;
+        flow from step3Fn.value to bindStep3.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

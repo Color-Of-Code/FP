@@ -27,6 +27,7 @@ package TraversableActivity {
     action def TraverseProcess {
         // HOF input: effectful mapping function
         item f {  // effectful mapping fn
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ Fb";
                 :>> role = "hof";
@@ -34,6 +35,7 @@ package TraversableActivity {
             }
         }
         item ta  : Ta {           // traversable container of a's
+            out value : Ta;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Ta — traversable container of a's";
@@ -46,6 +48,7 @@ package TraversableActivity {
             }
         }
         item ftb {     // effects collected, T shape kept
+            in value;
             @FpNodePresentation {
                 :>> label = "F(Tb)";
                 :>> role = "type";
@@ -53,18 +56,18 @@ package TraversableActivity {
             }
         }
 
-        flow from f   to trav;
-        flow from ta  to trav;
-        flow from trav to ftb;
+        flow from f.value to trav.f;
+        flow from ta.value to trav.ta;
+        flow from trav.ftb to ftb.value;
     }
 
     action def SequenceProcess {
-        item tfa : ContainerFA;      // T(Fa) — container of effects
+        item tfa : ContainerFA { out value : ContainerFA; }      // T(Fa) — container of effects
         action seq : SequenceOp;
-        item fta : EffectContA;      // F(Ta) — single effect wrapping T
+        item fta : EffectContA { in value : EffectContA; }      // F(Ta) — single effect wrapping T
 
-        flow from tfa to seq;
-        flow from seq to fta;
+        flow from tfa.value to seq.tfa;
+        flow from seq.fta to fta.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

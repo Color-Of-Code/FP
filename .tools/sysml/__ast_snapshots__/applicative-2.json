@@ -67,6 +67,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ b",
                 "role": "hof",
                 "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
@@ -75,6 +81,13 @@
                 "kind": "object",
                 "id": "Fa",
                 "type": "Fa",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fa",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fa — value inside context F"
               },
@@ -82,6 +95,13 @@
                 "kind": "object",
                 "id": "Fb",
                 "type": "Fb",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fb",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fb — result inside context F"
               }
@@ -91,18 +111,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "fmapF"
+                "from": "f.value",
+                "to": "fmapF.f"
               },
               {
                 "kind": "flow",
-                "from": "Fa",
-                "to": "fmapF"
+                "from": "Fa.value",
+                "to": "fmapF.fa"
               },
               {
                 "kind": "flow",
-                "from": "fmapF",
-                "to": "Fb"
+                "from": "fmapF.fb",
+                "to": "Fb.value"
               }
             ],
             "successions": [],
@@ -140,12 +160,26 @@
               {
                 "kind": "object",
                 "id": "x",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "Fa",
                 "type": "Fa",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fa",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fa — value inside context F"
               }
@@ -155,13 +189,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "pur"
+                "from": "x.value",
+                "to": "pur.x"
               },
               {
                 "kind": "flow",
-                "from": "pur",
-                "to": "Fa"
+                "from": "pur.fa",
+                "to": "Fa.value"
               }
             ],
             "successions": [],
@@ -193,6 +227,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ b",
               "role": "hof",
               "tooltip": "(a ⟶ b) — a plain function (contrast: Applicative wraps the function too)"
@@ -201,6 +241,13 @@
               "kind": "object",
               "id": "Fa",
               "type": "Fa",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fa",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Fa — value inside context F"
             },
@@ -208,6 +255,13 @@
               "kind": "object",
               "id": "Fb",
               "type": "Fb",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fb",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Fb — result inside context F"
             }
@@ -217,18 +271,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "fmapF"
+              "from": "f.value",
+              "to": "fmapF.f"
             },
             {
               "kind": "flow",
-              "from": "Fa",
-              "to": "fmapF"
+              "from": "Fa.value",
+              "to": "fmapF.fa"
             },
             {
               "kind": "flow",
-              "from": "fmapF",
-              "to": "Fb"
+              "from": "fmapF.fb",
+              "to": "Fb.value"
             }
           ],
           "successions": [],
@@ -261,12 +315,26 @@
             {
               "kind": "object",
               "id": "x",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "Fa",
               "type": "Fa",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fa",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Fa — value inside context F"
             }
@@ -276,13 +344,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "pur"
+              "from": "x.value",
+              "to": "pur.x"
             },
             {
               "kind": "flow",
-              "from": "pur",
-              "to": "Fa"
+              "from": "pur.fa",
+              "to": "Fa.value"
             }
           ],
           "successions": [],

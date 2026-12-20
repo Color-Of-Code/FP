@@ -21,6 +21,7 @@ package MaybeOverview {
 
     action def MaybeProcess {
         item input {
+            out value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
                 :>> role = "value";
@@ -34,6 +35,7 @@ package MaybeOverview {
             }
         }
         item divideByTwo {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
@@ -47,6 +49,7 @@ package MaybeOverview {
             }
         }
         item divideByZero {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
@@ -60,6 +63,7 @@ package MaybeOverview {
             }
         }
         item divideByOne {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ Maybe Int";
                 :>> role = "hof";
@@ -67,6 +71,7 @@ package MaybeOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "Maybe Int";
                 :>> role = "type";
@@ -74,15 +79,15 @@ package MaybeOverview {
             }
         }
 
-        flow from input to bind1 : "Maybe Int";
-        flow from divideByTwo to bind1 : "Int ⟶ Maybe Int";
-        flow from bind1 to bind2 : "Maybe Int";
-        flow from divideByZero to bind2 : "Int ⟶ Maybe Int";
-        flow from bind2 to bind3 : "Maybe Int";
-        flow from divideByOne to bind3 : "Int ⟶ Maybe Int";
-        flow from bind3 to result : "Maybe Int";
-        succession bind1 then bind2;
-        succession bind2 then bind3;
+        flow from input.value to bind1.ma { @FpEdgePresentation { :>> label = "Maybe Int"; } }
+        flow from divideByTwo.value to bind1.f { @FpEdgePresentation { :>> label = "Int ⟶ Maybe Int"; } }
+        flow from bind1.mb to bind2.ma { @FpEdgePresentation { :>> label = "Maybe Int"; } }
+        flow from divideByZero.value to bind2.f { @FpEdgePresentation { :>> label = "Int ⟶ Maybe Int"; } }
+        flow from bind2.mb to bind3.ma { @FpEdgePresentation { :>> label = "Maybe Int"; } }
+        flow from divideByOne.value to bind3.f { @FpEdgePresentation { :>> label = "Int ⟶ Maybe Int"; } }
+        flow from bind3.mb to result.value { @FpEdgePresentation { :>> label = "Maybe Int"; } }
+        first bind1 then bind2;
+        first bind2 then bind3;
     }
 
     view diagram : FpActivityView {

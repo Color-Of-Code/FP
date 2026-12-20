@@ -17,9 +17,9 @@ package Newtype {
         part year : Year;
         part kg : Kg;
 
-        connection connect raw to age : "wrap / coerce (zero-cost)";
-        connection connect raw to year : "wrap / coerce (zero-cost)";
-        connection connect raw to kg : "wrap / coerce (zero-cost)";
+        connection connect raw to age { @FpEdgePresentation { :>> label = "wrap / coerce (zero-cost)"; } }
+        connection connect raw to year { @FpEdgePresentation { :>> label = "wrap / coerce (zero-cost)"; } }
+        connection connect raw to kg { @FpEdgePresentation { :>> label = "wrap / coerce (zero-cost)"; } }
     }
 
     view diagram : FpIbdView {

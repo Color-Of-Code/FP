@@ -81,6 +81,7 @@ package EitherMotivationWith {
     action def ParseValidateSaveWith {
         // input
         item raw          : String {
+            out value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Raw input — for example a request body or untrusted user data.";
@@ -105,6 +106,7 @@ package EitherMotivationWith {
 
         // each subsequent step is bind + a fallible function (HOF argument)
         item parseFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "String ⟶ Either e Parsed";
                 :>> role = "hof";
@@ -127,6 +129,7 @@ package EitherMotivationWith {
         }
 
         item validateFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Parsed ⟶ Either e Valid";
                 :>> role = "hof";
@@ -149,6 +152,7 @@ package EitherMotivationWith {
         }
 
         item saveFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Valid ⟶ Either e Saved";
                 :>> role = "hof";
@@ -172,6 +176,7 @@ package EitherMotivationWith {
 
         // output
         item eSaved {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either e Saved";
                 :>> role = "type";
@@ -184,23 +189,22 @@ package EitherMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from raw          to pureRaw;
-        flow from pureRaw      to bindParse    : "Either e String";
-        flow from bindParse    to bindValidate : "Either e Parsed";
-        flow from bindValidate to bindSave     : "Either e Valid";
-        flow from bindSave     to eSaved       : "Either e Saved";
+        flow from raw.value to pureRaw.a;
+        flow from pureRaw._ to bindParse.ma { @FpEdgePresentation { :>> label = "Either e String"; } }
+        flow from bindParse._ to bindValidate.ma { @FpEdgePresentation { :>> label = "Either e Parsed"; } }
+        flow from bindValidate._ to bindSave.ma { @FpEdgePresentation { :>> label = "Either e Valid"; } }
+        flow from bindSave._ to eSaved.value { @FpEdgePresentation { :>> label = "Either e Saved"; } }
 
         // each fallible function is supplied to its bind as the f argument
-        flow from parseFn      to bindParse;
-        flow from validateFn   to bindValidate;
-        flow from saveFn       to bindSave;
+        flow from parseFn.value to bindParse.f;
+        flow from validateFn.value to bindValidate.f;
+        flow from saveFn.value to bindSave.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
         // Top lane: raw input, final output, and the user-supplied fallible
         // functions all live in plain-value land.
         // Bottom lane: pure (entry into the monad) and the bind chain — the
         // operations that work on the elevated values.
-
 
     }
     view diagram : FpActivityView {

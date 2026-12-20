@@ -45,18 +45,39 @@
                 "kind": "object",
                 "id": "argument",
                 "type": "Integer",
-                "value": "3"
+                "value": "3",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Integer",
+                    "direction": "out",
+                    "value": "argument"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "sum",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "3 + 3"
               },
               {
                 "kind": "object",
                 "id": "result",
                 "type": "Integer",
-                "value": "6"
+                "value": "6",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Integer",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -64,18 +85,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "argument",
-                "to": "double"
+                "from": "argument.value",
+                "to": "double.inputValue"
               },
               {
                 "kind": "flow",
-                "from": "double",
-                "to": "sum"
+                "from": "double.outputValue",
+                "to": "sum.value"
               },
               {
                 "kind": "flow",
-                "from": "sum",
-                "to": "result",
+                "from": "sum.value",
+                "to": "result.value",
                 "label": "evaluate"
               }
             ],
@@ -106,18 +127,39 @@
               "kind": "object",
               "id": "argument",
               "type": "Integer",
-              "value": "3"
+              "value": "3",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Integer",
+                  "direction": "out",
+                  "value": "argument"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "sum",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "3 + 3"
             },
             {
               "kind": "object",
               "id": "result",
               "type": "Integer",
-              "value": "6"
+              "value": "6",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Integer",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -125,18 +167,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "argument",
-              "to": "double"
+              "from": "argument.value",
+              "to": "double.inputValue"
             },
             {
               "kind": "flow",
-              "from": "double",
-              "to": "sum"
+              "from": "double.outputValue",
+              "to": "sum.value"
             },
             {
               "kind": "flow",
-              "from": "sum",
-              "to": "result",
+              "from": "sum.value",
+              "to": "result.value",
               "label": "evaluate"
             }
           ],

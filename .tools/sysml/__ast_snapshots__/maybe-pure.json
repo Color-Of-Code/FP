@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a0 — any plain value to be lifted into the Maybe context."
               },
               {
                 "kind": "object",
                 "id": "just_a0",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe a",
                 "role": "type",
                 "tooltip": "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "wrap"
+                "from": "a0.value",
+                "to": "wrap.a"
               },
               {
                 "kind": "flow",
-                "from": "wrap",
-                "to": "just_a0",
+                "from": "wrap.maybe_a",
+                "to": "just_a0.value",
                 "label": "Just a0"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "a0",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "a0 — any plain value to be lifted into the Maybe context."
             },
             {
               "kind": "object",
               "id": "just_a0",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe a",
               "role": "type",
               "tooltip": "Just a0 : Maybe a — always Just. pure never produces Nothing; that would violate the monad laws."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "wrap"
+              "from": "a0.value",
+              "to": "wrap.a"
             },
             {
               "kind": "flow",
-              "from": "wrap",
-              "to": "just_a0",
+              "from": "wrap.maybe_a",
+              "to": "just_a0.value",
               "label": "Just a0"
             }
           ],

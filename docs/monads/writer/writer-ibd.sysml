@@ -11,19 +11,22 @@ package WriterSignature {
     private import FpDiagram::*;
 
     part def 'bind' {
-        port in  ma {
+        port ma {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "(a, w1)";
                 :>> tooltip = "(a, w1) — a result value a paired with a log fragment w1";
             }
         }
-        port in  f {
+        port f {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "a ⟶ (b, w2)";
                 :>> tooltip = "f : a ⟶ (b, w2) — user code; given a, produces result b alongside a new log fragment w2";
             }
         }
-        port out mb {
+        port mb {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "(b, w1<>w2)";
                 :>> tooltip = "(b, w1<>w2) — result b with the complete log";
@@ -36,18 +39,21 @@ package WriterSignature {
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart: the value a is for f, the log w1 is set aside.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(a, w1)";
                     :>> label = "";
                 }
             }
-            port out a {
+            port a {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out w1 {
+            port w1 {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "w1";
                 }
@@ -59,17 +65,20 @@ package WriterSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the value only — it never sees the earlier log.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ (b, w2)";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "(b, w2)";
                     :>> label = "";
@@ -82,17 +91,20 @@ package WriterSignature {
                 :>> role = "function";
                 :>> tooltip = "The Writer-specific join: keep b, append the logs in execution order — w1 <> w2 (Monoid append, e.g. list concatenation).";
             }
-            port in  w1 {
+            port w1 {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "w1";
                 }
             }
-            port in  r {
+            port r {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(b, w2)";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "(b, w1<>w2)";
                     :>> label = "";
@@ -100,11 +112,11 @@ package WriterSignature {
             }
         }
 
-        connection connect ma       to split._ : "wrapped";
-        connection connect f        to call.f : "user code";
-        connection connect split.a  to call.a : "value";
-        connection connect split.w1 to combine.w1 : "log bypasses f";
-        connection connect call._   to combine.r : "result + new log";
+        connection connect ma to split._ { @FpEdgePresentation { :>> label = "wrapped"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "user code"; } }
+        connection connect split.a to call.a { @FpEdgePresentation { :>> label = "value"; } }
+        connection connect split.w1 to combine.w1 { @FpEdgePresentation { :>> label = "log bypasses f"; } }
+        connection connect call._ to combine.r { @FpEdgePresentation { :>> label = "result + new log"; } }
         connection connect combine._ to mb;
     }
 

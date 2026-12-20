@@ -20,6 +20,7 @@ package EitherPureImpl {
 
     action def EitherPureProcess {
         item a0       : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value to lift into the Either context (the success branch).";
@@ -32,6 +33,7 @@ package EitherPureImpl {
             }
         }
         item right_a0 {
+            in value;
             @FpNodePresentation {
                 :>> label = "Either e a";
                 :>> role = "type";
@@ -39,8 +41,8 @@ package EitherPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to right_a0 : "Right a0";
+        flow from a0.value to wrap.a;
+        flow from wrap.either_a to right_a0.value { @FpEdgePresentation { :>> label = "Right a0"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

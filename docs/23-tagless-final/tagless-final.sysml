@@ -29,6 +29,7 @@ package TaglessFinal {
 
     action def ProgramInterpretations {
         item program {
+            out value;
             @FpNodePresentation {
                 :>> label = "forall F. Algebra F => F Result";
                 :>> role = "function";
@@ -42,6 +43,7 @@ package TaglessFinal {
             }
         }
         item ioResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "IO Result";
             }
@@ -53,15 +55,16 @@ package TaglessFinal {
             }
         }
         item testResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "State Log Result";
             }
         }
 
-        flow from program to production;
-        flow from production to ioResult;
-        flow from program to test;
-        flow from test to testResult;
+        flow from program.value to production.program;
+        flow from production.result to ioResult.value;
+        flow from program.value to test.program;
+        flow from test.result to testResult.value;
     }
 
     view diagram : FpActivityView {

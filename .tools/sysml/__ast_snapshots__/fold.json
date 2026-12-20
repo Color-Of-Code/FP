@@ -99,6 +99,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b ⟶ a ⟶ b",
                 "role": "hof",
                 "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
@@ -107,42 +113,91 @@
                 "kind": "object",
                 "id": "b0",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "a1",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "a2",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "a3",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "b1",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "b2",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "b3",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value"
               }
             ],
@@ -151,63 +206,63 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "step1"
+                "from": "f.value",
+                "to": "step1.f"
               },
               {
                 "kind": "flow",
-                "from": "b0",
-                "to": "step1"
+                "from": "b0.value",
+                "to": "step1.b"
               },
               {
                 "kind": "flow",
-                "from": "a1",
-                "to": "step1"
+                "from": "a1.value",
+                "to": "step1.a"
               },
               {
                 "kind": "flow",
-                "from": "step1",
-                "to": "b1"
+                "from": "step1.bOut",
+                "to": "b1.value"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "step2"
+                "from": "f.value",
+                "to": "step2.f"
               },
               {
                 "kind": "flow",
-                "from": "b1",
-                "to": "step2"
+                "from": "b1.value",
+                "to": "step2.b"
               },
               {
                 "kind": "flow",
-                "from": "a2",
-                "to": "step2"
+                "from": "a2.value",
+                "to": "step2.a"
               },
               {
                 "kind": "flow",
-                "from": "step2",
-                "to": "b2"
+                "from": "step2.bOut",
+                "to": "b2.value"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "step3"
+                "from": "f.value",
+                "to": "step3.f"
               },
               {
                 "kind": "flow",
-                "from": "a3",
-                "to": "step3"
+                "from": "a3.value",
+                "to": "step3.a"
               },
               {
                 "kind": "flow",
-                "from": "b2",
-                "to": "step3"
+                "from": "b2.value",
+                "to": "step3.b"
               },
               {
                 "kind": "flow",
-                "from": "step3",
-                "to": "b3"
+                "from": "step3.bOut",
+                "to": "b3.value"
               }
             ],
             "successions": [
@@ -277,6 +332,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b ⟶ a ⟶ b",
               "role": "hof",
               "tooltip": "(b ⟶ a ⟶ b) — the combining function, passed as a token (HOF input)"
@@ -285,42 +346,91 @@
               "kind": "object",
               "id": "b0",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "out"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "a1",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "a2",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "a3",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "b1",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "inout"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "b2",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "inout"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "b3",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "in"
+                }
+              ],
               "role": "value"
             }
           ],
@@ -329,63 +439,63 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "step1"
+              "from": "f.value",
+              "to": "step1.f"
             },
             {
               "kind": "flow",
-              "from": "b0",
-              "to": "step1"
+              "from": "b0.value",
+              "to": "step1.b"
             },
             {
               "kind": "flow",
-              "from": "a1",
-              "to": "step1"
+              "from": "a1.value",
+              "to": "step1.a"
             },
             {
               "kind": "flow",
-              "from": "step1",
-              "to": "b1"
+              "from": "step1.bOut",
+              "to": "b1.value"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "step2"
+              "from": "f.value",
+              "to": "step2.f"
             },
             {
               "kind": "flow",
-              "from": "b1",
-              "to": "step2"
+              "from": "b1.value",
+              "to": "step2.b"
             },
             {
               "kind": "flow",
-              "from": "a2",
-              "to": "step2"
+              "from": "a2.value",
+              "to": "step2.a"
             },
             {
               "kind": "flow",
-              "from": "step2",
-              "to": "b2"
+              "from": "step2.bOut",
+              "to": "b2.value"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "step3"
+              "from": "f.value",
+              "to": "step3.f"
             },
             {
               "kind": "flow",
-              "from": "a3",
-              "to": "step3"
+              "from": "a3.value",
+              "to": "step3.a"
             },
             {
               "kind": "flow",
-              "from": "b2",
-              "to": "step3"
+              "from": "b2.value",
+              "to": "step3.b"
             },
             {
               "kind": "flow",
-              "from": "step3",
-              "to": "b3"
+              "from": "step3.bOut",
+              "to": "b3.value"
             }
           ],
           "successions": [

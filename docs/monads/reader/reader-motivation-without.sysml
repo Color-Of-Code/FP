@@ -41,6 +41,7 @@ package ReaderMotivationWithout {
     action def BuildUrlWithout {
         // input
         item cfg : Config {
+            out value : Config;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Config — the environment record. Every helper requires it as an argument.";
@@ -69,6 +70,7 @@ package ReaderMotivationWithout {
 
         // output
         item url {
+            in value;
             @FpNodePresentation {
                 :>> label = "URL";
                 :>> role = "type";
@@ -76,12 +78,12 @@ package ReaderMotivationWithout {
             }
         }
 
-        flow from cfg     to getHost;
-        flow from cfg     to getPort;
-        flow from cfg     to buildUrl;
-        flow from getHost to buildUrl : "host : String";
-        flow from getPort to buildUrl : "port : Int";
-        flow from buildUrl to url;
+        flow from cfg.value to getHost.cfg;
+        flow from cfg.value to getPort.cfg;
+        flow from cfg.value to buildUrl.cfg;
+        flow from getHost._ to buildUrl.host { @FpEdgePresentation { :>> label = "host : String"; } }
+        flow from getPort._ to buildUrl.portNum { @FpEdgePresentation { :>> label = "port : Int"; } }
+        flow from buildUrl._ to url.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

@@ -19,6 +19,7 @@ package WriterTellImpl {
 
     action def WriterTellProcess {
         item w0 : w {
+            out value : w;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "w0 — a log fragment of monoid type w (e.g. \"step done\\n\", [event], 1).";
@@ -31,6 +32,7 @@ package WriterTellImpl {
             }
         }
         item wu {
+            in value;
             @FpNodePresentation {
                 :>> label = "Writer w ()";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package WriterTellImpl {
             }
         }
 
-        flow from w0   to tell;
-        flow from tell to wu : "((), w0)";
+        flow from w0.value to tell.w0;
+        flow from tell.wu to wu.value { @FpEdgePresentation { :>> label = "((), w0)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

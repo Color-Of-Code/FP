@@ -21,6 +21,7 @@ package ListOverview {
 
     action def ListProcess {
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "List Int";
                 :>> role = "value";
@@ -34,6 +35,7 @@ package ListOverview {
             }
         }
         item expand {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ List Int";
                 :>> role = "hof";
@@ -41,6 +43,7 @@ package ListOverview {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "List Int";
                 :>> role = "type";
@@ -48,9 +51,9 @@ package ListOverview {
             }
         }
 
-        flow from values to 'bind' : "List Int";
-        flow from expand to 'bind' : "Int ⟶ List Int";
-        flow from 'bind' to result : "List Int";
+        flow from values.value to 'bind'.values { @FpEdgePresentation { :>> label = "List Int"; } }
+        flow from expand.value to 'bind'.f { @FpEdgePresentation { :>> label = "Int ⟶ List Int"; } }
+        flow from 'bind'.result to result.value { @FpEdgePresentation { :>> label = "List Int"; } }
     }
 
     view diagram : FpActivityView {

@@ -67,6 +67,12 @@
               {
                 "kind": "object",
                 "id": "fff",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "F(a ⟶ b)",
                 "role": "hof",
                 "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
@@ -75,6 +81,13 @@
                 "kind": "object",
                 "id": "fa",
                 "type": "Fa",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fa",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fa — the argument value, also wrapped in the same context F"
               },
@@ -82,6 +95,13 @@
                 "kind": "object",
                 "id": "fb",
                 "type": "Fb",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fb",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fb — result in context F; same context shape as input"
               }
@@ -91,18 +111,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "fff",
-                "to": "apStar"
+                "from": "fff.value",
+                "to": "apStar.fff"
               },
               {
                 "kind": "flow",
-                "from": "fa",
-                "to": "apStar"
+                "from": "fa.value",
+                "to": "apStar.fa"
               },
               {
                 "kind": "flow",
-                "from": "apStar",
-                "to": "fb"
+                "from": "apStar.fb",
+                "to": "fb.value"
               }
             ],
             "successions": [],
@@ -140,12 +160,26 @@
               {
                 "kind": "object",
                 "id": "x",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "fa",
                 "type": "Fa",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Fa",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Fa — the argument value, also wrapped in the same context F"
               }
@@ -155,13 +189,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "pur"
+                "from": "x.value",
+                "to": "pur.x"
               },
               {
                 "kind": "flow",
-                "from": "pur",
-                "to": "fa"
+                "from": "pur.fa",
+                "to": "fa.value"
               }
             ],
             "successions": [],
@@ -193,6 +227,12 @@
             {
               "kind": "object",
               "id": "fff",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "F(a ⟶ b)",
               "role": "hof",
               "tooltip": "F(a ⟶ b) — a function wrapped in context F, flowing in as a value (HOF)"
@@ -201,6 +241,13 @@
               "kind": "object",
               "id": "fa",
               "type": "Fa",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fa",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Fa — the argument value, also wrapped in the same context F"
             },
@@ -208,6 +255,13 @@
               "kind": "object",
               "id": "fb",
               "type": "Fb",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fb",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Fb — result in context F; same context shape as input"
             }
@@ -217,18 +271,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "fff",
-              "to": "apStar"
+              "from": "fff.value",
+              "to": "apStar.fff"
             },
             {
               "kind": "flow",
-              "from": "fa",
-              "to": "apStar"
+              "from": "fa.value",
+              "to": "apStar.fa"
             },
             {
               "kind": "flow",
-              "from": "apStar",
-              "to": "fb"
+              "from": "apStar.fb",
+              "to": "fb.value"
             }
           ],
           "successions": [],
@@ -261,12 +315,26 @@
             {
               "kind": "object",
               "id": "x",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "fa",
               "type": "Fa",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Fa",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Fa — the argument value, also wrapped in the same context F"
             }
@@ -276,13 +344,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "pur"
+              "from": "x.value",
+              "to": "pur.x"
             },
             {
               "kind": "flow",
-              "from": "pur",
-              "to": "fa"
+              "from": "pur.fa",
+              "to": "fa.value"
             }
           ],
           "successions": [],

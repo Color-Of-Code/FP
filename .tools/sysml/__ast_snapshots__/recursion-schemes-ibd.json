@@ -29,7 +29,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "F (Fix F)"
@@ -58,7 +58,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "F a"
@@ -87,7 +87,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "a"
@@ -123,7 +123,7 @@
             },
             {
               "kind": "connection",
-              "from": "unfix._",
+              "from": "unfix.result",
               "to": "recurse._",
               "label": "children (internal only)"
             },
@@ -135,7 +135,7 @@
             },
             {
               "kind": "connection",
-              "from": "recurse._",
+              "from": "recurse.result",
               "to": "apply._",
               "label": "children reduced"
             },
@@ -147,7 +147,7 @@
             },
             {
               "kind": "connection",
-              "from": "apply._",
+              "from": "apply.result",
               "to": "result"
             }
           ],

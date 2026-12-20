@@ -13,6 +13,7 @@ package ReaderOverview {
 
     action def ReaderProcess {
         item reader {
+            out value;
             @FpNodePresentation {
                 :>> label = "Reader Config String";
                 :>> role = "function";
@@ -20,6 +21,7 @@ package ReaderOverview {
             }
         }
         item env : Config {
+            out value : Config;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The shared environment supplied when the Reader computation runs.";
@@ -32,15 +34,16 @@ package ReaderOverview {
             }
         }
         item result : String {
+            in value : String;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The result produced by applying the Reader computation to this environment.";
             }
         }
 
-        flow from reader to runReader : "Reader Config String";
-        flow from env to runReader : Config;
-        flow from runReader to result : String;
+        flow from reader.value to runReader.reader { @FpEdgePresentation { :>> label = "Reader Config String"; } }
+        flow from env.value to runReader.env { @FpEdgePresentation { :>> label = "Config"; } }
+        flow from runReader.result to result.value { @FpEdgePresentation { :>> label = "String"; } }
     }
 
     view diagram : FpActivityView {

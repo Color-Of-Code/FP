@@ -80,17 +80,36 @@
               {
                 "kind": "object",
                 "id": "xs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "List Int",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "manualSum",
-                "type": "Int"
+                "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "plus",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int -> Int -> Int",
                 "role": "hof",
                 "tooltip": "(+) combines the accumulator with each list element."
@@ -99,12 +118,26 @@
                 "kind": "object",
                 "id": "zero",
                 "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "foldSum",
-                "type": "Int"
+                "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "in"
+                  }
+                ]
               }
             ],
             "decisions": [],
@@ -112,33 +145,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "manual"
+                "from": "xs.value",
+                "to": "manual.xs"
               },
               {
                 "kind": "flow",
-                "from": "manual",
-                "to": "manualSum"
+                "from": "manual.sum",
+                "to": "manualSum.value"
               },
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "fold"
+                "from": "xs.value",
+                "to": "fold.xs"
               },
               {
                 "kind": "flow",
-                "from": "plus",
-                "to": "fold"
+                "from": "plus.value",
+                "to": "fold.f"
               },
               {
                 "kind": "flow",
-                "from": "zero",
-                "to": "fold"
+                "from": "zero.value",
+                "to": "fold.z"
               },
               {
                 "kind": "flow",
-                "from": "fold",
-                "to": "foldSum"
+                "from": "fold.sum",
+                "to": "foldSum.value"
               }
             ],
             "successions": [],
@@ -183,17 +216,36 @@
             {
               "kind": "object",
               "id": "xs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "List Int",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "manualSum",
-              "type": "Int"
+              "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "plus",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int -> Int -> Int",
               "role": "hof",
               "tooltip": "(+) combines the accumulator with each list element."
@@ -202,12 +254,26 @@
               "kind": "object",
               "id": "zero",
               "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "out"
+                }
+              ],
               "role": "value"
             },
             {
               "kind": "object",
               "id": "foldSum",
-              "type": "Int"
+              "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "in"
+                }
+              ]
             }
           ],
           "decisions": [],
@@ -215,33 +281,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "manual"
+              "from": "xs.value",
+              "to": "manual.xs"
             },
             {
               "kind": "flow",
-              "from": "manual",
-              "to": "manualSum"
+              "from": "manual.sum",
+              "to": "manualSum.value"
             },
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "fold"
+              "from": "xs.value",
+              "to": "fold.xs"
             },
             {
               "kind": "flow",
-              "from": "plus",
-              "to": "fold"
+              "from": "plus.value",
+              "to": "fold.f"
             },
             {
               "kind": "flow",
-              "from": "zero",
-              "to": "fold"
+              "from": "zero.value",
+              "to": "fold.z"
             },
             {
               "kind": "flow",
-              "from": "fold",
-              "to": "foldSum"
+              "from": "fold.sum",
+              "to": "foldSum.value"
             }
           ],
           "successions": [],

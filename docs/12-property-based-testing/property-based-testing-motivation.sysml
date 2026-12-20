@@ -61,12 +61,14 @@ package PropertyBasedTestingMotivation {
 
     action def Comparison {
         item selected {
+            out value;
             @FpNodePresentation {
                 :>> label = "test(0), test(1), test(-1), …";
             }
         }
         action examples : RunExamples;
         item invariant {
+            out value;
             @FpNodePresentation {
                 :>> label = "property holds for all inputs";
             }
@@ -75,11 +77,11 @@ package PropertyBasedTestingMotivation {
         action check : CheckProperty;
         action shrink : Minimize;
 
-        flow from selected to examples;
-        flow from invariant to generate;
-        flow from generate to check;
-        flow from invariant to check;
-        flow from check to shrink : "on failure";
+        flow from selected.value to examples.cases;
+        flow from invariant.value to generate.property;
+        flow from generate._ to check.inputs;
+        flow from invariant.value to check.property;
+        flow from check._ to shrink.failure { @FpEdgePresentation { :>> label = "on failure"; } }
     }
 
     view diagram : FpActivityView {

@@ -129,8 +129,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - [model/graph.ts](../sysml/model/graph.ts) models object flows, control flows, and note attachments
   as a discriminated `GEdge` union; flow-specific pins and HOF metadata are only available on
   object-flow edges.
-- [build/graph.ts](../sysml/build/graph.ts) provides shared graph and note helpers;
-  [build/pins.ts](../sysml/build/pins.ts) assigns action-edge endpoints to named pins.
+- [build/graph.ts](../sysml/build/graph.ts) provides shared graph and note helpers. Flow ends name
+  their pins explicitly (`node.feature`); [build/validate.ts](../sysml/build/validate.ts) checks
+  that each end names a declared feature with the right direction.
 - The renderers handle layout orchestration and diagram-specific SVG framing and drawing.
 
 ### Layout

@@ -55,6 +55,12 @@
               {
                 "kind": "object",
                 "id": "before",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A' -> A",
                 "role": "hof",
                 "tooltip": "Pre-map converts the new input A' to the input A expected by P."
@@ -62,6 +68,12 @@
               {
                 "kind": "object",
                 "id": "after",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "B -> B'",
                 "role": "hof",
                 "tooltip": "Post-map converts P's output B to the new output B'."
@@ -69,12 +81,24 @@
               {
                 "kind": "object",
                 "id": "pab",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "P A B",
                 "role": "type"
               },
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "P A' B'"
               }
             ],
@@ -83,23 +107,23 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "before",
-                "to": "dimap"
+                "from": "before.value",
+                "to": "dimap.before"
               },
               {
                 "kind": "flow",
-                "from": "after",
-                "to": "dimap"
+                "from": "after.value",
+                "to": "dimap.after"
               },
               {
                 "kind": "flow",
-                "from": "pab",
-                "to": "dimap"
+                "from": "pab.value",
+                "to": "dimap.pab"
               },
               {
                 "kind": "flow",
-                "from": "dimap",
-                "to": "result"
+                "from": "dimap.result",
+                "to": "result.value"
               }
             ],
             "successions": [],
@@ -136,6 +160,12 @@
             {
               "kind": "object",
               "id": "before",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A' -> A",
               "role": "hof",
               "tooltip": "Pre-map converts the new input A' to the input A expected by P."
@@ -143,6 +173,12 @@
             {
               "kind": "object",
               "id": "after",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "B -> B'",
               "role": "hof",
               "tooltip": "Post-map converts P's output B to the new output B'."
@@ -150,12 +186,24 @@
             {
               "kind": "object",
               "id": "pab",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "P A B",
               "role": "type"
             },
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "P A' B'"
             }
           ],
@@ -164,23 +212,23 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "before",
-              "to": "dimap"
+              "from": "before.value",
+              "to": "dimap.before"
             },
             {
               "kind": "flow",
-              "from": "after",
-              "to": "dimap"
+              "from": "after.value",
+              "to": "dimap.after"
             },
             {
               "kind": "flow",
-              "from": "pab",
-              "to": "dimap"
+              "from": "pab.value",
+              "to": "dimap.pab"
             },
             {
               "kind": "flow",
-              "from": "dimap",
-              "to": "result"
+              "from": "dimap.result",
+              "to": "result.value"
             }
           ],
           "successions": [],

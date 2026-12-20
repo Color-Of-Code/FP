@@ -131,6 +131,12 @@
               {
                 "kind": "object",
                 "id": "dist_a",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Prob a",
                 "role": "type",
                 "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
@@ -138,6 +144,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Prob b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
@@ -146,6 +158,13 @@
                 "kind": "object",
                 "id": "a1",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Outcome a1 from Prob a"
               },
@@ -153,6 +172,13 @@
                 "kind": "object",
                 "id": "pa1",
                 "type": "Double",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Double",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "P(A = a1) — probability of outcome a1"
               },
@@ -160,6 +186,13 @@
                 "kind": "object",
                 "id": "a2",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Outcome a2 from Prob a"
               },
@@ -167,12 +200,25 @@
                 "kind": "object",
                 "id": "pa2",
                 "type": "Double",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Double",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "P(A = a2) — probability of outcome a2"
               },
               {
                 "kind": "object",
                 "id": "sub1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — conditional distribution for branch a1"
@@ -180,6 +226,12 @@
               {
                 "kind": "object",
                 "id": "sub2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — conditional distribution for branch a2"
@@ -187,6 +239,12 @@
               {
                 "kind": "object",
                 "id": "w1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "[(b, pa1·pb)]",
                 "role": "value",
                 "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
@@ -194,6 +252,12 @@
               {
                 "kind": "object",
                 "id": "w2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "[(b, pa2·pb)]",
                 "role": "value",
                 "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
@@ -201,6 +265,12 @@
               {
                 "kind": "object",
                 "id": "dist_b",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Prob b",
                 "role": "type",
                 "tooltip": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
@@ -211,112 +281,112 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "dist_a",
-                "to": "a1",
+                "from": "dist_a.value",
+                "to": "a1.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "dist_a",
-                "to": "pa1",
+                "from": "dist_a.value",
+                "to": "pa1.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "dist_a",
-                "to": "a2",
+                "from": "dist_a.value",
+                "to": "a2.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "dist_a",
-                "to": "pa2",
+                "from": "dist_a.value",
+                "to": "pa2.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "a1",
-                "to": "branch1"
+                "from": "a1.value",
+                "to": "branch1.a_val"
               },
               {
                 "kind": "flow",
-                "from": "pa1",
-                "to": "branch1"
+                "from": "pa1.value",
+                "to": "branch1.pa"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "branch1"
+                "from": "f.value",
+                "to": "branch1.f"
               },
               {
                 "kind": "flow",
-                "from": "branch1",
-                "to": "sub1"
+                "from": "branch1.sub_b",
+                "to": "sub1.value"
               },
               {
                 "kind": "flow",
-                "from": "sub1",
-                "to": "weight1"
+                "from": "sub1.value",
+                "to": "weight1.sub_b"
               },
               {
                 "kind": "flow",
-                "from": "pa1",
-                "to": "weight1"
+                "from": "pa1.value",
+                "to": "weight1.pa"
               },
               {
                 "kind": "flow",
-                "from": "weight1",
-                "to": "w1"
+                "from": "weight1.weighted",
+                "to": "w1.value"
               },
               {
                 "kind": "flow",
-                "from": "a2",
-                "to": "branch2"
+                "from": "a2.value",
+                "to": "branch2.a_val"
               },
               {
                 "kind": "flow",
-                "from": "pa2",
-                "to": "branch2"
+                "from": "pa2.value",
+                "to": "branch2.pa"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "branch2"
+                "from": "f.value",
+                "to": "branch2.f"
               },
               {
                 "kind": "flow",
-                "from": "branch2",
-                "to": "sub2"
+                "from": "branch2.sub_b",
+                "to": "sub2.value"
               },
               {
                 "kind": "flow",
-                "from": "sub2",
-                "to": "weight2"
+                "from": "sub2.value",
+                "to": "weight2.sub_b"
               },
               {
                 "kind": "flow",
-                "from": "pa2",
-                "to": "weight2"
+                "from": "pa2.value",
+                "to": "weight2.pa"
               },
               {
                 "kind": "flow",
-                "from": "weight2",
-                "to": "w2"
+                "from": "weight2.weighted",
+                "to": "w2.value"
               },
               {
                 "kind": "flow",
-                "from": "w1",
-                "to": "merge"
+                "from": "w1.value",
+                "to": "merge.w1"
               },
               {
                 "kind": "flow",
-                "from": "w2",
-                "to": "merge"
+                "from": "w2.value",
+                "to": "merge.w2"
               },
               {
                 "kind": "flow",
-                "from": "merge",
-                "to": "dist_b"
+                "from": "merge.dist_b",
+                "to": "dist_b.value"
               }
             ],
             "successions": [
@@ -427,6 +497,12 @@
             {
               "kind": "object",
               "id": "dist_a",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Prob a",
               "role": "type",
               "tooltip": "Prob a = [(a, p)] — each (a, pa) is an outcome with probability pa. Repeats for every element (∀ a)."
@@ -434,6 +510,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Prob b",
               "role": "hof",
               "tooltip": "(a ⟶ Prob b) — conditional distribution: given each outcome a, returns a distribution over b"
@@ -442,6 +524,13 @@
               "kind": "object",
               "id": "a1",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "Outcome a1 from Prob a"
             },
@@ -449,6 +538,13 @@
               "kind": "object",
               "id": "pa1",
               "type": "Double",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Double",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "P(A = a1) — probability of outcome a1"
             },
@@ -456,6 +552,13 @@
               "kind": "object",
               "id": "a2",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "Outcome a2 from Prob a"
             },
@@ -463,12 +566,25 @@
               "kind": "object",
               "id": "pa2",
               "type": "Double",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Double",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "P(A = a2) — probability of outcome a2"
             },
             {
               "kind": "object",
               "id": "sub1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — conditional distribution for branch a1"
@@ -476,6 +592,12 @@
             {
               "kind": "object",
               "id": "sub2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — conditional distribution for branch a2"
@@ -483,6 +605,12 @@
             {
               "kind": "object",
               "id": "w1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "[(b, pa1·pb)]",
               "role": "value",
               "tooltip": "[(b, pa1·pb)] — weighted outcomes for branch a1"
@@ -490,6 +618,12 @@
             {
               "kind": "object",
               "id": "w2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "[(b, pa2·pb)]",
               "role": "value",
               "tooltip": "[(b, pa2·pb)] — weighted outcomes for branch a2"
@@ -497,6 +631,12 @@
             {
               "kind": "object",
               "id": "dist_b",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Prob b",
               "role": "type",
               "tooltip": "Prob b — the marginal distribution: P(B=b) = Σ_a P(B=b|A=a)·P(A=a)"
@@ -507,112 +647,112 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "dist_a",
-              "to": "a1",
+              "from": "dist_a.value",
+              "to": "a1.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "dist_a",
-              "to": "pa1",
+              "from": "dist_a.value",
+              "to": "pa1.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "dist_a",
-              "to": "a2",
+              "from": "dist_a.value",
+              "to": "a2.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "dist_a",
-              "to": "pa2",
+              "from": "dist_a.value",
+              "to": "pa2.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "a1",
-              "to": "branch1"
+              "from": "a1.value",
+              "to": "branch1.a_val"
             },
             {
               "kind": "flow",
-              "from": "pa1",
-              "to": "branch1"
+              "from": "pa1.value",
+              "to": "branch1.pa"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "branch1"
+              "from": "f.value",
+              "to": "branch1.f"
             },
             {
               "kind": "flow",
-              "from": "branch1",
-              "to": "sub1"
+              "from": "branch1.sub_b",
+              "to": "sub1.value"
             },
             {
               "kind": "flow",
-              "from": "sub1",
-              "to": "weight1"
+              "from": "sub1.value",
+              "to": "weight1.sub_b"
             },
             {
               "kind": "flow",
-              "from": "pa1",
-              "to": "weight1"
+              "from": "pa1.value",
+              "to": "weight1.pa"
             },
             {
               "kind": "flow",
-              "from": "weight1",
-              "to": "w1"
+              "from": "weight1.weighted",
+              "to": "w1.value"
             },
             {
               "kind": "flow",
-              "from": "a2",
-              "to": "branch2"
+              "from": "a2.value",
+              "to": "branch2.a_val"
             },
             {
               "kind": "flow",
-              "from": "pa2",
-              "to": "branch2"
+              "from": "pa2.value",
+              "to": "branch2.pa"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "branch2"
+              "from": "f.value",
+              "to": "branch2.f"
             },
             {
               "kind": "flow",
-              "from": "branch2",
-              "to": "sub2"
+              "from": "branch2.sub_b",
+              "to": "sub2.value"
             },
             {
               "kind": "flow",
-              "from": "sub2",
-              "to": "weight2"
+              "from": "sub2.value",
+              "to": "weight2.sub_b"
             },
             {
               "kind": "flow",
-              "from": "pa2",
-              "to": "weight2"
+              "from": "pa2.value",
+              "to": "weight2.pa"
             },
             {
               "kind": "flow",
-              "from": "weight2",
-              "to": "w2"
+              "from": "weight2.weighted",
+              "to": "w2.value"
             },
             {
               "kind": "flow",
-              "from": "w1",
-              "to": "merge"
+              "from": "w1.value",
+              "to": "merge.w1"
             },
             {
               "kind": "flow",
-              "from": "w2",
-              "to": "merge"
+              "from": "w2.value",
+              "to": "merge.w2"
             },
             {
               "kind": "flow",
-              "from": "merge",
-              "to": "dist_b"
+              "from": "merge.dist_b",
+              "to": "dist_b.value"
             }
           ],
           "successions": [

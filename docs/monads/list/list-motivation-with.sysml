@@ -52,6 +52,7 @@ package ListMotivationWith {
     action def CartesianWith {
         // inputs
         item xs {
+            out value;
             @FpNodePresentation {
                 :>> label = "[A]";
                 :>> role = "value";
@@ -63,6 +64,7 @@ package ListMotivationWith {
             }
         }
         item ys {
+            out value;
             @FpNodePresentation {
                 :>> label = "[B]";
                 :>> role = "value";
@@ -77,6 +79,7 @@ package ListMotivationWith {
         // outer bind: xs >>= outerFn
         // outerFn = λx. ys >>= λy. pure (x, y)
         item outerFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "A ⟶ [(A, B)]";
                 :>> role = "hof";
@@ -111,6 +114,7 @@ package ListMotivationWith {
             }
         }
         item innerFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "B ⟶ [(A, B)]";
                 :>> role = "hof";
@@ -134,6 +138,7 @@ package ListMotivationWith {
 
         // output
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "[(A, B)]";
                 :>> role = "type";
@@ -146,19 +151,18 @@ package ListMotivationWith {
         }
 
         // main flow: the only thing on the linear path is xs → bindOuter → result
-        flow from xs        to bindOuter : "[A]";
-        flow from outerFn   to bindOuter;
-        flow from bindOuter to result    : "[(A, B)]";
+        flow from xs.value to bindOuter.ma { @FpEdgePresentation { :>> label = "[A]"; } }
+        flow from outerFn.value to bindOuter.f;
+        flow from bindOuter._ to result.value { @FpEdgePresentation { :>> label = "[(A, B)]"; } }
 
         // outerFn's body: ys >>= innerFn   (innerFn = λy. pure (x, y))
-        flow from ys        to bindInner : "[B]";
-        flow from innerFn   to bindInner;
+        flow from ys.value to bindInner.ma { @FpEdgePresentation { :>> label = "[B]"; } }
+        flow from innerFn.value to bindInner.f;
 
         // innerFn's body: pure (x, y)
-        flow from purePair  to result    : "(via inner bind)";
+        flow from purePair._ to result.value { @FpEdgePresentation { :>> label = "(via inner bind)"; } }
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

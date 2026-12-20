@@ -130,6 +130,12 @@
               {
                 "kind": "object",
                 "id": "sa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "STM a",
                 "role": "type",
                 "tooltip": "STM a — an atomic action that reads/writes TVars. Not yet executed."
@@ -137,6 +143,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ STM b",
                 "role": "hof",
                 "tooltip": "(a ⟶ STM b) — given result a, builds the next atomic action"
@@ -145,6 +157,13 @@
                 "kind": "object",
                 "id": "b_raw",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the result value (still tentative, not yet committed)"
               },
@@ -152,12 +171,25 @@
                 "kind": "object",
                 "id": "b",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "in"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible."
               },
               {
                 "kind": "object",
                 "id": "retry",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "STM b",
                 "role": "type",
                 "tooltip": "Retry path — the entire transaction restarts. No partial state is visible to other threads."
@@ -168,46 +200,46 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "sa",
-                "to": "run_sa"
+                "from": "sa.value",
+                "to": "run_sa.sa"
               },
               {
                 "kind": "flow",
-                "from": "run_sa",
-                "to": "build",
+                "from": "run_sa.a",
+                "to": "build.a",
                 "label": "a"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "build"
+                "from": "f.value",
+                "to": "build.f"
               },
               {
                 "kind": "flow",
-                "from": "build",
-                "to": "run_sb",
+                "from": "build.sb",
+                "to": "run_sb.sb",
                 "label": "STM b"
               },
               {
                 "kind": "flow",
-                "from": "run_sb",
-                "to": "b_raw"
+                "from": "run_sb.b",
+                "to": "b_raw.value"
               },
               {
                 "kind": "flow",
-                "from": "b_raw",
-                "to": "commit"
+                "from": "b_raw.value",
+                "to": "commit.b_in"
               },
               {
                 "kind": "flow",
-                "from": "commit",
-                "to": "b",
+                "from": "commit.b_out",
+                "to": "b.value",
                 "label": "commit — all writes visible atomically"
               },
               {
                 "kind": "flow",
-                "from": "commit",
-                "to": "retry",
+                "from": "commit.retry",
+                "to": "retry.value",
                 "label": "conflict — discard writes, restart entire chain"
               }
             ],
@@ -293,6 +325,12 @@
             {
               "kind": "object",
               "id": "sa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "STM a",
               "role": "type",
               "tooltip": "STM a — an atomic action that reads/writes TVars. Not yet executed."
@@ -300,6 +338,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ STM b",
               "role": "hof",
               "tooltip": "(a ⟶ STM b) — given result a, builds the next atomic action"
@@ -308,6 +352,13 @@
               "kind": "object",
               "id": "b_raw",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the result value (still tentative, not yet committed)"
             },
@@ -315,12 +366,25 @@
               "kind": "object",
               "id": "b",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "in"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible."
             },
             {
               "kind": "object",
               "id": "retry",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "STM b",
               "role": "type",
               "tooltip": "Retry path — the entire transaction restarts. No partial state is visible to other threads."
@@ -331,46 +395,46 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "sa",
-              "to": "run_sa"
+              "from": "sa.value",
+              "to": "run_sa.sa"
             },
             {
               "kind": "flow",
-              "from": "run_sa",
-              "to": "build",
+              "from": "run_sa.a",
+              "to": "build.a",
               "label": "a"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "build"
+              "from": "f.value",
+              "to": "build.f"
             },
             {
               "kind": "flow",
-              "from": "build",
-              "to": "run_sb",
+              "from": "build.sb",
+              "to": "run_sb.sb",
               "label": "STM b"
             },
             {
               "kind": "flow",
-              "from": "run_sb",
-              "to": "b_raw"
+              "from": "run_sb.b",
+              "to": "b_raw.value"
             },
             {
               "kind": "flow",
-              "from": "b_raw",
-              "to": "commit"
+              "from": "b_raw.value",
+              "to": "commit.b_in"
             },
             {
               "kind": "flow",
-              "from": "commit",
-              "to": "b",
+              "from": "commit.b_out",
+              "to": "b.value",
               "label": "commit — all writes visible atomically"
             },
             {
               "kind": "flow",
-              "from": "commit",
-              "to": "retry",
+              "from": "commit.retry",
+              "to": "retry.value",
               "label": "conflict — discard writes, restart entire chain"
             }
           ],

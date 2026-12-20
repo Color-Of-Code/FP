@@ -10,7 +10,7 @@
     },
     {
       "name": "keyword.control.sysml",
-      "match": "\\b(specializes|connection|succession|attribute|redefines|rendering|metadata|connect|package|private|action|decide|expose|import|public|render|about|inout|merge|flow|from|item|note|part|port|then|view|def|out|via|in|on|to)\\b"
+      "match": "\\b(specializes|connection|attribute|redefines|rendering|metadata|comment|connect|package|private|action|decide|expose|import|public|render|about|first|inout|merge|flow|from|item|part|port|then|view|def|not|out|if|in|to)\\b"
     },
     {
       "name": "string.quoted.double.sysml",

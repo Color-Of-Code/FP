@@ -100,6 +100,12 @@
               {
                 "kind": "object",
                 "id": "la",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "List a",
                 "role": "type",
                 "tooltip": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls."
@@ -107,6 +113,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ List b",
                 "role": "hof",
                 "tooltip": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size."
@@ -115,6 +127,13 @@
                 "kind": "object",
                 "id": "a1",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "First element of List a"
               },
@@ -122,6 +141,13 @@
                 "kind": "object",
                 "id": "a2",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Second element of List a"
               },
@@ -129,12 +155,25 @@
                 "kind": "object",
                 "id": "a3",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Third element of List a"
               },
               {
                 "kind": "object",
                 "id": "sub1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "List b",
                 "role": "type",
                 "tooltip": "List b — all b values produced for a1. May be empty."
@@ -142,6 +181,12 @@
               {
                 "kind": "object",
                 "id": "sub2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "List b",
                 "role": "type",
                 "tooltip": "List b — all b values produced for a2. May be empty."
@@ -149,6 +194,12 @@
               {
                 "kind": "object",
                 "id": "sub3",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "List b",
                 "role": "type",
                 "tooltip": "List b — all b values produced for a3. May be empty."
@@ -156,6 +207,12 @@
               {
                 "kind": "object",
                 "id": "lb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "List b",
                 "role": "type",
                 "tooltip": "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values."
@@ -166,86 +223,86 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "la",
-                "to": "a1",
+                "from": "la.value",
+                "to": "a1.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "la",
-                "to": "a2",
+                "from": "la.value",
+                "to": "a2.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "la",
-                "to": "a3",
+                "from": "la.value",
+                "to": "a3.value",
                 "label": "∀ a"
               },
               {
                 "kind": "flow",
-                "from": "a1",
-                "to": "app1"
+                "from": "a1.value",
+                "to": "app1.a_val"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "app1"
+                "from": "f.value",
+                "to": "app1.f"
               },
               {
                 "kind": "flow",
-                "from": "app1",
-                "to": "sub1"
+                "from": "app1.sub_b",
+                "to": "sub1.value"
               },
               {
                 "kind": "flow",
-                "from": "a2",
-                "to": "app2"
+                "from": "a2.value",
+                "to": "app2.a_val"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "app2"
+                "from": "f.value",
+                "to": "app2.f"
               },
               {
                 "kind": "flow",
-                "from": "app2",
-                "to": "sub2"
+                "from": "app2.sub_b",
+                "to": "sub2.value"
               },
               {
                 "kind": "flow",
-                "from": "a3",
-                "to": "app3"
+                "from": "a3.value",
+                "to": "app3.a_val"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "app3"
+                "from": "f.value",
+                "to": "app3.f"
               },
               {
                 "kind": "flow",
-                "from": "app3",
-                "to": "sub3"
+                "from": "app3.sub_b",
+                "to": "sub3.value"
               },
               {
                 "kind": "flow",
-                "from": "sub1",
-                "to": "flatten"
+                "from": "sub1.value",
+                "to": "flatten.sub1"
               },
               {
                 "kind": "flow",
-                "from": "sub2",
-                "to": "flatten"
+                "from": "sub2.value",
+                "to": "flatten.sub2"
               },
               {
                 "kind": "flow",
-                "from": "sub3",
-                "to": "flatten"
+                "from": "sub3.value",
+                "to": "flatten.sub3"
               },
               {
                 "kind": "flow",
-                "from": "flatten",
-                "to": "lb"
+                "from": "flatten.flat",
+                "to": "lb.value"
               }
             ],
             "successions": [
@@ -338,6 +395,12 @@
             {
               "kind": "object",
               "id": "la",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "List a",
               "role": "type",
               "tooltip": "List a — every element is independently processed. Empty list short-circuits: no elements, no calls."
@@ -345,6 +408,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ List b",
               "role": "hof",
               "tooltip": "(a ⟶ List b) — called for EVERY element. Each call may return [], [b], or [b1, b2, ...] — any size."
@@ -353,6 +422,13 @@
               "kind": "object",
               "id": "a1",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "First element of List a"
             },
@@ -360,6 +436,13 @@
               "kind": "object",
               "id": "a2",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "Second element of List a"
             },
@@ -367,12 +450,25 @@
               "kind": "object",
               "id": "a3",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "Third element of List a"
             },
             {
               "kind": "object",
               "id": "sub1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "List b",
               "role": "type",
               "tooltip": "List b — all b values produced for a1. May be empty."
@@ -380,6 +476,12 @@
             {
               "kind": "object",
               "id": "sub2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "List b",
               "role": "type",
               "tooltip": "List b — all b values produced for a2. May be empty."
@@ -387,6 +489,12 @@
             {
               "kind": "object",
               "id": "sub3",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "List b",
               "role": "type",
               "tooltip": "List b — all b values produced for a3. May be empty."
@@ -394,6 +502,12 @@
             {
               "kind": "object",
               "id": "lb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "List b",
               "role": "type",
               "tooltip": "List b — the complete output: sub1 ++ sub2 ++ sub3. Non-determinism is preserved as multiple values."
@@ -404,86 +518,86 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "la",
-              "to": "a1",
+              "from": "la.value",
+              "to": "a1.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "la",
-              "to": "a2",
+              "from": "la.value",
+              "to": "a2.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "la",
-              "to": "a3",
+              "from": "la.value",
+              "to": "a3.value",
               "label": "∀ a"
             },
             {
               "kind": "flow",
-              "from": "a1",
-              "to": "app1"
+              "from": "a1.value",
+              "to": "app1.a_val"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "app1"
+              "from": "f.value",
+              "to": "app1.f"
             },
             {
               "kind": "flow",
-              "from": "app1",
-              "to": "sub1"
+              "from": "app1.sub_b",
+              "to": "sub1.value"
             },
             {
               "kind": "flow",
-              "from": "a2",
-              "to": "app2"
+              "from": "a2.value",
+              "to": "app2.a_val"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "app2"
+              "from": "f.value",
+              "to": "app2.f"
             },
             {
               "kind": "flow",
-              "from": "app2",
-              "to": "sub2"
+              "from": "app2.sub_b",
+              "to": "sub2.value"
             },
             {
               "kind": "flow",
-              "from": "a3",
-              "to": "app3"
+              "from": "a3.value",
+              "to": "app3.a_val"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "app3"
+              "from": "f.value",
+              "to": "app3.f"
             },
             {
               "kind": "flow",
-              "from": "app3",
-              "to": "sub3"
+              "from": "app3.sub_b",
+              "to": "sub3.value"
             },
             {
               "kind": "flow",
-              "from": "sub1",
-              "to": "flatten"
+              "from": "sub1.value",
+              "to": "flatten.sub1"
             },
             {
               "kind": "flow",
-              "from": "sub2",
-              "to": "flatten"
+              "from": "sub2.value",
+              "to": "flatten.sub2"
             },
             {
               "kind": "flow",
-              "from": "sub3",
-              "to": "flatten"
+              "from": "sub3.value",
+              "to": "flatten.sub3"
             },
             {
               "kind": "flow",
-              "from": "flatten",
-              "to": "lb"
+              "from": "flatten.flat",
+              "to": "lb.value"
             }
           ],
           "successions": [

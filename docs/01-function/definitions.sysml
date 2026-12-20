@@ -3,6 +3,7 @@ package FunctionTotality {
 
     action def Comparison {
         item zero {
+            out value;
             @FpNodePresentation {
                 :>> label = "x = 0";
                 :>> role = "value";
@@ -13,6 +14,7 @@ package FunctionTotality {
             }
         }
         item twiceZero {
+            in value;
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
@@ -23,6 +25,7 @@ package FunctionTotality {
             }
         }
         item missing {
+            in value;
             @FpNodePresentation {
                 :>> label = "undefined";
                 :>> role = "value";
@@ -34,6 +37,7 @@ package FunctionTotality {
         }
 
         item one {
+            out value;
             @FpNodePresentation {
                 :>> label = "x = 1";
                 :>> role = "value";
@@ -44,6 +48,7 @@ package FunctionTotality {
             }
         }
         item twiceOne {
+            in value;
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
@@ -54,6 +59,7 @@ package FunctionTotality {
             }
         }
         item divideByOne {
+            in value;
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
@@ -65,6 +71,7 @@ package FunctionTotality {
         }
 
         item two {
+            out value;
             @FpNodePresentation {
                 :>> label = "x = 2";
                 :>> role = "value";
@@ -75,6 +82,7 @@ package FunctionTotality {
             }
         }
         item twiceTwo {
+            in value;
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
@@ -85,6 +93,7 @@ package FunctionTotality {
             }
         }
         item divideByTwo {
+            in value;
             @FpNodePresentation {
                 :>> label = "1";
                 :>> role = "value";
@@ -95,12 +104,12 @@ package FunctionTotality {
             }
         }
 
-        flow from zero to twiceZero : "double x";
-        flow from zero to missing : "2 div x";
-        flow from one to twiceOne : "double x";
-        flow from one to divideByOne : "2 div x";
-        flow from two to twiceTwo : "double x";
-        flow from two to divideByTwo : "2 div x";
+        flow from zero.value to twiceZero.value { @FpEdgePresentation { :>> label = "double x"; } }
+        flow from zero.value to missing.value { @FpEdgePresentation { :>> label = "2 div x"; } }
+        flow from one.value to twiceOne.value { @FpEdgePresentation { :>> label = "double x"; } }
+        flow from one.value to divideByOne.value { @FpEdgePresentation { :>> label = "2 div x"; } }
+        flow from two.value to twiceTwo.value { @FpEdgePresentation { :>> label = "double x"; } }
+        flow from two.value to divideByTwo.value { @FpEdgePresentation { :>> label = "2 div x"; } }
     }
 
     view diagram : FpActivityView {

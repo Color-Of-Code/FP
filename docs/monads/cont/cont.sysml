@@ -17,6 +17,7 @@ package ContOverview {
 
     action def ContProcess {
         item computation {
+            out value;
             @FpNodePresentation {
                 :>> label = "Cont r a";
                 :>> role = "type";
@@ -24,6 +25,7 @@ package ContOverview {
             }
         }
         item k {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ r";
                 :>> role = "hof";
@@ -37,15 +39,16 @@ package ContOverview {
             }
         }
         item result : r {
+            in value : r;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The final result produced when the computation calls k with its value.";
             }
         }
 
-        flow from computation to runCont : "Cont r a";
-        flow from k to runCont : "a ⟶ r";
-        flow from runCont to result : r;
+        flow from computation.value to runCont.computation { @FpEdgePresentation { :>> label = "Cont r a"; } }
+        flow from k.value to runCont.k { @FpEdgePresentation { :>> label = "a ⟶ r"; } }
+        flow from runCont.result to result.value { @FpEdgePresentation { :>> label = "r"; } }
     }
 
     view diagram : FpActivityView {

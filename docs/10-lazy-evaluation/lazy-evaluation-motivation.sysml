@@ -82,6 +82,7 @@ package LazyEvaluationMotivation {
 
     action def SequenceProcessing {
         item eagerSource {
+            out value;
             @FpNodePresentation {
                 :>> label = "load N records";
             }
@@ -90,6 +91,7 @@ package LazyEvaluationMotivation {
         action eagerMap : MaterializeMap;
         action eagerTake : EagerTake;
         item lazySource {
+            out value;
             @FpNodePresentation {
                 :>> label = "source (possibly infinite)";
             }
@@ -98,12 +100,12 @@ package LazyEvaluationMotivation {
         action map : LazyMap;
         action take : LazyTake;
 
-        flow from eagerSource to eagerFilter;
-        flow from eagerFilter to eagerMap;
-        flow from eagerMap to eagerTake;
-        flow from lazySource to 'filter';
-        flow from 'filter' to map;
-        flow from map to take;
+        flow from eagerSource.value to eagerFilter.values;
+        flow from eagerFilter._ to eagerMap.values;
+        flow from eagerMap._ to eagerTake.values;
+        flow from lazySource.value to 'filter'.values;
+        flow from 'filter'._ to map.values;
+        flow from map._ to take.values;
     }
 
     view diagram : FpActivityView {

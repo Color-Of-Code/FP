@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a0 — any plain value."
               },
               {
                 "kind": "object",
                 "id": "da",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Dist a",
                 "role": "type",
                 "tooltip": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "wrap"
+                "from": "a0.value",
+                "to": "wrap.a"
               },
               {
                 "kind": "flow",
-                "from": "wrap",
-                "to": "da",
+                "from": "wrap.da",
+                "to": "da.value",
                 "label": "[(a0, 1.0)]"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "a0",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "a0 — any plain value."
             },
             {
               "kind": "object",
               "id": "da",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Dist a",
               "role": "type",
               "tooltip": "Dist a — a normalised probability distribution. After bind, mass is redistributed by the conditional distributions f a returns."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "wrap"
+              "from": "a0.value",
+              "to": "wrap.a"
             },
             {
               "kind": "flow",
-              "from": "wrap",
-              "to": "da",
+              "from": "wrap.da",
+              "to": "da.value",
               "label": "[(a0, 1.0)]"
             }
           ],

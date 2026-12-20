@@ -123,6 +123,12 @@
               {
                 "kind": "object",
                 "id": "wa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "(a, w1)",
                 "role": "type",
                 "tooltip": "(a, w1) — result a paired with the first log fragment w1"
@@ -130,6 +136,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ (b, w2)",
                 "role": "hof",
                 "tooltip": "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2"
@@ -138,6 +150,13 @@
                 "kind": "object",
                 "id": "a_val",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a — the value to pass to f"
               },
@@ -145,6 +164,13 @@
                 "kind": "object",
                 "id": "w1",
                 "type": "w",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "w",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "w — the first log fragment. Flows DIRECTLY to combine, bypassing apply. It must not be dropped."
               },
@@ -152,6 +178,13 @@
                 "kind": "object",
                 "id": "b_val",
                 "type": "b",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "b",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "b — the result value from f(a)"
               },
@@ -159,12 +192,25 @@
                 "kind": "object",
                 "id": "w2",
                 "type": "w",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "w",
+                    "direction": "inout"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "w — the second log fragment, produced by f(a). Combined with w1 from the first step."
               },
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "(b, w1<>w2)",
                 "role": "type",
                 "tooltip": "(b, w1<>w2) — the final result: value b and the complete accumulated log"
@@ -175,58 +221,58 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "wa",
-                "to": "extract"
+                "from": "wa.value",
+                "to": "extract.wa"
               },
               {
                 "kind": "flow",
-                "from": "extract",
-                "to": "a_val"
+                "from": "extract.a_val",
+                "to": "a_val.value"
               },
               {
                 "kind": "flow",
-                "from": "extract",
-                "to": "w1"
+                "from": "extract.w1",
+                "to": "w1.value"
               },
               {
                 "kind": "flow",
-                "from": "a_val",
-                "to": "apply"
+                "from": "a_val.value",
+                "to": "apply.a_val"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "apply"
+                "from": "f.value",
+                "to": "apply.f"
               },
               {
                 "kind": "flow",
-                "from": "apply",
-                "to": "b_val"
+                "from": "apply.b_val",
+                "to": "b_val.value"
               },
               {
                 "kind": "flow",
-                "from": "apply",
-                "to": "w2"
+                "from": "apply.w2",
+                "to": "w2.value"
               },
               {
                 "kind": "flow",
-                "from": "b_val",
-                "to": "combine"
+                "from": "b_val.value",
+                "to": "combine.b_val"
               },
               {
                 "kind": "flow",
-                "from": "w1",
-                "to": "combine"
+                "from": "w1.value",
+                "to": "combine.w1"
               },
               {
                 "kind": "flow",
-                "from": "w2",
-                "to": "combine"
+                "from": "w2.value",
+                "to": "combine.w2"
               },
               {
                 "kind": "flow",
-                "from": "combine",
-                "to": "result"
+                "from": "combine.result",
+                "to": "result.value"
               }
             ],
             "successions": [
@@ -301,6 +347,12 @@
             {
               "kind": "object",
               "id": "wa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "(a, w1)",
               "role": "type",
               "tooltip": "(a, w1) — result a paired with the first log fragment w1"
@@ -308,6 +360,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ (b, w2)",
               "role": "hof",
               "tooltip": "(a ⟶ (b, w2)) — the continuation; produces result b AND a new log fragment w2"
@@ -316,6 +374,13 @@
               "kind": "object",
               "id": "a_val",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "a — the value to pass to f"
             },
@@ -323,6 +388,13 @@
               "kind": "object",
               "id": "w1",
               "type": "w",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "w",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "w — the first log fragment. Flows DIRECTLY to combine, bypassing apply. It must not be dropped."
             },
@@ -330,6 +402,13 @@
               "kind": "object",
               "id": "b_val",
               "type": "b",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "b",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "b — the result value from f(a)"
             },
@@ -337,12 +416,25 @@
               "kind": "object",
               "id": "w2",
               "type": "w",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "w",
+                  "direction": "inout"
+                }
+              ],
               "role": "value",
               "tooltip": "w — the second log fragment, produced by f(a). Combined with w1 from the first step."
             },
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "(b, w1<>w2)",
               "role": "type",
               "tooltip": "(b, w1<>w2) — the final result: value b and the complete accumulated log"
@@ -353,58 +445,58 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "wa",
-              "to": "extract"
+              "from": "wa.value",
+              "to": "extract.wa"
             },
             {
               "kind": "flow",
-              "from": "extract",
-              "to": "a_val"
+              "from": "extract.a_val",
+              "to": "a_val.value"
             },
             {
               "kind": "flow",
-              "from": "extract",
-              "to": "w1"
+              "from": "extract.w1",
+              "to": "w1.value"
             },
             {
               "kind": "flow",
-              "from": "a_val",
-              "to": "apply"
+              "from": "a_val.value",
+              "to": "apply.a_val"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "apply"
+              "from": "f.value",
+              "to": "apply.f"
             },
             {
               "kind": "flow",
-              "from": "apply",
-              "to": "b_val"
+              "from": "apply.b_val",
+              "to": "b_val.value"
             },
             {
               "kind": "flow",
-              "from": "apply",
-              "to": "w2"
+              "from": "apply.w2",
+              "to": "w2.value"
             },
             {
               "kind": "flow",
-              "from": "b_val",
-              "to": "combine"
+              "from": "b_val.value",
+              "to": "combine.b_val"
             },
             {
               "kind": "flow",
-              "from": "w1",
-              "to": "combine"
+              "from": "w1.value",
+              "to": "combine.w1"
             },
             {
               "kind": "flow",
-              "from": "w2",
-              "to": "combine"
+              "from": "w2.value",
+              "to": "combine.w2"
             },
             {
               "kind": "flow",
-              "from": "combine",
-              "to": "result"
+              "from": "combine.result",
+              "to": "result.value"
             }
           ],
           "successions": [

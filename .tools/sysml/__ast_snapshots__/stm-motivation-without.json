@@ -8,76 +8,32 @@
         {
           "kind": "actionDef",
           "name": "LockA",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "Lock"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
           "name": "LockB",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "Lock"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
           "name": "UpdateA",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "amt",
-              "direction": "in",
-              "typeLabel": "Int"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
           "name": "UpdateB",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "amt",
-              "direction": "in",
-              "typeLabel": "Int"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
           "name": "UnlockB",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "token",
-              "direction": "in",
-              "typeLabel": "Lock"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
           "name": "UnlockA",
-          "pins": [
-            {
-              "kind": "port",
-              "id": "token",
-              "direction": "in",
-              "typeLabel": "Lock"
-            }
-          ]
+          "pins": []
         },
         {
           "kind": "actionDef",
@@ -133,36 +89,36 @@
             "objects": [],
             "decisions": [],
             "merges": [],
-            "flows": [
+            "flows": [],
+            "successions": [
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "lockA",
                 "to": "lockB"
               },
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "lockB",
                 "to": "updateA"
               },
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "updateA",
                 "to": "updateB",
                 "label": "accountA -= amount"
               },
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "updateB",
                 "to": "unlockB",
                 "label": "accountB += amount"
               },
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "unlockB",
                 "to": "unlockA"
               }
             ],
-            "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -235,36 +191,36 @@
           "objects": [],
           "decisions": [],
           "merges": [],
-          "flows": [
+          "flows": [],
+          "successions": [
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "lockA",
               "to": "lockB"
             },
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "lockB",
               "to": "updateA"
             },
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "updateA",
               "to": "updateB",
               "label": "accountA -= amount"
             },
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "updateB",
               "to": "unlockB",
               "label": "accountB += amount"
             },
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "unlockB",
               "to": "unlockA"
             }
           ],
-          "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {

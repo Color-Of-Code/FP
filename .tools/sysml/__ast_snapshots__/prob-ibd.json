@@ -105,7 +105,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "Prob b"
@@ -178,7 +178,7 @@
             },
             {
               "kind": "connection",
-              "from": "merge_branches._",
+              "from": "merge_branches.result",
               "to": "mb"
             }
           ],

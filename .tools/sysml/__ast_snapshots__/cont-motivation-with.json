@@ -163,6 +163,12 @@
               {
                 "kind": "object",
                 "id": "step1Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b ⟶ Cont r c",
                 "role": "hof",
                 "tooltip": "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.",
@@ -174,6 +180,12 @@
               {
                 "kind": "object",
                 "id": "step2Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "c ⟶ Cont r d",
                 "role": "hof",
                 "tooltip": "step2 : c → Cont r d. HOF argument.",
@@ -185,6 +197,12 @@
               {
                 "kind": "object",
                 "id": "step3Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "d ⟶ Cont r e",
                 "role": "hof",
                 "tooltip": "step3 : d → Cont r e. HOF argument.",
@@ -196,6 +214,12 @@
               {
                 "kind": "object",
                 "id": "outVal",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "r",
                 "role": "type",
                 "tooltip": "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.",
@@ -210,47 +234,47 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "callCC",
-                "to": "bindStep1",
+                "from": "callCC._",
+                "to": "bindStep1.ma",
                 "label": "Cont r b"
               },
               {
                 "kind": "flow",
-                "from": "bindStep1",
-                "to": "bindStep2",
+                "from": "bindStep1._",
+                "to": "bindStep2.ma",
                 "label": "Cont r c"
               },
               {
                 "kind": "flow",
-                "from": "bindStep2",
-                "to": "bindStep3",
+                "from": "bindStep2._",
+                "to": "bindStep3.ma",
                 "label": "Cont r d"
               },
               {
                 "kind": "flow",
-                "from": "bindStep3",
-                "to": "outVal",
+                "from": "bindStep3._",
+                "to": "outVal.value",
                 "label": "runCont"
               },
               {
                 "kind": "flow",
-                "from": "step1Fn",
-                "to": "bindStep1"
+                "from": "step1Fn.value",
+                "to": "bindStep1.f"
               },
               {
                 "kind": "flow",
-                "from": "step2Fn",
-                "to": "bindStep2"
+                "from": "step2Fn.value",
+                "to": "bindStep2.f"
               },
               {
                 "kind": "flow",
-                "from": "step3Fn",
-                "to": "bindStep3"
+                "from": "step3Fn.value",
+                "to": "bindStep3.f"
               },
               {
                 "kind": "flow",
-                "from": "callCC",
-                "to": "outVal",
+                "from": "callCC._",
+                "to": "outVal.value",
                 "label": "exit a — direct jump (skips all binds)"
               }
             ],
@@ -357,6 +381,12 @@
             {
               "kind": "object",
               "id": "step1Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b ⟶ Cont r c",
               "role": "hof",
               "tooltip": "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.",
@@ -368,6 +398,12 @@
             {
               "kind": "object",
               "id": "step2Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "c ⟶ Cont r d",
               "role": "hof",
               "tooltip": "step2 : c → Cont r d. HOF argument.",
@@ -379,6 +415,12 @@
             {
               "kind": "object",
               "id": "step3Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "d ⟶ Cont r e",
               "role": "hof",
               "tooltip": "step3 : d → Cont r e. HOF argument.",
@@ -390,6 +432,12 @@
             {
               "kind": "object",
               "id": "outVal",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "r",
               "role": "type",
               "tooltip": "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.",
@@ -404,47 +452,47 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "callCC",
-              "to": "bindStep1",
+              "from": "callCC._",
+              "to": "bindStep1.ma",
               "label": "Cont r b"
             },
             {
               "kind": "flow",
-              "from": "bindStep1",
-              "to": "bindStep2",
+              "from": "bindStep1._",
+              "to": "bindStep2.ma",
               "label": "Cont r c"
             },
             {
               "kind": "flow",
-              "from": "bindStep2",
-              "to": "bindStep3",
+              "from": "bindStep2._",
+              "to": "bindStep3.ma",
               "label": "Cont r d"
             },
             {
               "kind": "flow",
-              "from": "bindStep3",
-              "to": "outVal",
+              "from": "bindStep3._",
+              "to": "outVal.value",
               "label": "runCont"
             },
             {
               "kind": "flow",
-              "from": "step1Fn",
-              "to": "bindStep1"
+              "from": "step1Fn.value",
+              "to": "bindStep1.f"
             },
             {
               "kind": "flow",
-              "from": "step2Fn",
-              "to": "bindStep2"
+              "from": "step2Fn.value",
+              "to": "bindStep2.f"
             },
             {
               "kind": "flow",
-              "from": "step3Fn",
-              "to": "bindStep3"
+              "from": "step3Fn.value",
+              "to": "bindStep3.f"
             },
             {
               "kind": "flow",
-              "from": "callCC",
-              "to": "outVal",
+              "from": "callCC._",
+              "to": "outVal.value",
               "label": "exit a — direct jump (skips all binds)"
             }
           ],

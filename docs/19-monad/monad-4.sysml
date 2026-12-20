@@ -24,6 +24,7 @@ package ListMonadExample {
 
     action def ListBindProcess {
         item La {         // input list — [0..*] elements of type a
+            out value;
             @FpNodePresentation {
                 :>> label = "List a";
                 :>> role = "type";
@@ -31,6 +32,7 @@ package ListMonadExample {
             }
         }
         item f {  // effectful fn applied to every element
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ List b";
                 :>> role = "hof";
@@ -44,6 +46,7 @@ package ListMonadExample {
             }
         }
         item Lb {         // flat result — all sublists concatenated
+            in value;
             @FpNodePresentation {
                 :>> label = "List b";
                 :>> role = "type";
@@ -51,9 +54,9 @@ package ListMonadExample {
             }
         }
 
-        flow from La   to 'bind' : "∀ a";   // each element flows into bind abstractly
-        flow from f    to 'bind';
-        flow from 'bind' to Lb   : "[0..*]"; // produces zero or more b per element
+        flow from La.value to 'bind'.la { @FpEdgePresentation { :>> label = "∀ a"; } }   // each element flows into bind abstractly
+        flow from f.value to 'bind'.f;
+        flow from 'bind'.lb to Lb.value { @FpEdgePresentation { :>> label = "[0..*]"; } } // produces zero or more b per element
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

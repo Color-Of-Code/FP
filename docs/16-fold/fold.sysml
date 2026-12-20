@@ -33,6 +33,7 @@ package FoldActivity {
     action def FoldProcess {
         // HOF input: the combiner function — flows in as a data token
         item f {  // combiner fn, HOF input
+            out value;
             @FpNodePresentation {
                 :>> label = "b ⟶ a ⟶ b";
                 :>> role = "hof";
@@ -42,21 +43,25 @@ package FoldActivity {
 
         // initial accumulator and list elements
         item b0 : b {  // initial accumulator
+            out value : b;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
         item a1 : a {  // first element
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
         item a2 : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
         item a3 : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
             }
@@ -84,40 +89,43 @@ package FoldActivity {
 
         // intermediate and final accumulator values
         item b1 : b {
+            inout value : b;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
         item b2 : b {
+            inout value : b;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
         item b3 : b {  // fold result
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
             }
         }
 
         // data flows: object tokens flow into actions and out as results
-        flow from f  to step1;
-        flow from b0 to step1;
-        flow from a1 to step1;
-        flow from step1 to b1;
+        flow from f.value to step1.f;
+        flow from b0.value to step1.b;
+        flow from a1.value to step1.a;
+        flow from step1.bOut to b1.value;
 
-        flow from f  to step2;
-        flow from b1 to step2;
-        flow from a2 to step2;
-        flow from step2 to b2;
+        flow from f.value to step2.f;
+        flow from b1.value to step2.b;
+        flow from a2.value to step2.a;
+        flow from step2.bOut to b2.value;
 
-        flow from f  to step3;
-        flow from a3 to step3;
-        flow from b2 to step3;
-        flow from step3 to b3;
+        flow from f.value to step3.f;
+        flow from a3.value to step3.a;
+        flow from b2.value to step3.b;
+        flow from step3.bOut to b3.value;
 
         // control flow: steps execute sequentially
-        succession step1 then step2;
-        succession step2 then step3;
+        first step1 then step2;
+        first step2 then step3;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

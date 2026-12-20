@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
+import { buildActivityGraph } from "./build/activity.ts";
 import { requireAt } from "./lib/fp.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
 
@@ -197,10 +198,10 @@ describe("SysML → AST snapshots", () => {
       );
     });
 
-    it("attaches presentation metadata to a note by name without decoding the tooltip twice", () => {
+    it("attaches presentation metadata to a comment by name without decoding the tooltip twice", () => {
       const source = activity.replace("action evaluate {", String.raw`
         @FpNodePresentation about hint { :>> tooltip = "\"input; output\""; }
-        note hint on evaluate : "Example note";
+        comment hint about evaluate /* Example note */
         action evaluate {
       `);
       expect(parse(source).diagram.tooltips).toEqual({
@@ -209,13 +210,13 @@ describe("SysML → AST snapshots", () => {
       });
     });
 
-    it.each(["missing", "evaluate"])("rejects presentation about a missing or non-note target: %s", target => {
+    it.each(["missing", "evaluate"])("rejects presentation about a missing or non-comment target: %s", target => {
       const source = activity.replace(
         "action evaluate {",
         `@FpNodePresentation about ${target};\n        action evaluate {`,
       );
       expect(() => parse(source)).toThrow(
-        `Presentation metadata target '${target}' must resolve to exactly one note in 'Compute'.`,
+        `Presentation metadata target '${target}' must resolve to exactly one comment in 'Compute'.`,
       );
     });
 
@@ -231,8 +232,11 @@ describe("SysML → AST snapshots", () => {
   package Example {
     private import FpDiagram::*;
 
+    action def Map { in fn; }
+
     action def Chain {
       item f {
+        out value;
         @FpNodePresentation {
           :>> label = "a ⟶ b";
           :>> role = "hof";
@@ -252,7 +256,7 @@ describe("SysML → AST snapshots", () => {
           :>> laneMemberOrder = "1";
         }
       }
-      flow from f to map;
+      flow from f.value to map.fn;
     }
 
     view diagram : FpActivityView {
@@ -281,6 +285,54 @@ describe("SysML → AST snapshots", () => {
       expect(requireAt(requireAt(model.packages, 0).activityDefs, 0).lanes).toEqual([
         { kind: "lane", id: "plain", label: "Plain values", members: ["f", "map"] },
       ]);
+    });
+
+    describe("explicit relationships", () => {
+      const relationships = fs.readFileSync(
+        new URL("./test-utils/interop/relationships.sysml", import.meta.url),
+        "utf8",
+      );
+      const build = (source: string) => {
+        const model = parse(source);
+        const pkg = requireAt(model.packages, 0);
+        return buildActivityGraph(requireAt(pkg.activityDefs, 0), model.diagram, model.packages, pkg.name);
+      };
+
+      it("links named flows, guarded successions, and comment targets", () => {
+        const def = requireAt(requireAt(parse(relationships).packages, 0).activityDefs, 0);
+        expect(def.successions).toEqual([
+          { kind: "succession", from: "test", to: "toCheck", guard: { condition: "test.isValid", negated: false } },
+          { kind: "succession", from: "test", to: "toReport", guard: { condition: "test.isValid", negated: true } },
+          { kind: "succession", from: "check", to: "log" },
+        ]);
+        expect(def.notes).toEqual([
+          { kind: "note", id: "why", target: "test", text: "Only valid input reaches check." },
+        ]);
+        expect(build(relationships).edges).toEqual([
+          { kind: "objectFlow", from: "input", to: "test", isHof: false },
+          { kind: "objectFlow", from: "test", to: "check", label: "valid", isHof: false, dstPin: "candidate" },
+          { kind: "objectFlow", from: "test", to: "report", label: "not test.isValid", isHof: false, dstPin: "reason" },
+          { kind: "controlFlow", from: "check", to: "log" },
+          { kind: "noteAttachment", from: "why", to: "test" },
+        ]);
+      });
+
+      it("links flow ends by feature name, not parameter order", () => {
+        const extra = "in extra : ScalarValues::Integer;";
+        const before = relationships.replace("in candidate", `${extra}\n        in candidate`);
+        const after = relationships.replace("out accepted", `${extra}\n        out accepted`);
+        const pins = [before, after].map(source => build(source).edges.find(edge => edge.to === "check"));
+        expect(pins).toEqual([before, after].map(() => expect.objectContaining({ dstPin: "candidate" })));
+      });
+
+      it.each([
+        ["to check.candidate", "to check.missing", "unknown feature 'check.missing'"],
+        ["from test.passed", "from test.value", "feature 'test.value' is not directed 'out'"],
+        ["if test.isValid then toCheck", "if test.passed then toCheck",
+          "guard 'test.passed' must name a Boolean output of decision 'test'"],
+      ])("rejects %s replaced by %s", (original, replacement, error) => {
+        expect(() => build(relationships.replace(original, replacement))).toThrow(error);
+      });
     });
 
     describe("malformed input diagnostics", () => {

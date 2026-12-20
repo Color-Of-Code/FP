@@ -80,6 +80,12 @@
               {
                 "kind": "object",
                 "id": "m",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Cont r a",
                 "role": "type",
                 "tooltip": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet."
@@ -87,6 +93,12 @@
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Cont r b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action"
@@ -94,6 +106,12 @@
               {
                 "kind": "object",
                 "id": "k",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "b ⟶ r",
                 "role": "value",
                 "tooltip": "(b ⟶ r) — the downstream continuation: what happens after b is produced"
@@ -101,6 +119,12 @@
               {
                 "kind": "object",
                 "id": "k2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "a ⟶ r",
                 "role": "value",
                 "tooltip": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k."
@@ -109,6 +133,13 @@
                 "kind": "object",
                 "id": "r",
                 "type": "r",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "r",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "r — the final result of the entire composed computation"
               }
@@ -118,33 +149,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "compose"
+                "from": "f.value",
+                "to": "compose.f"
               },
               {
                 "kind": "flow",
-                "from": "k",
-                "to": "compose"
+                "from": "k.value",
+                "to": "compose.k"
               },
               {
                 "kind": "flow",
-                "from": "compose",
-                "to": "k2"
+                "from": "compose.k2",
+                "to": "k2.value"
               },
               {
                 "kind": "flow",
-                "from": "m",
-                "to": "run"
+                "from": "m.value",
+                "to": "run.m"
               },
               {
                 "kind": "flow",
-                "from": "k2",
-                "to": "run"
+                "from": "k2.value",
+                "to": "run.k2"
               },
               {
                 "kind": "flow",
-                "from": "run",
-                "to": "r"
+                "from": "run.r",
+                "to": "r.value"
               }
             ],
             "successions": [
@@ -201,6 +232,12 @@
             {
               "kind": "object",
               "id": "m",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Cont r a",
               "role": "type",
               "tooltip": "Cont r a = (a ⟶ r) ⟶ r — m is waiting for its continuation. It does not run yet."
@@ -208,6 +245,12 @@
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Cont r b",
               "role": "hof",
               "tooltip": "(a ⟶ Cont r b) — the continuation step; given a, produces a Cont r b action"
@@ -215,6 +258,12 @@
             {
               "kind": "object",
               "id": "k",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "b ⟶ r",
               "role": "value",
               "tooltip": "(b ⟶ r) — the downstream continuation: what happens after b is produced"
@@ -222,6 +271,12 @@
             {
               "kind": "object",
               "id": "k2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "a ⟶ r",
               "role": "value",
               "tooltip": "(a ⟶ r) — the composed continuation. When m eventually produces a, it calls k2(a), which runs f(a) and then k."
@@ -230,6 +285,13 @@
               "kind": "object",
               "id": "r",
               "type": "r",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "r",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "r — the final result of the entire composed computation"
             }
@@ -239,33 +301,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "f",
-              "to": "compose"
+              "from": "f.value",
+              "to": "compose.f"
             },
             {
               "kind": "flow",
-              "from": "k",
-              "to": "compose"
+              "from": "k.value",
+              "to": "compose.k"
             },
             {
               "kind": "flow",
-              "from": "compose",
-              "to": "k2"
+              "from": "compose.k2",
+              "to": "k2.value"
             },
             {
               "kind": "flow",
-              "from": "m",
-              "to": "run"
+              "from": "m.value",
+              "to": "run.m"
             },
             {
               "kind": "flow",
-              "from": "k2",
-              "to": "run"
+              "from": "k2.value",
+              "to": "run.k2"
             },
             {
               "kind": "flow",
-              "from": "run",
-              "to": "r"
+              "from": "run.r",
+              "to": "r.value"
             }
           ],
           "successions": [

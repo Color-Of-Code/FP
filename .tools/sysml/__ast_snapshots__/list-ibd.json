@@ -71,7 +71,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "List b"
@@ -132,7 +132,7 @@
             },
             {
               "kind": "connection",
-              "from": "flatten._",
+              "from": "flatten.result",
               "to": "mb"
             }
           ],

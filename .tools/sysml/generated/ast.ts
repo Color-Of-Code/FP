@@ -8,7 +8,7 @@ import * as langium from 'langium';
 
 export const SysmlTerminals = {
     DOC_COMMENT: /doc\s*\/\*[\s\S]*?\*\//,
-    ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|comment|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|first|for|fork|frame|hastype|if|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|not|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/,
+    ID: /(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/,
     UNRESTRICTED_NAME: /'(?:[^'\\]|\\[btnfr"'\\])*'/,
     DECIMAL: /[0-9]+/,
     STRING: /"(?:[^"\\]|\\.)*"/,
@@ -32,21 +32,23 @@ export type SysmlKeywordNames =
     | "about"
     | "action"
     | "attribute"
+    | "comment"
     | "connect"
     | "connection"
     | "decide"
     | "def"
     | "expose"
+    | "first"
     | "flow"
     | "from"
+    | "if"
     | "import"
     | "in"
     | "inout"
     | "item"
     | "merge"
     | "metadata"
-    | "note"
-    | "on"
+    | "not"
     | "out"
     | "package"
     | "part"
@@ -57,17 +59,15 @@ export type SysmlKeywordNames =
     | "render"
     | "rendering"
     | "specializes"
-    | "succession"
     | "then"
     | "to"
-    | "via"
     | "view"
     | "{"
     | "}";
 
 export type SysmlTokenNames = SysmlTerminalNames | SysmlKeywordNames;
 
-export type ActionBodyMember = ActionUsage | AttributeUsage | DecisionNode | FlowUsage | ItemUsage | MergeNode | MetadataUsage | NoteUsage | PinDeclaration | SuccessionUsage;
+export type ActionBodyMember = ActionUsage | AttributeUsage | CommentUsage | DecisionNode | FlowUsage | ItemUsage | MergeNode | MetadataUsage | PinDeclaration | SuccessionUsage;
 
 export const ActionBodyMember = {
     $type: 'ActionBodyMember'
@@ -116,6 +116,7 @@ export function isActionUsage(item: unknown): item is ActionUsage {
 export interface AttributeUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'AttributeUsage';
+    features: Array<PinDeclaration>;
     id: Name;
     metadata: Array<MetadataUsage>;
     type: QualifiedName;
@@ -124,6 +125,7 @@ export interface AttributeUsage extends langium.AstNode {
 
 export const AttributeUsage = {
     $type: 'AttributeUsage',
+    features: 'features',
     id: 'id',
     metadata: 'metadata',
     type: 'type',
@@ -134,23 +136,38 @@ export function isAttributeUsage(item: unknown): item is AttributeUsage {
     return reflection.isInstance(item, AttributeUsage.$type);
 }
 
+export interface CommentUsage extends langium.AstNode {
+    readonly $container: ActionDef | PartDef;
+    readonly $type: 'CommentUsage';
+    id: Name;
+    target?: Name;
+}
+
+export const CommentUsage = {
+    $type: 'CommentUsage',
+    id: 'id',
+    target: 'target'
+} as const;
+
+export function isCommentUsage(item: unknown): item is CommentUsage {
+    return reflection.isInstance(item, CommentUsage.$type);
+}
+
 export interface ConnectionUsage extends langium.AstNode {
     readonly $container: PartDef;
     readonly $type: 'ConnectionUsage';
-    cid?: Name;
     from: FeatureChain;
-    label?: StrOrIdent;
+    id?: Name;
+    metadata: Array<MetadataUsage>;
     to: FeatureChain;
-    via?: QualifiedName;
 }
 
 export const ConnectionUsage = {
     $type: 'ConnectionUsage',
-    cid: 'cid',
     from: 'from',
-    label: 'label',
-    to: 'to',
-    via: 'via'
+    id: 'id',
+    metadata: 'metadata',
+    to: 'to'
 } as const;
 
 export function isConnectionUsage(item: unknown): item is ConnectionUsage {
@@ -160,15 +177,15 @@ export function isConnectionUsage(item: unknown): item is ConnectionUsage {
 export interface DecisionNode extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'DecisionNode';
+    features: Array<PinDeclaration>;
     id: Name;
-    label?: StrOrIdent;
     metadata: Array<MetadataUsage>;
 }
 
 export const DecisionNode = {
     $type: 'DecisionNode',
+    features: 'features',
     id: 'id',
-    label: 'label',
     metadata: 'metadata'
 } as const;
 
@@ -222,19 +239,38 @@ export interface FlowUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'FlowUsage';
     from: FeatureChain;
-    label?: StrOrIdent;
+    id?: Name;
+    metadata: Array<MetadataUsage>;
     to: FeatureChain;
 }
 
 export const FlowUsage = {
     $type: 'FlowUsage',
     from: 'from',
-    label: 'label',
+    id: 'id',
+    metadata: 'metadata',
     to: 'to'
 } as const;
 
 export function isFlowUsage(item: unknown): item is FlowUsage {
     return reflection.isInstance(item, FlowUsage.$type);
+}
+
+export interface Guard extends langium.AstNode {
+    readonly $container: SuccessionUsage;
+    readonly $type: 'Guard';
+    condition: FeatureChain;
+    negated: boolean;
+}
+
+export const Guard = {
+    $type: 'Guard',
+    condition: 'condition',
+    negated: 'negated'
+} as const;
+
+export function isGuard(item: unknown): item is Guard {
+    return reflection.isInstance(item, Guard.$type);
 }
 
 export interface ImportDeclaration extends langium.AstNode {
@@ -261,18 +297,16 @@ export function isImportPath(item: unknown): item is ImportPath {
 export interface InlinePort extends langium.AstNode {
     readonly $container: PartDef | PartUsage;
     readonly $type: 'InlinePort';
-    direction?: Direction;
+    features: Array<PinDeclaration>;
     id: Name;
     metadata: Array<MetadataUsage>;
-    type?: QualifiedName;
 }
 
 export const InlinePort = {
     $type: 'InlinePort',
-    direction: 'direction',
+    features: 'features',
     id: 'id',
-    metadata: 'metadata',
-    type: 'type'
+    metadata: 'metadata'
 } as const;
 
 export function isInlinePort(item: unknown): item is InlinePort {
@@ -285,9 +319,25 @@ export function isIntegerLiteral(item: unknown): item is IntegerLiteral {
     return typeof item === 'string';
 }
 
+export interface ItemDef extends langium.AstNode {
+    readonly $container: Package;
+    readonly $type: 'ItemDef';
+    name: Name;
+}
+
+export const ItemDef = {
+    $type: 'ItemDef',
+    name: 'name'
+} as const;
+
+export function isItemDef(item: unknown): item is ItemDef {
+    return reflection.isInstance(item, ItemDef.$type);
+}
+
 export interface ItemUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'ItemUsage';
+    features: Array<PinDeclaration>;
     id: Name;
     metadata: Array<MetadataUsage>;
     type?: QualifiedName;
@@ -295,6 +345,7 @@ export interface ItemUsage extends langium.AstNode {
 
 export const ItemUsage = {
     $type: 'ItemUsage',
+    features: 'features',
     id: 'id',
     metadata: 'metadata',
     type: 'type'
@@ -307,15 +358,15 @@ export function isItemUsage(item: unknown): item is ItemUsage {
 export interface MergeNode extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'MergeNode';
+    features: Array<PinDeclaration>;
     id: Name;
-    label?: StrOrIdent;
     metadata: Array<MetadataUsage>;
 }
 
 export const MergeNode = {
     $type: 'MergeNode',
+    features: 'features',
     id: 'id',
-    label: 'label',
     metadata: 'metadata'
 } as const;
 
@@ -375,7 +426,7 @@ export function isMetadataRedefinition(item: unknown): item is MetadataRedefinit
 }
 
 export interface MetadataUsage extends langium.AstNode {
-    readonly $container: ActionDef | ActionUsage | AttributeUsage | DecisionNode | InlinePort | ItemUsage | MergeNode | PartDef | PartUsage | PinDeclaration | ViewUsage;
+    readonly $container: ActionDef | ActionUsage | AttributeUsage | ConnectionUsage | DecisionNode | FlowUsage | InlinePort | ItemUsage | MergeNode | PartDef | PartUsage | PinDeclaration | SuccessionUsage | ViewUsage;
     readonly $type: 'MetadataUsage';
     fields: Array<MetadataRedefinition>;
     name: QualifiedName;
@@ -410,26 +461,7 @@ export function isModel(item: unknown): item is Model {
 export type Name = string;
 
 export function isName(item: unknown): item is Name {
-    return (typeof item === 'string' && (/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|comment|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|first|for|fork|frame|hastype|if|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|not|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/.test(item) || /'(?:[^'\\]|\\[btnfr"'\\])*'/.test(item)));
-}
-
-export interface NoteUsage extends langium.AstNode {
-    readonly $container: ActionDef | PartDef;
-    readonly $type: 'NoteUsage';
-    id: Name;
-    target?: FeatureChain;
-    text: StrOrIdent;
-}
-
-export const NoteUsage = {
-    $type: 'NoteUsage',
-    id: 'id',
-    target: 'target',
-    text: 'text'
-} as const;
-
-export function isNoteUsage(item: unknown): item is NoteUsage {
-    return reflection.isInstance(item, NoteUsage.$type);
+    return (typeof item === 'string' && (/(?!(?:abstract|accept|actor|after|alias|all|allocate|allocation|analysis|and|as|assert|assign|assume|at|bind|binding|by|calc|case|concern|constant|constraint|crosses|default|defined|dependency|derived|do|doc|else|end|entry|enum|event|exhibit|exit|false|filter|for|fork|frame|hastype|implies|include|individual|interface|istype|join|language|library|locale|loop|message|meta|new|nonunique|null|objective|occurrence|of|or|ordered|parallel|perform|protected|ref|references|rep|require|requirement|return|satisfy|send|snapshot|stakeholder|standard|state|subject|subsets|succession|terminate|timeslice|transition|true|until|use|variant|variation|verification|verify|viewpoint|when|while|xor)\b)[A-Za-z_]\w*/.test(item) || /'(?:[^'\\]|\\[btnfr"'\\])*'/.test(item)));
 }
 
 export interface Package extends langium.AstNode {
@@ -449,7 +481,7 @@ export function isPackage(item: unknown): item is Package {
     return reflection.isInstance(item, Package.$type);
 }
 
-export type PackageMember = ActionDef | ImportDeclaration | MetadataDef | PartDef | PortDef | RenderingDefinition | RenderingUsage | ViewDefinition | ViewUsage;
+export type PackageMember = ActionDef | ImportDeclaration | ItemDef | MetadataDef | PartDef | PortDef | RenderingDefinition | RenderingUsage | ViewDefinition | ViewUsage;
 
 export const PackageMember = {
     $type: 'PackageMember'
@@ -476,7 +508,7 @@ export function isPartDef(item: unknown): item is PartDef {
     return reflection.isInstance(item, PartDef.$type);
 }
 
-export type PartDefMember = ConnectionUsage | InlinePort | MetadataUsage | NoteUsage | PartUsage;
+export type PartDefMember = CommentUsage | ConnectionUsage | InlinePort | MetadataUsage | PartUsage;
 
 export const PartDefMember = {
     $type: 'PartDefMember'
@@ -508,12 +540,13 @@ export function isPartUsage(item: unknown): item is PartUsage {
 }
 
 export interface PinDeclaration extends langium.AstNode {
-    readonly $container: ActionDef;
+    readonly $container: ActionDef | AttributeUsage | DecisionNode | InlinePort | ItemUsage | MergeNode;
     readonly $type: 'PinDeclaration';
     direction: Direction;
     id: Name;
     metadata: Array<MetadataUsage>;
     type?: QualifiedName;
+    value?: FeatureChain;
 }
 
 export const PinDeclaration = {
@@ -521,7 +554,8 @@ export const PinDeclaration = {
     direction: 'direction',
     id: 'id',
     metadata: 'metadata',
-    type: 'type'
+    type: 'type',
+    value: 'value'
 } as const;
 
 export function isPinDeclaration(item: unknown): item is PinDeclaration {
@@ -598,22 +632,20 @@ export function isRenderUsage(item: unknown): item is RenderUsage {
     return reflection.isInstance(item, RenderUsage.$type);
 }
 
-export type StrOrIdent = QualifiedName | string;
-
-export function isStrOrIdent(item: unknown): item is StrOrIdent {
-    return isQualifiedName(item) || (typeof item === 'string' && (/"(?:[^"\\]|\\.)*"/.test(item)));
-}
-
 export interface SuccessionUsage extends langium.AstNode {
     readonly $container: ActionDef;
     readonly $type: 'SuccessionUsage';
-    from: FeatureChain;
-    to: FeatureChain;
+    from: Name;
+    guard?: Guard;
+    metadata: Array<MetadataUsage>;
+    to: Name;
 }
 
 export const SuccessionUsage = {
     $type: 'SuccessionUsage',
     from: 'from',
+    guard: 'guard',
+    metadata: 'metadata',
     to: 'to'
 } as const;
 
@@ -672,13 +704,16 @@ export type SysmlAstType = {
     ActionDef: ActionDef
     ActionUsage: ActionUsage
     AttributeUsage: AttributeUsage
+    CommentUsage: CommentUsage
     ConnectionUsage: ConnectionUsage
     DecisionNode: DecisionNode
     Documentation: Documentation
     Expose: Expose
     FlowUsage: FlowUsage
+    Guard: Guard
     ImportDeclaration: ImportDeclaration
     InlinePort: InlinePort
+    ItemDef: ItemDef
     ItemUsage: ItemUsage
     MergeNode: MergeNode
     MetadataAttribute: MetadataAttribute
@@ -686,7 +721,6 @@ export type SysmlAstType = {
     MetadataRedefinition: MetadataRedefinition
     MetadataUsage: MetadataUsage
     Model: Model
-    NoteUsage: NoteUsage
     Package: Package
     PackageMember: PackageMember
     PartDef: PartDef
@@ -746,6 +780,11 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
         AttributeUsage: {
             name: AttributeUsage.$type,
             properties: {
+                features: {
+                    name: AttributeUsage.features,
+                    defaultValue: [],
+                    optional: true
+                },
                 id: {
                     name: AttributeUsage.id
                 },
@@ -763,26 +802,36 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: [ActionBodyMember.$type]
         },
+        CommentUsage: {
+            name: CommentUsage.$type,
+            properties: {
+                id: {
+                    name: CommentUsage.id
+                },
+                target: {
+                    name: CommentUsage.target,
+                    optional: true
+                }
+            },
+            superTypes: [ActionBodyMember.$type, PartDefMember.$type]
+        },
         ConnectionUsage: {
             name: ConnectionUsage.$type,
             properties: {
-                cid: {
-                    name: ConnectionUsage.cid,
-                    optional: true
-                },
                 from: {
                     name: ConnectionUsage.from
                 },
-                label: {
-                    name: ConnectionUsage.label,
+                id: {
+                    name: ConnectionUsage.id,
+                    optional: true
+                },
+                metadata: {
+                    name: ConnectionUsage.metadata,
+                    defaultValue: [],
                     optional: true
                 },
                 to: {
                     name: ConnectionUsage.to
-                },
-                via: {
-                    name: ConnectionUsage.via,
-                    optional: true
                 }
             },
             superTypes: [PartDefMember.$type]
@@ -790,12 +839,13 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
         DecisionNode: {
             name: DecisionNode.$type,
             properties: {
+                features: {
+                    name: DecisionNode.features,
+                    defaultValue: [],
+                    optional: true
+                },
                 id: {
                     name: DecisionNode.id
-                },
-                label: {
-                    name: DecisionNode.label,
-                    optional: true
                 },
                 metadata: {
                     name: DecisionNode.metadata,
@@ -829,8 +879,13 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 from: {
                     name: FlowUsage.from
                 },
-                label: {
-                    name: FlowUsage.label,
+                id: {
+                    name: FlowUsage.id,
+                    optional: true
+                },
+                metadata: {
+                    name: FlowUsage.metadata,
+                    defaultValue: [],
                     optional: true
                 },
                 to: {
@@ -838,6 +893,20 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 }
             },
             superTypes: [ActionBodyMember.$type]
+        },
+        Guard: {
+            name: Guard.$type,
+            properties: {
+                condition: {
+                    name: Guard.condition
+                },
+                negated: {
+                    name: Guard.negated,
+                    defaultValue: false,
+                    optional: true
+                }
+            },
+            superTypes: []
         },
         ImportDeclaration: {
             name: ImportDeclaration.$type,
@@ -851,8 +920,9 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
         InlinePort: {
             name: InlinePort.$type,
             properties: {
-                direction: {
-                    name: InlinePort.direction,
+                features: {
+                    name: InlinePort.features,
+                    defaultValue: [],
                     optional: true
                 },
                 id: {
@@ -862,17 +932,27 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                     name: InlinePort.metadata,
                     defaultValue: [],
                     optional: true
-                },
-                type: {
-                    name: InlinePort.type,
-                    optional: true
                 }
             },
             superTypes: [PartDefMember.$type]
         },
+        ItemDef: {
+            name: ItemDef.$type,
+            properties: {
+                name: {
+                    name: ItemDef.name
+                }
+            },
+            superTypes: [PackageMember.$type]
+        },
         ItemUsage: {
             name: ItemUsage.$type,
             properties: {
+                features: {
+                    name: ItemUsage.features,
+                    defaultValue: [],
+                    optional: true
+                },
                 id: {
                     name: ItemUsage.id
                 },
@@ -891,12 +971,13 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
         MergeNode: {
             name: MergeNode.$type,
             properties: {
+                features: {
+                    name: MergeNode.features,
+                    defaultValue: [],
+                    optional: true
+                },
                 id: {
                     name: MergeNode.id
-                },
-                label: {
-                    name: MergeNode.label,
-                    optional: true
                 },
                 metadata: {
                     name: MergeNode.metadata,
@@ -972,22 +1053,6 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 }
             },
             superTypes: []
-        },
-        NoteUsage: {
-            name: NoteUsage.$type,
-            properties: {
-                id: {
-                    name: NoteUsage.id
-                },
-                target: {
-                    name: NoteUsage.target,
-                    optional: true
-                },
-                text: {
-                    name: NoteUsage.text
-                }
-            },
-            superTypes: [ActionBodyMember.$type, PartDefMember.$type]
         },
         Package: {
             name: Package.$type,
@@ -1069,6 +1134,10 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
                 type: {
                     name: PinDeclaration.type,
                     optional: true
+                },
+                value: {
+                    name: PinDeclaration.value,
+                    optional: true
                 }
             },
             superTypes: [ActionBodyMember.$type]
@@ -1121,6 +1190,15 @@ export class SysmlAstReflection extends langium.AbstractAstReflection {
             properties: {
                 from: {
                     name: SuccessionUsage.from
+                },
+                guard: {
+                    name: SuccessionUsage.guard,
+                    optional: true
+                },
+                metadata: {
+                    name: SuccessionUsage.metadata,
+                    defaultValue: [],
+                    optional: true
                 },
                 to: {
                     name: SuccessionUsage.to

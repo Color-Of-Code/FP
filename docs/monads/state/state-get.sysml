@@ -23,6 +23,7 @@ package StateGetImpl {
             }
         }
         item gs {
+            in value;
             @FpNodePresentation {
                 :>> label = "State s s";
                 :>> role = "type";
@@ -30,7 +31,7 @@ package StateGetImpl {
             }
         }
 
-        flow from get to gs : "\\s -> (s, s)";
+        flow from get.gs to gs.value { @FpEdgePresentation { :>> label = "\\s -> (s, s)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

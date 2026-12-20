@@ -20,6 +20,10 @@ package FpDiagram {
         attribute alignLaneColumns : String;
     }
 
+    metadata def FpEdgePresentation {
+        attribute label : String;
+    }
+
     view def FpActivityView specializes ActionFlowView;
     view def FpIbdView specializes InterconnectionView;
 

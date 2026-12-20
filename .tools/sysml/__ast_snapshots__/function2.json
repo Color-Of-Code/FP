@@ -27,21 +27,24 @@
                 {
                   "kind": "port",
                   "id": "b",
-                  "type": "Int",
-                  "direction": "in"
+                  "type": "ScalarValues::Integer",
+                  "direction": "in",
+                  "typeLabel": "Int"
                 },
                 {
                   "kind": "port",
                   "id": "a",
-                  "type": "Int",
-                  "direction": "in"
+                  "type": "ScalarValues::Integer",
+                  "direction": "in",
+                  "typeLabel": "Int"
                 },
                 {
                   "kind": "port",
                   "id": "_",
-                  "type": "Int",
+                  "type": "ScalarValues::Integer",
                   "direction": "out",
-                  "label": ""
+                  "label": "",
+                  "typeLabel": "Int"
                 }
               ],
               "typeLabel": "(Int, Int) => Int",
@@ -57,8 +60,9 @@
             {
               "kind": "port",
               "id": "b",
-              "type": "Int",
+              "type": "ScalarValues::Integer",
               "direction": "in",
+              "typeLabel": "Int",
               "tooltip": "b : Int — actual parameter, supplied on every call: add5(3)",
               "laneId": "call",
               "laneLabel": "Call add5",
@@ -68,8 +72,9 @@
             {
               "kind": "port",
               "id": "result",
-              "type": "Int",
+              "type": "ScalarValues::Integer",
               "direction": "out",
+              "typeLabel": "Int",
               "tooltip": "result : Int — what each call returns: add5(3) = 8",
               "laneId": "call",
               "laneLabel": "Call add5",

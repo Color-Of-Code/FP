@@ -73,6 +73,7 @@ package ParserMotivationWith {
         // bind in letter as the next parser; the HOF captures d in scope
         // and runs letter — conceptually  λd. letter >>= λl. pure (d, l)
         item letterFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Char ⟶ Parser (Char, Char)";
                 :>> role = "hof";
@@ -96,6 +97,7 @@ package ParserMotivationWith {
 
         // output
         item outResult {
+            in value;
             @FpNodePresentation {
                 :>> label = "(value, rest)";
                 :>> role = "type";
@@ -108,14 +110,13 @@ package ParserMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from digit       to bindLetter : "Parser Char";
-        flow from bindLetter  to outResult  : "runParser";
+        flow from digit._ to bindLetter.ma { @FpEdgePresentation { :>> label = "Parser Char"; } }
+        flow from bindLetter._ to outResult.value { @FpEdgePresentation { :>> label = "runParser"; } }
 
         // the parsing continuation is supplied as the f argument
-        flow from letterFn    to bindLetter;
+        flow from letterFn.value to bindLetter.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

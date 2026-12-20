@@ -21,6 +21,7 @@ package IOOverview {
 
     action def IOProcess {
         item readLine {
+            out value;
             @FpNodePresentation {
                 :>> label = "IO String";
                 :>> role = "type";
@@ -34,6 +35,7 @@ package IOOverview {
             }
         }
         item greet {
+            out value;
             @FpNodePresentation {
                 :>> label = "String ⟶ IO Unit";
                 :>> role = "hof";
@@ -47,6 +49,7 @@ package IOOverview {
             }
         }
         item confirm {
+            out value;
             @FpNodePresentation {
                 :>> label = "Unit ⟶ IO Unit";
                 :>> role = "hof";
@@ -54,6 +57,7 @@ package IOOverview {
             }
         }
         item program {
+            in value;
             @FpNodePresentation {
                 :>> label = "IO Unit";
                 :>> role = "type";
@@ -61,12 +65,12 @@ package IOOverview {
             }
         }
 
-        flow from readLine to bind1 : "IO String";
-        flow from greet to bind1 : "String ⟶ IO Unit";
-        flow from bind1 to bind2 : "IO Unit";
-        flow from confirm to bind2 : "Unit ⟶ IO Unit";
-        flow from bind2 to program : "IO Unit";
-        succession bind1 then bind2;
+        flow from readLine.value to bind1.ia { @FpEdgePresentation { :>> label = "IO String"; } }
+        flow from greet.value to bind1.f { @FpEdgePresentation { :>> label = "String ⟶ IO Unit"; } }
+        flow from bind1.ib to bind2.ia { @FpEdgePresentation { :>> label = "IO Unit"; } }
+        flow from confirm.value to bind2.f { @FpEdgePresentation { :>> label = "Unit ⟶ IO Unit"; } }
+        flow from bind2.ib to program.value { @FpEdgePresentation { :>> label = "IO Unit"; } }
+        first bind1 then bind2;
     }
 
     view diagram : FpActivityView {

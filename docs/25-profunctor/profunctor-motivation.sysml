@@ -26,6 +26,7 @@ package ProfunctorMotivation {
 
     action def AdaptBothEnds {
         item before {
+            out value;
             @FpNodePresentation {
                 :>> label = "A' -> A";
                 :>> role = "hof";
@@ -33,6 +34,7 @@ package ProfunctorMotivation {
             }
         }
         item 'after' {
+            out value;
             @FpNodePresentation {
                 :>> label = "B -> B'";
                 :>> role = "hof";
@@ -40,6 +42,7 @@ package ProfunctorMotivation {
             }
         }
         item pab {
+            out value;
             @FpNodePresentation {
                 :>> label = "P A B";
                 :>> role = "type";
@@ -52,15 +55,16 @@ package ProfunctorMotivation {
             }
         }
         item result {
+            in value;
             @FpNodePresentation {
                 :>> label = "P A' B'";
             }
         }
 
-        flow from before to dimap;
-        flow from 'after' to dimap;
-        flow from pab to dimap;
-        flow from dimap to result;
+        flow from before.value to dimap.before;
+        flow from 'after'.value to dimap.'after';
+        flow from pab.value to dimap.pab;
+        flow from dimap.result to result.value;
     }
 
     view diagram : FpActivityView {

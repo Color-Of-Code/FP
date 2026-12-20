@@ -71,12 +71,25 @@
                 "kind": "object",
                 "id": "input",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "input : String — the full input string, threaded through the whole chain."
               },
               {
                 "kind": "object",
                 "id": "outResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "((d, l), rest2)",
                 "role": "type",
                 "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
@@ -84,6 +97,12 @@
               {
                 "kind": "object",
                 "id": "failed",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Nothing",
                 "role": "type",
                 "tooltip": "Nothing — a parse failure, indistinguishable from any other Nothing."
@@ -93,12 +112,50 @@
               {
                 "kind": "decision",
                 "id": "check1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Nothing?",
                 "tooltip": "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug."
               },
               {
                 "kind": "decision",
                 "id": "check2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Nothing?",
                 "tooltip": "Guard #2: same pattern repeated. Skip and you'll return garbage."
               }
@@ -107,58 +164,105 @@
               {
                 "kind": "merge",
                 "id": "failRail",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "tooltip": "Any Nothing short-circuits the whole chain — both failure paths converge here."
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "parseDigit"
+                "from": "input.value",
+                "to": "parseDigit.input"
               },
               {
                 "kind": "flow",
-                "from": "parseDigit",
-                "to": "check1",
+                "from": "parseDigit._",
+                "to": "check1.value",
                 "label": "Maybe (Char, String)"
               },
               {
                 "kind": "flow",
-                "from": "check1",
-                "to": "failRail",
+                "id": "check1ToFailRail",
+                "from": "check1.absentValue",
+                "to": "failRail.value",
                 "label": "Nothing"
               },
               {
                 "kind": "flow",
-                "from": "check1",
-                "to": "parseLetter",
+                "id": "check1ToParseLetter",
+                "from": "check1.presentValue",
+                "to": "parseLetter.rest",
                 "label": "Just (d, rest1) — pass rest1"
               },
               {
                 "kind": "flow",
-                "from": "parseLetter",
-                "to": "check2",
+                "from": "parseLetter._",
+                "to": "check2.value",
                 "label": "Maybe (Char, String)"
               },
               {
                 "kind": "flow",
-                "from": "check2",
-                "to": "failRail",
+                "id": "check2ToFailRail",
+                "from": "check2.absentValue",
+                "to": "failRail.value",
                 "label": "Nothing"
               },
               {
                 "kind": "flow",
-                "from": "check2",
-                "to": "outResult",
+                "id": "check2ToOutResult",
+                "from": "check2.presentValue",
+                "to": "outResult.value",
                 "label": "Just (l, rest2)"
               },
               {
                 "kind": "flow",
-                "from": "failRail",
-                "to": "failed"
+                "from": "failRail.value",
+                "to": "failed.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "check1",
+                "to": "check1ToFailRail",
+                "guard": {
+                  "condition": "check1.hasValue",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check1",
+                "to": "check1ToParseLetter",
+                "guard": {
+                  "condition": "check1.hasValue",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check2",
+                "to": "check2ToFailRail",
+                "guard": {
+                  "condition": "check2.hasValue",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "check2",
+                "to": "check2ToOutResult",
+                "guard": {
+                  "condition": "check2.hasValue",
+                  "negated": false
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -206,12 +310,25 @@
               "kind": "object",
               "id": "input",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "input : String — the full input string, threaded through the whole chain."
             },
             {
               "kind": "object",
               "id": "outResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "((d, l), rest2)",
               "role": "type",
               "tooltip": "((d, l), rest2) — caller is responsible for unpacking the value and the remaining input."
@@ -219,6 +336,12 @@
             {
               "kind": "object",
               "id": "failed",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Nothing",
               "role": "type",
               "tooltip": "Nothing — a parse failure, indistinguishable from any other Nothing."
@@ -228,12 +351,50 @@
             {
               "kind": "decision",
               "id": "check1",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Nothing?",
               "tooltip": "Guard #1: pattern-matches Maybe (Char, String). Skip and you'll feed Nothing to parseLetter — type error or worse, silent bug."
             },
             {
               "kind": "decision",
               "id": "check2",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Nothing?",
               "tooltip": "Guard #2: same pattern repeated. Skip and you'll return garbage."
             }
@@ -242,58 +403,105 @@
             {
               "kind": "merge",
               "id": "failRail",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "tooltip": "Any Nothing short-circuits the whole chain — both failure paths converge here."
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "parseDigit"
+              "from": "input.value",
+              "to": "parseDigit.input"
             },
             {
               "kind": "flow",
-              "from": "parseDigit",
-              "to": "check1",
+              "from": "parseDigit._",
+              "to": "check1.value",
               "label": "Maybe (Char, String)"
             },
             {
               "kind": "flow",
-              "from": "check1",
-              "to": "failRail",
+              "id": "check1ToFailRail",
+              "from": "check1.absentValue",
+              "to": "failRail.value",
               "label": "Nothing"
             },
             {
               "kind": "flow",
-              "from": "check1",
-              "to": "parseLetter",
+              "id": "check1ToParseLetter",
+              "from": "check1.presentValue",
+              "to": "parseLetter.rest",
               "label": "Just (d, rest1) — pass rest1"
             },
             {
               "kind": "flow",
-              "from": "parseLetter",
-              "to": "check2",
+              "from": "parseLetter._",
+              "to": "check2.value",
               "label": "Maybe (Char, String)"
             },
             {
               "kind": "flow",
-              "from": "check2",
-              "to": "failRail",
+              "id": "check2ToFailRail",
+              "from": "check2.absentValue",
+              "to": "failRail.value",
               "label": "Nothing"
             },
             {
               "kind": "flow",
-              "from": "check2",
-              "to": "outResult",
+              "id": "check2ToOutResult",
+              "from": "check2.presentValue",
+              "to": "outResult.value",
               "label": "Just (l, rest2)"
             },
             {
               "kind": "flow",
-              "from": "failRail",
-              "to": "failed"
+              "from": "failRail.value",
+              "to": "failed.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "check1",
+              "to": "check1ToFailRail",
+              "guard": {
+                "condition": "check1.hasValue",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check1",
+              "to": "check1ToParseLetter",
+              "guard": {
+                "condition": "check1.hasValue",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check2",
+              "to": "check2ToFailRail",
+              "guard": {
+                "condition": "check2.hasValue",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "check2",
+              "to": "check2ToOutResult",
+              "guard": {
+                "condition": "check2.hasValue",
+                "negated": false
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

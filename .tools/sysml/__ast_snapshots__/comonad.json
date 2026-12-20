@@ -74,6 +74,12 @@
               {
                 "kind": "object",
                 "id": "wa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "W a",
                 "role": "type",
                 "tooltip": "A value together with its surrounding context."
@@ -81,11 +87,24 @@
               {
                 "kind": "object",
                 "id": "a",
-                "type": "a"
+                "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "W a -> b",
                 "role": "hof",
                 "tooltip": "A computation that can inspect the whole context."
@@ -93,6 +112,12 @@
               {
                 "kind": "object",
                 "id": "wb",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "W b"
               }
             ],
@@ -101,28 +126,28 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "wa",
-                "to": "extract"
+                "from": "wa.value",
+                "to": "extract.wa"
               },
               {
                 "kind": "flow",
-                "from": "extract",
-                "to": "a"
+                "from": "extract.a",
+                "to": "a.value"
               },
               {
                 "kind": "flow",
-                "from": "wa",
-                "to": "extend"
+                "from": "wa.value",
+                "to": "extend.wa"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "extend"
+                "from": "f.value",
+                "to": "extend.f"
               },
               {
                 "kind": "flow",
-                "from": "extend",
-                "to": "wb"
+                "from": "extend.wb",
+                "to": "wb.value"
               }
             ],
             "successions": [],
@@ -167,6 +192,12 @@
             {
               "kind": "object",
               "id": "wa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "W a",
               "role": "type",
               "tooltip": "A value together with its surrounding context."
@@ -174,11 +205,24 @@
             {
               "kind": "object",
               "id": "a",
-              "type": "a"
+              "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "W a -> b",
               "role": "hof",
               "tooltip": "A computation that can inspect the whole context."
@@ -186,6 +230,12 @@
             {
               "kind": "object",
               "id": "wb",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "W b"
             }
           ],
@@ -194,28 +244,28 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "wa",
-              "to": "extract"
+              "from": "wa.value",
+              "to": "extract.wa"
             },
             {
               "kind": "flow",
-              "from": "extract",
-              "to": "a"
+              "from": "extract.a",
+              "to": "a.value"
             },
             {
               "kind": "flow",
-              "from": "wa",
-              "to": "extend"
+              "from": "wa.value",
+              "to": "extend.wa"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "extend"
+              "from": "f.value",
+              "to": "extend.f"
             },
             {
               "kind": "flow",
-              "from": "extend",
-              "to": "wb"
+              "from": "extend.wb",
+              "to": "wb.value"
             }
           ],
           "successions": [],

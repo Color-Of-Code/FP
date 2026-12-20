@@ -30,6 +30,7 @@ package ProbabilityOverview {
 
     action def ProbabilityProcess {
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "List Outcome";
                 :>> role = "value";
@@ -43,6 +44,7 @@ package ProbabilityOverview {
             }
         }
         item dist {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Prob Outcome";
                 :>> role = "type";
@@ -50,6 +52,7 @@ package ProbabilityOverview {
             }
         }
         item predicate {
+            out value;
             @FpNodePresentation {
                 :>> label = "Outcome ⟶ Bool";
                 :>> role = "hof";
@@ -63,18 +66,19 @@ package ProbabilityOverview {
             }
         }
         item p : Double {
+            in value : Double;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "The total probability of Heads; for a fair two-outcome list this is 0.5.";
             }
         }
 
-        flow from values to uniform : "List Outcome";
-        flow from uniform to dist : "Prob Outcome";
-        flow from dist to probability : "Prob Outcome";
-        flow from predicate to probability : "Outcome ⟶ Bool";
-        flow from probability to p : Double;
-        succession uniform then probability;
+        flow from values.value to uniform.values { @FpEdgePresentation { :>> label = "List Outcome"; } }
+        flow from uniform.dist to dist.value { @FpEdgePresentation { :>> label = "Prob Outcome"; } }
+        flow from dist.value to probability.dist { @FpEdgePresentation { :>> label = "Prob Outcome"; } }
+        flow from predicate.value to probability.pred { @FpEdgePresentation { :>> label = "Outcome ⟶ Bool"; } }
+        flow from probability.p to p.value { @FpEdgePresentation { :>> label = "Double"; } }
+        first uniform then probability;
     }
 
     view diagram : FpActivityView {

@@ -40,6 +40,7 @@ package IOBindImpl {
 
     action def IOBindProcess {
         item ia {
+            out value;
             @FpNodePresentation {
                 :>> label = "IO a";
                 :>> role = "type";
@@ -47,6 +48,7 @@ package IOBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ IO b";
                 :>> role = "hof";
@@ -72,20 +74,21 @@ package IOBindImpl {
             }
         }
         item b       : b {
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the final result. The sequencing of exec_a before exec_b is the entire bind contract.";
             }
         }
 
-        flow from ia      to exec_a;
-        flow from exec_a  to build  : "a";
-        flow from f       to build;
-        flow from build   to exec_b : "IO b";
-        flow from exec_b  to b;
+        flow from ia.value to exec_a.ia;
+        flow from exec_a.a to build.a { @FpEdgePresentation { :>> label = "a"; } }
+        flow from f.value to build.f;
+        flow from build.ib to exec_b.ib { @FpEdgePresentation { :>> label = "IO b"; } }
+        flow from exec_b.b to b.value;
 
-        succession exec_a then build;
-        succession build  then exec_b;
+        first exec_a then build;
+        first build then exec_b;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

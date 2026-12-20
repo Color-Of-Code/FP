@@ -29,6 +29,7 @@ package ParserAltImpl {
 
     action def ParserAltProcess {
         item p1 {
+            out value;
             @FpNodePresentation {
                 :>> label = "Parser a";
                 :>> role = "value";
@@ -36,6 +37,7 @@ package ParserAltImpl {
             }
         }
         item p2 {
+            out value;
             @FpNodePresentation {
                 :>> label = "Parser a";
                 :>> role = "value";
@@ -49,6 +51,7 @@ package ParserAltImpl {
             }
         }
         item pr {
+            in value;
             @FpNodePresentation {
                 :>> label = "Parser a";
                 :>> role = "type";
@@ -56,9 +59,9 @@ package ParserAltImpl {
             }
         }
 
-        flow from p1  to alt;
-        flow from p2  to alt;
-        flow from alt to pr : "run p1; on failure, run p2";
+        flow from p1.value to alt.p1;
+        flow from p2.value to alt.p2;
+        flow from alt.pr to pr.value { @FpEdgePresentation { :>> label = "run p1; on failure, run p2"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

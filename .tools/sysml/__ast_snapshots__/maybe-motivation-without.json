@@ -97,12 +97,25 @@
                 "kind": "object",
                 "id": "userId",
                 "type": "UserId",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "UserId",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "The input: a user ID to look up."
               },
               {
                 "kind": "object",
                 "id": "nothing",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Nothing",
                 "role": "type",
                 "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
@@ -110,6 +123,12 @@
               {
                 "kind": "object",
                 "id": "cityName",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "String",
                 "role": "value",
                 "tooltip": "city.name — the happy-path result, reached only when all three checks pass."
@@ -119,18 +138,75 @@
               {
                 "kind": "decision",
                 "id": "checkUser",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Nothing?",
                 "tooltip": "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit."
               },
               {
                 "kind": "decision",
                 "id": "checkAddr",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Nothing?",
                 "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
               },
               {
                 "kind": "decision",
                 "id": "checkCity",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  },
+                  {
+                    "id": "absentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "presentValue",
+                    "direction": "out"
+                  },
+                  {
+                    "id": "hasValue",
+                    "type": "ScalarValues::Boolean",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Nothing?",
                 "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
               }
@@ -139,76 +215,143 @@
               {
                 "kind": "merge",
                 "id": "earlyExit",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "tooltip": "Any Nothing terminates the chain here — three separate failure paths converge."
               }
             ],
             "flows": [
               {
                 "kind": "flow",
-                "from": "userId",
-                "to": "findUser"
+                "from": "userId.value",
+                "to": "findUser.userId"
               },
               {
                 "kind": "flow",
-                "from": "findUser",
-                "to": "checkUser",
+                "from": "findUser._",
+                "to": "checkUser.value",
                 "label": "Maybe User"
               },
               {
                 "kind": "flow",
-                "from": "checkUser",
-                "to": "earlyExit",
+                "id": "checkUserToEarlyExit",
+                "from": "checkUser.absentValue",
+                "to": "earlyExit.value",
                 "label": "Nothing"
               },
               {
                 "kind": "flow",
-                "from": "checkUser",
-                "to": "findAddress",
+                "id": "checkUserToFindAddress",
+                "from": "checkUser.presentValue",
+                "to": "findAddress.user",
                 "label": "Just user"
               },
               {
                 "kind": "flow",
-                "from": "findAddress",
-                "to": "checkAddr",
+                "from": "findAddress._",
+                "to": "checkAddr.value",
                 "label": "Maybe Address"
               },
               {
                 "kind": "flow",
-                "from": "checkAddr",
-                "to": "earlyExit",
+                "id": "checkAddrToEarlyExit",
+                "from": "checkAddr.absentValue",
+                "to": "earlyExit.value",
                 "label": "Nothing"
               },
               {
                 "kind": "flow",
-                "from": "checkAddr",
-                "to": "findCity",
+                "id": "checkAddrToFindCity",
+                "from": "checkAddr.presentValue",
+                "to": "findCity.address",
                 "label": "Just address"
               },
               {
                 "kind": "flow",
-                "from": "findCity",
-                "to": "checkCity",
+                "from": "findCity._",
+                "to": "checkCity.value",
                 "label": "Maybe City"
               },
               {
                 "kind": "flow",
-                "from": "checkCity",
-                "to": "earlyExit",
+                "id": "checkCityToEarlyExit",
+                "from": "checkCity.absentValue",
+                "to": "earlyExit.value",
                 "label": "Nothing"
               },
               {
                 "kind": "flow",
-                "from": "checkCity",
-                "to": "cityName",
+                "id": "checkCityToCityName",
+                "from": "checkCity.presentValue",
+                "to": "cityName.value",
                 "label": "Just city → name"
               },
               {
                 "kind": "flow",
-                "from": "earlyExit",
-                "to": "nothing"
+                "from": "earlyExit.value",
+                "to": "nothing.value"
               }
             ],
-            "successions": [],
+            "successions": [
+              {
+                "kind": "succession",
+                "from": "checkUser",
+                "to": "checkUserToEarlyExit",
+                "guard": {
+                  "condition": "checkUser.hasValue",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkUser",
+                "to": "checkUserToFindAddress",
+                "guard": {
+                  "condition": "checkUser.hasValue",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkAddr",
+                "to": "checkAddrToEarlyExit",
+                "guard": {
+                  "condition": "checkAddr.hasValue",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkAddr",
+                "to": "checkAddrToFindCity",
+                "guard": {
+                  "condition": "checkAddr.hasValue",
+                  "negated": false
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkCity",
+                "to": "checkCityToEarlyExit",
+                "guard": {
+                  "condition": "checkCity.hasValue",
+                  "negated": true
+                }
+              },
+              {
+                "kind": "succession",
+                "from": "checkCity",
+                "to": "checkCityToCityName",
+                "guard": {
+                  "condition": "checkCity.hasValue",
+                  "negated": false
+                }
+              }
+            ],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -266,12 +409,25 @@
               "kind": "object",
               "id": "userId",
               "type": "UserId",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "UserId",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "The input: a user ID to look up."
             },
             {
               "kind": "object",
               "id": "nothing",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Nothing",
               "role": "type",
               "tooltip": "Nothing — returned when any step failed. Caller must also guard against this."
@@ -279,6 +435,12 @@
             {
               "kind": "object",
               "id": "cityName",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "String",
               "role": "value",
               "tooltip": "city.name — the happy-path result, reached only when all three checks pass."
@@ -288,18 +450,75 @@
             {
               "kind": "decision",
               "id": "checkUser",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Nothing?",
               "tooltip": "Guard #1: pattern-matches Maybe User. The Just branch unwraps user for findAddress; Nothing joins earlyExit."
             },
             {
               "kind": "decision",
               "id": "checkAddr",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Nothing?",
               "tooltip": "Guard #2: same pattern repeated. Skipping this is a latent bug."
             },
             {
               "kind": "decision",
               "id": "checkCity",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                },
+                {
+                  "id": "absentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "presentValue",
+                  "direction": "out"
+                },
+                {
+                  "id": "hasValue",
+                  "type": "ScalarValues::Boolean",
+                  "direction": "out"
+                }
+              ],
               "label": "Nothing?",
               "tooltip": "Guard #3: yet another check. Business logic is buried in guards."
             }
@@ -308,76 +527,143 @@
             {
               "kind": "merge",
               "id": "earlyExit",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "tooltip": "Any Nothing terminates the chain here — three separate failure paths converge."
             }
           ],
           "flows": [
             {
               "kind": "flow",
-              "from": "userId",
-              "to": "findUser"
+              "from": "userId.value",
+              "to": "findUser.userId"
             },
             {
               "kind": "flow",
-              "from": "findUser",
-              "to": "checkUser",
+              "from": "findUser._",
+              "to": "checkUser.value",
               "label": "Maybe User"
             },
             {
               "kind": "flow",
-              "from": "checkUser",
-              "to": "earlyExit",
+              "id": "checkUserToEarlyExit",
+              "from": "checkUser.absentValue",
+              "to": "earlyExit.value",
               "label": "Nothing"
             },
             {
               "kind": "flow",
-              "from": "checkUser",
-              "to": "findAddress",
+              "id": "checkUserToFindAddress",
+              "from": "checkUser.presentValue",
+              "to": "findAddress.user",
               "label": "Just user"
             },
             {
               "kind": "flow",
-              "from": "findAddress",
-              "to": "checkAddr",
+              "from": "findAddress._",
+              "to": "checkAddr.value",
               "label": "Maybe Address"
             },
             {
               "kind": "flow",
-              "from": "checkAddr",
-              "to": "earlyExit",
+              "id": "checkAddrToEarlyExit",
+              "from": "checkAddr.absentValue",
+              "to": "earlyExit.value",
               "label": "Nothing"
             },
             {
               "kind": "flow",
-              "from": "checkAddr",
-              "to": "findCity",
+              "id": "checkAddrToFindCity",
+              "from": "checkAddr.presentValue",
+              "to": "findCity.address",
               "label": "Just address"
             },
             {
               "kind": "flow",
-              "from": "findCity",
-              "to": "checkCity",
+              "from": "findCity._",
+              "to": "checkCity.value",
               "label": "Maybe City"
             },
             {
               "kind": "flow",
-              "from": "checkCity",
-              "to": "earlyExit",
+              "id": "checkCityToEarlyExit",
+              "from": "checkCity.absentValue",
+              "to": "earlyExit.value",
               "label": "Nothing"
             },
             {
               "kind": "flow",
-              "from": "checkCity",
-              "to": "cityName",
+              "id": "checkCityToCityName",
+              "from": "checkCity.presentValue",
+              "to": "cityName.value",
               "label": "Just city → name"
             },
             {
               "kind": "flow",
-              "from": "earlyExit",
-              "to": "nothing"
+              "from": "earlyExit.value",
+              "to": "nothing.value"
             }
           ],
-          "successions": [],
+          "successions": [
+            {
+              "kind": "succession",
+              "from": "checkUser",
+              "to": "checkUserToEarlyExit",
+              "guard": {
+                "condition": "checkUser.hasValue",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkUser",
+              "to": "checkUserToFindAddress",
+              "guard": {
+                "condition": "checkUser.hasValue",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkAddr",
+              "to": "checkAddrToEarlyExit",
+              "guard": {
+                "condition": "checkAddr.hasValue",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkAddr",
+              "to": "checkAddrToFindCity",
+              "guard": {
+                "condition": "checkAddr.hasValue",
+                "negated": false
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkCity",
+              "to": "checkCityToEarlyExit",
+              "guard": {
+                "condition": "checkCity.hasValue",
+                "negated": true
+              }
+            },
+            {
+              "kind": "succession",
+              "from": "checkCity",
+              "to": "checkCityToCityName",
+              "guard": {
+                "condition": "checkCity.hasValue",
+                "negated": false
+              }
+            }
+          ],
           "notes": [],
           "lanes": [],
           "shows": {

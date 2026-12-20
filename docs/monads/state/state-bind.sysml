@@ -43,6 +43,7 @@ package StateBindImpl {
 
     action def StateBindProcess {
         item sa {
+            out value;
             @FpNodePresentation {
                 :>> label = "State s a";
                 :>> role = "type";
@@ -50,6 +51,7 @@ package StateBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ State s b";
                 :>> role = "hof";
@@ -57,6 +59,7 @@ package StateBindImpl {
             }
         }
         item s0     : s {               // initial state
+            out value : s;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "s — the initial state entering the bind. Flows into run_sa.";
@@ -69,6 +72,7 @@ package StateBindImpl {
             }
         }
         item s1      : s {              // state after step 1 — NOT s0
+            inout value : s;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "s — the state AFTER running sa. This is s1 ≠ s0. It is s1 (not s0) that flows to run_sb. Critical difference from Reader.";
@@ -87,30 +91,32 @@ package StateBindImpl {
             }
         }
         item b       : b {
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the final value result";
             }
         }
         item s2      : s {              // final state after step 2
+            in value : s;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "s — the final state after both steps. s0 ≠ s1 ≠ s2 in general; each step transforms the state.";
             }
         }
 
-        flow from sa    to run_sa;
-        flow from s0    to run_sa;       // initial state enters
-        flow from run_sa to apply_f : "a";
-        flow from run_sa to s1;          // transformed state exits step 1
-        flow from f     to apply_f;
-        flow from apply_f to run_sb : "State s b";
-        flow from s1    to run_sb;       // s1 (NOT s0) flows into step 2
-        flow from run_sb to b;
-        flow from run_sb to s2;          // further transformed state
+        flow from sa.value to run_sa.sa;
+        flow from s0.value to run_sa.s0;       // initial state enters
+        flow from run_sa.a to apply_f.a { @FpEdgePresentation { :>> label = "a"; } }
+        flow from run_sa.s1 to s1.value;          // transformed state exits step 1
+        flow from f.value to apply_f.f;
+        flow from apply_f.sb to run_sb.sb { @FpEdgePresentation { :>> label = "State s b"; } }
+        flow from s1.value to run_sb.s1;       // s1 (NOT s0) flows into step 2
+        flow from run_sb.b to b.value;
+        flow from run_sb.s2 to s2.value;          // further transformed state
 
-        succession run_sa then apply_f;
-        succession apply_f then run_sb;
+        first run_sa then apply_f;
+        first apply_f then run_sb;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

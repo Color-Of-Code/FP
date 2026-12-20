@@ -50,12 +50,25 @@
                 "kind": "object",
                 "id": "input",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "42 rest — the complete input supplied to the parser."
               },
               {
                 "kind": "object",
                 "id": "parser",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Parser Int",
                 "role": "function",
                 "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
@@ -63,6 +76,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Maybe (Int, String)",
                 "role": "type",
                 "tooltip": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
@@ -73,20 +92,20 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "runParser",
+                "from": "input.value",
+                "to": "runParser.input",
                 "label": "String"
               },
               {
                 "kind": "flow",
-                "from": "parser",
-                "to": "runParser",
+                "from": "parser.value",
+                "to": "runParser.parser",
                 "label": "Parser Int"
               },
               {
                 "kind": "flow",
-                "from": "runParser",
-                "to": "result",
+                "from": "runParser.result",
+                "to": "result.value",
                 "label": "Maybe (Int, String)"
               }
             ],
@@ -126,12 +145,25 @@
               "kind": "object",
               "id": "input",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "42 rest — the complete input supplied to the parser."
             },
             {
               "kind": "object",
               "id": "parser",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Parser Int",
               "role": "function",
               "tooltip": "A parser is a function from input text to either failure or a parsed value paired with the unconsumed suffix."
@@ -139,6 +171,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Maybe (Int, String)",
               "role": "type",
               "tooltip": "Just (42, \" rest\") — the parsed value and the text the parser did not consume."
@@ -149,20 +187,20 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "runParser",
+              "from": "input.value",
+              "to": "runParser.input",
               "label": "String"
             },
             {
               "kind": "flow",
-              "from": "parser",
-              "to": "runParser",
+              "from": "parser.value",
+              "to": "runParser.parser",
               "label": "Parser Int"
             },
             {
               "kind": "flow",
-              "from": "runParser",
-              "to": "result",
+              "from": "runParser.result",
+              "to": "result.value",
               "label": "Maybe (Int, String)"
             }
           ],

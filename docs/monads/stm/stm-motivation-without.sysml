@@ -9,50 +9,12 @@
 package STMMotivationWithout {
     private import FpDiagram::*;
 
-    action def LockA   {
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "Lock";
-                :>> label = "";
-            }
-        }
-    }
-    action def LockB   {
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "Lock";
-                :>> label = "";
-            }
-        }
-    }
-    action def UpdateA {
-        in  amt {
-            @FpNodePresentation {
-                :>> typeLabel = "Int";
-            }
-        }
-    }
-    action def UpdateB {
-        in  amt {
-            @FpNodePresentation {
-                :>> typeLabel = "Int";
-            }
-        }
-    }
-    action def UnlockB {
-        in  token {
-            @FpNodePresentation {
-                :>> typeLabel = "Lock";
-            }
-        }
-    }
-    action def UnlockA {
-        in  token {
-            @FpNodePresentation {
-                :>> typeLabel = "Lock";
-            }
-        }
-    }
+    action def LockA;
+    action def LockB;
+    action def UpdateA;
+    action def UpdateB;
+    action def UnlockB;
+    action def UnlockA;
 
     action def TransferWithout {
         action lockA   : LockA {
@@ -92,11 +54,11 @@ package STMMotivationWithout {
             }
         }
 
-        flow from lockA   to lockB;
-        flow from lockB   to updateA;
-        flow from updateA to updateB : "accountA -= amount";
-        flow from updateB to unlockB : "accountB += amount";
-        flow from unlockB to unlockA;
+        first lockA then lockB;
+        first lockB then updateA;
+        first updateA then updateB { @FpEdgePresentation { :>> label = "accountA -= amount"; } }
+        first updateB then unlockB { @FpEdgePresentation { :>> label = "accountB += amount"; } }
+        first unlockB then unlockA;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

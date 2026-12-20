@@ -63,6 +63,12 @@
               {
                 "kind": "object",
                 "id": "input",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Either Error String",
                 "role": "value",
                 "tooltip": "Right \"abc\" — begin by parsing text that is not a number."
@@ -70,6 +76,12 @@
               {
                 "kind": "object",
                 "id": "parseAge",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "String ⟶ Either Error Int",
                 "role": "hof",
                 "tooltip": "parseAge: String ⟶ Either Error Int"
@@ -77,6 +89,12 @@
               {
                 "kind": "object",
                 "id": "validateAge",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Either Error Int",
                 "role": "hof",
                 "tooltip": "validateAge: Int ⟶ Either Error Int; skipped after a Left."
@@ -84,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "formatAge",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Either Error String",
                 "role": "hof",
                 "tooltip": "formatAge: Int ⟶ Either Error String; skipped after a Left."
@@ -91,6 +115,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either Error String",
                 "role": "type",
                 "tooltip": "Left \"not a number\" — the first error is preserved."
@@ -101,44 +131,44 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "bind1",
+                "from": "input.value",
+                "to": "bind1.ma",
                 "label": "Either Error String"
               },
               {
                 "kind": "flow",
-                "from": "parseAge",
-                "to": "bind1",
+                "from": "parseAge.value",
+                "to": "bind1.f",
                 "label": "String ⟶ Either Error Int"
               },
               {
                 "kind": "flow",
-                "from": "bind1",
-                "to": "bind2",
+                "from": "bind1.mb",
+                "to": "bind2.ma",
                 "label": "Either Error Int"
               },
               {
                 "kind": "flow",
-                "from": "validateAge",
-                "to": "bind2",
+                "from": "validateAge.value",
+                "to": "bind2.f",
                 "label": "Int ⟶ Either Error Int"
               },
               {
                 "kind": "flow",
-                "from": "bind2",
-                "to": "bind3",
+                "from": "bind2.mb",
+                "to": "bind3.ma",
                 "label": "Either Error Int"
               },
               {
                 "kind": "flow",
-                "from": "formatAge",
-                "to": "bind3",
+                "from": "formatAge.value",
+                "to": "bind3.f",
                 "label": "Int ⟶ Either Error String"
               },
               {
                 "kind": "flow",
-                "from": "bind3",
-                "to": "result",
+                "from": "bind3.mb",
+                "to": "result.value",
                 "label": "Either Error String"
               }
             ],
@@ -210,6 +240,12 @@
             {
               "kind": "object",
               "id": "input",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Either Error String",
               "role": "value",
               "tooltip": "Right \"abc\" — begin by parsing text that is not a number."
@@ -217,6 +253,12 @@
             {
               "kind": "object",
               "id": "parseAge",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "String ⟶ Either Error Int",
               "role": "hof",
               "tooltip": "parseAge: String ⟶ Either Error Int"
@@ -224,6 +266,12 @@
             {
               "kind": "object",
               "id": "validateAge",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Either Error Int",
               "role": "hof",
               "tooltip": "validateAge: Int ⟶ Either Error Int; skipped after a Left."
@@ -231,6 +279,12 @@
             {
               "kind": "object",
               "id": "formatAge",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Either Error String",
               "role": "hof",
               "tooltip": "formatAge: Int ⟶ Either Error String; skipped after a Left."
@@ -238,6 +292,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either Error String",
               "role": "type",
               "tooltip": "Left \"not a number\" — the first error is preserved."
@@ -248,44 +308,44 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "bind1",
+              "from": "input.value",
+              "to": "bind1.ma",
               "label": "Either Error String"
             },
             {
               "kind": "flow",
-              "from": "parseAge",
-              "to": "bind1",
+              "from": "parseAge.value",
+              "to": "bind1.f",
               "label": "String ⟶ Either Error Int"
             },
             {
               "kind": "flow",
-              "from": "bind1",
-              "to": "bind2",
+              "from": "bind1.mb",
+              "to": "bind2.ma",
               "label": "Either Error Int"
             },
             {
               "kind": "flow",
-              "from": "validateAge",
-              "to": "bind2",
+              "from": "validateAge.value",
+              "to": "bind2.f",
               "label": "Int ⟶ Either Error Int"
             },
             {
               "kind": "flow",
-              "from": "bind2",
-              "to": "bind3",
+              "from": "bind2.mb",
+              "to": "bind3.ma",
               "label": "Either Error Int"
             },
             {
               "kind": "flow",
-              "from": "formatAge",
-              "to": "bind3",
+              "from": "formatAge.value",
+              "to": "bind3.f",
               "label": "Int ⟶ Either Error String"
             },
             {
               "kind": "flow",
-              "from": "bind3",
-              "to": "result",
+              "from": "bind3.mb",
+              "to": "result.value",
               "label": "Either Error String"
             }
           ],

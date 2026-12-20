@@ -34,6 +34,7 @@ package CodataMotivation {
 
     action def StreamObservations {
         item seed : Int {
+            out value : Int;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "A seed determines the next observable piece of the stream.";
@@ -46,6 +47,7 @@ package CodataMotivation {
             }
         }
         item stream {
+            inout value;
             @FpNodePresentation {
                 :>> label = "Stream Int";
             }
@@ -57,20 +59,21 @@ package CodataMotivation {
                 :>> tooltip = "Each observation reveals a finite piece; the stream need not terminate.";
             }
         }
-        item value : Int;
+        item value : Int { in value : Int; }
         action tail : ObserveTail;
         item rest {
+            in value;
             @FpNodePresentation {
                 :>> label = "Stream Int";
             }
         }
 
-        flow from seed to ana;
-        flow from ana to stream;
-        flow from stream to head;
-        flow from head to value;
-        flow from stream to tail;
-        flow from tail to rest;
+        flow from seed.value to ana.seed;
+        flow from ana.stream to stream.value;
+        flow from stream.value to head.stream;
+        flow from head.head to value.value;
+        flow from stream.value to tail.stream;
+        flow from tail.tail to rest.value;
     }
 
     view diagram : FpActivityView {

@@ -40,10 +40,10 @@ package TypeClassesMotivation {
             }
         }
 
-        connection connect showClass to intInstance : "implements";
-        connection connect showClass to boolInstance : "implements";
-        connection connect intInstance to print : "dispatch";
-        connection connect boolInstance to print : "dispatch";
+        connection connect showClass to intInstance { @FpEdgePresentation { :>> label = "implements"; } }
+        connection connect showClass to boolInstance { @FpEdgePresentation { :>> label = "implements"; } }
+        connection connect intInstance to print { @FpEdgePresentation { :>> label = "dispatch"; } }
+        connection connect boolInstance to print { @FpEdgePresentation { :>> label = "dispatch"; } }
     }
 
     view diagram : FpIbdView {

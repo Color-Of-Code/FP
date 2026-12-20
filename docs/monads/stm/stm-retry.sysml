@@ -24,6 +24,7 @@ package STMRetryImpl {
             }
         }
         item sa {
+            in value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "type";
@@ -31,7 +32,7 @@ package STMRetryImpl {
             }
         }
 
-        flow from retry to sa : "block; rollback; re-run on TVar change";
+        flow from retry.sa to sa.value { @FpEdgePresentation { :>> label = "block; rollback; re-run on TVar change"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

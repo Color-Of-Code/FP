@@ -71,6 +71,7 @@ package STMMotivationWith {
         // bind in writeA-then-readB-then-writeB as a single continuation
         // (writeA captures aVal; readB and writeB chain naturally)
         item writeAThenFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ STM Int";
                 :>> role = "hof";
@@ -93,6 +94,7 @@ package STMMotivationWith {
         }
 
         item writeBFn {
+            out value;
             @FpNodePresentation {
                 :>> label = "Int ⟶ STM ()";
                 :>> role = "hof";
@@ -116,6 +118,7 @@ package STMMotivationWith {
 
         // output
         item commit {
+            in value;
             @FpNodePresentation {
                 :>> label = "IO ()";
                 :>> role = "type";
@@ -128,16 +131,15 @@ package STMMotivationWith {
         }
 
         // main flow runs through the bind nodes
-        flow from readA       to bindWriteA : "STM Int";
-        flow from bindWriteA  to bindWriteB : "STM Int";
-        flow from bindWriteB  to commit     : "atomically";
+        flow from readA._ to bindWriteA.ma { @FpEdgePresentation { :>> label = "STM Int"; } }
+        flow from bindWriteA._ to bindWriteB.ma { @FpEdgePresentation { :>> label = "STM Int"; } }
+        flow from bindWriteB._ to commit.value { @FpEdgePresentation { :>> label = "atomically"; } }
 
         // each STM continuation is supplied as the f argument
-        flow from writeAThenFn to bindWriteA;
-        flow from writeBFn     to bindWriteB;
+        flow from writeAThenFn.value to bindWriteA.f;
+        flow from writeBFn.value to bindWriteB.f;
 
         // ── Swimlanes ───────────────────────────────────────────────────────
-
 
     }
     view diagram : FpActivityView {

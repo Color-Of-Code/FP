@@ -164,6 +164,13 @@
                 "kind": "object",
                 "id": "x",
                 "type": "A",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "A",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Plain input value of type A.",
                 "laneId": "plain",
@@ -174,6 +181,12 @@
               {
                 "kind": "object",
                 "id": "step1Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A ⟶ Writer w R1",
                 "role": "hof",
                 "tooltip": "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.",
@@ -185,6 +198,12 @@
               {
                 "kind": "object",
                 "id": "step2Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "R1 ⟶ Writer w R2",
                 "role": "hof",
                 "tooltip": "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.",
@@ -196,6 +215,12 @@
               {
                 "kind": "object",
                 "id": "step3Fn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "R2 ⟶ Writer w R3",
                 "role": "hof",
                 "tooltip": "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.",
@@ -207,6 +232,12 @@
               {
                 "kind": "object",
                 "id": "outResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "(R3, log123)",
                 "role": "type",
                 "tooltip": "runWriter returns the final value and the combined log.",
@@ -221,47 +252,47 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "pureX"
+                "from": "x.value",
+                "to": "pureX.a"
               },
               {
                 "kind": "flow",
-                "from": "pureX",
-                "to": "bindStep1",
+                "from": "pureX._",
+                "to": "bindStep1.ma",
                 "label": "Writer w A"
               },
               {
                 "kind": "flow",
-                "from": "bindStep1",
-                "to": "bindStep2",
+                "from": "bindStep1._",
+                "to": "bindStep2.ma",
                 "label": "Writer w R1"
               },
               {
                 "kind": "flow",
-                "from": "bindStep2",
-                "to": "bindStep3",
+                "from": "bindStep2._",
+                "to": "bindStep3.ma",
                 "label": "Writer w R2"
               },
               {
                 "kind": "flow",
-                "from": "bindStep3",
-                "to": "outResult",
+                "from": "bindStep3._",
+                "to": "outResult.value",
                 "label": "runWriter"
               },
               {
                 "kind": "flow",
-                "from": "step1Fn",
-                "to": "bindStep1"
+                "from": "step1Fn.value",
+                "to": "bindStep1.f"
               },
               {
                 "kind": "flow",
-                "from": "step2Fn",
-                "to": "bindStep2"
+                "from": "step2Fn.value",
+                "to": "bindStep2.f"
               },
               {
                 "kind": "flow",
-                "from": "step3Fn",
-                "to": "bindStep3"
+                "from": "step3Fn.value",
+                "to": "bindStep3.f"
               }
             ],
             "successions": [],
@@ -371,6 +402,13 @@
               "kind": "object",
               "id": "x",
               "type": "A",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "A",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Plain input value of type A.",
               "laneId": "plain",
@@ -381,6 +419,12 @@
             {
               "kind": "object",
               "id": "step1Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A ⟶ Writer w R1",
               "role": "hof",
               "tooltip": "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.",
@@ -392,6 +436,12 @@
             {
               "kind": "object",
               "id": "step2Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "R1 ⟶ Writer w R2",
               "role": "hof",
               "tooltip": "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.",
@@ -403,6 +453,12 @@
             {
               "kind": "object",
               "id": "step3Fn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "R2 ⟶ Writer w R3",
               "role": "hof",
               "tooltip": "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.",
@@ -414,6 +470,12 @@
             {
               "kind": "object",
               "id": "outResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "(R3, log123)",
               "role": "type",
               "tooltip": "runWriter returns the final value and the combined log.",
@@ -428,47 +490,47 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "pureX"
+              "from": "x.value",
+              "to": "pureX.a"
             },
             {
               "kind": "flow",
-              "from": "pureX",
-              "to": "bindStep1",
+              "from": "pureX._",
+              "to": "bindStep1.ma",
               "label": "Writer w A"
             },
             {
               "kind": "flow",
-              "from": "bindStep1",
-              "to": "bindStep2",
+              "from": "bindStep1._",
+              "to": "bindStep2.ma",
               "label": "Writer w R1"
             },
             {
               "kind": "flow",
-              "from": "bindStep2",
-              "to": "bindStep3",
+              "from": "bindStep2._",
+              "to": "bindStep3.ma",
               "label": "Writer w R2"
             },
             {
               "kind": "flow",
-              "from": "bindStep3",
-              "to": "outResult",
+              "from": "bindStep3._",
+              "to": "outResult.value",
               "label": "runWriter"
             },
             {
               "kind": "flow",
-              "from": "step1Fn",
-              "to": "bindStep1"
+              "from": "step1Fn.value",
+              "to": "bindStep1.f"
             },
             {
               "kind": "flow",
-              "from": "step2Fn",
-              "to": "bindStep2"
+              "from": "step2Fn.value",
+              "to": "bindStep2.f"
             },
             {
               "kind": "flow",
-              "from": "step3Fn",
-              "to": "bindStep3"
+              "from": "step3Fn.value",
+              "to": "bindStep3.f"
             }
           ],
           "successions": [],

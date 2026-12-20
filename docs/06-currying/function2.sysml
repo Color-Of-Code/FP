@@ -12,8 +12,10 @@ package Function2PartialApplication {
     private import FpDiagram::*;
 
     part def add5 {
-        port in  b      : Int {
+        port b {
+            in value : ScalarValues::Integer;
             @FpNodePresentation {
+                :>> typeLabel = "Int";
                 :>> tooltip = "b : Int — actual parameter, supplied on every call: add5(3)";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
@@ -21,8 +23,10 @@ package Function2PartialApplication {
                 :>> laneMemberOrder = "0";
             }
         }
-        port out result : Int {
+        port result {
+            out value : ScalarValues::Integer;
             @FpNodePresentation {
+                :>> typeLabel = "Int";
                 :>> tooltip = "result : Int — what each call returns: add5(3) = 8";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
@@ -52,10 +56,18 @@ package Function2PartialApplication {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
-            port in  b : Int;
-            port in  a : Int;
-            port out _ : Int {
+            port b {
+                in value : ScalarValues::Integer;
+                @FpNodePresentation { :>> typeLabel = "Int"; }
+            }
+            port a {
+                in value : ScalarValues::Integer;
+                @FpNodePresentation { :>> typeLabel = "Int"; }
+            }
+            port _ {
+                out value : ScalarValues::Integer;
                 @FpNodePresentation {
+                    :>> typeLabel = "Int";
                     :>> label = "";
                 }
             }

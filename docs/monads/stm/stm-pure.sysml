@@ -19,6 +19,7 @@ package STMPureImpl {
 
     action def STMPureProcess {
         item a0   : a {
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value.";
@@ -31,6 +32,7 @@ package STMPureImpl {
             }
         }
         item sa {
+            in value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package STMPureImpl {
             }
         }
 
-        flow from a0   to wrap;
-        flow from wrap to sa : "STM (return a0)";
+        flow from a0.value to wrap.a;
+        flow from wrap.sa to sa.value { @FpEdgePresentation { :>> label = "STM (return a0)"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

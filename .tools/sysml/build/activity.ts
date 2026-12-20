@@ -13,10 +13,9 @@ import {
   resolveActionType,
 } from "../model/resolve.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { assignActionPins } from "./pins.ts";
 import { buildLaneSpecs, buildNodeMap, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
 import { assertValidGraph } from "./validate.ts";
-import { displayName } from "../model/names.ts";
+import { displayName, featureChain } from "../model/names.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
@@ -34,7 +33,7 @@ const buildActionNode = (
     ? resolution.right.match.definition
     : undefined;
   const pinIds  = (dir: "in" | "out") =>
-    actionDef ? actionDef.pins.filter(p => p.direction === dir).map(p => p.id) : [];
+    actionDef ? actionDef.pins.filter(p => p.direction === dir || p.direction === "inout").map(p => p.id) : [];
   return {
     id: a.id, label: a.label ?? displayName(a.id), stereotype: a.typeLabel ?? a.type,
     kind: "action", isHof: false,
@@ -69,15 +68,27 @@ const buildDiamondNode = (kind: "decision" | "merge", diagram: DiagramMeta) =>
 
 // ── Edge builders ─────────────────────────────────────────────────────────
 
-const buildFlowEdge = (nodeMap: ReadonlyMap<string, GNode>) =>
-  (f: ActivityDef["flows"][number]): GEdge => ({
+function guardLabel(s: ActivityDef["successions"][number] | undefined): string | undefined {
+  return s?.label ?? (s?.guard && `${s.guard.negated ? "not " : ""}${displayName(s.guard.condition)}`);
+}
+
+const buildFlowEdge = (nodeMap: ReadonlyMap<string, GNode>, controls: ReadonlyMap<string, ActivityDef["successions"][number]>) =>
+  (f: ActivityDef["flows"][number]): GEdge => {
+    const [from = f.from, srcPin] = featureChain(f.from);
+    const [to = f.to, dstPin] = featureChain(f.to);
+    const source = nodeMap.get(from);
+    return {
     kind: "objectFlow",
-    from: f.from, to: f.to, label: f.label,
-    isHof: nodeMap.get(f.from)!.isHof,
-  });
+      from, to,
+      label: f.label ?? (f.id === undefined ? undefined : guardLabel(controls.get(f.id))),
+      isHof: source?.isHof ?? false,
+      ...(source?.kind === "action" ? { srcPin } : {}),
+      ...(nodeMap.get(to)?.kind === "action" ? { dstPin } : {}),
+    };
+  };
 
 const buildSuccEdge = (s: ActivityDef["successions"][number]): GEdge => ({
-  kind: "controlFlow", from: s.from, to: s.to,
+  kind: "controlFlow", from: s.from, to: s.to, label: guardLabel(s),
 });
 
 export interface BuiltActivityGraph {
@@ -93,7 +104,7 @@ export function buildActivityGraph(
   packages: readonly PackageDecl[],
   localPackageName: string,
 ): BuiltActivityGraph {
-  assertValidGraph(actDef);
+  assertValidGraph(actDef, { packages, localPackageName });
   const hideInPinLabels = actDef.lanes.length > 0;
 
   // ── Nodes ──────────────────────────────────────────────────────────────
@@ -107,15 +118,15 @@ export function buildActivityGraph(
   const nodeMap = buildNodeMap(nodes);
 
   // ── Edges ──────────────────────────────────────────────────────────────
-  const flowEdges = actDef.flows.map(buildFlowEdge(nodeMap));
-  const succEdges = actDef.successions.map(buildSuccEdge);
+  const flowIds = new Set(actDef.flows.map(flow => flow.id));
+  // A succession into a named flow controls that transfer rather than drawing another wire.
+  const controls = new Map(actDef.successions.filter(s => flowIds.has(s.to)).map(s => [s.to, s]));
+  const flowEdges = actDef.flows.map(buildFlowEdge(nodeMap, controls));
+  const succEdges = actDef.successions.filter(s => !controls.has(s.to)).map(buildSuccEdge);
   const edges     = [...flowEdges, ...succEdges, ...noteEdges];
-
-  // Match each object-flow edge to a named pin on action endpoints.
-  const pinnedEdges = assignActionPins(edges, nodeMap);
 
   // ── Lanes (swimlane decoration) ─────────────────────────────────────────
   const laneSpecs = buildLaneSpecs(actDef.lanes, diagram.alignLaneColumns);
 
-  return { nodes, edges: pinnedEdges, lanes: laneSpecs };
+  return { nodes, edges, lanes: laneSpecs };
 }

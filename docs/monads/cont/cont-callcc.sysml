@@ -24,6 +24,7 @@ package ContCallCCImpl {
 
     action def ContCallCCProcess {
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "(a ⟶ Cont r b) ⟶ Cont r a";
                 :>> role = "value";
@@ -37,6 +38,7 @@ package ContCallCCImpl {
             }
         }
         item ca {
+            in value;
             @FpNodePresentation {
                 :>> label = "Cont r a";
                 :>> role = "type";
@@ -44,8 +46,8 @@ package ContCallCCImpl {
             }
         }
 
-        flow from f  to cc;
-        flow from cc to ca : "\\k -> runCont (f (\\a -> \\_ -> k a)) k";
+        flow from f.value to cc.f;
+        flow from cc.ca to ca.value { @FpEdgePresentation { :>> label = "\\k -> runCont (f (\\a -> \\_ -> k a)) k"; } }
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

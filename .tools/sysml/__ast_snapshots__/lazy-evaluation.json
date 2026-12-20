@@ -144,16 +144,34 @@
               {
                 "kind": "object",
                 "id": "expressions",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "f(1 + 1, 2 * 3)"
               },
               {
                 "kind": "object",
                 "id": "naturals",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "nats = 0 : 1 : 2 : …"
               },
               {
                 "kind": "object",
                 "id": "count",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "5"
               }
             ],
@@ -162,33 +180,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "expressions",
-                "to": "eager"
+                "from": "expressions.value",
+                "to": "eager.arguments"
               },
               {
                 "kind": "flow",
-                "from": "eager",
-                "to": "call"
+                "from": "eager._",
+                "to": "call.arguments"
               },
               {
                 "kind": "flow",
-                "from": "expressions",
-                "to": "defer"
+                "from": "expressions.value",
+                "to": "defer.arguments"
               },
               {
                 "kind": "flow",
-                "from": "defer",
-                "to": "demand"
+                "from": "defer._",
+                "to": "demand.thunks"
               },
               {
                 "kind": "flow",
-                "from": "naturals",
-                "to": "takeFive"
+                "from": "naturals.value",
+                "to": "takeFive.stream"
               },
               {
                 "kind": "flow",
-                "from": "count",
-                "to": "takeFive"
+                "from": "count.value",
+                "to": "takeFive.count"
               }
             ],
             "successions": [],
@@ -234,16 +252,34 @@
             {
               "kind": "object",
               "id": "expressions",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "f(1 + 1, 2 * 3)"
             },
             {
               "kind": "object",
               "id": "naturals",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "nats = 0 : 1 : 2 : …"
             },
             {
               "kind": "object",
               "id": "count",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "5"
             }
           ],
@@ -252,33 +288,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "expressions",
-              "to": "eager"
+              "from": "expressions.value",
+              "to": "eager.arguments"
             },
             {
               "kind": "flow",
-              "from": "eager",
-              "to": "call"
+              "from": "eager._",
+              "to": "call.arguments"
             },
             {
               "kind": "flow",
-              "from": "expressions",
-              "to": "defer"
+              "from": "expressions.value",
+              "to": "defer.arguments"
             },
             {
               "kind": "flow",
-              "from": "defer",
-              "to": "demand"
+              "from": "defer._",
+              "to": "demand.thunks"
             },
             {
               "kind": "flow",
-              "from": "naturals",
-              "to": "takeFive"
+              "from": "naturals.value",
+              "to": "takeFive.stream"
             },
             {
               "kind": "flow",
-              "from": "count",
-              "to": "takeFive"
+              "from": "count.value",
+              "to": "takeFive.count"
             }
           ],
           "successions": [],

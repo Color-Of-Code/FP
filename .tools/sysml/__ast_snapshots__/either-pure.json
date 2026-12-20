@@ -44,12 +44,25 @@
                 "kind": "object",
                 "id": "a0",
                 "type": "a",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "a",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "a0 — any plain value to lift into the Either context (the success branch)."
               },
               {
                 "kind": "object",
                 "id": "right_a0",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either e a",
                 "role": "type",
                 "tooltip": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
@@ -60,13 +73,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "a0",
-                "to": "wrap"
+                "from": "a0.value",
+                "to": "wrap.a"
               },
               {
                 "kind": "flow",
-                "from": "wrap",
-                "to": "right_a0",
+                "from": "wrap.either_a",
+                "to": "right_a0.value",
                 "label": "Right a0"
               }
             ],
@@ -104,12 +117,25 @@
               "kind": "object",
               "id": "a0",
               "type": "a",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "a",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "a0 — any plain value to lift into the Either context (the success branch)."
             },
             {
               "kind": "object",
               "id": "right_a0",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either e a",
               "role": "type",
               "tooltip": "Right a0 : Either e a — always Right. Producing Left here would break the monad laws."
@@ -120,13 +146,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "a0",
-              "to": "wrap"
+              "from": "a0.value",
+              "to": "wrap.a"
             },
             {
               "kind": "flow",
-              "from": "wrap",
-              "to": "right_a0",
+              "from": "wrap.either_a",
+              "to": "right_a0.value",
               "label": "Right a0"
             }
           ],

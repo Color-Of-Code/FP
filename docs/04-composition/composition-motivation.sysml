@@ -3,6 +3,7 @@ package CompositionLaws {
 
     action def Associativity {
         item leftInput {
+            out value;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
@@ -13,6 +14,7 @@ package CompositionLaws {
             }
         }
         item leftFour {
+            inout value;
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
@@ -23,6 +25,7 @@ package CompositionLaws {
             }
         }
         item leftEight {
+            inout value;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
@@ -33,6 +36,7 @@ package CompositionLaws {
             }
         }
         item leftSixtyFour {
+            inout value;
             @FpNodePresentation {
                 :>> label = "64";
                 :>> role = "value";
@@ -44,6 +48,7 @@ package CompositionLaws {
         }
 
         item equal {
+            in value;
             @FpNodePresentation {
                 :>> label = "=";
                 :>> role = "function";
@@ -56,6 +61,7 @@ package CompositionLaws {
         }
 
         item rightInput {
+            out value;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
@@ -66,6 +72,7 @@ package CompositionLaws {
             }
         }
         item rightFour {
+            inout value;
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
@@ -76,6 +83,7 @@ package CompositionLaws {
             }
         }
         item rightEight {
+            inout value;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
@@ -86,6 +94,7 @@ package CompositionLaws {
             }
         }
         item rightSixtyFour {
+            inout value;
             @FpNodePresentation {
                 :>> label = "64";
                 :>> role = "value";
@@ -96,14 +105,14 @@ package CompositionLaws {
             }
         }
 
-        flow from leftInput to leftFour : "add1";
-        flow from leftFour to leftEight : "[double";
-        flow from leftEight to leftSixtyFour : "square]";
-        flow from rightInput to rightFour : "[add1";
-        flow from rightFour to rightEight : "double]";
-        flow from rightEight to rightSixtyFour : "square";
-        flow from leftSixtyFour to equal;
-        flow from rightSixtyFour to equal;
+        flow from leftInput.value to leftFour.value { @FpEdgePresentation { :>> label = "add1"; } }
+        flow from leftFour.value to leftEight.value { @FpEdgePresentation { :>> label = "[double"; } }
+        flow from leftEight.value to leftSixtyFour.value { @FpEdgePresentation { :>> label = "square]"; } }
+        flow from rightInput.value to rightFour.value { @FpEdgePresentation { :>> label = "[add1"; } }
+        flow from rightFour.value to rightEight.value { @FpEdgePresentation { :>> label = "double]"; } }
+        flow from rightEight.value to rightSixtyFour.value { @FpEdgePresentation { :>> label = "square"; } }
+        flow from leftSixtyFour.value to equal.value;
+        flow from rightSixtyFour.value to equal.value;
     }
 
     view diagram : FpActivityView {

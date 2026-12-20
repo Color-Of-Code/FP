@@ -56,6 +56,12 @@
               {
                 "kind": "object",
                 "id": "input",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Writer [String] Int",
                 "role": "value",
                 "tooltip": "(3, []) — the starting result and empty log."
@@ -63,6 +69,12 @@
               {
                 "kind": "object",
                 "id": "doubleWithLog",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Writer [String] Int",
                 "role": "hof",
                 "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
@@ -70,6 +82,12 @@
               {
                 "kind": "object",
                 "id": "addOneWithLog",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Int ⟶ Writer [String] Int",
                 "role": "hof",
                 "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
@@ -77,6 +95,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Writer [String] Int",
                 "role": "type",
                 "tooltip": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
@@ -87,32 +111,32 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "input",
-                "to": "bind1",
+                "from": "input.value",
+                "to": "bind1.wa",
                 "label": "Writer [String] Int"
               },
               {
                 "kind": "flow",
-                "from": "doubleWithLog",
-                "to": "bind1",
+                "from": "doubleWithLog.value",
+                "to": "bind1.f",
                 "label": "Int ⟶ Writer [String] Int"
               },
               {
                 "kind": "flow",
-                "from": "bind1",
-                "to": "bind2",
+                "from": "bind1.wb",
+                "to": "bind2.wa",
                 "label": "Writer [String] Int"
               },
               {
                 "kind": "flow",
-                "from": "addOneWithLog",
-                "to": "bind2",
+                "from": "addOneWithLog.value",
+                "to": "bind2.f",
                 "label": "Int ⟶ Writer [String] Int"
               },
               {
                 "kind": "flow",
-                "from": "bind2",
-                "to": "result",
+                "from": "bind2.wb",
+                "to": "result.value",
                 "label": "Writer [String] Int"
               }
             ],
@@ -168,6 +192,12 @@
             {
               "kind": "object",
               "id": "input",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Writer [String] Int",
               "role": "value",
               "tooltip": "(3, []) — the starting result and empty log."
@@ -175,6 +205,12 @@
             {
               "kind": "object",
               "id": "doubleWithLog",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Writer [String] Int",
               "role": "hof",
               "tooltip": "doubleWithLog : Int ⟶ Writer [String] Int; for 3 it yields (6, [\"doubled 3\"])."
@@ -182,6 +218,12 @@
             {
               "kind": "object",
               "id": "addOneWithLog",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Int ⟶ Writer [String] Int",
               "role": "hof",
               "tooltip": "addOneWithLog : Int ⟶ Writer [String] Int; for 6 it yields (7, [\"added 1 to 6\"])."
@@ -189,6 +231,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Writer [String] Int",
               "role": "type",
               "tooltip": "(7, [\"doubled 3\", \"added 1 to 6\"]) — result plus logs accumulated in order."
@@ -199,32 +247,32 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "input",
-              "to": "bind1",
+              "from": "input.value",
+              "to": "bind1.wa",
               "label": "Writer [String] Int"
             },
             {
               "kind": "flow",
-              "from": "doubleWithLog",
-              "to": "bind1",
+              "from": "doubleWithLog.value",
+              "to": "bind1.f",
               "label": "Int ⟶ Writer [String] Int"
             },
             {
               "kind": "flow",
-              "from": "bind1",
-              "to": "bind2",
+              "from": "bind1.wb",
+              "to": "bind2.wa",
               "label": "Writer [String] Int"
             },
             {
               "kind": "flow",
-              "from": "addOneWithLog",
-              "to": "bind2",
+              "from": "addOneWithLog.value",
+              "to": "bind2.f",
               "label": "Int ⟶ Writer [String] Int"
             },
             {
               "kind": "flow",
-              "from": "bind2",
-              "to": "result",
+              "from": "bind2.wb",
+              "to": "result.value",
               "label": "Writer [String] Int"
             }
           ],

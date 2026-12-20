@@ -13,13 +13,15 @@ package ParserSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  text {
+        port text {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "String";
                 :>> tooltip = "The text to parse, supplied each time the parser is run";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "Maybe (b, String)";
                 :>> tooltip = "Just (b, rest2) where rest2 is what f(a) didn't consume, or Nothing if either parser failed";
@@ -47,17 +49,20 @@ package ParserSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the first parser on the text: ma text.";
             }
-            port in  p {
+            port p {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Parser a";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "String";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe (a, String)";
                     :>> label = "";
@@ -70,23 +75,27 @@ package ParserSignature {
                 :>> role = "function";
                 :>> tooltip = "Pattern match on the outcome.\nJust (a, rest) → value and unconsumed rest leave separately\nNothing        → the parse failed";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe (a, String)";
                     :>> label = "";
                 }
             }
-            port out a {
+            port a {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out rest {
+            port rest {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "String";
                 }
             }
-            port out nothing {
+            port nothing {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Nothing";
                 }
@@ -98,17 +107,20 @@ package ParserSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the parsed value: yields the next parser, not yet run.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Parser b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Parser b";
                     :>> label = "";
@@ -121,17 +133,20 @@ package ParserSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the next parser on the remainder: (f a) rest. This is the threading step of the join.";
             }
-            port in  p {
+            port p {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Parser b";
                 }
             }
-            port in  s {
+            port s {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "String";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe (b, String)";
                     :>> label = "";
@@ -144,13 +159,15 @@ package ParserSignature {
                 :>> role = "function";
                 :>> tooltip = "Short-circuit: failure is propagated, f is skipped.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Nothing";
                     :>> label = "";
                 }
             }
-            port out _ {
+            port result {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Maybe (b, String)";
                     :>> label = "";
@@ -158,16 +175,16 @@ package ParserSignature {
             }
         }
 
-        connection connect ma            to run_ma.p : "captured";
-        connection connect text          to run_ma.s : "text";
-        connection connect run_ma._      to match._ : "outcome";
-        connection connect match.a       to call.a : "parsed value";
-        connection connect f             to call.f : "captured";
-        connection connect call._        to run_next.p : "next parser";
-        connection connect match.rest    to run_next.s : "rest threaded";
-        connection connect match.nothing to fail._ : "f skipped";
+        connection connect ma to run_ma.p { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect text to run_ma.s { @FpEdgePresentation { :>> label = "text"; } }
+        connection connect run_ma._ to match._ { @FpEdgePresentation { :>> label = "outcome"; } }
+        connection connect match.a to call.a { @FpEdgePresentation { :>> label = "parsed value"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect call._ to run_next.p { @FpEdgePresentation { :>> label = "next parser"; } }
+        connection connect match.rest to run_next.s { @FpEdgePresentation { :>> label = "rest threaded"; } }
+        connection connect match.nothing to fail._ { @FpEdgePresentation { :>> label = "f skipped"; } }
         connection connect run_next._    to result;
-        connection connect fail._        to result;
+        connection connect fail.result        to result;
     }
 
     view diagram : FpIbdView {

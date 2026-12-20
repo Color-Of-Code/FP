@@ -44,6 +44,7 @@ package ListBindImpl {
 
     action def ListBindProcess {
         item la {          // input: all elements
+            out value;
             @FpNodePresentation {
                 :>> label = "List a";
                 :>> role = "type";
@@ -51,6 +52,7 @@ package ListBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ List b";
                 :>> role = "hof";
@@ -58,18 +60,21 @@ package ListBindImpl {
             }
         }
         item a1    : a {                 // element 1
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "First element of List a";
             }
         }
         item a2    : a {                 // element 2
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Second element of List a";
             }
         }
         item a3    : a {                 // element 3
+            inout value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "Third element of List a";
@@ -94,6 +99,7 @@ package ListBindImpl {
             }
         }
         item sub1 {          // results for a1
+            inout value;
             @FpNodePresentation {
                 :>> label = "List b";
                 :>> role = "type";
@@ -101,6 +107,7 @@ package ListBindImpl {
             }
         }
         item sub2 {          // results for a2
+            inout value;
             @FpNodePresentation {
                 :>> label = "List b";
                 :>> role = "type";
@@ -108,6 +115,7 @@ package ListBindImpl {
             }
         }
         item sub3 {          // results for a3
+            inout value;
             @FpNodePresentation {
                 :>> label = "List b";
                 :>> role = "type";
@@ -121,6 +129,7 @@ package ListBindImpl {
             }
         }
         item lb {          // flattened output
+            in value;
             @FpNodePresentation {
                 :>> label = "List b";
                 :>> role = "type";
@@ -128,30 +137,30 @@ package ListBindImpl {
             }
         }
 
-        flow from la to a1 : "∀ a";
-        flow from la to a2 : "∀ a";
-        flow from la to a3 : "∀ a";
+        flow from la.value to a1.value { @FpEdgePresentation { :>> label = "∀ a"; } }
+        flow from la.value to a2.value { @FpEdgePresentation { :>> label = "∀ a"; } }
+        flow from la.value to a3.value { @FpEdgePresentation { :>> label = "∀ a"; } }
 
-        flow from a1  to app1;
-        flow from f   to app1;
-        flow from app1 to sub1;
+        flow from a1.value to app1.a_val;
+        flow from f.value to app1.f;
+        flow from app1.sub_b to sub1.value;
 
-        flow from a2  to app2;
-        flow from f   to app2;
-        flow from app2 to sub2;
+        flow from a2.value to app2.a_val;
+        flow from f.value to app2.f;
+        flow from app2.sub_b to sub2.value;
 
-        flow from a3  to app3;
-        flow from f   to app3;
-        flow from app3 to sub3;
+        flow from a3.value to app3.a_val;
+        flow from f.value to app3.f;
+        flow from app3.sub_b to sub3.value;
 
-        flow from sub1 to flatten;
-        flow from sub2 to flatten;
-        flow from sub3 to flatten;
-        flow from flatten to lb;
+        flow from sub1.value to flatten.sub1;
+        flow from sub2.value to flatten.sub2;
+        flow from sub3.value to flatten.sub3;
+        flow from flatten.flat to lb.value;
 
-        succession app1 then app2;
-        succession app2 then app3;
-        succession app3 then flatten;
+        first app1 then app2;
+        first app2 then app3;
+        first app3 then flatten;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

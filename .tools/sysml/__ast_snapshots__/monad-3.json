@@ -50,12 +50,25 @@
                 "kind": "object",
                 "id": "Ma",
                 "type": "MaybeA",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "MaybeA",
+                    "direction": "out"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)"
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "a ⟶ Maybe b",
                 "role": "hof",
                 "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
@@ -64,6 +77,13 @@
                 "kind": "object",
                 "id": "Mb",
                 "type": "MaybeB",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "MaybeB",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "Maybe<b> — Nothing or Just (result of f a)"
               }
@@ -73,18 +93,18 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "Ma",
-                "to": "bind"
+                "from": "Ma.value",
+                "to": "bind.ma"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "bind"
+                "from": "f.value",
+                "to": "bind.f"
               },
               {
                 "kind": "flow",
-                "from": "bind",
-                "to": "Mb"
+                "from": "bind.mb",
+                "to": "Mb.value"
               }
             ],
             "successions": [],
@@ -123,12 +143,25 @@
               "kind": "object",
               "id": "Ma",
               "type": "MaybeA",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "MaybeA",
+                  "direction": "out"
+                }
+              ],
               "role": "type",
               "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)"
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "a ⟶ Maybe b",
               "role": "hof",
               "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
@@ -137,6 +170,13 @@
               "kind": "object",
               "id": "Mb",
               "type": "MaybeB",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "MaybeB",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "Maybe<b> — Nothing or Just (result of f a)"
             }
@@ -146,18 +186,18 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "Ma",
-              "to": "bind"
+              "from": "Ma.value",
+              "to": "bind.ma"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "bind"
+              "from": "f.value",
+              "to": "bind.f"
             },
             {
               "kind": "flow",
-              "from": "bind",
-              "to": "Mb"
+              "from": "bind.mb",
+              "to": "Mb.value"
             }
           ],
           "successions": [],

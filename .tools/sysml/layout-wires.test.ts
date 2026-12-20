@@ -194,19 +194,35 @@ describe("wires meet nodes without pins", () => {
 describe("control-flow wires", () => {
   const twoActions = () => ({
     nodes: [
+      node("a", "object"), node("b", "object"),
       node("p", "action", { inPins: ["i"], outPins: ["o"] }),
       node("q", "action", { inPins: ["i"], outPins: ["o"] }),
+      node("x", "object"), node("y", "object"),
     ],
-    edges: [control("p", "q")],
+    edges: [
+      control("p", "q"),
+      flow("a", "p", { dstPin: "i" }), flow("p", "x", { srcPin: "o" }),
+      flow("b", "q", { dstPin: "i" }), flow("q", "y", { srcPin: "o" }),
+    ],
   });
 
-  it("leaves and enters on the top border, away from the pins", async () => {
+  it("leaves and enters on the top border when object flows use the pin sides", async () => {
     const { nodes, edges } = twoActions();
     const r = await layoutGraph(nodes, edges, "LR");
     const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
     const { path } = requireAt(r.routedEdges, 0);
     close(first(path)[1], p.y - p.h / 2);
     close(last(path)[1], q.y - q.h / 2);
+  });
+
+  it("keeps a pure sequence on the flow-facing sides", async () => {
+    const nodes = [node("p", "action"), node("q", "action")];
+    const r = await layoutGraph(nodes, [control("p", "q")], "LR");
+    const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
+    const { path } = requireAt(r.routedEdges, 0);
+    close(first(path)[0], p.x + p.w / 2);
+    close(last(path)[0], q.x - q.w / 2);
+    expect(path.every(([, y]) => Math.abs(y - p.y) < 1)).toBe(true);
   });
 
   it("gives the arrowhead a straight run into the target", async () => {

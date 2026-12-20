@@ -59,6 +59,13 @@
                 "kind": "object",
                 "id": "x",
                 "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "x : Int — the only input the caller sees."
               },
@@ -66,6 +73,13 @@
                 "kind": "object",
                 "id": "result",
                 "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "in"
+                  }
+                ],
                 "role": "type",
                 "tooltip": "result : Int — looks like a pure return, but its computation depended on a file and a log call."
               }
@@ -75,28 +89,29 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "x",
-                "to": "compute"
+                "from": "x.value",
+                "to": "compute.x"
               },
               {
                 "kind": "flow",
-                "from": "compute",
-                "to": "result"
-              },
+                "from": "compute._",
+                "to": "result.value"
+              }
+            ],
+            "successions": [
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "compute",
                 "to": "hiddenReadConfig",
                 "label": "hidden"
               },
               {
-                "kind": "flow",
+                "kind": "succession",
                 "from": "compute",
                 "to": "hiddenWriteLog",
                 "label": "hidden"
               }
             ],
-            "successions": [],
             "notes": [],
             "lanes": [],
             "shows": {
@@ -148,6 +163,13 @@
               "kind": "object",
               "id": "x",
               "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "x : Int — the only input the caller sees."
             },
@@ -155,6 +177,13 @@
               "kind": "object",
               "id": "result",
               "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "in"
+                }
+              ],
               "role": "type",
               "tooltip": "result : Int — looks like a pure return, but its computation depended on a file and a log call."
             }
@@ -164,28 +193,29 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "x",
-              "to": "compute"
+              "from": "x.value",
+              "to": "compute.x"
             },
             {
               "kind": "flow",
-              "from": "compute",
-              "to": "result"
-            },
+              "from": "compute._",
+              "to": "result.value"
+            }
+          ],
+          "successions": [
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "compute",
               "to": "hiddenReadConfig",
               "label": "hidden"
             },
             {
-              "kind": "flow",
+              "kind": "succession",
               "from": "compute",
               "to": "hiddenWriteLog",
               "label": "hidden"
             }
           ],
-          "successions": [],
           "notes": [],
           "lanes": [],
           "shows": {

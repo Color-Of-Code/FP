@@ -95,6 +95,12 @@
               {
                 "kind": "object",
                 "id": "xs",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[A]",
                 "role": "value",
                 "tooltip": "[A] — first list. Outer iteration.",
@@ -106,6 +112,12 @@
               {
                 "kind": "object",
                 "id": "ys",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[B]",
                 "role": "value",
                 "tooltip": "[B] — second list. Inner iteration (under each x).",
@@ -117,6 +129,12 @@
               {
                 "kind": "object",
                 "id": "outerFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "A ⟶ [(A, B)]",
                 "role": "hof",
                 "tooltip": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
@@ -128,6 +146,12 @@
               {
                 "kind": "object",
                 "id": "innerFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "B ⟶ [(A, B)]",
                 "role": "hof",
                 "tooltip": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
@@ -139,6 +163,12 @@
               {
                 "kind": "object",
                 "id": "result",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[(A, B)]",
                 "role": "type",
                 "tooltip": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.",
@@ -153,36 +183,36 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "xs",
-                "to": "bindOuter",
+                "from": "xs.value",
+                "to": "bindOuter.ma",
                 "label": "[A]"
               },
               {
                 "kind": "flow",
-                "from": "outerFn",
-                "to": "bindOuter"
+                "from": "outerFn.value",
+                "to": "bindOuter.f"
               },
               {
                 "kind": "flow",
-                "from": "bindOuter",
-                "to": "result",
+                "from": "bindOuter._",
+                "to": "result.value",
                 "label": "[(A, B)]"
               },
               {
                 "kind": "flow",
-                "from": "ys",
-                "to": "bindInner",
+                "from": "ys.value",
+                "to": "bindInner.ma",
                 "label": "[B]"
               },
               {
                 "kind": "flow",
-                "from": "innerFn",
-                "to": "bindInner"
+                "from": "innerFn.value",
+                "to": "bindInner.f"
               },
               {
                 "kind": "flow",
-                "from": "purePair",
-                "to": "result",
+                "from": "purePair._",
+                "to": "result.value",
                 "label": "(via inner bind)"
               }
             ],
@@ -278,6 +308,12 @@
             {
               "kind": "object",
               "id": "xs",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[A]",
               "role": "value",
               "tooltip": "[A] — first list. Outer iteration.",
@@ -289,6 +325,12 @@
             {
               "kind": "object",
               "id": "ys",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[B]",
               "role": "value",
               "tooltip": "[B] — second list. Inner iteration (under each x).",
@@ -300,6 +342,12 @@
             {
               "kind": "object",
               "id": "outerFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "A ⟶ [(A, B)]",
               "role": "hof",
               "tooltip": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
@@ -311,6 +359,12 @@
             {
               "kind": "object",
               "id": "innerFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "B ⟶ [(A, B)]",
               "role": "hof",
               "tooltip": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
@@ -322,6 +376,12 @@
             {
               "kind": "object",
               "id": "result",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[(A, B)]",
               "role": "type",
               "tooltip": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.",
@@ -336,36 +396,36 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "xs",
-              "to": "bindOuter",
+              "from": "xs.value",
+              "to": "bindOuter.ma",
               "label": "[A]"
             },
             {
               "kind": "flow",
-              "from": "outerFn",
-              "to": "bindOuter"
+              "from": "outerFn.value",
+              "to": "bindOuter.f"
             },
             {
               "kind": "flow",
-              "from": "bindOuter",
-              "to": "result",
+              "from": "bindOuter._",
+              "to": "result.value",
               "label": "[(A, B)]"
             },
             {
               "kind": "flow",
-              "from": "ys",
-              "to": "bindInner",
+              "from": "ys.value",
+              "to": "bindInner.ma",
               "label": "[B]"
             },
             {
               "kind": "flow",
-              "from": "innerFn",
-              "to": "bindInner"
+              "from": "innerFn.value",
+              "to": "bindInner.f"
             },
             {
               "kind": "flow",
-              "from": "purePair",
-              "to": "result",
+              "from": "purePair._",
+              "to": "result.value",
               "label": "(via inner bind)"
             }
           ],

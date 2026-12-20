@@ -17,13 +17,15 @@ package TaglessFinalSignature {
     private import FpDiagram::*;
 
     part def program {
-        port in  inst {
+        port inst {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "Algebra F";
                 :>> tooltip = "inst : Console F, Monad F — the interpreter: a dictionary of the operations the program may use. Chosen by the caller.";
             }
         }
-        port out r {
+        port r {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "F ()";
                 :>> tooltip = "F () — the program as an effect in whatever F the instance defines: IO in production, State Log in tests";
@@ -36,12 +38,14 @@ package TaglessFinalSignature {
                 :>> role = "function";
                 :>> tooltip = "inst.readLine :: F String — an operation of the algebra, not a concrete read.";
             }
-            port in  i {
+            port i {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Algebra F";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F String";
                     :>> label = "";
@@ -54,12 +58,14 @@ package TaglessFinalSignature {
                 :>> role = "function";
                 :>> tooltip = "λname → inst.writeLine name :: String ⟶ F () — the next step, built from another operation of the same algebra.";
             }
-            port in  i {
+            port i {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Algebra F";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "String ⟶ F ()";
                     :>> label = "";
@@ -72,22 +78,26 @@ package TaglessFinalSignature {
                 :>> role = "function";
                 :>> tooltip = "inst's Monad F: sequencing is also supplied by the instance. IO runs the effects in order; a pure instance threads a log.";
             }
-            port in  i {
+            port i {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Algebra F";
                 }
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "F String";
                 }
             }
-            port in  k {
+            port k {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "String ⟶ F ()";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "F ()";
                     :>> label = "";
@@ -95,11 +105,11 @@ package TaglessFinalSignature {
             }
         }
 
-        connection connect inst       to read.i : "readLine from inst";
-        connection connect inst       to write.i : "writeLine from inst";
-        connection connect inst       to bind_f.i : "sequencing from inst";
-        connection connect read._     to bind_f.m : "F String";
-        connection connect write._    to bind_f.k : "continuation";
+        connection connect inst to read.i { @FpEdgePresentation { :>> label = "readLine from inst"; } }
+        connection connect inst to write.i { @FpEdgePresentation { :>> label = "writeLine from inst"; } }
+        connection connect inst to bind_f.i { @FpEdgePresentation { :>> label = "sequencing from inst"; } }
+        connection connect read._ to bind_f.m { @FpEdgePresentation { :>> label = "F String"; } }
+        connection connect write._ to bind_f.k { @FpEdgePresentation { :>> label = "continuation"; } }
         connection connect bind_f._   to r;
     }
 

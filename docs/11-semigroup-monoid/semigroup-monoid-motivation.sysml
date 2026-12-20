@@ -22,6 +22,7 @@ package SemigroupMonoidMotivation {
 
     action def GenericAggregation {
         item combine {
+            out value;
             @FpNodePresentation {
                 :>> label = "(<>) :: a ⟶ a ⟶ a";
                 :>> role = "hof";
@@ -29,6 +30,7 @@ package SemigroupMonoidMotivation {
             }
         }
         item identity {
+            out value;
             @FpNodePresentation {
                 :>> label = "mempty :: a";
                 :>> role = "value";
@@ -36,6 +38,7 @@ package SemigroupMonoidMotivation {
             }
         }
         item values {
+            out value;
             @FpNodePresentation {
                 :>> label = "values :: List a";
             }
@@ -47,9 +50,9 @@ package SemigroupMonoidMotivation {
             }
         }
 
-        flow from combine to mconcat;
-        flow from identity to mconcat;
-        flow from values to mconcat;
+        flow from combine.value to mconcat.combine;
+        flow from identity.value to mconcat.identity;
+        flow from values.value to mconcat.values;
     }
 
     view diagram : FpActivityView {

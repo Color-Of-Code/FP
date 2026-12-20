@@ -30,9 +30,9 @@ package TransformerStack {
             }
         }
 
-        connection connect reader to except : "wraps";
-        connection connect except to writer : "wraps";
-        connection connect writer to base : "base";
+        connection connect reader to except { @FpEdgePresentation { :>> label = "wraps"; } }
+        connection connect except to writer { @FpEdgePresentation { :>> label = "wraps"; } }
+        connection connect writer to base { @FpEdgePresentation { :>> label = "base"; } }
     }
 
     view diagram : FpIbdView {

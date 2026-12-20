@@ -102,6 +102,12 @@
               {
                 "kind": "object",
                 "id": "coin",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Prob CoinFace",
                 "role": "type",
                 "tooltip": "Prob CoinFace — the coin distribution as a list of (face, probability) pairs."
@@ -109,6 +115,12 @@
               {
                 "kind": "object",
                 "id": "outResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[(Int, Float)]",
                 "role": "type",
                 "tooltip": "[(Int, Float)] — the joint distribution, hand-built."
@@ -119,25 +131,25 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "coin",
-                "to": "outer"
+                "from": "coin.value",
+                "to": "outer.coin"
               },
               {
                 "kind": "flow",
-                "from": "outer",
-                "to": "multiply",
+                "from": "outer._",
+                "to": "multiply.pCoin",
                 "label": "for (face, p_coin)"
               },
               {
                 "kind": "flow",
-                "from": "multiply",
-                "to": "flatten",
+                "from": "multiply._",
+                "to": "flatten.nested",
                 "label": "p_coin * p_score"
               },
               {
                 "kind": "flow",
-                "from": "flatten",
-                "to": "outResult"
+                "from": "flatten._",
+                "to": "outResult.value"
               }
             ],
             "successions": [],
@@ -191,6 +203,12 @@
             {
               "kind": "object",
               "id": "coin",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Prob CoinFace",
               "role": "type",
               "tooltip": "Prob CoinFace — the coin distribution as a list of (face, probability) pairs."
@@ -198,6 +216,12 @@
             {
               "kind": "object",
               "id": "outResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[(Int, Float)]",
               "role": "type",
               "tooltip": "[(Int, Float)] — the joint distribution, hand-built."
@@ -208,25 +232,25 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "coin",
-              "to": "outer"
+              "from": "coin.value",
+              "to": "outer.coin"
             },
             {
               "kind": "flow",
-              "from": "outer",
-              "to": "multiply",
+              "from": "outer._",
+              "to": "multiply.pCoin",
               "label": "for (face, p_coin)"
             },
             {
               "kind": "flow",
-              "from": "multiply",
-              "to": "flatten",
+              "from": "multiply._",
+              "to": "flatten.nested",
               "label": "p_coin * p_score"
             },
             {
               "kind": "flow",
-              "from": "flatten",
-              "to": "outResult"
+              "from": "flatten._",
+              "to": "outResult.value"
             }
           ],
           "successions": [],

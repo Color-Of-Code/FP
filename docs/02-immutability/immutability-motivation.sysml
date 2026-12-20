@@ -3,6 +3,7 @@ package ImmutabilityMotivation {
 
     action def Comparison {
         item mutA {
+            out value;
             @FpNodePresentation {
                 :>> label = "a";
                 :>> role = "value";
@@ -14,6 +15,7 @@ package ImmutabilityMotivation {
             }
         }
         item mutB {
+            out value;
             @FpNodePresentation {
                 :>> label = "b";
                 :>> role = "value";
@@ -25,6 +27,7 @@ package ImmutabilityMotivation {
             }
         }
         item mutatedUser {
+            in value;
             @FpNodePresentation {
                 :>> label = "User: age 30 → 31";
                 :>> role = "type";
@@ -37,6 +40,7 @@ package ImmutabilityMotivation {
         }
 
         item copyA {
+            out value;
             @FpNodePresentation {
                 :>> label = "a";
                 :>> role = "value";
@@ -48,6 +52,7 @@ package ImmutabilityMotivation {
             }
         }
         item copyB {
+            out value;
             @FpNodePresentation {
                 :>> label = "b";
                 :>> role = "value";
@@ -59,6 +64,7 @@ package ImmutabilityMotivation {
             }
         }
         item original {
+            inout value;
             @FpNodePresentation {
                 :>> label = "User: age 30";
                 :>> role = "type";
@@ -70,6 +76,7 @@ package ImmutabilityMotivation {
             }
         }
         item older {
+            in value;
             @FpNodePresentation {
                 :>> label = "older: age 31";
                 :>> role = "value";
@@ -81,11 +88,11 @@ package ImmutabilityMotivation {
             }
         }
 
-        flow from mutA to mutatedUser;
-        flow from mutB to mutatedUser;
-        flow from copyA to original;
-        flow from copyB to original;
-        flow from original to older : "copy";
+        flow from mutA.value to mutatedUser.value;
+        flow from mutB.value to mutatedUser.value;
+        flow from copyA.value to original.value;
+        flow from copyB.value to original.value;
+        flow from original.value to older.value { @FpEdgePresentation { :>> label = "copy"; } }
     }
 
     view diagram : FpActivityView {

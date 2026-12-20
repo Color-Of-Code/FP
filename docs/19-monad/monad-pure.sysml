@@ -16,6 +16,7 @@ package MonadPureGeneric {
 
     action def PureFlow {
         item a0  : a {     // any plain value
+            out value : a;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value to be lifted into the monadic context.";
@@ -28,14 +29,15 @@ package MonadPureGeneric {
             }
         }
         item Ma  : Ma {    // value embedded in the monad
+            in value : Ma;
             @FpNodePresentation {
                 :>> role = "type";
                 :>> tooltip = "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind.";
             }
         }
 
-        flow from a0  to lift;
-        flow from lift to Ma;
+        flow from a0.value to lift.a;
+        flow from lift.Ma to Ma.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

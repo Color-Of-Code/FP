@@ -43,6 +43,12 @@
               {
                 "kind": "object",
                 "id": "Tfa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "T(Fa)",
                 "role": "type",
                 "tooltip": "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])"
@@ -50,6 +56,12 @@
               {
                 "kind": "object",
                 "id": "Fta",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "F(Ta)",
                 "role": "type",
                 "tooltip": "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])"
@@ -60,13 +72,13 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "Tfa",
-                "to": "seq"
+                "from": "Tfa.value",
+                "to": "seq.tfa"
               },
               {
                 "kind": "flow",
-                "from": "seq",
-                "to": "Fta"
+                "from": "seq.fta",
+                "to": "Fta.value"
               }
             ],
             "successions": [],
@@ -102,6 +114,12 @@
             {
               "kind": "object",
               "id": "Tfa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "T(Fa)",
               "role": "type",
               "tooltip": "T(Fa) — a container of effects (e.g. [Maybe a, Maybe a, ...])"
@@ -109,6 +127,12 @@
             {
               "kind": "object",
               "id": "Fta",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "F(Ta)",
               "role": "type",
               "tooltip": "F(Ta) — one effect wrapping the whole container (e.g. Maybe [a, a, ...])"
@@ -119,13 +143,13 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "Tfa",
-              "to": "seq"
+              "from": "Tfa.value",
+              "to": "seq.tfa"
             },
             {
               "kind": "flow",
-              "from": "seq",
-              "to": "Fta"
+              "from": "seq.fta",
+              "to": "Fta.value"
             }
           ],
           "successions": [],

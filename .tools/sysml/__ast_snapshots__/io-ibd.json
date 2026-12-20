@@ -37,7 +37,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "a"
@@ -88,7 +88,7 @@
                 },
                 {
                   "kind": "port",
-                  "id": "_",
+                  "id": "result",
                   "direction": "out",
                   "label": "",
                   "typeLabel": "b"
@@ -117,7 +117,7 @@
             },
             {
               "kind": "connection",
-              "from": "run_ma._",
+              "from": "run_ma.result",
               "to": "call.a",
               "label": "effects done, result a"
             },
@@ -135,7 +135,7 @@
             },
             {
               "kind": "connection",
-              "from": "run_next._",
+              "from": "run_next.result",
               "to": "result"
             }
           ],

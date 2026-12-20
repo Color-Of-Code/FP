@@ -164,6 +164,13 @@
                 "kind": "object",
                 "id": "raw",
                 "type": "String",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "String",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "Raw input — for example a request body or untrusted user data.",
                 "laneId": "plain",
@@ -174,6 +181,12 @@
               {
                 "kind": "object",
                 "id": "parseFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "String ⟶ Either e Parsed",
                 "role": "hof",
                 "tooltip": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
@@ -185,6 +198,12 @@
               {
                 "kind": "object",
                 "id": "validateFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Parsed ⟶ Either e Valid",
                 "role": "hof",
                 "tooltip": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
@@ -196,6 +215,12 @@
               {
                 "kind": "object",
                 "id": "saveFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Valid ⟶ Either e Saved",
                 "role": "hof",
                 "tooltip": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
@@ -207,6 +232,12 @@
               {
                 "kind": "object",
                 "id": "eSaved",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Either e Saved",
                 "role": "type",
                 "tooltip": "Either e Saved — Right on the happy path; the very first Left otherwise.",
@@ -221,47 +252,47 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "raw",
-                "to": "pureRaw"
+                "from": "raw.value",
+                "to": "pureRaw.a"
               },
               {
                 "kind": "flow",
-                "from": "pureRaw",
-                "to": "bindParse",
+                "from": "pureRaw._",
+                "to": "bindParse.ma",
                 "label": "Either e String"
               },
               {
                 "kind": "flow",
-                "from": "bindParse",
-                "to": "bindValidate",
+                "from": "bindParse._",
+                "to": "bindValidate.ma",
                 "label": "Either e Parsed"
               },
               {
                 "kind": "flow",
-                "from": "bindValidate",
-                "to": "bindSave",
+                "from": "bindValidate._",
+                "to": "bindSave.ma",
                 "label": "Either e Valid"
               },
               {
                 "kind": "flow",
-                "from": "bindSave",
-                "to": "eSaved",
+                "from": "bindSave._",
+                "to": "eSaved.value",
                 "label": "Either e Saved"
               },
               {
                 "kind": "flow",
-                "from": "parseFn",
-                "to": "bindParse"
+                "from": "parseFn.value",
+                "to": "bindParse.f"
               },
               {
                 "kind": "flow",
-                "from": "validateFn",
-                "to": "bindValidate"
+                "from": "validateFn.value",
+                "to": "bindValidate.f"
               },
               {
                 "kind": "flow",
-                "from": "saveFn",
-                "to": "bindSave"
+                "from": "saveFn.value",
+                "to": "bindSave.f"
               }
             ],
             "successions": [],
@@ -371,6 +402,13 @@
               "kind": "object",
               "id": "raw",
               "type": "String",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "String",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "Raw input — for example a request body or untrusted user data.",
               "laneId": "plain",
@@ -381,6 +419,12 @@
             {
               "kind": "object",
               "id": "parseFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "String ⟶ Either e Parsed",
               "role": "hof",
               "tooltip": "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.",
@@ -392,6 +436,12 @@
             {
               "kind": "object",
               "id": "validateFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Parsed ⟶ Either e Valid",
               "role": "hof",
               "tooltip": "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.",
@@ -403,6 +453,12 @@
             {
               "kind": "object",
               "id": "saveFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Valid ⟶ Either e Saved",
               "role": "hof",
               "tooltip": "save : Valid → Either e Saved. Same: supplied to bind as the continuation.",
@@ -414,6 +470,12 @@
             {
               "kind": "object",
               "id": "eSaved",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Either e Saved",
               "role": "type",
               "tooltip": "Either e Saved — Right on the happy path; the very first Left otherwise.",
@@ -428,47 +490,47 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "raw",
-              "to": "pureRaw"
+              "from": "raw.value",
+              "to": "pureRaw.a"
             },
             {
               "kind": "flow",
-              "from": "pureRaw",
-              "to": "bindParse",
+              "from": "pureRaw._",
+              "to": "bindParse.ma",
               "label": "Either e String"
             },
             {
               "kind": "flow",
-              "from": "bindParse",
-              "to": "bindValidate",
+              "from": "bindParse._",
+              "to": "bindValidate.ma",
               "label": "Either e Parsed"
             },
             {
               "kind": "flow",
-              "from": "bindValidate",
-              "to": "bindSave",
+              "from": "bindValidate._",
+              "to": "bindSave.ma",
               "label": "Either e Valid"
             },
             {
               "kind": "flow",
-              "from": "bindSave",
-              "to": "eSaved",
+              "from": "bindSave._",
+              "to": "eSaved.value",
               "label": "Either e Saved"
             },
             {
               "kind": "flow",
-              "from": "parseFn",
-              "to": "bindParse"
+              "from": "parseFn.value",
+              "to": "bindParse.f"
             },
             {
               "kind": "flow",
-              "from": "validateFn",
-              "to": "bindValidate"
+              "from": "validateFn.value",
+              "to": "bindValidate.f"
             },
             {
               "kind": "flow",
-              "from": "saveFn",
-              "to": "bindSave"
+              "from": "saveFn.value",
+              "to": "bindSave.f"
             }
           ],
           "successions": [],

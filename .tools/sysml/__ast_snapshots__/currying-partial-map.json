@@ -120,6 +120,12 @@
               {
                 "kind": "object",
                 "id": "five",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "5",
                 "role": "value",
                 "laneId": "build",
@@ -130,6 +136,12 @@
               {
                 "kind": "object",
                 "id": "add5",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "add5: b ↦ 5 + b",
                 "role": "hof",
                 "tooltip": "The returned function keeps 5 and waits for its input.",
@@ -141,6 +153,12 @@
               {
                 "kind": "object",
                 "id": "three",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "3",
                 "role": "value",
                 "laneId": "call",
@@ -151,6 +169,12 @@
               {
                 "kind": "object",
                 "id": "eight",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "8",
                 "role": "value",
                 "laneId": "call",
@@ -161,6 +185,12 @@
               {
                 "kind": "object",
                 "id": "numbers",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "[1, 2, 3]",
                 "role": "value",
                 "laneId": "map",
@@ -171,6 +201,12 @@
               {
                 "kind": "object",
                 "id": "results",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "[6, 7, 8]",
                 "role": "value",
                 "tooltip": "Each element is increased by 5; the list order is unchanged.",
@@ -185,45 +221,45 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "five",
-                "to": "curriedAdd",
+                "from": "five.value",
+                "to": "curriedAdd.value",
                 "label": "first argument"
               },
               {
                 "kind": "flow",
-                "from": "curriedAdd",
-                "to": "add5",
+                "from": "curriedAdd._",
+                "to": "add5.value",
                 "label": "returns"
               },
               {
                 "kind": "flow",
-                "from": "add5",
-                "to": "apply"
+                "from": "add5.value",
+                "to": "apply.function"
               },
               {
                 "kind": "flow",
-                "from": "three",
-                "to": "apply"
+                "from": "three.value",
+                "to": "apply.value"
               },
               {
                 "kind": "flow",
-                "from": "apply",
-                "to": "eight"
+                "from": "apply._",
+                "to": "eight.value"
               },
               {
                 "kind": "flow",
-                "from": "add5",
-                "to": "map"
+                "from": "add5.value",
+                "to": "map.function"
               },
               {
                 "kind": "flow",
-                "from": "numbers",
-                "to": "map"
+                "from": "numbers.value",
+                "to": "map.values"
               },
               {
                 "kind": "flow",
-                "from": "map",
-                "to": "results"
+                "from": "map._",
+                "to": "results.value"
               }
             ],
             "successions": [],
@@ -334,6 +370,12 @@
             {
               "kind": "object",
               "id": "five",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "5",
               "role": "value",
               "laneId": "build",
@@ -344,6 +386,12 @@
             {
               "kind": "object",
               "id": "add5",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "add5: b ↦ 5 + b",
               "role": "hof",
               "tooltip": "The returned function keeps 5 and waits for its input.",
@@ -355,6 +403,12 @@
             {
               "kind": "object",
               "id": "three",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "3",
               "role": "value",
               "laneId": "call",
@@ -365,6 +419,12 @@
             {
               "kind": "object",
               "id": "eight",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "8",
               "role": "value",
               "laneId": "call",
@@ -375,6 +435,12 @@
             {
               "kind": "object",
               "id": "numbers",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "[1, 2, 3]",
               "role": "value",
               "laneId": "map",
@@ -385,6 +451,12 @@
             {
               "kind": "object",
               "id": "results",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "[6, 7, 8]",
               "role": "value",
               "tooltip": "Each element is increased by 5; the list order is unchanged.",
@@ -399,45 +471,45 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "five",
-              "to": "curriedAdd",
+              "from": "five.value",
+              "to": "curriedAdd.value",
               "label": "first argument"
             },
             {
               "kind": "flow",
-              "from": "curriedAdd",
-              "to": "add5",
+              "from": "curriedAdd._",
+              "to": "add5.value",
               "label": "returns"
             },
             {
               "kind": "flow",
-              "from": "add5",
-              "to": "apply"
+              "from": "add5.value",
+              "to": "apply.function"
             },
             {
               "kind": "flow",
-              "from": "three",
-              "to": "apply"
+              "from": "three.value",
+              "to": "apply.value"
             },
             {
               "kind": "flow",
-              "from": "apply",
-              "to": "eight"
+              "from": "apply._",
+              "to": "eight.value"
             },
             {
               "kind": "flow",
-              "from": "add5",
-              "to": "map"
+              "from": "add5.value",
+              "to": "map.function"
             },
             {
               "kind": "flow",
-              "from": "numbers",
-              "to": "map"
+              "from": "numbers.value",
+              "to": "map.values"
             },
             {
               "kind": "flow",
-              "from": "map",
-              "to": "results"
+              "from": "map._",
+              "to": "results.value"
             }
           ],
           "successions": [],

@@ -13,13 +13,15 @@ package UncurrySignature {
     private import FpDiagram::*;
 
     part def uncurried {
-        port in  p {
+        port p {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "(a, b)";
                 :>> tooltip = "p : (a, b) — actual parameter, supplied on every call: h (x, y)";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "c";
                 :>> tooltip = "result : c — what each call returns";
@@ -40,18 +42,21 @@ package UncurrySignature {
                 :>> role = "function";
                 :>> tooltip = "Take the pair apart into the two arguments g expects, one per call.";
             }
-            port in  _ {
+            port _ {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "(a, b)";
                     :>> label = "";
                 }
             }
-            port out a {
+            port a {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out b {
+            port b {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
@@ -63,17 +68,20 @@ package UncurrySignature {
                 :>> role = "function";
                 :>> tooltip = "First call: g a returns a function still waiting for b.";
             }
-            port in  g {
+            port g {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ b ⟶ c";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ c";
                     :>> label = "";
@@ -86,17 +94,20 @@ package UncurrySignature {
                 :>> role = "function";
                 :>> tooltip = "Second call: apply the returned function to b.";
             }
-            port in  h {
+            port h {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b ⟶ c";
                 }
             }
-            port in  b {
+            port b {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "c";
                     :>> label = "";
@@ -104,11 +115,11 @@ package UncurrySignature {
             }
         }
 
-        connection connect p         to unpair._ : "pair";
-        connection connect g         to stage1.g : "captured";
-        connection connect unpair.a  to stage1.a : "1st argument";
-        connection connect stage1._  to stage2.h : "b ⟶ c (internal only)";
-        connection connect unpair.b  to stage2.b : "2nd argument";
+        connection connect p to unpair._ { @FpEdgePresentation { :>> label = "pair"; } }
+        connection connect g to stage1.g { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect unpair.a to stage1.a { @FpEdgePresentation { :>> label = "1st argument"; } }
+        connection connect stage1._ to stage2.h { @FpEdgePresentation { :>> label = "b ⟶ c (internal only)"; } }
+        connection connect unpair.b to stage2.b { @FpEdgePresentation { :>> label = "2nd argument"; } }
         connection connect stage2._  to result;
     }
 

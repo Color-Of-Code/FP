@@ -50,6 +50,7 @@ package STMBindImpl {
 
     action def STMBindProcess {
         item sa {
+            out value;
             @FpNodePresentation {
                 :>> label = "STM a";
                 :>> role = "type";
@@ -57,6 +58,7 @@ package STMBindImpl {
             }
         }
         item f {
+            out value;
             @FpNodePresentation {
                 :>> label = "a ⟶ STM b";
                 :>> role = "hof";
@@ -82,6 +84,7 @@ package STMBindImpl {
             }
         }
         item b_raw   : b {
+            inout value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the result value (still tentative, not yet committed)";
@@ -94,12 +97,14 @@ package STMBindImpl {
             }
         }
         item b       : b {          // committed
+            in value : b;
             @FpNodePresentation {
                 :>> role = "value";
                 :>> tooltip = "b — the committed result. All TVar writes from run_sa and run_sb are now atomically visible.";
             }
         }
         item retry {   // restart: run_sa again if conflict
+            in value;
             @FpNodePresentation {
                 :>> label = "STM b";
                 :>> role = "type";
@@ -107,18 +112,18 @@ package STMBindImpl {
             }
         }
 
-        flow from sa      to run_sa;
-        flow from run_sa  to build  : "a";
-        flow from f       to build;
-        flow from build   to run_sb : "STM b";
-        flow from run_sb  to b_raw;
-        flow from b_raw   to commit;
-        flow from commit  to b      : "commit — all writes visible atomically";
-        flow from commit  to retry  : "conflict — discard writes, restart entire chain";
+        flow from sa.value to run_sa.sa;
+        flow from run_sa.a to build.a { @FpEdgePresentation { :>> label = "a"; } }
+        flow from f.value to build.f;
+        flow from build.sb to run_sb.sb { @FpEdgePresentation { :>> label = "STM b"; } }
+        flow from run_sb.b to b_raw.value;
+        flow from b_raw.value to commit.b_in;
+        flow from commit.b_out to b.value { @FpEdgePresentation { :>> label = "commit — all writes visible atomically"; } }
+        flow from commit.retry to retry.value { @FpEdgePresentation { :>> label = "conflict — discard writes, restart entire chain"; } }
 
-        succession run_sa then build;
-        succession build  then run_sb;
-        succession run_sb then commit;
+        first run_sa then build;
+        first build then run_sb;
+        first run_sb then commit;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

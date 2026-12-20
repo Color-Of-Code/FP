@@ -133,6 +133,12 @@
               {
                 "kind": "object",
                 "id": "path",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "FilePath",
                 "role": "value",
                 "tooltip": "FilePath — plain input. Pure callers see only this in the API.",
@@ -144,6 +150,12 @@
               {
                 "kind": "object",
                 "id": "readFileFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "FilePath ⟶ IO Config",
                 "role": "hof",
                 "tooltip": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
@@ -155,6 +167,12 @@
               {
                 "kind": "object",
                 "id": "logCompFn",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "Config ⟶ IO Int",
                 "role": "hof",
                 "tooltip": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
@@ -166,6 +184,12 @@
               {
                 "kind": "object",
                 "id": "ioResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "IO Int",
                 "role": "type",
                 "tooltip": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.",
@@ -180,36 +204,36 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "path",
-                "to": "purePath"
+                "from": "path.value",
+                "to": "purePath.a"
               },
               {
                 "kind": "flow",
-                "from": "purePath",
-                "to": "bindRead",
+                "from": "purePath._",
+                "to": "bindRead.ma",
                 "label": "IO FilePath"
               },
               {
                 "kind": "flow",
-                "from": "bindRead",
-                "to": "bindLogComp",
+                "from": "bindRead._",
+                "to": "bindLogComp.ma",
                 "label": "IO Config"
               },
               {
                 "kind": "flow",
-                "from": "bindLogComp",
-                "to": "ioResult",
+                "from": "bindLogComp._",
+                "to": "ioResult.value",
                 "label": "IO Int"
               },
               {
                 "kind": "flow",
-                "from": "readFileFn",
-                "to": "bindRead"
+                "from": "readFileFn.value",
+                "to": "bindRead.f"
               },
               {
                 "kind": "flow",
-                "from": "logCompFn",
-                "to": "bindLogComp"
+                "from": "logCompFn.value",
+                "to": "bindLogComp.f"
               }
             ],
             "successions": [],
@@ -301,6 +325,12 @@
             {
               "kind": "object",
               "id": "path",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "FilePath",
               "role": "value",
               "tooltip": "FilePath — plain input. Pure callers see only this in the API.",
@@ -312,6 +342,12 @@
             {
               "kind": "object",
               "id": "readFileFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "FilePath ⟶ IO Config",
               "role": "hof",
               "tooltip": "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.",
@@ -323,6 +359,12 @@
             {
               "kind": "object",
               "id": "logCompFn",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "Config ⟶ IO Int",
               "role": "hof",
               "tooltip": "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.",
@@ -334,6 +376,12 @@
             {
               "kind": "object",
               "id": "ioResult",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "IO Int",
               "role": "type",
               "tooltip": "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.",
@@ -348,36 +396,36 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "path",
-              "to": "purePath"
+              "from": "path.value",
+              "to": "purePath.a"
             },
             {
               "kind": "flow",
-              "from": "purePath",
-              "to": "bindRead",
+              "from": "purePath._",
+              "to": "bindRead.ma",
               "label": "IO FilePath"
             },
             {
               "kind": "flow",
-              "from": "bindRead",
-              "to": "bindLogComp",
+              "from": "bindRead._",
+              "to": "bindLogComp.ma",
               "label": "IO Config"
             },
             {
               "kind": "flow",
-              "from": "bindLogComp",
-              "to": "ioResult",
+              "from": "bindLogComp._",
+              "to": "ioResult.value",
               "label": "IO Int"
             },
             {
               "kind": "flow",
-              "from": "readFileFn",
-              "to": "bindRead"
+              "from": "readFileFn.value",
+              "to": "bindRead.f"
             },
             {
               "kind": "flow",
-              "from": "logCompFn",
-              "to": "bindLogComp"
+              "from": "logCompFn.value",
+              "to": "bindLogComp.f"
             }
           ],
           "successions": [],

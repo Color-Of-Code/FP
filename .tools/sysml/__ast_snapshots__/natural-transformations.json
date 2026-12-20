@@ -126,12 +126,24 @@
               {
                 "kind": "object",
                 "id": "fa",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "F a",
                 "role": "value"
               },
               {
                 "kind": "object",
                 "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
                 "label": "f :: a ⟶ b",
                 "role": "hof",
                 "tooltip": "The same ordinary function is used on both routes."
@@ -139,6 +151,12 @@
               {
                 "kind": "object",
                 "id": "equals",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "=",
                 "role": "function",
                 "tooltip": "Both routes produce the same G b."
@@ -149,43 +167,43 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "fa",
-                "to": "fmapF"
+                "from": "fa.value",
+                "to": "fmapF.function"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "fmapF"
+                "from": "f.value",
+                "to": "fmapF.value"
               },
               {
                 "kind": "flow",
-                "from": "fmapF",
-                "to": "alphaB"
+                "from": "fmapF._",
+                "to": "alphaB.value"
               },
               {
                 "kind": "flow",
-                "from": "fa",
-                "to": "alphaA"
+                "from": "fa.value",
+                "to": "alphaA.value"
               },
               {
                 "kind": "flow",
-                "from": "alphaA",
-                "to": "fmapG"
+                "from": "alphaA._",
+                "to": "fmapG.function"
               },
               {
                 "kind": "flow",
-                "from": "f",
-                "to": "fmapG"
+                "from": "f.value",
+                "to": "fmapG.value"
               },
               {
                 "kind": "flow",
-                "from": "alphaB",
-                "to": "equals"
+                "from": "alphaB._",
+                "to": "equals.value"
               },
               {
                 "kind": "flow",
-                "from": "fmapG",
-                "to": "equals"
+                "from": "fmapG._",
+                "to": "equals.value"
               }
             ],
             "successions": [],
@@ -233,12 +251,24 @@
             {
               "kind": "object",
               "id": "fa",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "F a",
               "role": "value"
             },
             {
               "kind": "object",
               "id": "f",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "out"
+                }
+              ],
               "label": "f :: a ⟶ b",
               "role": "hof",
               "tooltip": "The same ordinary function is used on both routes."
@@ -246,6 +276,12 @@
             {
               "kind": "object",
               "id": "equals",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "=",
               "role": "function",
               "tooltip": "Both routes produce the same G b."
@@ -256,43 +292,43 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "fa",
-              "to": "fmapF"
+              "from": "fa.value",
+              "to": "fmapF.function"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "fmapF"
+              "from": "f.value",
+              "to": "fmapF.value"
             },
             {
               "kind": "flow",
-              "from": "fmapF",
-              "to": "alphaB"
+              "from": "fmapF._",
+              "to": "alphaB.value"
             },
             {
               "kind": "flow",
-              "from": "fa",
-              "to": "alphaA"
+              "from": "fa.value",
+              "to": "alphaA.value"
             },
             {
               "kind": "flow",
-              "from": "alphaA",
-              "to": "fmapG"
+              "from": "alphaA._",
+              "to": "fmapG.function"
             },
             {
               "kind": "flow",
-              "from": "f",
-              "to": "fmapG"
+              "from": "f.value",
+              "to": "fmapG.value"
             },
             {
               "kind": "flow",
-              "from": "alphaB",
-              "to": "equals"
+              "from": "alphaB._",
+              "to": "equals.value"
             },
             {
               "kind": "flow",
-              "from": "fmapG",
-              "to": "equals"
+              "from": "fmapG._",
+              "to": "equals.value"
             }
           ],
           "successions": [],

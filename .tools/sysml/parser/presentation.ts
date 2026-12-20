@@ -95,7 +95,9 @@ function validateMetadata(
 ): void {
   const owner = usage.$container;
   const name = usage.name.replace(/^FpDiagram::/, "");
-  const expected = G.isViewUsage(owner) ? "FpViewPresentation" : "FpNodePresentation";
+  const isEdge = G.isFlowUsage(owner) || G.isConnectionUsage(owner) || G.isSuccessionUsage(owner);
+  const expected = G.isViewUsage(owner) ? "FpViewPresentation"
+    : isEdge ? "FpEdgePresentation" : "FpNodePresentation";
   const matches = visibleMembers(packages, scope, usage.name);
   const target = library.members.filter(G.isMetadataDef).find(member => member.name === expected);
   if (name !== expected || matches.length !== 1 || !target || matches[0] !== target) {
@@ -103,14 +105,14 @@ function validateMetadata(
   }
   if (G.isActionDef(owner) || G.isPartDef(owner)) {
     if (usage.target === undefined) {
-      throw new Error(`Presentation metadata in '${owner.name}' requires an 'about' note target.`);
+      throw new Error(`Presentation metadata in '${owner.name}' requires an 'about' comment target.`);
     }
     const targets = owner.members.filter(member => "id" in member && member.id === usage.target);
-    if (targets.length !== 1 || !G.isNoteUsage(targets[0])) {
-      throw new Error(`Presentation metadata target '${usage.target}' must resolve to exactly one note in '${owner.name}'.`);
+    if (targets.length !== 1 || !G.isCommentUsage(targets[0])) {
+      throw new Error(`Presentation metadata target '${usage.target}' must resolve to exactly one comment in '${owner.name}'.`);
     }
   } else if (usage.target !== undefined) {
-    throw new Error("An 'about' presentation target is only supported for notes in an action or part definition.");
+    throw new Error("An 'about' presentation target is only supported for comments in an action or part definition.");
   }
   usage.fields.forEach(({ key }) => {
     if (!target.attributes.some(attribute => attribute.name === key)) {

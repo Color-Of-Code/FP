@@ -12,13 +12,15 @@ package ReaderSignature {
     private import FpDiagram::*;
 
     part def bound {
-        port in  r {
+        port r {
+            in value;
             @FpNodePresentation {
                 :>> typeLabel = "r";
                 :>> tooltip = "r — the read-only environment, supplied each time the Reader is run";
             }
         }
-        port out result {
+        port result {
+            out value;
             @FpNodePresentation {
                 :>> typeLabel = "b";
                 :>> tooltip = "result : b — the result of running the composed Reader with r";
@@ -46,17 +48,20 @@ package ReaderSignature {
                 :>> role = "function";
                 :>> tooltip = "Run the first computation with the environment: ma r.";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Reader r a";
                 }
             }
-            port in  r {
+            port r {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "r";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                     :>> label = "";
@@ -69,17 +74,20 @@ package ReaderSignature {
                 :>> role = "function";
                 :>> tooltip = "Apply f to the result: yields the next Reader, not yet run.";
             }
-            port in  f {
+            port f {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a ⟶ Reader r b";
                 }
             }
-            port in  a {
+            port a {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "a";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "Reader r b";
                     :>> label = "";
@@ -92,17 +100,20 @@ package ReaderSignature {
                 :>> role = "function";
                 :>> tooltip = "The Reader-specific join: run the Reader that f built with the SAME environment r — (f a) r.";
             }
-            port in  m {
+            port m {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "Reader r b";
                 }
             }
-            port in  r {
+            port r {
+                in value;
                 @FpNodePresentation {
                     :>> typeLabel = "r";
                 }
             }
-            port out _ {
+            port _ {
+                out value;
                 @FpNodePresentation {
                     :>> typeLabel = "b";
                     :>> label = "";
@@ -110,12 +121,12 @@ package ReaderSignature {
             }
         }
 
-        connection connect ma         to run_ma.m : "captured";
-        connection connect r          to run_ma.r : "env r";
-        connection connect run_ma._   to call.a : "result";
-        connection connect f          to call.f : "captured";
-        connection connect call._     to run_next.m : "next Reader";
-        connection connect r          to run_next.r : "same r";
+        connection connect ma to run_ma.m { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect r to run_ma.r { @FpEdgePresentation { :>> label = "env r"; } }
+        connection connect run_ma._ to call.a { @FpEdgePresentation { :>> label = "result"; } }
+        connection connect f to call.f { @FpEdgePresentation { :>> label = "captured"; } }
+        connection connect call._ to run_next.m { @FpEdgePresentation { :>> label = "next Reader"; } }
+        connection connect r to run_next.r { @FpEdgePresentation { :>> label = "same r"; } }
         connection connect run_next._ to result;
     }
 

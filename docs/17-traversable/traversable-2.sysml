@@ -18,6 +18,7 @@ package TraversableSequence {
 
     action def SequenceProcess {
         item Tfa {  // container of effects
+            out value;
             @FpNodePresentation {
                 :>> label = "T(Fa)";
                 :>> role = "type";
@@ -31,6 +32,7 @@ package TraversableSequence {
             }
         }
         item Fta {  // single effect wrapping container
+            in value;
             @FpNodePresentation {
                 :>> label = "F(Ta)";
                 :>> role = "type";
@@ -38,8 +40,8 @@ package TraversableSequence {
             }
         }
 
-        flow from Tfa to seq;
-        flow from seq to Fta;
+        flow from Tfa.value to seq.tfa;
+        flow from seq.fta to Fta.value;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {

@@ -13,8 +13,15 @@
 package CompositionSignature {
     private import FpDiagram::*;
 
+    item def A;
+    item def B;
+    item def C;
+    part def FunctionAB;
+    part def FunctionBC;
+
     part def composed {
-        port in  x {
+        port x {
+            in value : A;
             @FpNodePresentation {
                 :>> typeLabel = "A";
                 :>> laneId = "applications";
@@ -26,7 +33,8 @@ package CompositionSignature {
                 :>> tooltip = "x : A — actual parameter, supplied on every call: h x";
             }
         }
-        port out result {
+        port result {
+            out value : C;
             @FpNodePresentation {
                 :>> typeLabel = "C";
                 :>> laneId = "applications";
@@ -39,7 +47,7 @@ package CompositionSignature {
             }
         }
 
-        part f {
+        part f : FunctionAB {
             @FpNodePresentation {
                 :>> typeLabel = "A ⟶ B — captured";
                 :>> role = "hof";
@@ -50,7 +58,7 @@ package CompositionSignature {
                 :>> laneMemberOrder = "1";
             }
         }
-        part g {
+        part g : FunctionBC {
             @FpNodePresentation {
                 :>> typeLabel = "B ⟶ C — captured";
                 :>> role = "hof";
@@ -72,17 +80,20 @@ package CompositionSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
-            port in  f {
+            port f {
+                in value : FunctionAB;
                 @FpNodePresentation {
                     :>> typeLabel = "A ⟶ B";
                 }
             }
-            port in  x {
+            port x {
+                in value : A;
                 @FpNodePresentation {
                     :>> typeLabel = "A";
                 }
             }
-            port out _ {
+            port _ {
+                out value : B;
                 @FpNodePresentation {
                     :>> typeLabel = "B";
                     :>> label = "";
@@ -99,17 +110,20 @@ package CompositionSignature {
                 :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
-            port in  g {
+            port g {
+                in value : FunctionBC;
                 @FpNodePresentation {
                     :>> typeLabel = "B ⟶ C";
                 }
             }
-            port in  b {
+            port b {
+                in value : B;
                 @FpNodePresentation {
                     :>> typeLabel = "B";
                 }
             }
-            port out _ {
+            port _ {
+                out value : C;
                 @FpNodePresentation {
                     :>> typeLabel = "C";
                     :>> label = "";
@@ -118,8 +132,8 @@ package CompositionSignature {
         }
 
         connection connect f       to apply_f.f;
-        connection connect x       to apply_f.x : "argument";
-        connection connect apply_f._ to apply_g.b : "B (internal only)";
+        connection connect x to apply_f.x { @FpEdgePresentation { :>> label = "argument"; } }
+        connection connect apply_f._ to apply_g.b { @FpEdgePresentation { :>> label = "B (internal only)"; } }
         connection connect g       to apply_g.g;
         connection connect apply_g._ to result;
     }

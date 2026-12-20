@@ -92,22 +92,48 @@
                 "kind": "object",
                 "id": "seed",
                 "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "out"
+                  }
+                ],
                 "role": "value",
                 "tooltip": "A seed determines the next observable piece of the stream."
               },
               {
                 "kind": "object",
                 "id": "stream",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
                 "label": "Stream Int"
               },
               {
                 "kind": "object",
                 "id": "value",
-                "type": "Int"
+                "type": "Int",
+                "features": [
+                  {
+                    "id": "value",
+                    "type": "Int",
+                    "direction": "in"
+                  }
+                ]
               },
               {
                 "kind": "object",
                 "id": "rest",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
                 "label": "Stream Int"
               }
             ],
@@ -116,33 +142,33 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "seed",
-                "to": "ana"
+                "from": "seed.value",
+                "to": "ana.seed"
               },
               {
                 "kind": "flow",
-                "from": "ana",
-                "to": "stream"
+                "from": "ana.stream",
+                "to": "stream.value"
               },
               {
                 "kind": "flow",
-                "from": "stream",
-                "to": "head"
+                "from": "stream.value",
+                "to": "head.stream"
               },
               {
                 "kind": "flow",
-                "from": "head",
-                "to": "value"
+                "from": "head.head",
+                "to": "value.value"
               },
               {
                 "kind": "flow",
-                "from": "stream",
-                "to": "tail"
+                "from": "stream.value",
+                "to": "tail.stream"
               },
               {
                 "kind": "flow",
-                "from": "tail",
-                "to": "rest"
+                "from": "tail.tail",
+                "to": "rest.value"
               }
             ],
             "successions": [],
@@ -191,22 +217,48 @@
               "kind": "object",
               "id": "seed",
               "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "out"
+                }
+              ],
               "role": "value",
               "tooltip": "A seed determines the next observable piece of the stream."
             },
             {
               "kind": "object",
               "id": "stream",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "inout"
+                }
+              ],
               "label": "Stream Int"
             },
             {
               "kind": "object",
               "id": "value",
-              "type": "Int"
+              "type": "Int",
+              "features": [
+                {
+                  "id": "value",
+                  "type": "Int",
+                  "direction": "in"
+                }
+              ]
             },
             {
               "kind": "object",
               "id": "rest",
+              "features": [
+                {
+                  "id": "value",
+                  "direction": "in"
+                }
+              ],
               "label": "Stream Int"
             }
           ],
@@ -215,33 +267,33 @@
           "flows": [
             {
               "kind": "flow",
-              "from": "seed",
-              "to": "ana"
+              "from": "seed.value",
+              "to": "ana.seed"
             },
             {
               "kind": "flow",
-              "from": "ana",
-              "to": "stream"
+              "from": "ana.stream",
+              "to": "stream.value"
             },
             {
               "kind": "flow",
-              "from": "stream",
-              "to": "head"
+              "from": "stream.value",
+              "to": "head.stream"
             },
             {
               "kind": "flow",
-              "from": "head",
-              "to": "value"
+              "from": "head.head",
+              "to": "value.value"
             },
             {
               "kind": "flow",
-              "from": "stream",
-              "to": "tail"
+              "from": "stream.value",
+              "to": "tail.stream"
             },
             {
               "kind": "flow",
-              "from": "tail",
-              "to": "rest"
+              "from": "tail.tail",
+              "to": "rest.value"
             }
           ],
           "successions": [],

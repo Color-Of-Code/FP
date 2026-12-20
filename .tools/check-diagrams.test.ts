@@ -11,9 +11,9 @@ const sourceWithTitle = (title?: string): string => `package Example {
     private import FpDiagram::*;
 
     action def Calculation {
-        item input;
-        item output;
-        flow from input to output;
+        item input { out value; }
+        item output { in value; }
+        flow from input.value to output.value;
     }
 
     view diagram : FpActivityView {
@@ -84,15 +84,15 @@ describe("checkDiagrams", () => {
     });
   });
 
-  it("reports duplicate nodes, dangling flows and missing note attachments with the source path", async () => {
+  it("reports duplicate nodes, dangling flows and missing comment targets with the source path", async () => {
     const source = sourceWithTitle("Expected title").replace(
-      "item output;",
-      'item input;\n        note warning on absent : "Warning";',
+      "item output { in value; }",
+      'item input { out value; }\n        comment warning about absent /* Warning */',
     );
     const errors = [
-      "duplicate ID 'input' in graph nodes",
-      "note 'warning': unknown target 'absent'",
-      "flow 'input' -> 'output': unknown node 'output'",
+      "comment 'warning': unknown target 'absent'",
+      "duplicate ID 'input' in activity members",
+      "flow 'input.value' -> 'output.value': unknown node 'output'",
     ];
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual(errors.map(error => `docs/example/diagram.sysml: ${error}`));
@@ -103,22 +103,22 @@ describe("checkDiagrams", () => {
   it("reports independent title, node-budget and graph errors in rule order", () => {
     const extraItems = Array.from({ length: 19 }, (_, index) => `item extra${index} : Int;`).join("\n");
     const source = sourceWithTitle()
-      .replace("item output;", `item output;\n        ${extraItems}`)
-      .replace("flow from input to output;", "flow from input to absent;");
+      .replace("item output { in value; }", `item output { in value; }\n        ${extraItems}`)
+      .replace("flow from input.value to output.value;", "flow from input.value to absent.value;");
 
     withRepo(source, "![Diagram](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
         "docs/example/diagram.sysml: view documentation must provide a title",
         "docs/example/diagram.sysml: 21 rendered nodes exceeds the budget of 20",
-        "docs/example/diagram.sysml: flow 'input' -> 'absent': unknown node 'absent'",
+        "docs/example/diagram.sysml: flow 'input.value' -> 'absent.value': unknown node 'absent'",
       ]);
     });
   });
 
   it("allows an unattached note", async () => {
     const source = sourceWithTitle("Expected title").replace(
-      "flow from input to output;",
-      'flow from input to output;\n        note hint : "Unattached annotation";',
+      "flow from input.value to output.value;",
+      'flow from input.value to output.value;\n        comment hint /* Unattached annotation */',
     );
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([]);
@@ -131,7 +131,7 @@ describe("checkDiagrams", () => {
 package Example {
     private import FpDiagram::*;
     part def Calculation {
-        port in input : Int;
+        port input { in value : Int; }
         connection connect input to absent;
     }
     view diagram : FpIbdView {
@@ -181,7 +181,7 @@ package Example {
   it("does not run graph checks when the exposed definition cannot be resolved", () => {
     const source = sourceWithTitle("Expected title")
       .replace("expose Calculation;", "expose Other::Calculation;")
-      .replace("flow from input to output;", "flow from input to absent;");
+      .replace("flow from input.value to output.value;", "flow from input.value to absent.value;");
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([
         "docs/example/diagram.sysml: exposed definition 'Other::Calculation' was not found",

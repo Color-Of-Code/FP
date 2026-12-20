@@ -15,8 +15,9 @@
                 {
                   "kind": "port",
                   "id": "n",
-                  "type": "Int",
-                  "direction": "in"
+                  "type": "ScalarValues::Integer",
+                  "direction": "in",
+                  "typeLabel": "Int"
                 },
                 {
                   "kind": "port",
@@ -35,8 +36,9 @@
             {
               "kind": "port",
               "id": "n",
-              "type": "Int",
+              "type": "ScalarValues::Integer",
               "direction": "in",
+              "typeLabel": "Int",
               "tooltip": "n is supplied when adder is called."
             },
             {
