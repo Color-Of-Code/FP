@@ -5,7 +5,7 @@ import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
-import type { ActivityDef, PartDef } from "./sysml/model/ast.ts";
+import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
 
@@ -43,15 +43,15 @@ function nodeCount(definition: ActivityDef | PartDef): number {
     : definition.parts.length + definition.notes.length;
 }
 
-type SourceParse =
+type SourceStatus =
   | { kind: "parsed"; title: string | undefined }
-  | { kind: "failed"; message: string };
+  | { kind: "failed"; stage: "read" | "parse"; message: string };
 
 interface SourceAnalysis {
   source: string;
   svg: string;
   errors: string[];
-  parse: SourceParse;
+  sourceStatus: SourceStatus;
 }
 
 interface DiagramFiles {
@@ -75,6 +75,57 @@ function findDiagramFiles(docsRoot: string): DiagramFiles {
   };
 }
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+type Attempt<T> =
+  | { kind: "success"; value: T }
+  | { kind: "failure"; message: string };
+
+function attempt<T>(operation: () => T): Attempt<T> {
+  try {
+    return { kind: "success", value: operation() };
+  } catch (error) {
+    return { kind: "failure", message: errorMessage(error) };
+  }
+}
+
+function analyzeParsedModel(
+  relativeSource: string,
+  missingSvg: readonly string[],
+  model: Model,
+): { errors: string[]; sourceStatus: SourceStatus } {
+  const title = model.diagram.title?.trim();
+  const views = model.packages.flatMap((pkg) => pkg.views);
+  if (views.length !== 1) {
+    return {
+      errors: [...missingSvg, `${relativeSource}: expected exactly one view, found ${views.length}`],
+      sourceStatus: { kind: "parsed", title },
+    };
+  }
+
+  const definition = resolveDiagram(model.packages).match?.definition;
+  const count = definition && nodeCount(definition);
+  return {
+    errors: [
+      ...missingSvg,
+      ...(!title
+        ? [`${relativeSource}: view documentation must provide a title`]
+        : []),
+      ...(count === undefined
+        ? [`${relativeSource}: ${model.diagram.render === undefined
+          ? "no definition available to render"
+          : `exposed definition '${model.diagram.render}' was not found`}`]
+        : count > NODE_BUDGET
+          ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
+          : []),
+      ...(definition ? graphErrors(definition).map(error => `${relativeSource}: ${error}`) : []),
+    ],
+    sourceStatus: { kind: "parsed", title },
+  };
+}
+
 function analyzeSysmlSource(
   repoRoot: string,
   source: string,
@@ -84,49 +135,28 @@ function analyzeSysmlSource(
   const svg = source.replace(/\.sysml$/, ".svg");
   const missingSvg = fs.existsSync(svg) ? [] : [`${relativeSource}: missing sibling SVG`];
 
-  try {
-    const model = parseSource(fs.readFileSync(source, "utf8"));
-    const title = model.diagram.title?.trim();
-    const views = model.packages.flatMap((pkg) => pkg.views);
-    if (views.length !== 1) {
-      return {
-        source,
-        svg,
-        errors: [...missingSvg, `${relativeSource}: expected exactly one view, found ${views.length}`],
-        parse: { kind: "parsed", title },
-      };
-    }
-
-    const definition = resolveDiagram(model.packages).match?.definition;
-    const count = definition && nodeCount(definition);
+  const contents = attempt(() => fs.readFileSync(source, "utf8"));
+  if (contents.kind === "failure") {
     return {
       source,
       svg,
-      errors: [
-        ...missingSvg,
-        ...(!title
-          ? [`${relativeSource}: view documentation must provide a title`]
-          : []),
-        ...(count === undefined
-          ? [`${relativeSource}: ${model.diagram.render === undefined
-            ? "no definition available to render"
-            : `exposed definition '${model.diagram.render}' was not found`}`]
-          : count > NODE_BUDGET
-            ? [`${relativeSource}: ${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
-            : []),
-        ...(definition ? graphErrors(definition).map(error => `${relativeSource}: ${error}`) : []),
-      ],
-      parse: { kind: "parsed", title },
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      source,
-      svg,
-      errors: [...missingSvg, `${relativeSource}: failed to parse SysML source: ${message}`],
-      parse: { kind: "failed", message },
+      errors: [...missingSvg, `${relativeSource}: failed to read SysML source: ${contents.message}`],
+      sourceStatus: { kind: "failed", stage: "read", message: contents.message },
     };
   }
+
+  const parsed = attempt(() => parseSource(contents.value));
+  if (parsed.kind === "failure") {
+    return {
+      source,
+      svg,
+      errors: [...missingSvg, `${relativeSource}: failed to parse SysML source: ${parsed.message}`],
+      sourceStatus: { kind: "failed", stage: "parse", message: parsed.message },
+    };
+  }
+
+  const analysis = analyzeParsedModel(relativeSource, missingSvg, parsed.value);
+  return { source, svg, ...analysis };
 }
 
 function checkMarkdownImage(
@@ -156,14 +186,17 @@ function checkMarkdownImage(
   }
 
   const analysis = sourceBySvg.get(imagePath)!;
-  if (analysis.parse.kind === "failed") {
+  if (analysis.sourceStatus.kind === "failed") {
     return {
-      errors: [...emptyAlt, `${location}: failed to parse source: ${analysis.parse.message}`],
+      errors: [
+        ...emptyAlt,
+        `${location}: failed to ${analysis.sourceStatus.stage} source: ${analysis.sourceStatus.message}`,
+      ],
       referencedSvg: imagePath,
     };
   }
 
-  const { title } = analysis.parse;
+  const { title } = analysis.sourceStatus;
   return {
     errors: [
       ...emptyAlt,

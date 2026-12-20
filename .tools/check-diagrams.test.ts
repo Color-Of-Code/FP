@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -187,6 +188,47 @@ package Example {
           expect.stringMatching(/^docs\/page\.md:1: failed to parse source:/),
         ]));
         expect(errors).not.toContain("docs/example/diagram.svg: orphan SVG is not embedded in Markdown");
+      },
+    );
+  });
+
+  it("distinguishes an unreadable source from malformed SysML", () => {
+    withRepo(
+      sourceWithTitle("Expected title"),
+      "![Expected title](./example/diagram.svg)\n",
+      (repoRoot) => {
+        const readError = new Error("permission denied");
+        const read = vi.spyOn(fs, "readFileSync").mockImplementationOnce(() => {
+          throw readError;
+        });
+        try {
+          expect(checkDiagrams(repoRoot)).toEqual([
+            "docs/example/diagram.sysml: failed to read SysML source: permission denied",
+            "docs/page.md:1: failed to read source: permission denied",
+          ]);
+        } finally {
+          read.mockRestore();
+        }
+      },
+    );
+  });
+
+  it("does not report diagram-rule failures as parse errors", () => {
+    withRepo(
+      sourceWithTitle("Expected title"),
+      "![Expected title](./example/diagram.svg)\n",
+      (repoRoot) => {
+        const parseSource = (contents: string) => {
+          const model = parse(contents);
+          Object.defineProperty(model.diagram, "title", {
+            get: () => {
+              throw new Error("diagram rule failed");
+            },
+          });
+          return model;
+        };
+
+        expect(() => checkDiagrams(repoRoot, parseSource)).toThrow("diagram rule failed");
       },
     );
   });
