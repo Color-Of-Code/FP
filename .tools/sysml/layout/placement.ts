@@ -51,6 +51,11 @@ function indexFlows(edges: readonly GEdge[]): FlowLookups {
   };
 }
 
+function uniqueFeed<T>(feeds: readonly T[]): O.Option<T> {
+  const [feed] = feeds;
+  return feeds.length === 1 && feed !== undefined ? O.some(feed) : O.none;
+}
+
 function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
   const byId = indexBy(nodes, n => n.id);
   const targets = new Set(edges.map(e => e.to));
@@ -58,15 +63,32 @@ function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], 
     if (node.kind !== "action" || node.inPins.length === 0) return [];
     const incoming = flows.allIncoming.get(node.id) ?? [];
     const objectIncoming = flows.objectIncoming.get(node.id) ?? [];
-    const inputs = node.inPins.flatMap(pin => {
-      const feeds = objectIncoming.filter(e => e.dstPin === pin);
-      const feed = feeds[0];
-      const source = feed && byId.get(feed.from);
-      return feeds.length === 1 && source?.kind === "object" && !targets.has(source.id)
-        && node.pinBoxes?.in[pin]?.side === "W" ? [{ pin, source }] : [];
-    });
-    return inputs.length === node.inPins.length && incoming.length === inputs.length
-      ? [{ node, inputs, sources: new Set(inputs.map(input => input.source.id)) }] : [];
+    const inputs = pipe(
+      node.inPins,
+      RA.traverse(O.Applicative)(pin =>
+        pipe(
+          uniqueFeed(objectIncoming.filter(edge => edge.dstPin === pin)),
+          O.chain(feed => O.fromNullable(byId.get(feed.from))),
+          O.chain(source => {
+            if (
+              source.kind !== "object" ||
+              targets.has(source.id) ||
+              node.pinBoxes?.in[pin]?.side !== "W"
+            ) return O.none;
+            return O.some({ pin, source });
+          }),
+        ),
+      ),
+    );
+    return pipe(
+      inputs,
+      O.match(
+        () => [],
+        validInputs => incoming.length === validInputs.length
+          ? [{ node, inputs: validInputs, sources: new Set(validInputs.map(input => input.source.id)) }]
+          : [],
+      ),
+    );
   });
   return branches.flatMap(({ node, inputs, sources }) => {
     const peers = branches.filter(peer => peer.node.id !== node.id
@@ -116,15 +138,17 @@ function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<
     const outgoing = flows.objectOutgoing.get(node.id) ?? [];
     const positionOf = (pin: string): O.Option<number> => {
       if (node.pinBoxes?.out[pin]?.side !== "E") return O.none;
-      const feeds = outgoing.filter(edge => edge.srcPin === pin);
-      if (feeds.length !== 1) return O.none;
-      const feed = feeds[0];
-      if (!feed) return O.none;
-      const target = byId.get(feed.to);
-      if (!target || target.x <= node.x || feed.dstPin === undefined) return O.none;
-      const input = target.pinBoxes?.in[feed.dstPin];
-      if (input?.side !== "W") return O.none;
-      return O.some(target.y - target.h / 2 + input.y + PIN_SZ / 2);
+      return pipe(
+        uniqueFeed(outgoing.filter(edge => edge.srcPin === pin)),
+        O.chain(feed => {
+          const target = byId.get(feed.to);
+          if (!target || target.x <= node.x || feed.dstPin === undefined) return O.none;
+          const input = target.pinBoxes?.in[feed.dstPin];
+          return input?.side === "W"
+            ? O.some(target.y - target.h / 2 + input.y + PIN_SZ / 2)
+            : O.none;
+        }),
+      );
     };
     return pipe(
       changedPinOrder(node.outPins, positionOf),
@@ -153,18 +177,20 @@ function inputOrders(
     const incoming = flows.objectIncoming.get(node.id) ?? [];
     if (incoming.length !== node.inPins.length) return [];
     const positionOf = (pin: string): O.Option<number> => {
-      const feeds = incoming.filter(edge => edge.dstPin === pin);
-      if (feeds.length !== 1 || node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
-      const edge = feeds[0];
-      if (!edge) return O.none;
-      const source = byId.get(edge.from);
-      if (!source || source[forward] >= node[forward]) return O.none;
-      const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
-      if (source.kind === "action" && sourcePin?.side !== outputSide) return O.none;
-      const position = sourcePin
-        ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2
-        : source[across];
-      return O.some(position);
+      if (node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
+      return pipe(
+        uniqueFeed(incoming.filter(edge => edge.dstPin === pin)),
+        O.chain(edge => {
+          const source = byId.get(edge.from);
+          if (!source || source[forward] >= node[forward]) return O.none;
+          const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
+          if (source.kind === "action" && sourcePin?.side !== outputSide) return O.none;
+          const position = sourcePin
+            ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2
+            : source[across];
+          return O.some(position);
+        }),
+      );
     };
     return pipe(
       changedPinOrder(node.inPins, positionOf),

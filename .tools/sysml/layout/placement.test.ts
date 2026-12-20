@@ -110,6 +110,33 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
   return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first };
 }
 
+function parallelBranchFixture(extraIncoming = false) {
+  const source = node("source", {});
+  const narrow = node("narrow", {
+    kind: "action",
+    x: 100,
+    w: 40,
+    inPins: ["value"],
+    pinBoxes: { in: { value: { side: "W", x: 0, y: 0 } }, out: {} },
+  });
+  const wide = node("wide", {
+    kind: "action",
+    x: 130,
+    y: 40,
+    w: 80,
+    inPins: ["value"],
+    pinBoxes: { in: { value: { side: "W", x: 0, y: 0 } }, out: {} },
+  });
+  const edges = [
+    { kind: "objectFlow" as const, isHof: false, from: source.id, to: narrow.id, dstPin: "value" },
+    ...(extraIncoming ? [{ kind: "controlFlow" as const, from: source.id, to: narrow.id }] : []),
+    { kind: "objectFlow" as const, isHof: false, from: source.id, to: wide.id, dstPin: "value" },
+  ];
+  const nodes = [source, narrow, wide];
+  const first: PlacementCandidate = { width: 240, positioned: nodes, routedEdges: [] };
+  return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first };
+}
+
 it.each([
   { rankdir: "LR" as const, connectivity: "unconnected" as const },
   { rankdir: "LR" as const, connectivity: "multiply connected" as const },
@@ -191,6 +218,31 @@ it("does not call ELK again when neither retry has a proposal", async () => {
   layout.mockResolvedValue(first);
 
   await optimizePlacement(nodes, [], ctx);
+
+  expect(layout).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a width-only parallel-branch proposal", async () => {
+  const { nodes, edges, ctx, first } = parallelBranchFixture();
+  layout.mockResolvedValue(first);
+
+  await optimizePlacement(nodes, edges, ctx);
+
+  expect(layout).toHaveBeenCalledTimes(2);
+  expect(layout).toHaveBeenNthCalledWith(
+    2,
+    expect.any(Array),
+    edges,
+    ctx,
+    new Map([["narrow", 80], ["wide", 80]]),
+  );
+});
+
+it("rejects a parallel branch with an extra non-object incoming edge", async () => {
+  const { nodes, edges, ctx, first } = parallelBranchFixture(true);
+  layout.mockResolvedValue(first);
+
+  await optimizePlacement(nodes, edges, ctx);
 
   expect(layout).toHaveBeenCalledTimes(1);
 });
