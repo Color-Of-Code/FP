@@ -5,6 +5,8 @@
  */
 
 import type { GNode, GEdge } from "../types.ts";
+import type { LaneBlock } from "../model/ast.ts";
+import type { LaneSpec } from "../layout/types.ts";
 import { nodeDims } from "../types.ts";
 import { indexBy, bothInMap, pipe, A, O } from "../lib/fp.ts";
 
@@ -13,6 +15,17 @@ export const withNodeDimensions = (node: GNode): GNode => {
   const [w, h] = nodeDims(node);
   return { ...node, w, h };
 };
+
+/** Convert AST swimlanes to layout specs, optionally assigning shared columns. */
+export const buildLaneSpecs = (
+  lanes: readonly LaneBlock[] | undefined,
+  alignLaneColumns: boolean | undefined,
+): LaneSpec[] => (lanes ?? []).map(lane => ({
+  id: lane.id,
+  label: lane.label,
+  members: lane.members,
+  memberOrders: alignLaneColumns ? lane.memberOrders ?? lane.members.map((_, i) => i) : undefined,
+}));
 
 // ── Node-map builder (used by every renderer) ─────────────────────────────
 

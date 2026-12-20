@@ -10,7 +10,7 @@ import {
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildNodeMap, buildNotes, filterEdges, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, filterEdges, withNodeDimensions } from "./graph.ts";
 import { pipe, A } from "../lib/fp.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
@@ -101,10 +101,7 @@ export function buildActivityGraph(
   const pinnedEdges = assignActionPins(edges, nodeMap);
 
   // ── Lanes (swimlane decoration) ─────────────────────────────────────────
-  const laneSpecs: LaneSpec[] = actDef.lanes.map(l => ({
-    id: l.id, label: l.label, members: l.members,
-    memberOrders: diagram.alignLaneColumns ? l.memberOrders ?? l.members.map((_, i) => i) : undefined,
-  }));
+  const laneSpecs = buildLaneSpecs(actDef.lanes, diagram.alignLaneColumns);
 
   return { nodes, edges: pinnedEdges, lanes: laneSpecs };
 }

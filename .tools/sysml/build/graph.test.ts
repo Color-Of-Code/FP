@@ -1,5 +1,56 @@
 import { describe, it, expect } from "vitest";
+import type { ActivityDef, DiagramMeta, LaneBlock, PartDef } from "../model/ast.ts";
+import { buildActivityGraph } from "./activity.ts";
+import { buildIbdGraph } from "./ibd.ts";
 import { buildNoteNode } from "./graph.ts";
+
+const lane = (memberOrders?: number[]): LaneBlock => ({
+  kind: "lane",
+  id: "lane",
+  label: "Lane",
+  members: ["first", "second"],
+  ...(memberOrders === undefined ? {} : { memberOrders }),
+});
+
+const diagram = (diagType: DiagramMeta["diagType"], alignLaneColumns: boolean): DiagramMeta => ({
+  diagType,
+  shows: {},
+  tooltips: {},
+  alignLaneColumns,
+});
+
+const buildActivityLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
+  const activity: ActivityDef = {
+    kind: "activityDef",
+    name: "Example",
+    actions: [],
+    objects: [],
+    decisions: [],
+    merges: [],
+    flows: [],
+    successions: [],
+    notes: [],
+    lanes: [lane(memberOrders)],
+    shows: {},
+    tooltips: {},
+  };
+  return buildActivityGraph(activity, diagram("activity", alignLaneColumns), new Map()).lanes;
+};
+
+const buildIbdLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
+  const partDef: PartDef = {
+    kind: "partDef",
+    name: "Example",
+    parts: [],
+    ports: [],
+    connections: [],
+    notes: [],
+    lanes: [lane(memberOrders)],
+    shows: {},
+    tooltips: {},
+  };
+  return buildIbdGraph(partDef, diagram("ibd", alignLaneColumns)).lanes;
+};
 
 // ── buildNoteNode ─────────────────────────────────────────────────────────
 
@@ -44,4 +95,20 @@ describe("buildNoteNode", () => {
     expect(node.tooltip).toBe("My tooltip");
   });
 });
+
+const testLaneAlignment = (kind: string, buildLanes: typeof buildActivityLanes): void => {
+  describe(`${kind} lane alignment`, () => {
+    it("omits column orders when alignment is disabled", () => {
+      expect(buildLanes(false)[0]?.memberOrders).toBeUndefined();
+    });
+
+    it("preserves explicit gaps and derives member positions when orders are absent", () => {
+      expect(buildLanes(true, [0, 2])[0]?.memberOrders).toEqual([0, 2]);
+      expect(buildLanes(true)[0]?.memberOrders).toEqual([0, 1]);
+    });
+  });
+};
+
+testLaneAlignment("activity", buildActivityLanes);
+testLaneAlignment("IBD", buildIbdLanes);
 

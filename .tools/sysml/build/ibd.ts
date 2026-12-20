@@ -11,7 +11,7 @@ import {
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { assignActionPins } from "./pins.ts";
-import { buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
 
 interface Endpoint {
   node: string;
@@ -86,10 +86,7 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
   });
   const edges = [...connectionEdges, ...noteEdgesOf(nodeMap)];
   const pinnedEdges = assignActionPins(edges, nodeMap);
-  const lanes: LaneSpec[] = (partDef.lanes ?? []).map(lane => ({
-    id: lane.id, label: lane.label, members: lane.members,
-    memberOrders: diagram.alignLaneColumns ? lane.memberOrders ?? lane.members.map((_, i) => i) : undefined,
-  }));
+  const lanes = buildLaneSpecs(partDef.lanes, diagram.alignLaneColumns);
 
   return { nodes, edges: pinnedEdges, lanes, inPorts, outPorts };
 }
