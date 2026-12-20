@@ -183,3 +183,14 @@ it("retries with the unaligned nodes and widths when rejected columns would wide
     edges, ctx, new Map(),
   );
 });
+
+it("does not call ELK again when neither retry has a proposal", async () => {
+  const nodes = [node("single", {})];
+  const ctx = buildContext(nodes, [], "LR", []);
+  const first: PlacementCandidate = { width: 100, positioned: nodes, routedEdges: [] };
+  layout.mockResolvedValue(first);
+
+  await optimizePlacement(nodes, [], ctx);
+
+  expect(layout).toHaveBeenCalledTimes(1);
+});

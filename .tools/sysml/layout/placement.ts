@@ -11,7 +11,30 @@ import {
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
-import type { RoutedEdge } from "./types.ts";
+import type { PlacementCandidate, RoutedEdge } from "./types.ts";
+
+interface PlacementAttempt {
+  nodes: readonly GNode[];
+  widths: ReadonlyMap<string, number>;
+  result: PlacementCandidate;
+}
+
+function keepBaselineUnlessAccepted(
+  baseline: PlacementAttempt,
+  candidate: PlacementAttempt | undefined,
+  accepts: (baseline: PlacementAttempt, candidate: PlacementAttempt) => boolean,
+): PlacementAttempt {
+  return candidate && accepts(baseline, candidate) ? candidate : baseline;
+}
+
+function withinWidthAllowance(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
+  return (candidate.result.width ?? 0) <= (baseline.result.width ?? 0) + 0.5;
+}
+
+function reducesRouteCrossings(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
+  return countRouteCrossings(candidate.result.routedEdges) <
+    countRouteCrossings(baseline.result.routedEdges);
+}
 
 interface FlowLookups {
   allIncoming: ReadonlyMap<string, readonly GEdge[]>;
@@ -195,22 +218,27 @@ export async function optimizePlacement(
   const widths = new Map([...parallelWidths, ...[...columns].map(([id, width]) =>
     [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const)]);
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
-  const aligned = columns.size > 0
-    ? { nodes: widened, widths, result: await runElk(widened, edges, ctx, widths) }
+  const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
+  const alignedCandidate = alignedProposal
+    ? {
+      ...alignedProposal,
+      result: await runElk(alignedProposal.nodes, edges, ctx, alignedProposal.widths),
+    }
     : undefined;
-  const baseline = aligned && (aligned.result.width ?? 0) <= (unaligned.result.width ?? 0) + 0.5
-    ? aligned : unaligned;
+  const baseline = keepBaselineUnlessAccepted(unaligned, alignedCandidate, withinWidthAllowance);
   const inputs = canOrderIbdPins || (rankdir === "TB" && !useLanes)
     ? inputOrders(baseline.result.positioned, flows, rankdir)
     : new Map<string, string[]>();
-  const reordered = inputs.size > 0
-    ? await runElk(
-      baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })),
-      edges, ctx, baseline.widths,
-    )
+  const reorderedProposal = inputs.size > 0
+    ? baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins }))
     : undefined;
-  const chosen = reordered
-    && countRouteCrossings(reordered.routedEdges) < countRouteCrossings(baseline.result.routedEdges)
-    ? reordered : baseline.result;
-  return { ...chosen, parallelActions: new Set(byId.keys()) };
+  const reorderedCandidate = reorderedProposal
+    ? {
+      nodes: reorderedProposal,
+      widths: baseline.widths,
+      result: await runElk(reorderedProposal, edges, ctx, baseline.widths),
+    }
+    : undefined;
+  const chosen = keepBaselineUnlessAccepted(baseline, reorderedCandidate, reducesRouteCrossings);
+  return { ...chosen.result, parallelActions: new Set(byId.keys()) };
 }
