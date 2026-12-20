@@ -18,6 +18,31 @@ import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotDir = path.join(here, "__ast_snapshots__");
 
+const snapshotCollisions = (files: readonly string[]): string[] =>
+  Object.entries(
+    files.reduce<Record<string, string[]>>((destinations, file) => {
+      const destination = `${path.basename(file, ".sysml")}.json`;
+      return {
+        ...destinations,
+        [destination]: [...(destinations[destination] ?? []), file],
+      };
+    }, {}),
+  )
+    .filter(([, sources]) => sources.length > 1)
+    .map(([destination, sources]) =>
+      [
+        `  ${destination}`,
+        ...sources.map((source) => `    ${path.relative(repoRoot, source)}`),
+      ].join("\n"),
+    );
+
+const assertUniqueSnapshotDestinations = (files: readonly string[]): void => {
+  const collisions = snapshotCollisions(files);
+  if (collisions.length > 0) {
+    throw new Error(`AST snapshot destination collisions:\n${collisions.join("\n")}`);
+  }
+};
+
 describe("SysML → AST snapshots", () => {
   const files = findSysmlFiles();
   if (files.length === 0) {
@@ -27,13 +52,29 @@ describe("SysML → AST snapshots", () => {
     return;
   }
 
-  files.forEach(file => {
+  it("rejects duplicate AST snapshot destinations and lists their sources", () => {
+    const firstSource = path.join(repoRoot, "docs", "chapter-a", "example.sysml");
+    const secondSource = path.join(repoRoot, "docs", "chapter-b", "example.sysml");
+    expect(() => {
+      assertUniqueSnapshotDestinations([firstSource, secondSource]);
+    }).toThrow(
+      [
+        "AST snapshot destination collisions:",
+        "  example.json",
+        `    ${path.relative(repoRoot, firstSource)}`,
+        `    ${path.relative(repoRoot, secondSource)}`,
+      ].join("\n"),
+    );
+  });
+
+  assertUniqueSnapshotDestinations(files);
+  files.forEach((file) => {
     const rel = path.relative(repoRoot, file);
     it(rel, async () => {
-      const src   = fs.readFileSync(file, "utf8");
+      const src = fs.readFileSync(file, "utf8");
       const model = parse(src);
-      const json  = JSON.stringify(model, null, 2) + "\n";
-      const base  = path.basename(file, ".sysml");
+      const json = JSON.stringify(model, null, 2) + "\n";
+      const base = path.basename(file, ".sysml");
       await expect(json).toMatchFileSnapshot(path.join(snapshotDir, `${base}.json`));
     });
   });
