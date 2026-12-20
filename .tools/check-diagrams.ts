@@ -5,6 +5,7 @@ import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
 import { graphErrors } from "./sysml/build/validate.ts";
+import { E, pipe } from "./sysml/lib/fp.ts";
 import type { ActivityDef, Model, PartDef } from "./sysml/model/ast.ts";
 import { resolveDiagram } from "./sysml/model/resolve.ts";
 import { parse } from "./sysml/parser.ts";
@@ -43,15 +44,23 @@ function nodeCount(definition: ActivityDef | PartDef): number {
     : definition.parts.length + definition.notes.length;
 }
 
+interface SourceLoadFailure {
+  stage: "read" | "parse";
+  cause: unknown;
+}
+
 type SourceStatus =
   | { kind: "parsed"; title: string | undefined }
-  | { kind: "failed"; stage: "read" | "parse"; message: string };
+  | { kind: "failed"; stage: SourceLoadFailure["stage"]; message: string };
 
-interface SourceAnalysis {
-  source: string;
-  svg: string;
+interface SourceDiagnostics {
   errors: string[];
   sourceStatus: SourceStatus;
+}
+
+interface SourceAnalysis extends SourceDiagnostics {
+  source: string;
+  svg: string;
 }
 
 interface DiagramFiles {
@@ -79,28 +88,26 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-type Attempt<T> =
-  | { kind: "success"; value: T }
-  | { kind: "failure"; message: string };
-
-function attempt<T>(operation: () => T): Attempt<T> {
-  try {
-    return { kind: "success", value: operation() };
-  } catch (error) {
-    return { kind: "failure", message: errorMessage(error) };
-  }
+function readSource(source: string): E.Either<SourceLoadFailure, string> {
+  return E.tryCatch(
+    () => fs.readFileSync(source, "utf8"),
+    (cause) => ({ stage: "read", cause }),
+  );
 }
 
-function analyzeParsedModel(
-  relativeSource: string,
-  missingSvg: readonly string[],
-  model: Model,
-): { errors: string[]; sourceStatus: SourceStatus } {
+const parseModel = (parseSource: typeof parse) =>
+  (contents: string): E.Either<SourceLoadFailure, Model> =>
+    E.tryCatch(
+      () => parseSource(contents),
+      (cause) => ({ stage: "parse", cause }),
+    );
+
+function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnostics {
   const title = model.diagram.title?.trim();
   const views = model.packages.flatMap((pkg) => pkg.views);
   if (views.length !== 1) {
     return {
-      errors: [...missingSvg, `${relativeSource}: expected exactly one view, found ${views.length}`],
+      errors: [`${relativeSource}: expected exactly one view, found ${views.length}`],
       sourceStatus: { kind: "parsed", title },
     };
   }
@@ -109,7 +116,6 @@ function analyzeParsedModel(
   const count = definition && nodeCount(definition);
   return {
     errors: [
-      ...missingSvg,
       ...(!title
         ? [`${relativeSource}: view documentation must provide a title`]
         : []),
@@ -135,28 +141,21 @@ function analyzeSysmlSource(
   const svg = source.replace(/\.sysml$/, ".svg");
   const missingSvg = fs.existsSync(svg) ? [] : [`${relativeSource}: missing sibling SVG`];
 
-  const contents = attempt(() => fs.readFileSync(source, "utf8"));
-  if (contents.kind === "failure") {
+  const reportLoadFailure = ({ stage, cause }: SourceLoadFailure): SourceDiagnostics => {
+    const message = errorMessage(cause);
     return {
-      source,
-      svg,
-      errors: [...missingSvg, `${relativeSource}: failed to read SysML source: ${contents.message}`],
-      sourceStatus: { kind: "failed", stage: "read", message: contents.message },
+      errors: [`${relativeSource}: failed to ${stage} SysML source: ${message}`],
+      sourceStatus: { kind: "failed", stage, message },
     };
-  }
+  };
+  const analyzeModel = (model: Model) => analyzeParsedModel(relativeSource, model);
 
-  const parsed = attempt(() => parseSource(contents.value));
-  if (parsed.kind === "failure") {
-    return {
-      source,
-      svg,
-      errors: [...missingSvg, `${relativeSource}: failed to parse SysML source: ${parsed.message}`],
-      sourceStatus: { kind: "failed", stage: "parse", message: parsed.message },
-    };
-  }
-
-  const analysis = analyzeParsedModel(relativeSource, missingSvg, parsed.value);
-  return { source, svg, ...analysis };
+  const { errors, sourceStatus } = pipe(
+    readSource(source),
+    E.flatMap(parseModel(parseSource)),
+    E.match(reportLoadFailure, analyzeModel),
+  );
+  return { source, svg, errors: [...missingSvg, ...errors], sourceStatus };
 }
 
 function checkMarkdownImage(

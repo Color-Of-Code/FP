@@ -2,7 +2,7 @@
  * Thin FP utility wrappers.
  *
  * Re-exports from `lodash-es` (eager utilities) and the small slice of
- * `fp-ts` we use for pipelines and Option-typed lookups.  Centralising the
+ * `fp-ts` we use for pipelines, optional values, and fallible steps.  Centralising the
  * FP toolbox here means callers do not import directly from two libraries.
  */
 
@@ -12,6 +12,7 @@ export { countBy, forEach, fromPairs, groupBy, isNil, keyBy, mapValues, maxBy, p
 // ── Pipelines + ADTs (fp-ts) ──────────────────────────────────────────────
 export { pipe, flow, identity, constant } from "fp-ts/lib/function.js";
 export * as A from "fp-ts/lib/Array.js";
+export * as E from "fp-ts/lib/Either.js";
 export * as RA from "fp-ts/lib/ReadonlyArray.js";
 export * as O from "fp-ts/lib/Option.js";
 export * as R from "fp-ts/lib/Record.js";

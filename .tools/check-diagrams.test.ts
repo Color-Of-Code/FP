@@ -174,43 +174,56 @@ package Example {
     );
   });
 
-  it("preserves source and reference parse errors without orphaning the SVG", () => {
+  it("reports a parse failure at the source and every reference without orphaning the SVG", () => {
     withRepo(
       "package Example {",
-      "![Diagram](./example/diagram.svg)\n",
+      "![Diagram](./example/diagram.svg)\n![Diagram again](./example/diagram.svg)\n",
       (repoRoot) => {
         const parseSource = vi.fn(parse);
         const errors = checkDiagrams(repoRoot, parseSource);
 
         expect(parseSource).toHaveBeenCalledTimes(1);
-        expect(errors).toEqual(expect.arrayContaining([
-          expect.stringMatching(/^docs\/example\/diagram\.sysml: failed to parse SysML source:/),
-          expect.stringMatching(/^docs\/page\.md:1: failed to parse source:/),
-        ]));
-        expect(errors).not.toContain("docs/example/diagram.svg: orphan SVG is not embedded in Markdown");
+        expect(errors).toEqual([
+          expect.stringMatching(/^docs\/example\/diagram\.sysml: failed to parse SysML source: Parse error:/),
+          expect.stringMatching(/^docs\/page\.md:1: failed to parse source: Parse error:/),
+          expect.stringMatching(/^docs\/page\.md:2: failed to parse source: Parse error:/),
+        ]);
       },
     );
   });
 
-  it("distinguishes an unreadable source from malformed SysML", () => {
+  it("reports an unreadable source without invoking the parser", () => {
     withRepo(
       sourceWithTitle("Expected title"),
       "![Expected title](./example/diagram.svg)\n",
       (repoRoot) => {
+        const parseSource = vi.fn(parse);
         const readError = new Error("permission denied");
         const read = vi.spyOn(fs, "readFileSync").mockImplementationOnce(() => {
           throw readError;
         });
         try {
-          expect(checkDiagrams(repoRoot)).toEqual([
+          expect(checkDiagrams(repoRoot, parseSource)).toEqual([
             "docs/example/diagram.sysml: failed to read SysML source: permission denied",
             "docs/page.md:1: failed to read source: permission denied",
           ]);
+          expect(parseSource).not.toHaveBeenCalled();
         } finally {
           read.mockRestore();
         }
       },
     );
+  });
+
+  it("reports a missing sibling SVG even when parsing fails", () => {
+    withRepo("package Example {", "", (repoRoot) => {
+      rmSync(path.join(repoRoot, "docs", "example", "diagram.svg"));
+
+      expect(checkDiagrams(repoRoot)).toEqual([
+        "docs/example/diagram.sysml: missing sibling SVG",
+        expect.stringMatching(/^docs\/example\/diagram\.sysml: failed to parse SysML source: Parse error:/),
+      ]);
+    });
   });
 
   it("does not report diagram-rule failures as parse errors", () => {

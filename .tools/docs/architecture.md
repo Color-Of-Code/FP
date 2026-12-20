@@ -202,6 +202,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 
 - SysML fixtures are discovered recursively under `docs/`, including nested chapters, while
   excluding `.next/` and `node_modules/`. Make, diagram lint, and snapshot tests share this policy.
+- [check-diagrams.ts](../check-diagrams.ts) reads and parses each source once, reporting read and
+  parse failures separately at the source and its image references. Missing-SVG checks and model
+  validation stay outside the load-error boundary.
 - Each discovered fixture is checked by [parser.test.ts](../sysml/parser.test.ts) for an AST JSON
   snapshot and by [render.test.ts](../sysml/render.test.ts) for its sibling SVG.
 - Snapshot counts follow the discovered fixture set; refresh them with `make -C .tools test-update`
