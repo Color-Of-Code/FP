@@ -7,8 +7,32 @@
  *   node --experimental-strip-types .tools/sysml/cli.ts --batch --tools <tool.ts...> --pairs <input.sysml> <output.svg> [...]
  */
 
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+export function writeSvgAtomically(outFile: string, svg: string): void {
+  const tempFile = path.join(path.dirname(outFile), `.svg-${randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(tempFile, svg, { encoding: "utf8", flag: "wx" });
+    fs.renameSync(tempFile, outFile);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    try {
+      fs.rmSync(tempFile, { force: true });
+    } catch (cleanupError) {
+      const cleanupMessage = cleanupError instanceof Error
+        ? cleanupError.message
+        : String(cleanupError);
+      throw new AggregateError(
+        [error, cleanupError],
+        `Failed to write SVG '${outFile}': ${message}; failed to remove temporary file '${tempFile}': ${cleanupMessage}`,
+        { cause: error },
+      );
+    }
+    throw new Error(`Failed to write SVG '${outFile}': ${message}`, { cause: error });
+  }
+}
 
 async function generate(inFile: string, outFile: string): Promise<void> {
   const [{ parse }, { modelToSvg }] = await Promise.all([
@@ -19,7 +43,7 @@ async function generate(inFile: string, outFile: string): Promise<void> {
   const model = parse(src);
   const baseName = path.basename(inFile, ".sysml");
   const svg = await modelToSvg(model, baseName);
-  fs.writeFileSync(outFile, svg, "utf8");
+  writeSvgAtomically(outFile, svg);
   console.log(`  generated ${outFile}`);
 }
 

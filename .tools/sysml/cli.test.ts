@@ -1,10 +1,19 @@
+import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { generateBatch } from "./cli.ts";
+import { generateBatch, writeSvgAtomically } from "./cli.ts";
 
 const cliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
 const source = `
@@ -34,7 +43,81 @@ function setMtime(file: string, milliseconds: number): void {
   utimesSync(file, date, date);
 }
 
+function captureError(operation: () => void): Error {
+  try {
+    operation();
+  } catch (error) {
+    if (error instanceof Error) return error;
+    throw new Error(`Expected an Error, received ${String(error)}`);
+  }
+  throw new Error("Expected operation to fail");
+}
+
 describe("SysML CLI", () => {
+  it("preserves the existing SVG and removes the temp file on write failure", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-write-fail-"));
+    const output = path.join(directory, "diagram.svg");
+    const originalError = new Error("write denied");
+    writeFileSync(output, "previous SVG");
+    const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {
+      throw originalError;
+    });
+    try {
+      const error = captureError(() => {
+        writeSvgAtomically(output, "replacement SVG");
+      });
+
+      expect(error.message).toBe(`Failed to write SVG '${output}': write denied`);
+      expect(error.cause).toBe(originalError);
+      expect(readFileSync(output, "utf8")).toBe("previous SVG");
+      expect(readdirSync(directory)).toEqual(["diagram.svg"]);
+    } finally {
+      write.mockRestore();
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves the existing SVG and removes the temp file on rename failure", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-rename-fail-"));
+    const output = path.join(directory, "diagram.svg");
+    const originalError = new Error("rename denied");
+    writeFileSync(output, "previous SVG");
+    const rename = vi.spyOn(fs, "renameSync").mockImplementation(() => {
+      throw originalError;
+    });
+    try {
+      const error = captureError(() => {
+        writeSvgAtomically(output, "replacement SVG");
+      });
+
+      expect(error.message).toBe(`Failed to write SVG '${output}': rename denied`);
+      expect(error.cause).toBe(originalError);
+      expect(readFileSync(output, "utf8")).toBe("previous SVG");
+      expect(readdirSync(directory)).toEqual(["diagram.svg"]);
+    } finally {
+      rename.mockRestore();
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("reports the output path and exits nonzero when the SVG cannot be replaced", () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-output-fail-"));
+    const input = path.join(directory, "input.sysml");
+    const output = path.join(directory, "blocked.svg");
+    try {
+      writeFileSync(input, source);
+      mkdirSync(output);
+
+      const result = runCli(input, output);
+
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`Failed to write SVG '${output}'`);
+      expect(readdirSync(directory).toSorted()).toEqual(["blocked.svg", "input.sysml"]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   it("renders only stale pairs in batch mode", () => {
     const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-"));
     try {
