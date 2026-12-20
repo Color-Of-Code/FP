@@ -19,6 +19,23 @@ describe("wire crossings", () => {
     expect(wireCrossings(wires)).toMatchObject([{ x: 30, y: 30, over: 0, under: 1 }]);
   });
 
+  it("puts the jump in the dashed wire when styles differ", () => {
+    const dashedHorizontal: RoutedEdge = {
+      ...horizontal,
+      edge: { kind: "controlFlow", from: "a", to: "b" },
+    };
+    expect(wireCrossings([dashedHorizontal, vertical])).toMatchObject([
+      { over: 0, under: 1, horizontal: true },
+    ]);
+  });
+
+  it("uses the other bulge direction when the preferred side is blocked", () => {
+    const blockedPreferredSide = { ...vertical, path: [[30, 25], [30, 60]] as const };
+    expect(wireCrossings([horizontal, blockedPreferredSide])).toMatchObject([
+      { x: 30, y: 30, over: 0, under: 1, horizontal: true, bulge: 1 },
+    ]);
+  });
+
   it.each([
     { dashed: 0, arc: "A3.5,3.5 0 0,1 33.5,30.0" },
     { dashed: 1, arc: "A3.5,3.5 0 0,1 30.0,33.5" },
@@ -50,5 +67,10 @@ describe("wire crossings", () => {
   it("does not place a jump on an arrowhead", () => {
     expect(wireCrossings([horizontal, { ...vertical, path: [[54, 0], [54, 60]] }]))
       .toEqual([]);
+  });
+
+  it("removes candidate jumps that are too close together", () => {
+    const nearbyVertical = { ...vertical, path: [[35, 0], [35, 60]] as const };
+    expect(wireCrossings([horizontal, vertical, nearbyVertical])).toEqual([]);
   });
 });
