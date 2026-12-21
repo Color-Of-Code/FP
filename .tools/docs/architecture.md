@@ -203,6 +203,10 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - **The canvas contains every route.** After routing, the canvas, and any lane that touches its
   edge, grows to keep each wire at least lane padding inside. A return wire that loops below the
   last row therefore stays inside the frame.
+- **Pinless blocks slide to meet off-centre pins.** When a block without pins has a single wire to a
+  pin, layout moves the block across the flow so that the wire runs straight. The pin's outward
+  vector selects the axes, so the same pass serves left-to-right and top-down views. The block must
+  stay inside its lane, avoid other nodes and wires, and add no crossings; otherwise it stays put.
 - **Edge labels avoid other wires.** A label slides along its own run to the nearest gap that no
   other wire segment crosses. A label beside a vertical run treats other wires like nodes and lane
   headers.

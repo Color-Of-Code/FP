@@ -471,6 +471,33 @@ describe("lanes", () => {
     expect(Math.min(...r.lanes.map(lane => lane.y + lane.h))).toBeGreaterThan(lowest);
   });
 
+  it.each(["LR", "TB"] as const)("slides a %s input block across the flow to meet an off-centre pin", async dir => {
+    const lanes: LaneSpec[] = [{ id: "program", members: ["xs", "bind", "result"], memberOrders: [0, 1, 2] }];
+    const nodes = [
+      node("xs", "object", { w: 100, h: 36 }),
+      node("bind", "action", { inPins: ["list", "returned"], outPins: ["done", "element"] }),
+      node("result", "object", { w: 160, h: 36 }),
+      node("f", "action", { inPins: ["x"], outPins: ["y"] }),
+    ];
+    const edges = [
+      flow("xs", "bind", { dstPin: "list" }),
+      flow("bind", "result", { srcPin: "done" }),
+      flow("bind", "f", { srcPin: "element", dstPin: "x" }),
+      flow("f", "bind", { srcPin: "y", dstPin: "returned" }),
+    ];
+    const r = await layoutGraph(nodes, edges, dir, [...lanes, { id: "fn", members: ["f"], memberOrders: [1] }]);
+    const bind = byId(r.nodes, "bind");
+    const across = (p: { x: number; y: number }) => dir === "TB" ? p.x : p.y;
+    const ends = ([["xs", "bind", "list", "in"], ["bind", "result", "done", "out"]] as const).map(([from, to, pin, direction]) => {
+      const path = r.routedEdges.find(w => w.edge.from === from && w.edge.to === to)!.path;
+      const [[x0, y0], [x1, y1]] = [first(path), last(path)];
+      return { bends: path.length - 2, offset: across({ x: x1 - x0, y: y1 - y0 }),
+        pinOffset: across(findPinAnchor(bind, direction, pin, dir)!) - across(bind) };
+    });
+    expect(ends.map(e => [e.bends, Math.round(e.offset)])).toEqual([[0, 0], [0, 0]]);
+    expect(ends.every(e => Math.abs(e.pinOffset) > 1)).toBe(true);
+  });
+
   it("keeps the call row straight when a function arrives at a perpendicular pin", async () => {
     const columnLanes: LaneSpec[] = [
       { id: "function", members: ["f"], memberOrders: [1] },

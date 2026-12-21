@@ -1,6 +1,6 @@
-import { groupBy, indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
+import { groupBy, indexBy, O, RA, pipe, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
-import { pathClearsBoxes } from "./routing.ts";
+import { countRouteCrossings } from "./routing.ts";
 import {
   isBlock,
   isObjectFlow,
@@ -11,7 +11,7 @@ import {
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
-import type { PlacementCandidate, RoutedEdge } from "./types.ts";
+import type { PlacementCandidate } from "./types.ts";
 
 interface PlacementAttempt {
   nodes: readonly GNode[];
@@ -200,17 +200,6 @@ function inputOrders(
       ),
     );
   }));
-}
-
-function countRouteCrossings(edges: readonly RoutedEdge[]): number {
-  const segments = edges.flatMap(({ path }, wire) => path.slice(1).map((b, i) => ({
-    wire, a: requireAt(path, i), b,
-  })));
-  const vertical = segments.filter(({ a, b }) => a[0] === b[0] && a[1] !== b[1]);
-  return segments.reduce((count, { a, b, wire }) => a[1] !== b[1] ? count
-    : count + vertical.filter(v => v.wire !== wire && !pathClearsBoxes([a, b], [{
-      x0: v.a[0], x1: v.a[0], y0: Math.min(v.a[1], v.b[1]), y1: Math.max(v.a[1], v.b[1]),
-    }])).length, 0);
 }
 
 /** Try pin orders and column widths based on the first ELK placement. */

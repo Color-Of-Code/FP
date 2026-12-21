@@ -5,6 +5,7 @@
  * so an arrowhead always points into the border it touches.
  */
 
+import { requireAt } from "../lib/fp.ts";
 import { ARROW_APPROACH } from "../types.ts";
 
 export type Point = readonly [number, number];
@@ -191,4 +192,16 @@ export function findClearRoute(
   const keepOut = boxes.map(b => inflate(b, clearance));
   const base = routeBetween(from, to, approach);
   return clear(base, keepOut) ? base : gridRoute(from, to, keepOut, approach);
+}
+
+/** Number of points where a horizontal run of one wire crosses a vertical run of another. */
+export function countRouteCrossings(wires: readonly { readonly path: readonly Point[] }[]): number {
+  const segments = wires.flatMap(({ path }, wire) => path.slice(1).map((b, i) => ({
+    wire, a: requireAt(path, i), b,
+  })));
+  const vertical = segments.filter(({ a, b }) => a[0] === b[0] && a[1] !== b[1]);
+  return segments.reduce((count, { a, b, wire }) => a[1] !== b[1] ? count
+    : count + vertical.filter(v => v.wire !== wire && !pathClearsBoxes([a, b], [{
+      x0: v.a[0], x1: v.a[0], y0: Math.min(v.a[1], v.b[1]), y1: Math.max(v.a[1], v.b[1]),
+    }])).length, 0);
 }

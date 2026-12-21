@@ -6,6 +6,7 @@ import {
   straightenHorizontalInputs, straightenLaneEdges,
 } from "./edge-paths.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./lanes.ts";
+import { alignBlocksWithPins } from "./pin-alignment.ts";
 import { optimizePlacement } from "./placement.ts";
 import type { LaneSpec, LayoutResult, RoutedEdge } from "./types.ts";
 
@@ -150,5 +151,5 @@ export async function layoutGraph(
 
   const prepared = prepareGraph(nodes, edges, rankdir, lanes);
   const positioned = await positionGraph(prepared);
-  return containRoutes(finalizeLayout(routeGraph(positioned)));
+  return containRoutes(alignBlocksWithPins(finalizeLayout(routeGraph(positioned))));
 }
