@@ -169,9 +169,10 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   units of width. It uses the selected placement's input nodes and width overrides for the pin-order
   retry, and keeps that retry only if it strictly reduces crossings.
   [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
-  Lower-lane compaction measures each gap from the adjusted predecessor, accounting for edge labels
-  and incoming higher-order function widths without moving members to the right.
-  [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
+  Top-down activity views place lanes side by side and size each row to its tallest member. In
+  left-to-right views, lower-lane compaction measures each gap from the adjusted predecessor,
+  accounting for edge labels and incoming higher-order function widths without moving members to the
+  right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
 - **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
   merging edges sends horizontal links through the inter-row routing channel. After placement,
   eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with
@@ -199,6 +200,12 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - Edge geometry comes from `edge.sections[0]` (or the rewrite above) and is emitted as a polyline
   (`M x0,y0 L … L xn,yn`) with rounded joins. The final segment is shortened by `ARROW_DEPTH` so the
   marker tip lands exactly on the target boundary.
+- **The canvas contains every route.** After routing, the canvas, and any lane that touches its
+  edge, grows to keep each wire at least lane padding inside. A return wire that loops below the
+  last row therefore stays inside the frame.
+- **Edge labels avoid other wires.** A label slides along its own run to the nearest gap that no
+  other wire segment crosses. A label beside a vertical run treats other wires like nodes and lane
+  headers.
 - The `layout = dagre | elk` SysML field is still parsed for backward compat with existing fixtures,
   but its value is ignored at render time.
 - See [decisions/0007-orthogonal-routing.md](decisions/0007-orthogonal-routing.md).

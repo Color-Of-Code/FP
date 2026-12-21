@@ -115,6 +115,28 @@ function finalizeLayout(routed: RoutedGraph): LayoutResult {
     : straightenHorizontalInputs(layout, parallelActions);
 }
 
+// Matches the lane padding below the lowest node.
+const ROUTE_CLEARANCE = 12;
+
+/** Grow the canvas, and lanes that touch its edges, so that every routed wire stays inside. */
+function containRoutes(layout: LayoutResult): LayoutResult {
+  const points = layout.routedEdges.flatMap(({ path }) => path);
+  const width = Math.max(layout.width, ...points.map(([x]) => x + ROUTE_CLEARANCE));
+  const height = Math.max(layout.height, ...points.map(([, y]) => y + ROUTE_CLEARANCE));
+  if (width === layout.width && height === layout.height) return layout;
+  const touches = (edge: number, limit: number) => Math.abs(edge - limit) < 0.5;
+  return {
+    ...layout,
+    width,
+    height,
+    lanes: layout.lanes.map(lane => ({
+      ...lane,
+      w: touches(lane.x + lane.w, layout.width) ? width - lane.x : lane.w,
+      h: touches(lane.y + lane.h, layout.height) ? height - lane.y : lane.h,
+    })),
+  };
+}
+
 /** Run ELK layered placement and orthogonal routing without mutating the inputs. */
 export async function layoutGraph(
   nodes: readonly GNode[],
@@ -128,5 +150,5 @@ export async function layoutGraph(
 
   const prepared = prepareGraph(nodes, edges, rankdir, lanes);
   const positioned = await positionGraph(prepared);
-  return finalizeLayout(routeGraph(positioned));
+  return containRoutes(finalizeLayout(routeGraph(positioned)));
 }

@@ -173,6 +173,7 @@ export function renderGEdge(
   jumps: readonly WireCrossing[] = [],
   underpasses: readonly WireCrossing[] = [],
   labelBlockers: readonly LabelBlocker[] = [],
+  labelWires: readonly LabelBlocker[] = [],
 ): SvgChild {
   if (pts.length < 2) return null;
 
@@ -192,7 +193,7 @@ export function renderGEdge(
     : {};
   const label = !isNoteAttachment(e) && e.label
     ? svgText(e.label, {
-        ...positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers),
+        ...positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers, labelWires),
         "dominant-baseline": "middle",
         "font-size": 9,
         "font-family": theme.fontFamily,

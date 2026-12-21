@@ -75,18 +75,43 @@ function clearVerticalLabelY(
   return widest && widest[1] - widest[0] >= 2 * halfHeight ? (widest[0] + widest[1]) / 2 : y;
 }
 
+function clearHorizontalLabelFromWires(
+  pts: EdgePolyline, label: string, wires: readonly LabelBlocker[], x: number, y: number,
+): number {
+  const wireY = y + 6;
+  const halfWidth = label.length * 2.5 + 2;
+  const halfHeight = EDGE_LABEL / 2;
+  const run = pts.slice(1).map((b, i) => [requireAt(pts, i), b] as const).find(([a, b]) =>
+    a[1] === wireY && b[1] === wireY && Math.min(a[0], b[0]) <= x && x <= Math.max(a[0], b[0]));
+  if (!run) return x;
+  const [left, right] = [Math.min(run[0][0], run[1][0]), Math.max(run[0][0], run[1][0])];
+  const bands = wires.filter(w => w.y0 < y + halfHeight && y - halfHeight < w.y1 && w.x0 < right && left < w.x1)
+    .toSorted((a, b) => a.x0 - b.x0);
+  if (!bands.some(w => w.x0 < x + halfWidth && x - halfWidth < w.x1)) return x;
+
+  const { gaps, start } = bands.reduce<{ gaps: [number, number][]; start: number }>(
+    ({ gaps, start }, w) => ({ gaps: [...gaps, [start, Math.max(start, w.x0)]], start: Math.max(start, w.x1) }),
+    { gaps: [], start: left });
+  const candidates = [...gaps, [start, right] as [number, number]]
+    .filter(([from, to]) => to - from >= 2 * halfWidth)
+    .map(([from, to]) => Math.min(Math.max(x, from + halfWidth), to - halfWidth));
+  return candidates.length > 0 ? maxBy(candidates, c => -Math.abs(c - x))! : x;
+}
+
 export function positionEdgeLabel(
   pts: EdgePolyline,
   label: string,
   nearSource: boolean,
   nodes: readonly GNode[],
   blockers: readonly LabelBlocker[],
+  wires: readonly LabelBlocker[] = [],
 ) {
   const position = edgeLabelPosition(pts, nearSource);
+  const vertical = position["text-anchor"] === "start";
+  const x = clearHorizontalLabelX(pts, label, nodes, position.x, position.y);
   return {
     ...position,
-    x: clearHorizontalLabelX(pts, label, nodes, position.x, position.y),
-    y: position["text-anchor"] === "start"
-      ? clearVerticalLabelY(pts, label, blockers, position.x, position.y) : position.y,
+    x: vertical ? x : clearHorizontalLabelFromWires(pts, label, wires, x, position.y),
+    y: vertical ? clearVerticalLabelY(pts, label, [...blockers, ...wires], position.x, position.y) : position.y,
   };
 }

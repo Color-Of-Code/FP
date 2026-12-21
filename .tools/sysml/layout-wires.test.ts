@@ -448,6 +448,29 @@ describe("lanes", () => {
     expect(byId(out, "unreached").y - byId(out, "output").y).toBeLessThan(100);
   });
 
+  it("grows the canvas and lanes to contain a return wire that loops below its source", async () => {
+    const lanes: LaneSpec[] = [
+      { id: "caller", members: ["call"], memberOrders: [0] },
+      { id: "callee", members: ["step", "last"], memberOrders: [1, 2] },
+    ];
+    const nodes = [
+      node("call", "action", { inPins: ["returned"], outPins: ["arg"] }),
+      node("step", "action", { inPins: ["in"], outPins: ["out"] }),
+      node("last", "action", { inPins: ["in"], outPins: ["out"] }),
+    ];
+    const edges = [
+      flow("call", "step", { srcPin: "arg", dstPin: "in" }),
+      flow("step", "last", { srcPin: "out", dstPin: "in" }),
+      flow("last", "call", { srcPin: "out", dstPin: "returned" }),
+    ];
+    const r = await layoutGraph(nodes, edges, "TB", lanes);
+    const lowest = Math.max(...r.routedEdges.flatMap(({ path }) => path.map(([, y]) => y)));
+    const lastNode = byId(r.nodes, "last");
+    expect(lowest).toBeGreaterThan(lastNode.y + lastNode.h / 2);
+    expect(r.height).toBeGreaterThan(lowest);
+    expect(Math.min(...r.lanes.map(lane => lane.y + lane.h))).toBeGreaterThan(lowest);
+  });
+
   it("keeps the call row straight when a function arrives at a perpendicular pin", async () => {
     const columnLanes: LaneSpec[] = [
       { id: "function", members: ["f"], memberOrders: [1] },

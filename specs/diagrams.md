@@ -212,17 +212,17 @@ view diagram : FpActivityView {
 }
 ```
 
-| Metadata field                 | Purpose                                                                                                                                                                    |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`                        | Overrides the visible caption. An empty pin label hides its caption without changing its name.                                                                             |
-| `typeLabel`                    | Text to display in place of the type in a part or boundary port caption, without changing the model type.                                                                  |
-| `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                                                                      |
-| `tooltip`                      | Adds hover text to a node.                                                                                                                                                 |
-| `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                                                                                             |
-| `laneOrder`, `laneMemberOrder` | Explicitly controls lane and within-lane order.                                                                                                                            |
-| View `name`                    | Short frame label.                                                                                                                                                         |
-| View `direction`               | `LR` or `TB`; layout engine details are renderer-controlled.                                                                                                               |
-| View `alignLaneColumns`        | Set to `"true"` for left-to-right comparison grids: equal `laneMemberOrder` values share a column, and each lane starts on a common baseline. Omit for ordinary swimlanes. |
+| Metadata field                 | Purpose                                                                                                              |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `label`                        | Overrides the visible caption. An empty pin label hides its caption without changing its name.                       |
+| `typeLabel`                    | Text to display in place of the type in a part or boundary port caption, without changing the model type.            |
+| `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                |
+| `tooltip`                      | Adds hover text to a node.                                                                                           |
+| `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                                       |
+| `laneOrder`, `laneMemberOrder` | Explicitly controls lane and within-lane order.                                                                      |
+| View `name`                    | Short frame label.                                                                                                   |
+| View `direction`               | `LR` runs left to right in horizontal lanes. `TB` runs top to bottom in vertical lanes.                              |
+| View `alignLaneColumns`        | Set to `"true"` to align equal `laneMemberOrder` values across lanes: a shared column in `LR`, a shared row in `TB`. |
 
 Each source has exactly one `view` that exposes exactly one definition. `expose` selects what is
 visible and `render` selects how it is presented: `fpActivityDiagram` for an `FpActivityView`,
@@ -236,6 +236,13 @@ For an activity showing a type-class operation, use its canonical name in the fr
 In monad motivation diagrams, set lane and member order explicitly and keep member order aligned
 with the flow order so higher-order function inputs sit above their combinators. Lanes are
 decorative: the flows, not the lanes, express direction and semantics.
+
+In a vertical activity grid, assign every node to a lane and give each member a distinct order
+within that lane. Order lanes from left to right and members from top to bottom. For example, the
+[List Cartesian product](../docs/monads/list/list-motivation-with.sysml) gives each definition
+(`xs >>= f`, `f x`, and `pairWith x y`) its own lane. Each `bind` sends elements to its function and
+receives the returned lists, so the inner `bind` connects to the outer one through the call and its
+result, `f x`.
 
 #### Multiplicity and cardinality
 
