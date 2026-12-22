@@ -259,16 +259,12 @@ describe("SysML → AST snapshots", () => {
           :>> laneId = "plain";
           :>> laneLabel = "Plain values";
           :>> laneOrder = "0";
-          :>> laneMemberOrder = "0";
         }
       }
       action map : Map {
         @FpNodePresentation {
           :>> role = "function";
           :>> laneId = "plain";
-          :>> laneLabel = "Plain values";
-          :>> laneOrder = "0";
-          :>> laneMemberOrder = "1";
         }
       }
       flow from f.value to map.fn;

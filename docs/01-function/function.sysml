@@ -7,10 +7,9 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
-                :>> laneId = "target0";
-                :>> laneLabel = "codomain 0";
+                :>> laneId = "domain";
+                :>> laneLabel = "Domain (inputs)";
                 :>> laneOrder = "0";
-                :>> laneMemberOrder = "0";
             }
         }
         item twiceZero {
@@ -18,10 +17,9 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
-                :>> laneId = "target0";
-                :>> laneLabel = "codomain 0";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "codomain";
+                :>> laneLabel = "Codomain (allowed outputs)";
+                :>> laneOrder = "1";
             }
         }
 
@@ -29,10 +27,7 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "1";
                 :>> role = "value";
-                :>> laneId = "target1";
-                :>> laneLabel = "codomain 1";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "codomain";
             }
         }
 
@@ -41,10 +36,8 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "1";
                 :>> role = "value";
-                :>> laneId = "target2";
-                :>> laneLabel = "codomain 2";
-                :>> laneOrder = "2";
-                :>> laneMemberOrder = "0";
+                :>> laneId = "domain";
+                :>> laneMemberOrder = "2";
             }
         }
         item twiceOne {
@@ -52,10 +45,7 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
-                :>> laneId = "target2";
-                :>> laneLabel = "codomain 2";
-                :>> laneOrder = "2";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "codomain";
             }
         }
 
@@ -63,10 +53,7 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
-                :>> laneId = "target3";
-                :>> laneLabel = "codomain 3";
-                :>> laneOrder = "3";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "codomain";
             }
         }
 
@@ -75,10 +62,8 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
-                :>> laneId = "target4";
-                :>> laneLabel = "codomain 4";
-                :>> laneOrder = "4";
-                :>> laneMemberOrder = "0";
+                :>> laneId = "domain";
+                :>> laneMemberOrder = "4";
             }
         }
         item twiceTwo {
@@ -86,10 +71,7 @@ package FunctionMapping {
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
-                :>> laneId = "target4";
-                :>> laneLabel = "codomain 4";
-                :>> laneOrder = "4";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "codomain";
             }
         }
 
@@ -100,6 +82,7 @@ package FunctionMapping {
 
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> direction = "TB";
             :>> alignLaneColumns = "true";
         }
         doc /* double: image versus codomain */

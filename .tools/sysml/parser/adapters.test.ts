@@ -244,6 +244,30 @@ describe("adaptPackage", () => {
     }]);
   });
 
+  it("resolves shared lane settings and counts implicit positions within each lane", () => {
+    const activity = adaptActivityObjects(
+      { laneId: "a" },
+      { laneId: "b", laneLabel: "B" },
+      { laneId: "a", laneLabel: "A", laneOrder: "1" },
+      { laneId: "a", laneMemberOrder: "4" },
+    );
+    expect(activity.lanes).toEqual([
+      { kind: "lane", id: "b", label: "B", members: ["item-1"] },
+      { kind: "lane", id: "a", label: "A", members: ["item-0", "item-2", "item-3"], memberOrders: [0, 1, 4] },
+    ]);
+  });
+
+  it.each(["laneLabel", "laneOrder"])("rejects conflicting %s settings", field => {
+    expect(() => adaptActivityObjects(
+      { laneId: "a", laneLabel: "A", laneOrder: "0" },
+      { laneId: "a", [field]: "1" },
+    )).toThrow(`Conflicting ${field} for lane 'a'`);
+  });
+
+  it("reports an unresolved lane reference", () => {
+    expect(() => adaptActivityObjects({ laneId: "typo" })).toThrow("Missing laneLabel for lane 'typo'");
+  });
+
   it("uses the first matching presentation field across metadata blocks", () => {
     const object = adaptActivityObjectWithMetadata(
       { role: "value", laneOrder: "0" },

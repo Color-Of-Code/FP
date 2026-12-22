@@ -203,27 +203,40 @@ function presentationMaps(nodes: readonly PresentedNode[]): PresentationMaps {
   };
 }
 
-function adaptLanes(nodes: readonly PresentedNode[]): LaneBlock[] {
-  const laneEntries = nodes.flatMap(node =>
-    node.laneId && node.laneLabel
-      ? [{
-          id: node.laneId,
-          label: node.laneLabel,
-          member: node.id,
-          order: node.laneOrder ?? 0,
-          memberOrder: node.laneMemberOrder ?? 0,
-        }]
-      : [],
-  );
+function adaptLanes(
+  nodes: readonly PresentedNode[],
+  members: readonly (G.ActionBodyMember | G.PartDefMember)[],
+): LaneBlock[] {
+  // The adapters partition nodes by kind; implicit positions follow the original declarations.
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const laneEntries = members.flatMap(member => {
+    if (!("id" in member) || G.isPinDeclaration(member) || G.isFlowUsage(member) || G.isConnectionUsage(member)) {
+      return [];
+    }
+    const node = byId.get(G.isInlinePort(member) ? `port:${member.id}` : member.id);
+    return node?.laneId ? [{ id: node.laneId, node }] : [];
+  });
   return sortBy(
     Object.entries(groupBy(laneEntries, entry => entry.id)).map(([id, entries]) => {
-      const sorted = sortBy(entries, entry => entry.memberOrder);
+      const label = entries.find(({ node }) => node.laneLabel !== undefined)?.node.laneLabel;
+      const order = entries.find(({ node }) => node.laneOrder !== undefined)?.node.laneOrder;
+      if (!label) throw new Error(`Missing laneLabel for lane '${id}'.`);
+      if (entries.some(({ node }) => node.laneLabel !== undefined && node.laneLabel !== label)) {
+        throw new Error(`Conflicting laneLabel for lane '${id}'.`);
+      }
+      if (entries.some(({ node }) => node.laneOrder !== undefined && node.laneOrder !== order)) {
+        throw new Error(`Conflicting laneOrder for lane '${id}'.`);
+      }
+      const sorted = sortBy(entries.map(({ node }, index) => ({
+        member: node.id,
+        memberOrder: node.laneMemberOrder ?? index,
+      })), entry => entry.memberOrder);
       const memberOrders = sorted.map(entry => entry.memberOrder);
       return {
         kind: "lane" as const,
         id,
-        label: entries[0]?.label,
-        order: entries[0]?.order ?? 0,
+        label,
+        order: order ?? 0,
         members: sorted.map(entry => entry.member),
         ...(memberOrders.some((column, i) => column !== i) ? { memberOrders } : {}),
       };
@@ -241,7 +254,7 @@ const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
     [G.isCommentUsage, noteAdapter(links, g.members)],
   );
   const maps = presentationMaps([...parts, ...notes]);
-  const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))]);
+  const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))], g.members);
   return {
     kind: "partDef", name: g.name, parts, ports, connections, notes,
     ...(lanes.length > 0 ? { lanes } : {}),
@@ -270,7 +283,7 @@ function adaptActionBody(g: G.ActionDef, links: Links): ActionBody {
     flows,
     successions,
     notes,
-    lanes: adaptLanes(nodes),
+    lanes: adaptLanes(nodes, g.members),
     ...presentationMaps(nodes),
   };
 }

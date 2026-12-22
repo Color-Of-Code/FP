@@ -46,12 +46,13 @@ The **declaration** gives the input and output types, not the calculation.
 In `f :: a ⟶ b`, `a` is the **domain** (allowed inputs) and `b` the **codomain** (allowed outputs).
 They can differ: `isEven :: Integer ⟶ Bool`.
 
-Now restrict `double` to three inputs:
+For this example, give `double` the domain `{0, 1, 2}` and the codomain `{0, 1, 2, 3, 4}`. Which
+outputs does it actually reach?
 
 ![double: image versus codomain](01-function/function.svg)
 
-The **image** is the set of outputs actually reached: `{0, 2, 4}`. The codomain also includes `1`
-and `3`.
+The arrows land on `{0, 2, 4}`. This set of outputs is the **image**. The codomain also includes `1`
+and `3`, but no input doubles to either of them.
 
 ## Two questions about a function
 
@@ -66,8 +67,11 @@ the entire three-value domain `{0, 1, 2}`.
 
 ![On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0](01-function/definitions.svg)
 
-“Undefined” is not an extra integer. Restrict the domain to `{1, 2}` and division becomes total. The
-two questions are independent: division can be pure but partial, while a function that logs and
+At `x = 0`, `double` returns `0`. On the right, the arrow is missing because `2 div 0` is
+**undefined**. There is no result. “Undefined” is not a value in the codomain. Restrict the domain
+to `{1, 2}` and division becomes total.
+
+The two questions are independent: division can be pure but partial, while a function that logs and
 doubles every input can be total but impure, assuming logging always succeeds.
 
 ## Functions are values

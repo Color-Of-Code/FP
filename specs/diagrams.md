@@ -218,8 +218,8 @@ view diagram : FpActivityView {
 | `typeLabel`                    | Text to display in place of the type in a part or boundary port caption, without changing the model type.            |
 | `role`                         | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                |
 | `tooltip`                      | Adds hover text to a node.                                                                                           |
-| `laneId`, `laneLabel`          | Assigns a node to a lane and labels that lane.                                                                       |
-| `laneOrder`, `laneMemberOrder` | Explicitly controls lane and within-lane order.                                                                      |
+| `laneId`, `laneLabel`          | Give every member the lane ID. Set the label once per lane.                                                          |
+| `laneOrder`, `laneMemberOrder` | Set lane order once (default `0`). Member positions default to declaration order within each lane, starting at `0`.   |
 | View `name`                    | Short frame label.                                                                                                   |
 | View `direction`               | `LR` runs left to right in horizontal lanes. `TB` runs top to bottom in vertical lanes.                              |
 | View `alignLaneColumns`        | Set to `"true"` to align equal `laneMemberOrder` values across lanes: a shared column in `LR`, a shared row in `TB`. |
@@ -232,6 +232,11 @@ supported.
 
 For an activity showing a type-class operation, use its canonical name in the frame tab (such as
 `bind`, not `>>=` or `flatMap`). Put operator and language aliases in the view's `doc` text.
+
+Within one definition, members sharing a `laneId` share its `laneLabel` and `laneOrder`. Repeated
+settings must agree. Use `laneMemberOrder` to override an individual position. For example, in
+[the doubling diagram](../docs/01-function/function.sysml), the inputs occupy rows `0`, `2` and `4`
+while the five outputs use declaration order.
 
 In monad motivation diagrams, set lane and member order explicitly and keep member order aligned
 with the flow order so higher-order function inputs sit above their combinators. Lanes are

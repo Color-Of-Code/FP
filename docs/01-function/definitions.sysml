@@ -7,10 +7,9 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "x = 0";
                 :>> role = "value";
-                :>> laneId = "input0";
-                :>> laneLabel = "Input 0";
+                :>> laneId = "doubleInputs";
+                :>> laneLabel = "Input x";
                 :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
             }
         }
         item twiceZero {
@@ -18,21 +17,18 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "0";
                 :>> role = "value";
-                :>> laneId = "input0";
-                :>> laneLabel = "Input 0";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "0";
+                :>> laneId = "doubleResults";
+                :>> laneLabel = "double x (total)";
+                :>> laneOrder = "1";
             }
         }
-        item missing {
-            in value;
+        item divisorZero {
             @FpNodePresentation {
-                :>> label = "undefined";
+                :>> label = "x = 0";
                 :>> role = "value";
-                :>> laneId = "input0";
-                :>> laneLabel = "Input 0";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "2";
+                :>> laneId = "divisors";
+                :>> laneLabel = "Input x";
+                :>> laneOrder = "2";
             }
         }
 
@@ -41,10 +37,7 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "x = 1";
                 :>> role = "value";
-                :>> laneId = "input1";
-                :>> laneLabel = "Input 1";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "doubleInputs";
             }
         }
         item twiceOne {
@@ -52,10 +45,15 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
-                :>> laneId = "input1";
-                :>> laneLabel = "Input 1";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "0";
+                :>> laneId = "doubleResults";
+            }
+        }
+        item divisorOne {
+            out value;
+            @FpNodePresentation {
+                :>> label = "x = 1";
+                :>> role = "value";
+                :>> laneId = "divisors";
             }
         }
         item divideByOne {
@@ -63,10 +61,10 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "2";
                 :>> role = "value";
-                :>> laneId = "input1";
-                :>> laneLabel = "Input 1";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "2";
+                :>> laneId = "quotients";
+                :>> laneLabel = "2 div x (partial)";
+                :>> laneOrder = "3";
+                :>> laneMemberOrder = "1";
             }
         }
 
@@ -75,10 +73,7 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "x = 2";
                 :>> role = "value";
-                :>> laneId = "input2";
-                :>> laneLabel = "Input 2";
-                :>> laneOrder = "2";
-                :>> laneMemberOrder = "1";
+                :>> laneId = "doubleInputs";
             }
         }
         item twiceTwo {
@@ -86,10 +81,15 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "4";
                 :>> role = "value";
-                :>> laneId = "input2";
-                :>> laneLabel = "Input 2";
-                :>> laneOrder = "2";
-                :>> laneMemberOrder = "0";
+                :>> laneId = "doubleResults";
+            }
+        }
+        item divisorTwo {
+            out value;
+            @FpNodePresentation {
+                :>> label = "x = 2";
+                :>> role = "value";
+                :>> laneId = "divisors";
             }
         }
         item divideByTwo {
@@ -97,23 +97,21 @@ package FunctionTotality {
             @FpNodePresentation {
                 :>> label = "1";
                 :>> role = "value";
-                :>> laneId = "input2";
-                :>> laneLabel = "Input 2";
-                :>> laneOrder = "2";
+                :>> laneId = "quotients";
                 :>> laneMemberOrder = "2";
             }
         }
 
-        flow from zero.value to twiceZero.value { @FpEdgePresentation { :>> label = "double x"; } }
-        flow from zero.value to missing.value { @FpEdgePresentation { :>> label = "2 div x"; } }
-        flow from one.value to twiceOne.value { @FpEdgePresentation { :>> label = "double x"; } }
-        flow from one.value to divideByOne.value { @FpEdgePresentation { :>> label = "2 div x"; } }
-        flow from two.value to twiceTwo.value { @FpEdgePresentation { :>> label = "double x"; } }
-        flow from two.value to divideByTwo.value { @FpEdgePresentation { :>> label = "2 div x"; } }
+        flow from zero.value to twiceZero.value;
+        flow from one.value to twiceOne.value;
+        flow from two.value to twiceTwo.value;
+        flow from divisorOne.value to divideByOne.value;
+        flow from divisorTwo.value to divideByTwo.value;
     }
 
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> direction = "TB";
             :>> alignLaneColumns = "true";
         }
         doc /* On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0 */
