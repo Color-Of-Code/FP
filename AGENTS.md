@@ -1,13 +1,11 @@
 # Agent Guidelines — FP Learning Track
 
-This repository teaches functional programming across nine languages. The learning track is in
-[`docs/`](docs/), with a separate maths-first [category theory track](ct/README.md). Use
-[Chapter 1](docs/01-function.md) as the lesson benchmark, not a fixed template or diagram count.
+Use [Chapter 1](docs/01-function.md) as the FP lesson benchmark, not a template or diagram quota.
 
 ## Choose the relevant skills
 
-For chapter work, use the [FP Editor workflow](.github/agents/fp-editor.agent.md) and combine the
-skills that match the task:
+For chapter work, follow the [FP Editor workflow](.github/agents/fp-editor.agent.md) and combine
+relevant skills:
 
 | Task                                           | Skill                                                    |
 | ---------------------------------------------- | -------------------------------------------------------- |
@@ -17,26 +15,21 @@ skills that match the task:
 | Design or review what a diagram teaches        | [Teaching diagrams](.github/skills/fp-diagrams/SKILL.md) |
 | Change or inspect rendered geometry            | [SysML layout](.github/skills/fp-layout/SKILL.md)        |
 
-For geometry-only work, use SysML layout without a chapter or teaching review.
+For geometry-only work, start with SysML layout; no chapter review is needed.
 
 ## Repository contracts
 
 - FP lessons use [nine languages in a fixed order](specs/languages.md). Fix missing or misplaced
   examples rather than exempting a tutorial from the check.
-- Keep chapter numbers, cross-links, and [README](README.md) catalogues in sync with the files. See
-  the [document structure spec](specs/doc-structure.md).
-- Category theory pages follow their
-  [own structure and cross-linking rules](specs/ct-doc-structure.md) and do not require language
-  examples.
+- Follow the [FP structure spec](specs/doc-structure.md); keep numbers, links, and
+  [README](README.md) catalogues in sync. Use the [category theory spec](specs/ct-doc-structure.md)
+  for the separate [maths-first track](ct/README.md), which has no language-example requirement.
 - Author diagrams in SysML, not by editing generated SVGs. Commit each sibling SVG and embed it with
   alt text matching the view title. See the [diagram spec](specs/diagrams.md).
 
 ## Verification
 
-Follow the [verification workflow](specs/tooling.md#verification-workflow) for each change. Run its
-minimum checks and any generation, snapshot, or visual checks that apply. The
-[tooling docs](.tools/docs/README.md) explain implementation, authoring, and design decisions.
-
-In reviews, flag gaps with their location and impact. For chapter changes, account for moved or
-dropped teaching objectives. Report what you checked and what remains unverified; passing lint alone
-does not establish correctness or legibility.
+Run the minimum and change-specific checks in the
+[verification workflow](specs/tooling.md#verification-workflow). Report checks and gaps; lint alone
+does not establish correctness or legibility. See the [tooling docs](.tools/docs/README.md) for
+authoring and implementation details.

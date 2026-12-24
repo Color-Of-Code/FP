@@ -3,15 +3,12 @@ name: fp-examples
 description: Use when creating or reviewing multilingual FP code examples and expected results.
 ---
 
-- Follow [language conventions](../../../specs/languages.md). Use the same task, inputs, and
-  observable result across languages.
-- Prefer idiomatic built-ins. Explain differences in argument order, evaluation, or mutation.
-- Label fragments and pseudocode. For runnable examples, include imports, dependencies, and required
-  entry points. Keep comments consistent with actual behaviour.
-- Show the result. Pick inputs that expose mistakes: `double (add1 3) = 8`, but
-  `add1 (double 3) = 7`.
-- Check the technique in each implementation. If two routes both print `8`, verify that one actually
-  fixes an argument without currying when that is the contrast. Use subtraction to distinguish
-  fixing the first argument from fixing the second.
-- For each runnable example, run the published block where possible and compare its output with the
-  stated result. Report unverified languages. Language-order lint checks headings, not code.
+- Follow the [language conventions](../../../specs/languages.md). Keep task, inputs, and observable
+  result fixed across languages; prefer idiomatic built-ins and explain semantic differences
+  (argument order, evaluation, mutation).
+- Label fragments and pseudocode; supply imports, dependencies, and entry points for runnable code.
+- Show expected results and check that each implementation uses the intended technique (e.g. fixing
+  an argument without currying). Choose inputs that expose mistakes (e.g. subtraction to distinguish
+  which argument was fixed).
+- Run each published runnable block where possible; compare output with the stated result and
+  comments with actual behaviour. Report unverified languages; heading lint does not check code.
