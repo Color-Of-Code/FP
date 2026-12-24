@@ -67,4 +67,15 @@ describe("renderIbd ports", () => {
     expect(svg.match(/class="edge"/g)).toHaveLength(3);
     expect(svg).toContain(">right.value</text>");
   });
+
+  it("keeps the first lane clear of the block frame tab", async () => {
+    const laned = source("add.b").replaceAll(
+      '@FpNodePresentation { :>> typeLabel = "Int = 5"; }',
+      '@FpNodePresentation { :>> typeLabel = "Int = 5"; :>> laneId = "captured"; :>> laneLabel = "Captured"; }',
+    );
+    const svg = await modelToSvg(parse(laned), "t");
+    const tabH = Number(/class="diagram-frame-tab[^"]*">\s*<path d="M0,0 L[\d.]+,0 L[\d.]+,[\d.]+ L[\d.]+,([\d.]+)/.exec(svg)?.[1]);
+    const laneY = Number(/class="swimlane[^"]*">\s*<rect x="[\d.]+" y="([\d.]+)"/.exec(svg)?.[1]);
+    expect(laneY).toBeGreaterThan(tabH);
+  });
 });

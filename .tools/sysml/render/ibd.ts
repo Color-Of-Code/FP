@@ -8,7 +8,7 @@
  */
 
 import {
-  type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL, theme,
+  type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL, theme, FRAME_TAB_H,
 } from "../types.ts";
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
@@ -68,6 +68,8 @@ function portSquare(
  *  handles the gap between nodes. */
 const MARGIN_X = 40;
 const MARGIN_Y = 18;
+/** Lanes start at the top of the laid-out graph, so they need clearance below the frame tab. */
+const LANE_TAB_GAP = 4;
 
 /**
  * Build the render plan for one IBD.
@@ -87,11 +89,12 @@ export async function renderIbd(
   const layout = await layoutGraph(nodes, edges, "LR", laneSpecs);
   const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes } =
     laneSpecs.length === 0 ? straightenHorizontalInputs(layout) : layout;
+  const marginTop = lanes.length > 0 ? FRAME_TAB_H + LANE_TAB_GAP : MARGIN_Y;
   const { shiftedNodes, shiftedEdges, shiftedLanes } =
-    shiftCoordinates(positioned, routedEdges, lanes, MARGIN_X, MARGIN_Y);
+    shiftCoordinates(positioned, routedEdges, lanes, MARGIN_X, marginTop);
 
   const frameW = innerW + 2 * MARGIN_X;
-  const frameH = innerH + 2 * MARGIN_Y;
+  const frameH = innerH + marginTop + MARGIN_Y;
   const leftRoom  = labelRoom(inPorts);
   const rightRoom = labelRoom(outPorts);
 
