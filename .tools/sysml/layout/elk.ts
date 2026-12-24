@@ -1,7 +1,7 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
-import { defaultPinSide, nodePinSlots, type PinSlot } from "./pin-geometry.ts";
+import { defaultPinSide, nodePinSlots, pinPosition, type PinSlot } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
@@ -288,6 +288,12 @@ function buildElkGraph(
       : (dataIn ? crossSide : ctx.rankdir === "TB" ? "N" : "W");
     const controlPorts = edges.flatMap((e, i) =>
       isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
+    const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
+    const position = ({ side, index, total }: PinSlot) => {
+      if (n.pinGap === undefined) return {};
+      const { px, py } = pinPosition(side, index, total, localBox, n.pinGap);
+      return { x: px, y: py };
+    };
     return {
       id: n.id,
       width: n.w, height: n.h,
@@ -301,6 +307,7 @@ function buildElkGraph(
       })), ...slots.map(({ slot, direction }): ElkPort => ({
         id: portIdOf(n.id, direction, slot.pin),
         width: PIN_SZ, height: PIN_SZ,
+        ...position(slot),
         layoutOptions: {
           "port.borderOffset": String(-PIN_SZ / 2), // straddle the node border like the drawn pin
           "port.index":        String(clockwise.findIndex(c => c.direction === direction && c.slot.pin === slot.pin)),
@@ -310,7 +317,7 @@ function buildElkGraph(
       layoutOptions: {
         "elk.portAlignment.default": "CENTER",
         "elk.spacing.portPort":      String(PIN_PIN),
-        "portConstraints":           "FIXED_ORDER",
+        "portConstraints":           n.pinGap === undefined ? "FIXED_ORDER" : "FIXED_POS",
       },
     };
   });

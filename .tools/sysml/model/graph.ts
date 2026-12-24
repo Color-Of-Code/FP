@@ -43,6 +43,7 @@ export interface GNode {
   w: number; h: number;
   inPins:     string[];
   outPins:    string[];
+  pinGap?: number;
   pinLabels?: Record<"in" | "out", ReadonlyMap<string, string>>;
   /**
    * Side of the node each in pin / out pin is drawn on, keyed by pin name
@@ -157,6 +158,8 @@ export function nodeDims(n: GNode): [number, number] {
     }));
     const centreLabel = Math.ceil(longest * charW);
     const baseWidth = Math.max(ACTION_W, centreLabel + 36);
+    const pinSpan = (count: number, gap: number) =>
+      count * PIN_SZ + Math.max(0, count - 1) * gap + 12;
     const width = Math.max(
       baseWidth,
       ...sides.map(({ inputs, outputs }) =>
@@ -166,7 +169,7 @@ export function nodeDims(n: GNode): [number, number] {
     const height = Math.max(
       ACTION_H,
       pinRows > 2 || (pinRows === 2 && width > baseWidth) ? 56 : ACTION_H,
-      pinRows * PIN_SZ + Math.max(0, pinRows - 1) * PIN_PIN + 12,
+      pinSpan(pinRows, n.pinGap ?? PIN_PIN),
       n.label.split("\n").length * 13 + 16,
     );
     return [width, height];

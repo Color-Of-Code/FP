@@ -12,7 +12,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
-import { ARROW_DEPTH } from "./types.ts";
+import { ACTION_H, ARROW_DEPTH } from "./types.ts";
 import { auditSvg, type Finding } from "./test-utils/svg-geometry.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
 
@@ -23,6 +23,29 @@ const wire = (d: string, arrow = true): string =>
 const svgOf = (...body: string[]): string =>
   `<svg>${rect(0, 0, 400, 200)}${body.join("")}</svg>`;
 const kinds = (findings: readonly Finding[]): string[] => [...new Set(findings.map(f => f.kind))];
+
+it("makes the map example taller and centres its result between two straight input wires", async () => {
+  const file = path.join(repoRoot, "docs/05-higher-order-functions/map-example.sysml");
+  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "map-example");
+  const middle = (pattern: RegExp) => {
+    const [, top, height] = pattern.exec(svg) ?? [];
+    return Number(top) + Number(height) / 2;
+  };
+  const action = /<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)" rx="12"/;
+  const centre = middle(action);
+  const pin = middle(/class="pin pin-out">\s*<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
+  const result = middle(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"[^>]*\/>\s*<text[^>]+>\[1, 4, 9\]/);
+  const wires = [...svg.matchAll(/<g class="edge(?: hof-edge)?">\s*<path d="([^"]+)"/g)]
+    .map(([, d]) => Number(/^M[\d.]+,([\d.]+) L[\d.]+,\1$/.exec(d ?? "")?.[1]));
+
+  expect(Number(action.exec(svg)?.[2])).toBeGreaterThan(ACTION_H);
+  expect(wires).toHaveLength(3);
+  const [upper, lower, output] = wires;
+  expect(upper).toBeLessThan(centre);
+  expect(lower).toBeGreaterThan(centre);
+  expect((upper! + lower!) / 2).toBeCloseTo(centre);
+  expect([output, pin, result]).toEqual([centre, centre, centre]);
+});
 
 it("straightens the element, shape, and results wires in the map IBD", async () => {
   const file = path.join(repoRoot, "docs/05-higher-order-functions/map-ibd.sysml");

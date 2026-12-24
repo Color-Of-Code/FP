@@ -31,13 +31,16 @@ export function pinLabelAttrs(side: Side, px: number, py: number): Record<string
  * are spaced evenly, centred on the node's border.  Used when layout has not
  * recorded where it placed the pin.
  */
-export function pinPosition(side: Side, i: number, total: number, n: Box): PinPos {
-  const left = n.x - n.w / 2, top = n.y - n.h / 2;
+export function pinPosition(side: Side, i: number, total: number, n: Box, gap?: number): PinPos {
+  const along = (size: number) => gap === undefined
+    ? (size / (total + 1)) * (i + 1)
+    : size / 2 + (i - (total - 1) / 2) * (PIN_SZ + gap);
+  const left = n.x - n.w / 2 - PIN_SZ / 2, top = n.y - n.h / 2 - PIN_SZ / 2;
   const [px, py] =
-    side === "N" ? [left + (n.w / (total + 1)) * (i + 1) - PIN_SZ / 2, top - PIN_SZ / 2]
-    : side === "S" ? [left + (n.w / (total + 1)) * (i + 1) - PIN_SZ / 2, top + n.h - PIN_SZ / 2]
-    : side === "W" ? [left - PIN_SZ / 2, top + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2]
-    : [left + n.w - PIN_SZ / 2, top + (n.h / (total + 1)) * (i + 1) - PIN_SZ / 2];
+    side === "N" ? [left + along(n.w), top]
+    : side === "S" ? [left + along(n.w), top + n.h]
+    : side === "W" ? [left, top + along(n.h)]
+    : [left + n.w, top + along(n.h)];
   return { px, py, labelAttrs: pinLabelAttrs(side, px, py) };
 }
 
@@ -103,7 +106,7 @@ export function pinRect(
   if (placed) return { side: placed.side, px: n.x - n.w / 2 + placed.x, py: n.y - n.h / 2 + placed.y };
   const slot = nodePinSlots(n, direction, rankdir).find(s => s.pin === pin);
   if (!slot) return undefined;
-  const { px, py } = pinPosition(slot.side, slot.index, slot.total, n);
+  const { px, py } = pinPosition(slot.side, slot.index, slot.total, n, n.pinGap);
   return { side: slot.side, px, py };
 }
 

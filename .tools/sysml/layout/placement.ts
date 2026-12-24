@@ -4,6 +4,7 @@ import { countRouteCrossings } from "./routing.ts";
 import {
   isBlock,
   isObjectFlow,
+  PIN_PIN,
   PIN_SZ,
   type GEdge,
   type GNode,
@@ -54,6 +55,39 @@ function indexFlows(edges: readonly GEdge[]): FlowLookups {
 function uniqueFeed<T>(feeds: readonly T[]): O.Option<T> {
   const [feed] = feeds;
   return feeds.length === 1 && feed !== undefined ? O.some(feed) : O.none;
+}
+
+/** Fit a standalone higher-order call to its two input rows. */
+async function alignHigherOrderCall(baseline: PlacementAttempt, edges: readonly GEdge[], ctx: LayoutContext) {
+  const { positioned, routedEdges } = baseline.result;
+  if (ctx.rankdir !== "LR" || ctx.useLanes || positioned.length !== 4 || edges.length !== 3
+    || !routedEdges.some(wire => wire.path.length > 2)) return baseline;
+  const action = positioned.find(n => n.kind === "action");
+  if (!action || action.inPins.length !== 2 || action.outPins.length !== 1) return baseline;
+  const byId = indexBy(positioned, n => n.id);
+  const sources = action.inPins.flatMap(pin => {
+    const edge = edges.find(e => isObjectFlow(e) && e.to === action.id && e.dstPin === pin);
+    const source = edge && byId.get(edge.from);
+    return source?.kind === "object" && !source.boundaryPort ? [{ pin, source }] : [];
+  });
+  const [upper, lower] = sortBy(sources, ({ source }) => source.y);
+  const output = edges.find(e => isObjectFlow(e) && e.from === action.id && e.srcPin === action.outPins[0]);
+  const sink = output && byId.get(output.to);
+  if (!upper || !lower || upper.source.isHof === lower.source.isHof
+    || Math.abs(upper.source.x - lower.source.x) > 0.5
+    || sink?.kind !== "object" || sink.boundaryPort
+    || sink.id === upper.source.id || sink.id === lower.source.id) return baseline;
+  const pinGap = lower.source.y - upper.source.y - PIN_SZ;
+  if (pinGap <= PIN_PIN) return baseline;
+  const nodes = baseline.nodes.map(n => n.id === action.id
+    ? { ...n, pinGap, inPins: [upper.pin, lower.pin] } : n);
+  const result = await runElk(nodes, edges, ctx, baseline.widths);
+  const drawn = result.positioned.find(n => n.id === action.id);
+  const placedSink = result.positioned.find(n => n.id === sink.id);
+  const straight = result.routedEdges.length === 3 && result.routedEdges.every(({ path }) =>
+    path.length === 2 && path[0]?.[1] === path[1]?.[1]);
+  return straight && drawn && placedSink && Math.abs(drawn.y - placedSink.y) < 0.5
+    ? { ...baseline, nodes, result } : baseline;
 }
 
 function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
@@ -255,5 +289,6 @@ export async function optimizePlacement(
     }
     : undefined;
   const chosen = keepBaselineUnlessAccepted(baseline, reorderedCandidate, reducesRouteCrossings);
-  return { ...chosen.result, parallelActions: new Set(byId.keys()) };
+  const aligned = await alignHigherOrderCall(chosen, edges, ctx);
+  return { ...aligned.result, parallelActions: new Set(byId.keys()) };
 }
