@@ -30,6 +30,6 @@ For geometry-only work, start with SysML layout; no chapter review is needed.
 ## Verification
 
 Run the minimum and change-specific checks in the
-[verification workflow](specs/tooling.md#verification-workflow). Report checks and gaps; lint alone
-does not establish correctness or legibility. See the [tooling docs](.tools/docs/README.md) for
-authoring and implementation details.
+[verification workflow](specs/tooling.md#verification-workflow). Visually inspect rendered output
+only when explicitly requested. Report checks and gaps; lint alone does not establish correctness or
+legibility. See the [tooling docs](.tools/docs/README.md) for authoring and implementation details.

@@ -117,8 +117,8 @@ the pipeline preserves diagnostic order, exit behavior and generated output.
 
 Follow the [verification workflow](../../specs/tooling.md#verification-workflow). Compare against
 existing expectations before accepting new ones. A behavior-preserving refactor should not need new
-snapshots. For visual changes, inspect the rendered result: identical bytes establish stability, not
-legibility.
+snapshots. Identical bytes establish stability, not legibility; visually inspect the rendered result
+only when explicitly requested.
 
 **Stopping rule:** If the proposed abstraction makes a local decision harder to explain or test,
 keep the simpler version.

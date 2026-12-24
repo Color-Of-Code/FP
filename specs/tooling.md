@@ -53,7 +53,7 @@ the batch CLI renders only outputs older than their source or shared generator i
 - **After an edit:** run `make -C .tools fmt-md lint-md lint-langs`. For changes only to `ct/`
   pages, run `make -C .tools fmt-md lint-md`; `lint-langs` only checks the FP track.
 - **SysML source, layout, parser, or renderer changes:** follow the snapshot workflow below.
-- **Visual changes:** inspect affected SVGs using the
+- **Explicit visual review requests:** inspect affected SVGs using the
   [layout skill](../.github/skills/fp-layout/SKILL.md#visual-acceptance). Lint and snapshots do not
   establish readability or correct routing.
 
@@ -82,7 +82,7 @@ the batch CLI renders only outputs older than their source or shared generator i
    deleted files, and do not retain unrelated changes.
 
 4. **Verify without writing.** Rerun `make -C .tools test lint-diagrams` to confirm the snapshots
-   and source/SVG/embed consistency. Inspect any changed rendering as described above.
+   and source/SVG/embed consistency.
 
 ## Linting rules (`.markdownlint.json`)
 

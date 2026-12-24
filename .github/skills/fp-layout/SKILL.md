@@ -5,11 +5,13 @@ description:
   placement, or visual regression tests.
 ---
 
-For geometry-only work, preserve semantics: no fake nodes or manual SVG edits. Compare named SysML
-endpoints with rendered arrow tips; fix incorrect connections in the model and misplaced tips in the
-renderer. Consult [teaching diagrams](../fp-diagrams/SKILL.md) only if the intent is unclear.
+For geometry-only work, preserve semantics: no fake nodes or manual SVG edits. Fix incorrect
+connections in the model and incorrect routing in the renderer. Consult
+[teaching diagrams](../fp-diagrams/SKILL.md) only if the intent is unclear.
 
 ## Visual acceptance
+
+Use this checklist only when visual inspection is explicitly requested.
 
 - Inspect light and dark at intrinsic size and in a 760 px column without zoom; report gaps. Emulate
   the colour scheme in a browser. If the rasteriser ignores CSS variables (black fills in
@@ -31,8 +33,7 @@ renderer. Consult [teaching diagrams](../fp-diagrams/SKILL.md) only if the inten
 - Share final port coordinates between drawing and routing. Leave a straight approach for arrowheads
   and bends; reorder physical pins before adding detours without changing named endpoints. Follow
   the [routing priorities](../../../specs/diagrams.md#visual-notation-fp-notation).
-- Add a focused geometry regression. Compare affected views with a compact control (`map-example`)
-  and representative stress cases (pin contact: `higher-order-functions`; bypasses: `map-ibd`;
-  symmetry: `composition-motivation`; scale: `currying-partial-map`).
-- Follow the [snapshot workflow](../../../specs/tooling.md#snapshot-workflow) before regenerating;
-  visual inspection is still required.
+- Add a focused geometry regression. Use a compact control (`map-example`) and relevant stress cases
+  (pin contact: `higher-order-functions`; bypasses: `map-ibd`; symmetry: `composition-motivation`;
+  scale: `currying-partial-map`) for automated comparison.
+- Follow the [snapshot workflow](../../../specs/tooling.md#snapshot-workflow) before regenerating.
