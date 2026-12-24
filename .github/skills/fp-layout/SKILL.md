@@ -16,6 +16,11 @@ spacing. If the intended connection is unclear, consult
 
 - Inspect the final SVG in light and dark at intrinsic size and in a 760 px column without zoom.
   Report any view or theme not inspected. Diagram lint does not verify geometry.
+- SVG colours are CSS variables (`var(--fp-*)`), and a `prefers-color-scheme` block switches them.
+  `rsvg-convert` and similar rasterisers ignore them and paint fills black. Treat a black render as
+  a tooling artefact, not a defect. Before converting, substitute the `:root` values (light) or the
+  media-block values (dark) and remove `<style>`. Alternatively, render in a browser with the colour
+  scheme emulated.
 - Follow each arrow **tip** to the intended pin boundary. Check approach direction, crossings,
   shared segments, and bends. Reject ambiguous junctions, clipping, and wires through text. At a
   marked crossing, a small line jump shows that the wires do not join. The dashed wire jumps over
