@@ -104,7 +104,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "The input: a plain UserId.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -116,7 +115,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -131,7 +129,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -141,7 +138,6 @@ package MaybeMotivationWith {
                 :>> tooltip = ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -154,7 +150,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -164,7 +159,6 @@ package MaybeMotivationWith {
                 :>> tooltip = ">>= : takes Maybe User and (User → Maybe Address). Same pattern.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -177,7 +171,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -187,7 +180,6 @@ package MaybeMotivationWith {
                 :>> tooltip = ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -200,7 +192,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -210,7 +201,6 @@ package MaybeMotivationWith {
                 :>> tooltip = ">>= : takes Maybe City and (City → Maybe String). Same pattern.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -224,7 +214,6 @@ package MaybeMotivationWith {
                 :>> tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "5";
             }
         }

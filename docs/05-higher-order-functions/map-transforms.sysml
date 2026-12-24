@@ -29,7 +29,6 @@ package MapTransforms {
                 :>> tooltip = "Square transforms each input value.";
                 :>> laneId = "function";
                 :>> laneLabel = "Function argument";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -40,7 +39,6 @@ package MapTransforms {
                 :>> role = "value";
                 :>> laneId = "list";
                 :>> laneLabel = "List operation";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }

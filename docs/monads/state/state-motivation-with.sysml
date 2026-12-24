@@ -92,7 +92,6 @@ package StateMotivationWith {
                 :>> tooltip = "Plain input value of type A — does not include the state.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -104,7 +103,6 @@ package StateMotivationWith {
                 :>> tooltip = "pure : A → State s A. Returns (a, s) — leaves s untouched.";
                 :>> laneId = "monad";
                 :>> laneLabel = "State monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -118,7 +116,6 @@ package StateMotivationWith {
                 :>> tooltip = "step1 : A → State s B. HOF argument — its input is A, not State s A.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -128,7 +125,6 @@ package StateMotivationWith {
                 :>> tooltip = ">>= : runs the State action, threads s' into step1, returns step1's (b, s'').";
                 :>> laneId = "monad";
                 :>> laneLabel = "State monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -141,7 +137,6 @@ package StateMotivationWith {
                 :>> tooltip = "step2 : B → State s C. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -151,7 +146,6 @@ package StateMotivationWith {
                 :>> tooltip = ">>= : threads the latest state into step2 automatically. No way to supply the wrong state.";
                 :>> laneId = "monad";
                 :>> laneLabel = "State monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -164,7 +158,6 @@ package StateMotivationWith {
                 :>> tooltip = "step3 : C → State s D. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -174,7 +167,6 @@ package StateMotivationWith {
                 :>> tooltip = ">>= : threads the latest state into step3 automatically.";
                 :>> laneId = "monad";
                 :>> laneLabel = "State monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -188,7 +180,6 @@ package StateMotivationWith {
                 :>> tooltip = "runState s0 supplies the initial state and returns the final value alongside the final state.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }

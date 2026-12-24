@@ -10,7 +10,6 @@ package FpDiagram {
         attribute tooltip : String;
         attribute laneId : String;
         attribute laneLabel : String;
-        attribute laneOrder : String;
         attribute laneMemberOrder : String;
     }
 

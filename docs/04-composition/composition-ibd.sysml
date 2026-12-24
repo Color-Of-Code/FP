@@ -20,13 +20,33 @@ package CompositionSignature {
     part def FunctionBC;
 
     part def composed {
+        part f : FunctionAB {
+            @FpNodePresentation {
+                :>> typeLabel = "A ⟶ B — captured";
+                :>> role = "hof";
+                :>> tooltip = "f : A ⟶ B — fixed when h was built; runs first";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        part g : FunctionBC {
+            @FpNodePresentation {
+                :>> typeLabel = "B ⟶ C — captured";
+                :>> role = "hof";
+                :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneMemberOrder = "2";
+            }
+        }
+
         port x {
             in value : A;
             @FpNodePresentation {
                 :>> typeLabel = "A";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
             @FpNodePresentation {
@@ -39,34 +59,10 @@ package CompositionSignature {
                 :>> typeLabel = "C";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
             @FpNodePresentation {
                 :>> tooltip = "result : C — what each call returns: h x = g (f x)";
-            }
-        }
-
-        part f : FunctionAB {
-            @FpNodePresentation {
-                :>> typeLabel = "A ⟶ B — captured";
-                :>> role = "hof";
-                :>> tooltip = "f : A ⟶ B — fixed when h was built; runs first";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
-            }
-        }
-        part g : FunctionBC {
-            @FpNodePresentation {
-                :>> typeLabel = "B ⟶ C — captured";
-                :>> role = "hof";
-                :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "2";
             }
         }
 
@@ -77,7 +73,6 @@ package CompositionSignature {
                 :>> tooltip = "First application: f receives x and produces the intermediate value B.";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
             port f {
@@ -107,7 +102,6 @@ package CompositionSignature {
                 :>> tooltip = "Second application: g receives f(x) and produces the result C.";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
             port g {

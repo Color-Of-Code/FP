@@ -20,7 +20,6 @@ package CompositionLaws {
                 :>> role = "value";
                 :>> laneId = "firstPair";
                 :>> laneLabel = "Package the first two steps";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -64,7 +63,6 @@ package CompositionLaws {
                 :>> role = "value";
                 :>> laneId = "lastPair";
                 :>> laneLabel = "Package the last two steps";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }

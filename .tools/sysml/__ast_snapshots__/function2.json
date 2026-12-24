@@ -23,7 +23,6 @@
               "tooltip": "a = 5 — fixed when add5 was created; captured in the closure, never passed again",
               "laneId": "captured",
               "laneLabel": "Captured argument",
-              "laneOrder": 0,
               "laneMemberOrder": 1
             },
             {
@@ -73,7 +72,6 @@
               "tooltip": "add : (Int, Int) => Int — the original two-parameter function, unchanged",
               "laneId": "call",
               "laneLabel": "Call add5",
-              "laneOrder": 1,
               "laneMemberOrder": 1
             }
           ],
@@ -92,7 +90,6 @@
               "tooltip": "b : Int — actual parameter, supplied on every call: add5(3)",
               "laneId": "call",
               "laneLabel": "Call add5",
-              "laneOrder": 1,
               "laneMemberOrder": 0
             },
             {
@@ -109,7 +106,6 @@
               "tooltip": "result : Int — what each call returns: add5(3) = 8",
               "laneId": "call",
               "laneLabel": "Call add5",
-              "laneOrder": 1,
               "laneMemberOrder": 2
             }
           ],

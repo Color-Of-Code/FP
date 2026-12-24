@@ -20,7 +20,6 @@ export interface NodePresentation {
   tooltip?: string;
   laneId?: string;
   laneLabel?: string;
-  laneOrder?: number;
   laneMemberOrder?: number;
 }
 

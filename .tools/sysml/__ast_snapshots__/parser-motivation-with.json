@@ -88,7 +88,6 @@
                 "tooltip": "digit : Parser Char — consumes one digit, leaves the rest of the string in its state.",
                 "laneId": "monad",
                 "laneLabel": "Parser monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 0
               },
               {
@@ -100,7 +99,6 @@
                 "tooltip": ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits.",
                 "laneId": "monad",
                 "laneLabel": "Parser monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 1
               }
             ],
@@ -119,7 +117,6 @@
                 "tooltip": "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 0
               },
               {
@@ -136,7 +133,6 @@
                 "tooltip": "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 1
               }
             ],

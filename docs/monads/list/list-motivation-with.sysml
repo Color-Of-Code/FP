@@ -61,7 +61,6 @@ package ListMotivationWith {
                 :>> tooltip = "[A] — first list. Outer iteration.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -73,7 +72,6 @@ package ListMotivationWith {
                 :>> tooltip = "[B] — second list. Inner iteration (under each x).";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -88,7 +86,6 @@ package ListMotivationWith {
                 :>> tooltip = "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -98,7 +95,6 @@ package ListMotivationWith {
                 :>> tooltip = ">>= : applies outerFn to every element of xs and concatenates the results.";
                 :>> laneId = "monad";
                 :>> laneLabel = "List monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -111,7 +107,6 @@ package ListMotivationWith {
                 :>> tooltip = ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.";
                 :>> laneId = "monad";
                 :>> laneLabel = "List monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -123,7 +118,6 @@ package ListMotivationWith {
                 :>> tooltip = "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -133,7 +127,6 @@ package ListMotivationWith {
                 :>> tooltip = "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.";
                 :>> laneId = "monad";
                 :>> laneLabel = "List monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -147,7 +140,6 @@ package ListMotivationWith {
                 :>> tooltip = "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }

@@ -154,7 +154,6 @@ package Example {
                 :>> tooltip = "The function argument";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -164,7 +163,6 @@ package Example {
                 :>> role = "function";
                 :>> laneId = "monad";
                 :>> laneLabel = "Functor";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }

@@ -14,13 +14,43 @@ package ProfunctorSignature {
     private import FpDiagram::*;
 
     part def adapted {
+        part f {
+            @FpNodePresentation {
+                :>> typeLabel = "A' ⟶ A — captured";
+                :>> role = "hof";
+                :>> tooltip = "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        part h {
+            @FpNodePresentation {
+                :>> typeLabel = "A ⟶ B — captured";
+                :>> role = "hof";
+                :>> tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        part g {
+            @FpNodePresentation {
+                :>> typeLabel = "B ⟶ B' — captured";
+                :>> role = "hof";
+                :>> tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured functions";
+                :>> laneMemberOrder = "3";
+            }
+        }
+
         port x {
             in value;
             @FpNodePresentation {
                 :>> typeLabel = "A'";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
             @FpNodePresentation {
@@ -33,45 +63,10 @@ package ProfunctorSignature {
                 :>> typeLabel = "B'";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "4";
             }
             @FpNodePresentation {
                 :>> tooltip = "result : B' — what each call returns: g (h (f x))";
-            }
-        }
-
-        part f {
-            @FpNodePresentation {
-                :>> typeLabel = "A' ⟶ A — captured";
-                :>> role = "hof";
-                :>> tooltip = "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
-            }
-        }
-        part h {
-            @FpNodePresentation {
-                :>> typeLabel = "A ⟶ B — captured";
-                :>> role = "hof";
-                :>> tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "2";
-            }
-        }
-        part g {
-            @FpNodePresentation {
-                :>> typeLabel = "B ⟶ B' — captured";
-                :>> role = "hof";
-                :>> tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "3";
             }
         }
 
@@ -82,7 +77,6 @@ package ProfunctorSignature {
                 :>> tooltip = "Pre-map: turn the new input A' into the A that h expects.";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
             port f {
@@ -112,7 +106,6 @@ package ProfunctorSignature {
                 :>> tooltip = "The original function, running on the adapted input.";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
             port h {
@@ -142,7 +135,6 @@ package ProfunctorSignature {
                 :>> tooltip = "Post-map: turn h's B into the new output type B'.";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the adapted function";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
             port g {

@@ -9,7 +9,6 @@ package FunctionTotality {
                 :>> role = "value";
                 :>> laneId = "doubleInputs";
                 :>> laneLabel = "Input x";
-                :>> laneOrder = "0";
             }
         }
         item twiceZero {
@@ -19,7 +18,6 @@ package FunctionTotality {
                 :>> role = "value";
                 :>> laneId = "doubleResults";
                 :>> laneLabel = "double x (total)";
-                :>> laneOrder = "1";
             }
         }
         item divisorZero {
@@ -28,7 +26,6 @@ package FunctionTotality {
                 :>> role = "value";
                 :>> laneId = "divisors";
                 :>> laneLabel = "Input x";
-                :>> laneOrder = "2";
             }
         }
 
@@ -63,7 +60,6 @@ package FunctionTotality {
                 :>> role = "value";
                 :>> laneId = "quotients";
                 :>> laneLabel = "2 div x (partial)";
-                :>> laneOrder = "3";
                 :>> laneMemberOrder = "1";
             }
         }

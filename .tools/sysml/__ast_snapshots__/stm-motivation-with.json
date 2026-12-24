@@ -77,7 +77,6 @@
                 "tooltip": "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.",
                 "laneId": "monad",
                 "laneLabel": "STM monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 0
               },
               {
@@ -89,7 +88,6 @@
                 "tooltip": ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.",
                 "laneId": "monad",
                 "laneLabel": "STM monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 1
               },
               {
@@ -101,7 +99,6 @@
                 "tooltip": ">>= : sequences writeB(+delta). Final step before commit.",
                 "laneId": "monad",
                 "laneLabel": "STM monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 2
               }
             ],
@@ -120,7 +117,6 @@
                 "tooltip": "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 0
               },
               {
@@ -137,7 +133,6 @@
                 "tooltip": "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 1
               },
               {
@@ -154,7 +149,6 @@
                 "tooltip": "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 2
               }
             ],

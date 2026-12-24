@@ -140,7 +140,6 @@
                 "tooltip": "asks (.host) : Reader Config String — projects host out of the implicit env.",
                 "laneId": "monad",
                 "laneLabel": "Reader monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 0
               },
               {
@@ -152,7 +151,6 @@
                 "tooltip": ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.",
                 "laneId": "monad",
                 "laneLabel": "Reader monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 1
               },
               {
@@ -164,7 +162,6 @@
                 "tooltip": ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.",
                 "laneId": "monad",
                 "laneLabel": "Reader monad",
-                "laneOrder": 1,
                 "laneMemberOrder": 2
               }
             ],
@@ -183,7 +180,6 @@
                 "tooltip": "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 0
               },
               {
@@ -200,7 +196,6 @@
                 "tooltip": "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 1
               },
               {
@@ -217,7 +212,6 @@
                 "tooltip": "URL — final value. runReader env supplies the environment exactly once at the top of the chain.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneOrder": 0,
                 "laneMemberOrder": 2
               }
             ],

@@ -60,18 +60,6 @@ package ParserMotivationWith {
     }
 
     action def DigitLetterWith {
-        // entry: digit is itself a Parser (no input value)
-        action digit       : Digit {
-            @FpNodePresentation {
-                :>> role = "function";
-                :>> tooltip = "digit : Parser Char — consumes one digit, leaves the rest of the string in its state.";
-                :>> laneId = "monad";
-                :>> laneLabel = "Parser monad";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "0";
-            }
-        }
-
         // bind in letter as the next parser; the HOF captures d in scope
         // and runs letter — conceptually  λd. letter >>= λl. pure (d, l)
         item letterFn {
@@ -82,17 +70,27 @@ package ParserMotivationWith {
                 :>> tooltip = "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
+
+        // entry: digit is itself a Parser (no input value)
+        action digit       : Digit {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "digit : Parser Char — consumes one digit, leaves the rest of the string in its state.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Parser monad";
+                :>> laneMemberOrder = "0";
+            }
+        }
+
         action bindLetter  : Bind {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Parser monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -106,7 +104,6 @@ package ParserMotivationWith {
                 :>> tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }

@@ -60,18 +60,6 @@ package ProbMotivationWith {
     }
 
     action def CoinThenDieWith {
-        // entry: biasedCoin is itself a distribution (no input)
-        action biasedCoin : BiasedCoin {
-            @FpNodePresentation {
-                :>> role = "function";
-                :>> tooltip = "biasedCoin : Prob CoinFace — distribution over the coin outcomes.";
-                :>> laneId = "monad";
-                :>> laneLabel = "Prob monad";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "0";
-            }
-        }
-
         // bind in rollDie as the conditional distribution
         item rollDieFn {
             out value;
@@ -81,17 +69,27 @@ package ProbMotivationWith {
                 :>> tooltip = "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
+
+        // entry: biasedCoin is itself a distribution (no input)
+        action biasedCoin : BiasedCoin {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> tooltip = "biasedCoin : Prob CoinFace — distribution over the coin outcomes.";
+                :>> laneId = "monad";
+                :>> laneLabel = "Prob monad";
+                :>> laneMemberOrder = "0";
+            }
+        }
+
         action bindRoll   : Bind {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> tooltip = ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Prob monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -105,7 +103,6 @@ package ProbMotivationWith {
                 :>> tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }

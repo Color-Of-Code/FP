@@ -49,7 +49,6 @@
               "tooltip": "f : A ⟶ B — fixed when h was built; runs first",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneOrder": 0,
               "laneMemberOrder": 1
             },
             {
@@ -67,7 +66,6 @@
               "tooltip": "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneOrder": 0,
               "laneMemberOrder": 2
             },
             {
@@ -117,7 +115,6 @@
               "tooltip": "First application: f receives x and produces the intermediate value B.",
               "laneId": "applications",
               "laneLabel": "Run the composition",
-              "laneOrder": 1,
               "laneMemberOrder": 1
             },
             {
@@ -167,7 +164,6 @@
               "tooltip": "Second application: g receives f(x) and produces the result C.",
               "laneId": "applications",
               "laneLabel": "Run the composition",
-              "laneOrder": 1,
               "laneMemberOrder": 2
             }
           ],
@@ -186,7 +182,6 @@
               "tooltip": "x : A — actual parameter, supplied on every call: h x",
               "laneId": "applications",
               "laneLabel": "Run the composition",
-              "laneOrder": 1,
               "laneMemberOrder": 0
             },
             {
@@ -203,7 +198,6 @@
               "tooltip": "result : C — what each call returns: h x = g (f x)",
               "laneId": "applications",
               "laneLabel": "Run the composition",
-              "laneOrder": 1,
               "laneMemberOrder": 3
             }
           ],

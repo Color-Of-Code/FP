@@ -87,7 +87,6 @@ package IOMotivationWith {
                 :>> tooltip = "FilePath — plain input. Pure callers see only this in the API.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -99,7 +98,6 @@ package IOMotivationWith {
                 :>> tooltip = "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "IO monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -113,7 +111,6 @@ package IOMotivationWith {
                 :>> tooltip = "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -123,7 +120,6 @@ package IOMotivationWith {
                 :>> tooltip = ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "IO monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -138,7 +134,6 @@ package IOMotivationWith {
                 :>> tooltip = "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -148,7 +143,6 @@ package IOMotivationWith {
                 :>> tooltip = ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.";
                 :>> laneId = "monad";
                 :>> laneLabel = "IO monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -162,7 +156,6 @@ package IOMotivationWith {
                 :>> tooltip = "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }

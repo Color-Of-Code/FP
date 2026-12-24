@@ -12,6 +12,17 @@ package Function2PartialApplication {
     private import FpDiagram::*;
 
     part def add5 {
+        part a {
+            @FpNodePresentation {
+                :>> typeLabel = "Int = 5";
+                :>> role = "value";
+                :>> tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again";
+                :>> laneId = "captured";
+                :>> laneLabel = "Captured argument";
+                :>> laneMemberOrder = "1";
+            }
+        }
+
         port b {
             in value : ScalarValues::Integer;
             @FpNodePresentation {
@@ -19,7 +30,6 @@ package Function2PartialApplication {
                 :>> tooltip = "b : Int — actual parameter, supplied on every call: add5(3)";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -30,22 +40,10 @@ package Function2PartialApplication {
                 :>> tooltip = "result : Int — what each call returns: add5(3) = 8";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
 
-        part a {
-            @FpNodePresentation {
-                :>> typeLabel = "Int = 5";
-                :>> role = "value";
-                :>> tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again";
-                :>> laneId = "captured";
-                :>> laneLabel = "Captured argument";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
-            }
-        }
         part add {
             @FpNodePresentation {
                 :>> typeLabel = "(Int, Int) => Int";
@@ -53,7 +51,6 @@ package Function2PartialApplication {
                 :>> tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
             port b {

@@ -121,7 +121,6 @@ describe("adaptPackage", () => {
     const laneMetadata = (memberOrder: number) => [presentationMetadata("FpNodePresentation", {
       laneId: "application",
       laneLabel: "Applications",
-      laneOrder: "1",
       laneMemberOrder: String(memberOrder),
     })];
     const port = stub("InlinePort", {
@@ -159,7 +158,6 @@ describe("adaptPackage", () => {
         tooltip: "object tip",
         laneId: "plain",
         laneLabel: "Plain values",
-        laneOrder: "0",
         laneMemberOrder: "1",
       })],
     });
@@ -216,22 +214,19 @@ describe("adaptPackage", () => {
     expect(requireAt(actionBody(pkg).items, 0)).toMatchObject({ kind: "item", type: undefined });
   });
 
-  it("preserves absent order settings, zero, and explicit lane-member gaps", () => {
+  it("preserves absent member order, zero, and explicit lane-member gaps", () => {
     const defaults = requireAt(adaptActivityObjects({}).items, 0);
-    expect(defaults.laneOrder).toBeUndefined();
     expect(defaults.laneMemberOrder).toBeUndefined();
 
     const activity = adaptActivityObjects(
       {
         laneId: "captured",
         laneLabel: "Captured",
-        laneOrder: "0",
         laneMemberOrder: "0",
       },
       {
         laneId: "captured",
         laneLabel: "Captured",
-        laneOrder: "0",
         laneMemberOrder: "2",
       },
     );
@@ -244,24 +239,24 @@ describe("adaptPackage", () => {
     }]);
   });
 
-  it("resolves shared lane settings and counts implicit positions within each lane", () => {
+  it("orders lanes by first appearance, even for numeric IDs and labels declared later", () => {
     const activity = adaptActivityObjects(
-      { laneId: "a" },
-      { laneId: "b", laneLabel: "B" },
-      { laneId: "a", laneLabel: "A", laneOrder: "1" },
-      { laneId: "a", laneMemberOrder: "4" },
+      { laneId: "10" },
+      { laneId: "2", laneLabel: "B" },
+      { laneId: "10", laneLabel: "A" },
+      { laneId: "10", laneMemberOrder: "4" },
     );
     expect(activity.lanes).toEqual([
-      { kind: "lane", id: "b", label: "B", members: ["item-1"] },
-      { kind: "lane", id: "a", label: "A", members: ["item-0", "item-2", "item-3"], memberOrders: [0, 1, 4] },
+      { kind: "lane", id: "10", label: "A", members: ["item-0", "item-2", "item-3"], memberOrders: [0, 1, 4] },
+      { kind: "lane", id: "2", label: "B", members: ["item-1"] },
     ]);
   });
 
-  it.each(["laneLabel", "laneOrder"])("rejects conflicting %s settings", field => {
+  it("rejects conflicting lane labels", () => {
     expect(() => adaptActivityObjects(
-      { laneId: "a", laneLabel: "A", laneOrder: "0" },
-      { laneId: "a", [field]: "1" },
-    )).toThrow(`Conflicting ${field} for lane 'a'`);
+      { laneId: "a", laneLabel: "A" },
+      { laneId: "a", laneLabel: "B" },
+    )).toThrow("Conflicting laneLabel for lane 'a'");
   });
 
   it("reports an unresolved lane reference", () => {
@@ -270,18 +265,16 @@ describe("adaptPackage", () => {
 
   it("uses the first matching presentation field across metadata blocks", () => {
     const object = adaptActivityObjectWithMetadata(
-      { role: "value", laneOrder: "0" },
-      { role: "type", tooltip: "second block", laneOrder: "Infinity" },
+      { role: "value", laneMemberOrder: "0" },
+      { role: "type", tooltip: "second block", laneMemberOrder: "Infinity" },
     );
 
     expect(object.role).toBe("value");
     expect(object.tooltip).toBe("second block");
-    expect(object.laneOrder).toBe(0);
+    expect(object.laneMemberOrder).toBe(0);
   });
 
   it.each([
-    ["laneOrder", "not-a-number"],
-    ["laneOrder", "Infinity"],
     ["laneMemberOrder", "NaN"],
     ["laneMemberOrder", ""],
   ])("rejects invalid %s value %j", (field, value) => {

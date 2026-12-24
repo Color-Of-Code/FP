@@ -60,7 +60,6 @@ package Function2Currying {
                 :>> tooltip = "One argument: the input is a pair.";
                 :>> laneId = "build";
                 :>> laneLabel = "Curry the function";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -70,7 +69,6 @@ package Function2Currying {
                 :>> tooltip = "Currying changes the call shape; it supplies no values.";
                 :>> laneId = "build";
                 :>> laneLabel = "Curry the function";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -82,7 +80,6 @@ package Function2Currying {
                 :>> tooltip = "The curried function takes a first, then returns a function for b.";
                 :>> laneId = "build";
                 :>> laneLabel = "Curry the function";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -93,7 +90,6 @@ package Function2Currying {
                 :>> role = "value";
                 :>> laneId = "first";
                 :>> laneLabel = "Call 1";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -103,7 +99,6 @@ package Function2Currying {
                 :>> tooltip = "Call the curried function with a.";
                 :>> laneId = "first";
                 :>> laneLabel = "Call 1";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -115,7 +110,6 @@ package Function2Currying {
                 :>> tooltip = "The first call returns this function for the second call.";
                 :>> laneId = "first";
                 :>> laneLabel = "Call 1";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -126,7 +120,6 @@ package Function2Currying {
                 :>> role = "value";
                 :>> laneId = "second";
                 :>> laneLabel = "Call 2";
-                :>> laneOrder = "2";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -136,7 +129,6 @@ package Function2Currying {
                 :>> tooltip = "Call the returned function with b.";
                 :>> laneId = "second";
                 :>> laneLabel = "Call 2";
-                :>> laneOrder = "2";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -147,7 +139,6 @@ package Function2Currying {
                 :>> role = "value";
                 :>> laneId = "second";
                 :>> laneLabel = "Call 2";
-                :>> laneOrder = "2";
                 :>> laneMemberOrder = "4";
             }
         }

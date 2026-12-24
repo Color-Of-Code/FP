@@ -9,7 +9,6 @@ package FunctionMapping {
                 :>> role = "value";
                 :>> laneId = "domain";
                 :>> laneLabel = "Domain (inputs)";
-                :>> laneOrder = "0";
             }
         }
         item twiceZero {
@@ -19,7 +18,6 @@ package FunctionMapping {
                 :>> role = "value";
                 :>> laneId = "codomain";
                 :>> laneLabel = "Codomain (allowed outputs)";
-                :>> laneOrder = "1";
             }
         }
 

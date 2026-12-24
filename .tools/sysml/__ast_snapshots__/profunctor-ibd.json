@@ -23,7 +23,6 @@
               "tooltip": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneOrder": 0,
               "laneMemberOrder": 1
             },
             {
@@ -35,7 +34,6 @@
               "tooltip": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneOrder": 0,
               "laneMemberOrder": 2
             },
             {
@@ -47,7 +45,6 @@
               "tooltip": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneOrder": 0,
               "laneMemberOrder": 3
             },
             {
@@ -79,7 +76,6 @@
               "tooltip": "Pre-map: turn the new input A' into the A that h expects.",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneOrder": 1,
               "laneMemberOrder": 1
             },
             {
@@ -111,7 +107,6 @@
               "tooltip": "The original function, running on the adapted input.",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneOrder": 1,
               "laneMemberOrder": 2
             },
             {
@@ -143,7 +138,6 @@
               "tooltip": "Post-map: turn h's B into the new output type B'.",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneOrder": 1,
               "laneMemberOrder": 3
             }
           ],
@@ -156,7 +150,6 @@
               "tooltip": "x : A' — actual parameter, supplied on every call of the adapted function",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneOrder": 1,
               "laneMemberOrder": 0
             },
             {
@@ -167,7 +160,6 @@
               "tooltip": "result : B' — what each call returns: g (h (f x))",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneOrder": 1,
               "laneMemberOrder": 4
             }
           ],

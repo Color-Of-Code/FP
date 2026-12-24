@@ -10,7 +10,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias a refers to the same mutable user as b.";
                 :>> laneId = "mutation";
                 :>> laneLabel = "Mutation";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -22,7 +21,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias b refers to the same mutable user as a.";
                 :>> laneId = "mutation";
                 :>> laneLabel = "Mutation";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -34,7 +32,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "The shared record starts at age 30 and mutation changes it to 31.";
                 :>> laneId = "mutation";
                 :>> laneLabel = "Mutation";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -47,7 +44,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias a still refers to the original user.";
                 :>> laneId = "update";
                 :>> laneLabel = "Immutable update";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -59,7 +55,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias b still refers to the original user.";
                 :>> laneId = "update";
                 :>> laneLabel = "Immutable update";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -71,7 +66,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "The original user remains at age 30.";
                 :>> laneId = "update";
                 :>> laneLabel = "Immutable update";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -83,7 +77,6 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Only the new value has age 31.";
                 :>> laneId = "copy";
                 :>> laneLabel = "New record";
-                :>> laneOrder = "2";
                 :>> laneMemberOrder = "1";
             }
         }

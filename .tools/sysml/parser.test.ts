@@ -258,7 +258,6 @@ describe("SysML → AST snapshots", () => {
           :>> tooltip = "Function argument";
           :>> laneId = "plain";
           :>> laneLabel = "Plain values";
-          :>> laneOrder = "0";
         }
       }
       action map : Map {

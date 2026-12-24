@@ -92,7 +92,6 @@ package EitherMotivationWith {
                 :>> tooltip = "Raw input — for example a request body or untrusted user data.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -104,7 +103,6 @@ package EitherMotivationWith {
                 :>> tooltip = "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Either monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -118,7 +116,6 @@ package EitherMotivationWith {
                 :>> tooltip = "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -128,7 +125,6 @@ package EitherMotivationWith {
                 :>> tooltip = ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Either monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -141,7 +137,6 @@ package EitherMotivationWith {
                 :>> tooltip = "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -151,7 +146,6 @@ package EitherMotivationWith {
                 :>> tooltip = ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Either monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -164,7 +158,6 @@ package EitherMotivationWith {
                 :>> tooltip = "save : Valid → Either e Saved. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -174,7 +167,6 @@ package EitherMotivationWith {
                 :>> tooltip = ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Either monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -188,7 +180,6 @@ package EitherMotivationWith {
                 :>> tooltip = "Either e Saved — Right on the happy path; the very first Left otherwise.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }

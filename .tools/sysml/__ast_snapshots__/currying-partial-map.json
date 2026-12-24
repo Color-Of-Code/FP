@@ -103,18 +103,6 @@
             "actions": [
               {
                 "kind": "action",
-                "id": "curriedAdd",
-                "type": "ApplyFirst",
-                "definition": "CurryingPartialMap::ApplyFirst",
-                "role": "function",
-                "tooltip": "Call curriedAdd with 5 to return add5.",
-                "laneId": "build",
-                "laneLabel": "Build add5 once",
-                "laneOrder": 1,
-                "laneMemberOrder": 1
-              },
-              {
-                "kind": "action",
                 "id": "apply",
                 "type": "Apply",
                 "definition": "CurryingPartialMap::Apply",
@@ -122,8 +110,18 @@
                 "tooltip": "Call add5 with 3.",
                 "laneId": "call",
                 "laneLabel": "Call add5 once",
-                "laneOrder": 0,
                 "laneMemberOrder": 2
+              },
+              {
+                "kind": "action",
+                "id": "curriedAdd",
+                "type": "ApplyFirst",
+                "definition": "CurryingPartialMap::ApplyFirst",
+                "role": "function",
+                "tooltip": "Call curriedAdd with 5 to return add5.",
+                "laneId": "build",
+                "laneLabel": "Build add5 once",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
@@ -134,11 +132,40 @@
                 "tooltip": "map applies add5 to each list element.",
                 "laneId": "map",
                 "laneLabel": "Map add5",
-                "laneOrder": 2,
                 "laneMemberOrder": 2
               }
             ],
             "items": [
+              {
+                "kind": "item",
+                "id": "three",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "3",
+                "role": "value",
+                "laneId": "call",
+                "laneLabel": "Call add5 once",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "eight",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "8",
+                "role": "value",
+                "laneId": "call",
+                "laneLabel": "Call add5 once",
+                "laneMemberOrder": 3
+              },
               {
                 "kind": "item",
                 "id": "five",
@@ -152,7 +179,6 @@
                 "role": "value",
                 "laneId": "build",
                 "laneLabel": "Build add5 once",
-                "laneOrder": 1,
                 "laneMemberOrder": 0
               },
               {
@@ -169,40 +195,7 @@
                 "tooltip": "The returned function keeps 5 and waits for its input.",
                 "laneId": "build",
                 "laneLabel": "Build add5 once",
-                "laneOrder": 1,
                 "laneMemberOrder": 2
-              },
-              {
-                "kind": "item",
-                "id": "three",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "3",
-                "role": "value",
-                "laneId": "call",
-                "laneLabel": "Call add5 once",
-                "laneOrder": 0,
-                "laneMemberOrder": 0
-              },
-              {
-                "kind": "item",
-                "id": "eight",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "in"
-                  }
-                ],
-                "label": "8",
-                "role": "value",
-                "laneId": "call",
-                "laneLabel": "Call add5 once",
-                "laneOrder": 0,
-                "laneMemberOrder": 3
               },
               {
                 "kind": "item",
@@ -217,7 +210,6 @@
                 "role": "value",
                 "laneId": "map",
                 "laneLabel": "Map add5",
-                "laneOrder": 2,
                 "laneMemberOrder": 0
               },
               {
@@ -234,7 +226,6 @@
                 "tooltip": "Each element is increased by 5; the list order is unchanged.",
                 "laneId": "map",
                 "laneLabel": "Map add5",
-                "laneOrder": 2,
                 "laneMemberOrder": 3
               }
             ],
@@ -329,19 +320,19 @@
               }
             ],
             "shows": {
-              "curriedAdd": "function",
               "apply": "function",
+              "curriedAdd": "function",
               "map": "function",
-              "five": "value",
-              "add5": "hof",
               "three": "value",
               "eight": "value",
+              "five": "value",
+              "add5": "hof",
               "numbers": "value",
               "results": "value"
             },
             "tooltips": {
-              "curriedAdd": "Call curriedAdd with 5 to return add5.",
               "apply": "Call add5 with 3.",
+              "curriedAdd": "Call curriedAdd with 5 to return add5.",
               "map": "map applies add5 to each list element.",
               "add5": "The returned function keeps 5 and waits for its input.",
               "results": "Each element is increased by 5; the list order is unchanged."

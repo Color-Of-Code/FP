@@ -92,7 +92,6 @@ package WriterMotivationWith {
                 :>> tooltip = "Plain input value of type A.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -104,7 +103,6 @@ package WriterMotivationWith {
                 :>> tooltip = "pure : A → Writer w A. Lifts the plain value with mempty (empty log).";
                 :>> laneId = "monad";
                 :>> laneLabel = "Writer monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -118,7 +116,6 @@ package WriterMotivationWith {
                 :>> tooltip = "step1 : A → Writer w R1. HOF argument — its input is A, not Writer w A, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -128,7 +125,6 @@ package WriterMotivationWith {
                 :>> tooltip = ">>= : runs step1 on the unwrapped value; concatenates the existing log with step1's log.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Writer monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -141,7 +137,6 @@ package WriterMotivationWith {
                 :>> tooltip = "step2 : R1 → Writer w R2. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -151,7 +146,6 @@ package WriterMotivationWith {
                 :>> tooltip = ">>= : runs step2; concatenates its log onto the running total. Drops are impossible.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Writer monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -164,7 +158,6 @@ package WriterMotivationWith {
                 :>> tooltip = "step3 : R2 → Writer w R3. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -174,7 +167,6 @@ package WriterMotivationWith {
                 :>> tooltip = ">>= : runs step3; concatenates its log onto the running total.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Writer monad";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -188,7 +180,6 @@ package WriterMotivationWith {
                 :>> tooltip = "runWriter returns the final value and the combined log.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }

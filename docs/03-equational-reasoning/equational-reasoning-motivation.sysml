@@ -28,7 +28,6 @@ package EquationalReasoningMotivation {
                 :>> role = "value";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
@@ -37,7 +36,6 @@ package EquationalReasoningMotivation {
                 :>> role = "function";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -46,7 +44,6 @@ package EquationalReasoningMotivation {
                 :>> role = "function";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -57,7 +54,6 @@ package EquationalReasoningMotivation {
                 :>> role = "value";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
-                :>> laneOrder = "0";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -66,7 +62,6 @@ package EquationalReasoningMotivation {
                 :>> role = "function";
                 :>> laneId = "sum";
                 :>> laneLabel = "Returned values";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -77,7 +72,6 @@ package EquationalReasoningMotivation {
                 :>> role = "value";
                 :>> laneId = "sum";
                 :>> laneLabel = "Returned values";
-                :>> laneOrder = "1";
                 :>> laneMemberOrder = "4";
             }
         }

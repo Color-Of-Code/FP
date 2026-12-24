@@ -55,7 +55,6 @@ function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = [
     tooltip: readField("tooltip"),
     laneId: readField("laneId"),
     laneLabel: readField("laneLabel"),
-    laneOrder: readOrder("laneOrder"),
     laneMemberOrder: readOrder("laneMemberOrder"),
   };
 }
@@ -209,40 +208,36 @@ function adaptLanes(
 ): LaneBlock[] {
   // The adapters partition nodes by kind; implicit positions follow the original declarations.
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const laneEntries = members.flatMap(member => {
+  const lanes = new Map<string, PresentedNode[]>();
+  for (const member of members) {
     if (!("id" in member) || G.isPinDeclaration(member) || G.isFlowUsage(member) || G.isConnectionUsage(member)) {
-      return [];
+      continue;
     }
     const node = byId.get(G.isInlinePort(member) ? `port:${member.id}` : member.id);
-    return node?.laneId ? [{ id: node.laneId, node }] : [];
+    if (!node?.laneId) continue;
+    const lane = lanes.get(node.laneId);
+    if (lane) lane.push(node);
+    else lanes.set(node.laneId, [node]);
+  }
+  return Array.from(lanes, ([id, entries]) => {
+    const label = entries.find(node => node.laneLabel !== undefined)?.laneLabel;
+    if (!label) throw new Error(`Missing laneLabel for lane '${id}'.`);
+    if (entries.some(node => node.laneLabel !== undefined && node.laneLabel !== label)) {
+      throw new Error(`Conflicting laneLabel for lane '${id}'.`);
+    }
+    const sorted = sortBy(entries.map((node, index) => ({
+      member: node.id,
+      memberOrder: node.laneMemberOrder ?? index,
+    })), entry => entry.memberOrder);
+    const memberOrders = sorted.map(entry => entry.memberOrder);
+    return {
+      kind: "lane",
+      id,
+      label,
+      members: sorted.map(entry => entry.member),
+      ...(memberOrders.some((column, i) => column !== i) ? { memberOrders } : {}),
+    };
   });
-  return sortBy(
-    Object.entries(groupBy(laneEntries, entry => entry.id)).map(([id, entries]) => {
-      const label = entries.find(({ node }) => node.laneLabel !== undefined)?.node.laneLabel;
-      const order = entries.find(({ node }) => node.laneOrder !== undefined)?.node.laneOrder;
-      if (!label) throw new Error(`Missing laneLabel for lane '${id}'.`);
-      if (entries.some(({ node }) => node.laneLabel !== undefined && node.laneLabel !== label)) {
-        throw new Error(`Conflicting laneLabel for lane '${id}'.`);
-      }
-      if (entries.some(({ node }) => node.laneOrder !== undefined && node.laneOrder !== order)) {
-        throw new Error(`Conflicting laneOrder for lane '${id}'.`);
-      }
-      const sorted = sortBy(entries.map(({ node }, index) => ({
-        member: node.id,
-        memberOrder: node.laneMemberOrder ?? index,
-      })), entry => entry.memberOrder);
-      const memberOrders = sorted.map(entry => entry.memberOrder);
-      return {
-        kind: "lane" as const,
-        id,
-        label,
-        order: order ?? 0,
-        members: sorted.map(entry => entry.member),
-        ...(memberOrders.some((column, i) => column !== i) ? { memberOrders } : {}),
-      };
-    }),
-    lane => lane.order,
-  ).map(({ order: _order, ...lane }) => lane);
 }
 
 const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
