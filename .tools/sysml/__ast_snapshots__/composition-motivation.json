@@ -13,155 +13,201 @@
       "actionDefs": [
         {
           "kind": "actionDef",
+          "name": "IntFunction",
+          "parameters": [
+            {
+              "kind": "parameter",
+              "id": "input",
+              "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CompositionLaws::Int"
+              },
+              "direction": "in",
+              "label": ""
+            },
+            {
+              "kind": "parameter",
+              "id": "result",
+              "type": "Int",
+              "typeDefinition": {
+                "name": "Int",
+                "kind": "itemDef",
+                "qualifiedName": "CompositionLaws::Int"
+              },
+              "direction": "out",
+              "label": ""
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
           "name": "Associativity",
           "parameters": [],
           "body": {
-            "actions": [],
+            "actions": [
+              {
+                "kind": "action",
+                "id": "add1ThenDouble",
+                "type": "IntFunction",
+                "definition": "CompositionLaws::IntFunction",
+                "role": "function",
+                "laneId": "firstPair",
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "action",
+                "id": "square",
+                "type": "IntFunction",
+                "definition": "CompositionLaws::IntFunction",
+                "role": "function",
+                "laneId": "firstPair",
+                "laneMemberOrder": 3
+              },
+              {
+                "kind": "action",
+                "id": "add1",
+                "type": "IntFunction",
+                "definition": "CompositionLaws::IntFunction",
+                "role": "function",
+                "laneId": "lastPair",
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "action",
+                "id": "doubleThenSquare",
+                "type": "IntFunction",
+                "definition": "CompositionLaws::IntFunction",
+                "role": "function",
+                "laneId": "lastPair",
+                "laneMemberOrder": 3
+              }
+            ],
             "items": [
               {
                 "kind": "item",
-                "id": "leftInput",
+                "id": "initialThree",
                 "features": [
                   {
                     "id": "value",
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
                     "direction": "out"
                   }
                 ],
                 "label": "3",
                 "role": "value",
-                "laneId": "left",
-                "laneLabel": "(square ∘ double) ∘ add1",
+                "laneId": "firstPair",
+                "laneLabel": "Package the first two steps",
                 "laneOrder": 0,
                 "laneMemberOrder": 0
               },
               {
                 "kind": "item",
-                "id": "leftFour",
+                "id": "eight",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "inout"
-                  }
-                ],
-                "label": "4",
-                "role": "value",
-                "laneId": "left",
-                "laneLabel": "(square ∘ double) ∘ add1",
-                "laneOrder": 0,
-                "laneMemberOrder": 1
-              },
-              {
-                "kind": "item",
-                "id": "leftEight",
-                "features": [
-                  {
-                    "id": "value",
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
                     "direction": "inout"
                   }
                 ],
                 "label": "8",
                 "role": "value",
-                "laneId": "left",
-                "laneLabel": "(square ∘ double) ∘ add1",
-                "laneOrder": 0,
+                "laneId": "firstPair",
                 "laneMemberOrder": 2
               },
               {
                 "kind": "item",
-                "id": "leftSixtyFour",
+                "id": "firstResult",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "inout"
-                  }
-                ],
-                "label": "64",
-                "role": "value",
-                "laneId": "left",
-                "laneLabel": "(square ∘ double) ∘ add1",
-                "laneOrder": 0,
-                "laneMemberOrder": 3
-              },
-              {
-                "kind": "item",
-                "id": "equal",
-                "features": [
-                  {
-                    "id": "value",
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
                     "direction": "in"
                   }
                 ],
-                "label": "=",
-                "role": "function",
-                "tooltip": "The results of the two groupings are equal.",
-                "laneId": "equality",
-                "laneLabel": "Equality",
-                "laneOrder": 1,
-                "laneMemberOrder": 3
+                "label": "64",
+                "role": "value",
+                "laneId": "firstPair",
+                "laneMemberOrder": 4
               },
               {
                 "kind": "item",
-                "id": "rightInput",
+                "id": "otherThree",
                 "features": [
                   {
                     "id": "value",
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
                     "direction": "out"
                   }
                 ],
                 "label": "3",
                 "role": "value",
-                "laneId": "right",
-                "laneLabel": "square ∘ (double ∘ add1)",
-                "laneOrder": 2,
+                "laneId": "lastPair",
+                "laneLabel": "Package the last two steps",
+                "laneOrder": 1,
                 "laneMemberOrder": 0
               },
               {
                 "kind": "item",
-                "id": "rightFour",
+                "id": "four",
                 "features": [
                   {
                     "id": "value",
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
                     "direction": "inout"
                   }
                 ],
                 "label": "4",
                 "role": "value",
-                "laneId": "right",
-                "laneLabel": "square ∘ (double ∘ add1)",
-                "laneOrder": 2,
-                "laneMemberOrder": 1
-              },
-              {
-                "kind": "item",
-                "id": "rightEight",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "inout"
-                  }
-                ],
-                "label": "8",
-                "role": "value",
-                "laneId": "right",
-                "laneLabel": "square ∘ (double ∘ add1)",
-                "laneOrder": 2,
+                "laneId": "lastPair",
                 "laneMemberOrder": 2
               },
               {
                 "kind": "item",
-                "id": "rightSixtyFour",
+                "id": "secondResult",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "inout"
+                    "type": "Int",
+                    "typeDefinition": {
+                      "name": "Int",
+                      "kind": "itemDef",
+                      "qualifiedName": "CompositionLaws::Int"
+                    },
+                    "direction": "in"
                   }
                 ],
                 "label": "64",
                 "role": "value",
-                "laneId": "right",
-                "laneLabel": "square ∘ (double ∘ add1)",
-                "laneOrder": 2,
-                "laneMemberOrder": 3
+                "laneId": "lastPair",
+                "laneMemberOrder": 4
               }
             ],
             "decisions": [],
@@ -169,49 +215,43 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "leftInput.value",
-                "to": "leftFour.value",
-                "label": "add1"
+                "from": "initialThree.value",
+                "to": "add1ThenDouble.input"
               },
               {
                 "kind": "flow",
-                "from": "leftFour.value",
-                "to": "leftEight.value",
-                "label": "[double"
+                "from": "add1ThenDouble.result",
+                "to": "eight.value"
               },
               {
                 "kind": "flow",
-                "from": "leftEight.value",
-                "to": "leftSixtyFour.value",
-                "label": "square]"
+                "from": "eight.value",
+                "to": "square.input"
               },
               {
                 "kind": "flow",
-                "from": "rightInput.value",
-                "to": "rightFour.value",
-                "label": "[add1"
+                "from": "square.result",
+                "to": "firstResult.value"
               },
               {
                 "kind": "flow",
-                "from": "rightFour.value",
-                "to": "rightEight.value",
-                "label": "double]"
+                "from": "otherThree.value",
+                "to": "add1.input"
               },
               {
                 "kind": "flow",
-                "from": "rightEight.value",
-                "to": "rightSixtyFour.value",
-                "label": "square"
+                "from": "add1.result",
+                "to": "four.value"
               },
               {
                 "kind": "flow",
-                "from": "leftSixtyFour.value",
-                "to": "equal.value"
+                "from": "four.value",
+                "to": "doubleThenSquare.input"
               },
               {
                 "kind": "flow",
-                "from": "rightSixtyFour.value",
-                "to": "equal.value"
+                "from": "doubleThenSquare.result",
+                "to": "secondResult.value"
               }
             ],
             "successions": [],
@@ -219,52 +259,42 @@
             "lanes": [
               {
                 "kind": "lane",
-                "id": "left",
-                "label": "(square ∘ double) ∘ add1",
+                "id": "firstPair",
+                "label": "Package the first two steps",
                 "members": [
-                  "leftInput",
-                  "leftFour",
-                  "leftEight",
-                  "leftSixtyFour"
+                  "initialThree",
+                  "add1ThenDouble",
+                  "eight",
+                  "square",
+                  "firstResult"
                 ]
               },
               {
                 "kind": "lane",
-                "id": "equality",
-                "label": "Equality",
+                "id": "lastPair",
+                "label": "Package the last two steps",
                 "members": [
-                  "equal"
-                ],
-                "memberOrders": [
-                  3
-                ]
-              },
-              {
-                "kind": "lane",
-                "id": "right",
-                "label": "square ∘ (double ∘ add1)",
-                "members": [
-                  "rightInput",
-                  "rightFour",
-                  "rightEight",
-                  "rightSixtyFour"
+                  "otherThree",
+                  "add1",
+                  "four",
+                  "doubleThenSquare",
+                  "secondResult"
                 ]
               }
             ],
             "shows": {
-              "leftInput": "value",
-              "leftFour": "value",
-              "leftEight": "value",
-              "leftSixtyFour": "value",
-              "equal": "function",
-              "rightInput": "value",
-              "rightFour": "value",
-              "rightEight": "value",
-              "rightSixtyFour": "value"
+              "add1ThenDouble": "function",
+              "square": "function",
+              "add1": "function",
+              "doubleThenSquare": "function",
+              "initialThree": "value",
+              "eight": "value",
+              "firstResult": "value",
+              "otherThree": "value",
+              "four": "value",
+              "secondResult": "value"
             },
-            "tooltips": {
-              "equal": "The results of the two groupings are equal."
-            }
+            "tooltips": {}
           }
         }
       ],
@@ -277,7 +307,7 @@
             "CompositionLaws::Associativity"
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
-          "title": " Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64 ",
+          "title": " Two ways to package the same three steps ",
           "alignLaneColumns": true
         }
       ]

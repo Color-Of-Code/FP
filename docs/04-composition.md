@@ -76,6 +76,21 @@ Apply either side to `x :: A`:
 
 ### Associativity
 
+We already built a function that adds one and then doubles. To add a third step, `square x = x * x`,
+we could reuse that function and square its output. Or we could build a function that doubles and
+then squares, and feed it the output of `add1`:
+
+```text
+add1ThenDouble   = compose(double, add1)
+doubleThenSquare = compose(square, double)
+```
+
+![Two ways to package the same three steps](04-composition/composition-motivation.svg)
+
+Each named function has one input and one output. On input `3`, `add1ThenDouble` takes `3` through
+`4` to `8`, while `doubleThenSquare` takes `4` through `8` to `64`. The boundary of the reusable
+function moves, but the full pipeline still passes `3 → 4 → 8 → 64` in both cases.
+
 For `f :: A ⟶ B`, `g :: B ⟶ C`, and `h :: C ⟶ D`, grouping the compositions differently gives the
 same function:
 
@@ -92,11 +107,6 @@ For any `x :: A`, both sides reduce to the same nested call:
 = h((g ∘ f)(x))
 = (h ∘ (g ∘ f))(x)
 ```
-
-With `add1`, `double`, and `square x = x * x`, both groupings applied to `3` produce `64`. The
-brackets mark the two functions composed first, not a change to the order in which they run:
-
-![Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64](04-composition/composition-motivation.svg)
 
 Composition is associative, but not commutative: grouping may change, while the order of the
 functions must stay the same.

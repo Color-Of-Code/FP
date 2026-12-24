@@ -1,125 +1,122 @@
 package CompositionLaws {
     private import FpDiagram::*;
 
+    item def Int;
+
+    action def IntFunction {
+        in input : Int {
+            @FpNodePresentation { :>> label = ""; }
+        }
+        out result : Int {
+            @FpNodePresentation { :>> label = ""; }
+        }
+    }
+
     action def Associativity {
-        item leftInput {
-            out value;
+        item initialThree {
+            out value : Int;
             @FpNodePresentation {
                 :>> label = "3";
                 :>> role = "value";
-                :>> laneId = "left";
-                :>> laneLabel = "(square ∘ double) ∘ add1";
+                :>> laneId = "firstPair";
+                :>> laneLabel = "Package the first two steps";
                 :>> laneOrder = "0";
                 :>> laneMemberOrder = "0";
             }
         }
-        item leftFour {
-            inout value;
+        action add1ThenDouble : IntFunction {
             @FpNodePresentation {
-                :>> label = "4";
-                :>> role = "value";
-                :>> laneId = "left";
-                :>> laneLabel = "(square ∘ double) ∘ add1";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "1";
-            }
-        }
-        item leftEight {
-            inout value;
-            @FpNodePresentation {
-                :>> label = "8";
-                :>> role = "value";
-                :>> laneId = "left";
-                :>> laneLabel = "(square ∘ double) ∘ add1";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "2";
-            }
-        }
-        item leftSixtyFour {
-            inout value;
-            @FpNodePresentation {
-                :>> label = "64";
-                :>> role = "value";
-                :>> laneId = "left";
-                :>> laneLabel = "(square ∘ double) ∘ add1";
-                :>> laneOrder = "0";
-                :>> laneMemberOrder = "3";
-            }
-        }
-
-        item equal {
-            in value;
-            @FpNodePresentation {
-                :>> label = "=";
                 :>> role = "function";
-                :>> tooltip = "The results of the two groupings are equal.";
-                :>> laneId = "equality";
-                :>> laneLabel = "Equality";
-                :>> laneOrder = "1";
-                :>> laneMemberOrder = "3";
-            }
-        }
-
-        item rightInput {
-            out value;
-            @FpNodePresentation {
-                :>> label = "3";
-                :>> role = "value";
-                :>> laneId = "right";
-                :>> laneLabel = "square ∘ (double ∘ add1)";
-                :>> laneOrder = "2";
-                :>> laneMemberOrder = "0";
-            }
-        }
-        item rightFour {
-            inout value;
-            @FpNodePresentation {
-                :>> label = "4";
-                :>> role = "value";
-                :>> laneId = "right";
-                :>> laneLabel = "square ∘ (double ∘ add1)";
-                :>> laneOrder = "2";
+                :>> laneId = "firstPair";
                 :>> laneMemberOrder = "1";
             }
         }
-        item rightEight {
-            inout value;
+        item eight {
+            inout value : Int;
             @FpNodePresentation {
                 :>> label = "8";
                 :>> role = "value";
-                :>> laneId = "right";
-                :>> laneLabel = "square ∘ (double ∘ add1)";
-                :>> laneOrder = "2";
+                :>> laneId = "firstPair";
                 :>> laneMemberOrder = "2";
             }
         }
-        item rightSixtyFour {
-            inout value;
+        action square : IntFunction {
             @FpNodePresentation {
-                :>> label = "64";
-                :>> role = "value";
-                :>> laneId = "right";
-                :>> laneLabel = "square ∘ (double ∘ add1)";
-                :>> laneOrder = "2";
+                :>> role = "function";
+                :>> laneId = "firstPair";
                 :>> laneMemberOrder = "3";
             }
         }
+        item firstResult {
+            in value : Int;
+            @FpNodePresentation {
+                :>> label = "64";
+                :>> role = "value";
+                :>> laneId = "firstPair";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
-        flow from leftInput.value to leftFour.value { @FpEdgePresentation { :>> label = "add1"; } }
-        flow from leftFour.value to leftEight.value { @FpEdgePresentation { :>> label = "[double"; } }
-        flow from leftEight.value to leftSixtyFour.value { @FpEdgePresentation { :>> label = "square]"; } }
-        flow from rightInput.value to rightFour.value { @FpEdgePresentation { :>> label = "[add1"; } }
-        flow from rightFour.value to rightEight.value { @FpEdgePresentation { :>> label = "double]"; } }
-        flow from rightEight.value to rightSixtyFour.value { @FpEdgePresentation { :>> label = "square"; } }
-        flow from leftSixtyFour.value to equal.value;
-        flow from rightSixtyFour.value to equal.value;
+        item otherThree {
+            out value : Int;
+            @FpNodePresentation {
+                :>> label = "3";
+                :>> role = "value";
+                :>> laneId = "lastPair";
+                :>> laneLabel = "Package the last two steps";
+                :>> laneOrder = "1";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action add1 : IntFunction {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "lastPair";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        item four {
+            inout value : Int;
+            @FpNodePresentation {
+                :>> label = "4";
+                :>> role = "value";
+                :>> laneId = "lastPair";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action doubleThenSquare : IntFunction {
+            @FpNodePresentation {
+                :>> role = "function";
+                :>> laneId = "lastPair";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        item secondResult {
+            in value : Int;
+            @FpNodePresentation {
+                :>> label = "64";
+                :>> role = "value";
+                :>> laneId = "lastPair";
+                :>> laneMemberOrder = "4";
+            }
+        }
+
+        flow from initialThree.value to add1ThenDouble.input;
+        flow from add1ThenDouble.result to eight.value;
+        flow from eight.value to square.input;
+        flow from square.result to firstResult.value;
+
+        flow from otherThree.value to add1.input;
+        flow from add1.result to four.value;
+        flow from four.value to doubleThenSquare.input;
+        flow from doubleThenSquare.result to secondResult.value;
     }
 
     view diagram : FpActivityView {
         @FpViewPresentation {
             :>> alignLaneColumns = "true";
         }
-        doc /* Both groupings apply add1, double, square to 3: 3 -> 4 -> 8 -> 64 */
+        doc /* Two ways to package the same three steps */
         expose Associativity;
         render fpActivityDiagram;
     }
