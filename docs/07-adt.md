@@ -61,44 +61,57 @@ All the types used by [Functor](./13-functor.md), [Applicative](./15-applicative
 
 ## Pattern matching
 
-Sum types are consumed by **pattern matching**, which exhaustively handles every variant:
+**Pattern matching** selects a branch by variant and can unpack its fields. A match is exhaustive
+when it covers every variant:
 
 ```text
 area : Shape -> Float
 area (Circle r)        = π × r × r
 area (Rectangle w h)   = w × h
 area (Triangle b h)    = 0.5 × b × h
--- Compiler error if a variant is missing — no silent partial function.
 ```
+
+Depending on the language and settings, a missing branch may produce a warning or an error.
 
 ## Motivation
 
-Without sum types, optional or error-prone values are represented by `null` or sentinel values that
-the type system cannot enforce. Any code path can forget to check, leading to null-pointer
-exceptions or silent wrong results.
+Divide `10` by a divisor, then add one if division succeeds. In a language that doesn't check
+nullable values, the caller can forget that division by zero returns `null`:
 
 ```text
--- Without ADT: null represents absence; compiler cannot enforce checking
-function safeDivide(a, b):
-    if b == 0: return null   -- caller may forget to check
-    return a / b
+-- Pseudocode without a checked optional type
+function nullableDivide(a, b):
+    if b == 0: return null
+    return integerQuotient(a, b)
 
-result = safeDivide(10, 0)
-print(result + 1)            -- runtime crash: null + 1
+result = nullableDivide(10, 0)
+print(result + 1)            -- invalid: result is null, not an integer
 ```
 
+`safeDivide` instead returns a `Maybe Integer`: `Nothing` for zero and `Just` with the integer
+quotient otherwise. Compare the return values when only the divisor changes:
+
 ```text
--- With ADT: absence is part of the type; caller is forced to handle it
-safeDivide :: Int -> Int -> Maybe Int
+safeDivide :: Integer -> Integer -> Maybe Integer
 safeDivide _ 0 = Nothing
-safeDivide a b = Just (a / b)
-
-case safeDivide 10 0 of
-    Nothing -> "division by zero"
-    Just x  -> show (x + 1)   -- x is only in scope inside Just branch
+safeDivide a b = Just (a `div` b)
 ```
 
-![Sum types make absence explicit](07-adt/adt-motivation.svg)
+![safeDivide returns Nothing or Just a quotient](07-adt/adt-motivation.svg)
+
+The caller receives a `Maybe Integer`, not an `Integer`, so it cannot add one directly. `case`
+inspects the returned variant. The `Nothing` branch has no number to use; `Just x` binds the
+quotient to `x` for that branch:
+
+```text
+describeDivision a b =
+    case safeDivide a b of
+        Nothing -> "division by zero"
+        Just x  -> show (x + 1)
+
+describeDivision 10 0 = "division by zero"
+describeDivision 10 2 = "6"
+```
 
 ## Examples
 

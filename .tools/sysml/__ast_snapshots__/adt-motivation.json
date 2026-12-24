@@ -13,203 +13,109 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "SafeDivide",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "numerator",
-              "direction": "in",
-              "typeLabel": "Int"
-            },
-            {
-              "kind": "parameter",
-              "id": "denominator",
-              "direction": "in",
-              "typeLabel": "Int"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "Maybe Int"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "MatchMaybe",
+          "name": "SafeDivideCall",
           "parameters": [
             {
               "kind": "parameter",
               "id": "result",
-              "direction": "in",
-              "typeLabel": "Maybe Int"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
               "direction": "out",
-              "label": "",
-              "typeLabel": "handled result"
+              "label": ""
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "NullableDivide",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "numerator",
-              "direction": "in",
-              "typeLabel": "Int"
-            },
-            {
-              "kind": "parameter",
-              "id": "denominator",
-              "direction": "in",
-              "typeLabel": "Int"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "Int or null"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "UncheckedUse",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "result",
-              "direction": "in",
-              "typeLabel": "Int or null"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "runtime failure if null"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "AbsenceHandling",
+          "name": "DivisionOutcomes",
           "parameters": [],
           "body": {
             "actions": [
               {
                 "kind": "action",
-                "id": "divide",
-                "type": "SafeDivide",
-                "definition": "AdtMotivation::SafeDivide"
+                "id": "zeroDivisor",
+                "type": "SafeDivideCall",
+                "definition": "AdtMotivation::SafeDivideCall",
+                "label": "safeDivide 10 0",
+                "laneId": "absent",
+                "laneLabel": "Zero divisor"
               },
               {
                 "kind": "action",
-                "id": "match",
-                "type": "MatchMaybe",
-                "definition": "AdtMotivation::MatchMaybe"
-              },
-              {
-                "kind": "action",
-                "id": "nullableDivide",
-                "type": "NullableDivide",
-                "definition": "AdtMotivation::NullableDivide"
-              },
-              {
-                "kind": "action",
-                "id": "unchecked",
-                "type": "UncheckedUse",
-                "definition": "AdtMotivation::UncheckedUse"
+                "id": "nonzeroDivisor",
+                "type": "SafeDivideCall",
+                "definition": "AdtMotivation::SafeDivideCall",
+                "label": "safeDivide 10 2",
+                "laneId": "present",
+                "laneLabel": "Nonzero divisor"
               }
             ],
             "items": [
               {
                 "kind": "item",
-                "id": "numerator",
+                "id": "nothing",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "out"
+                    "direction": "in"
                   }
                 ],
-                "label": "10"
+                "label": "Nothing",
+                "role": "value",
+                "laneId": "absent"
               },
               {
                 "kind": "item",
-                "id": "denominator",
+                "id": "justFive",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "out"
+                    "direction": "in"
                   }
                 ],
-                "label": "0"
+                "label": "Just 5",
+                "role": "value",
+                "laneId": "present"
               }
             ],
-            "decisions": [
-              {
-                "kind": "decision",
-                "id": "outcome",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "inout"
-                  }
-                ]
-              }
-            ],
+            "decisions": [],
             "merges": [],
             "flows": [
               {
                 "kind": "flow",
-                "from": "numerator.value",
-                "to": "divide.numerator"
+                "from": "zeroDivisor.result",
+                "to": "nothing.value"
               },
               {
                 "kind": "flow",
-                "from": "denominator.value",
-                "to": "divide.denominator"
-              },
-              {
-                "kind": "flow",
-                "from": "divide._",
-                "to": "outcome.value"
-              },
-              {
-                "kind": "flow",
-                "from": "outcome.value",
-                "to": "match.result",
-                "label": "Nothing or Just — handle both"
-              },
-              {
-                "kind": "flow",
-                "from": "numerator.value",
-                "to": "nullableDivide.numerator"
-              },
-              {
-                "kind": "flow",
-                "from": "denominator.value",
-                "to": "nullableDivide.denominator"
-              },
-              {
-                "kind": "flow",
-                "from": "nullableDivide._",
-                "to": "unchecked.result",
-                "label": "nullable result — unchecked"
+                "from": "nonzeroDivisor.result",
+                "to": "justFive.value"
               }
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
-            "shows": {},
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "absent",
+                "label": "Zero divisor",
+                "members": [
+                  "zeroDivisor",
+                  "nothing"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "present",
+                "label": "Nonzero divisor",
+                "members": [
+                  "nonzeroDivisor",
+                  "justFive"
+                ]
+              }
+            ],
+            "shows": {
+              "nothing": "value",
+              "justFive": "value"
+            },
             "tooltips": {}
           }
         }
@@ -220,10 +126,11 @@
           "packageName": "AdtMotivation",
           "viewType": "FpDiagram::FpActivityView",
           "exposes": [
-            "AdtMotivation::AbsenceHandling"
+            "AdtMotivation::DivisionOutcomes"
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
-          "title": " Sum types make absence explicit "
+          "title": " safeDivide returns Nothing or Just a quotient ",
+          "alignLaneColumns": true
         }
       ]
     }
