@@ -35,7 +35,6 @@ package EquationalReasoningMotivation {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "state";
-                :>> laneLabel = "Counter state";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -43,7 +42,6 @@ package EquationalReasoningMotivation {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "state";
-                :>> laneLabel = "Counter state";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -53,7 +51,6 @@ package EquationalReasoningMotivation {
                 :>> label = "counter 2";
                 :>> role = "value";
                 :>> laneId = "state";
-                :>> laneLabel = "Counter state";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -71,7 +68,6 @@ package EquationalReasoningMotivation {
                 :>> label = "sum 3";
                 :>> role = "value";
                 :>> laneId = "sum";
-                :>> laneLabel = "Returned values";
                 :>> laneMemberOrder = "4";
             }
         }

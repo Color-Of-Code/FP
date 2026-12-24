@@ -20,7 +20,6 @@ package ImmutabilityMotivation {
                 :>> role = "value";
                 :>> tooltip = "Alias b refers to the same mutable user as a.";
                 :>> laneId = "mutation";
-                :>> laneLabel = "Mutation";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -31,7 +30,6 @@ package ImmutabilityMotivation {
                 :>> role = "type";
                 :>> tooltip = "The shared record starts at age 30 and mutation changes it to 31.";
                 :>> laneId = "mutation";
-                :>> laneLabel = "Mutation";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -54,7 +52,6 @@ package ImmutabilityMotivation {
                 :>> role = "value";
                 :>> tooltip = "Alias b still refers to the original user.";
                 :>> laneId = "update";
-                :>> laneLabel = "Immutable update";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -65,7 +62,6 @@ package ImmutabilityMotivation {
                 :>> role = "type";
                 :>> tooltip = "The original user remains at age 30.";
                 :>> laneId = "update";
-                :>> laneLabel = "Immutable update";
                 :>> laneMemberOrder = "1";
             }
         }

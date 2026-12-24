@@ -25,7 +25,6 @@ package Immutability {
                 :>> typeLabel = "0";
                 :>> role = "value";
                 :>> laneId = "prepend";
-                :>> laneLabel = "After prepending 0";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -35,7 +34,6 @@ package Immutability {
                 :>> role = "value";
                 :>> tooltip = "The whole original list and the tail of the new list are the same cells.";
                 :>> laneId = "prepend";
-                :>> laneLabel = "After prepending 0";
                 :>> laneMemberOrder = "2";
             }
         }

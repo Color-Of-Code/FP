@@ -71,7 +71,6 @@ package ListMotivationWith {
                 :>> role = "value";
                 :>> tooltip = "[B] — second list. Inner iteration (under each x).";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -85,7 +84,6 @@ package ListMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -106,7 +104,6 @@ package ListMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.";
                 :>> laneId = "monad";
-                :>> laneLabel = "List monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -117,7 +114,6 @@ package ListMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -126,7 +122,6 @@ package ListMotivationWith {
                 :>> role = "function";
                 :>> tooltip = "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.";
                 :>> laneId = "monad";
-                :>> laneLabel = "List monad";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -139,7 +134,6 @@ package ListMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "4";
             }
         }

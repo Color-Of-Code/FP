@@ -128,7 +128,6 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -137,7 +136,6 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Maybe monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -149,7 +147,6 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -158,7 +155,6 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe User and (User → Maybe Address). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Maybe monad";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -170,7 +166,6 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -179,7 +174,6 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Maybe monad";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -191,7 +185,6 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -200,7 +193,6 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe City and (City → Maybe String). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Maybe monad";
                 :>> laneMemberOrder = "4";
             }
         }
@@ -213,7 +205,6 @@ package MaybeMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "5";
             }
         }

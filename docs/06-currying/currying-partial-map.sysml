@@ -60,7 +60,6 @@ package CurryingPartialMap {
                 :>> role = "function";
                 :>> tooltip = "Call add5 with 3.";
                 :>> laneId = "call";
-                :>> laneLabel = "Call add5 once";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -70,7 +69,6 @@ package CurryingPartialMap {
                 :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "call";
-                :>> laneLabel = "Call add5 once";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -90,7 +88,6 @@ package CurryingPartialMap {
                 :>> role = "function";
                 :>> tooltip = "Call curriedAdd with 5 to return add5.";
                 :>> laneId = "build";
-                :>> laneLabel = "Build add5 once";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -101,7 +98,6 @@ package CurryingPartialMap {
                 :>> role = "hof";
                 :>> tooltip = "The returned function keeps 5 and waits for its input.";
                 :>> laneId = "build";
-                :>> laneLabel = "Build add5 once";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -121,7 +117,6 @@ package CurryingPartialMap {
                 :>> role = "function";
                 :>> tooltip = "map applies add5 to each list element.";
                 :>> laneId = "map";
-                :>> laneLabel = "Map add5";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -132,7 +127,6 @@ package CurryingPartialMap {
                 :>> role = "value";
                 :>> tooltip = "Each element is increased by 5; the list order is unchanged.";
                 :>> laneId = "map";
-                :>> laneLabel = "Map add5";
                 :>> laneMemberOrder = "3";
             }
         }

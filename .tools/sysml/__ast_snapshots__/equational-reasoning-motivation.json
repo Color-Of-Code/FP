@@ -103,7 +103,6 @@
                 "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
-                "laneLabel": "Counter state",
                 "laneMemberOrder": 1
               },
               {
@@ -113,7 +112,6 @@
                 "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
-                "laneLabel": "Counter state",
                 "laneMemberOrder": 2
               },
               {
@@ -155,7 +153,6 @@
                 "label": "counter 2",
                 "role": "value",
                 "laneId": "state",
-                "laneLabel": "Counter state",
                 "laneMemberOrder": 4
               },
               {
@@ -170,7 +167,6 @@
                 "label": "sum 3",
                 "role": "value",
                 "laneId": "sum",
-                "laneLabel": "Returned values",
                 "laneMemberOrder": 4
               }
             ],

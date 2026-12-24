@@ -116,7 +116,6 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step1 after callCC. Skipped if exit was already called.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Cont monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -128,7 +127,6 @@ package ContMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "step2 : c → Cont r d. HOF argument.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -137,7 +135,6 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step2. Same pattern.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Cont monad";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -149,7 +146,6 @@ package ContMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "step3 : d → Cont r e. HOF argument.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -158,7 +154,6 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step3. Same pattern.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Cont monad";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -171,7 +166,6 @@ package ContMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "3";
             }
         }

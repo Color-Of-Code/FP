@@ -86,7 +86,6 @@ package STMMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.";
                 :>> laneId = "monad";
-                :>> laneLabel = "STM monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -98,7 +97,6 @@ package STMMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -107,7 +105,6 @@ package STMMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences writeB(+delta). Final step before commit.";
                 :>> laneId = "monad";
-                :>> laneLabel = "STM monad";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -120,7 +117,6 @@ package STMMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "2";
             }
         }

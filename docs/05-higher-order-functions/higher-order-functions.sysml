@@ -42,7 +42,6 @@ package HigherOrderFunctions {
                 :>> role = "function";
                 :>> tooltip = "Adder takes an integer and returns a function.";
                 :>> laneId = "build";
-                :>> laneLabel = "Build the function";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -53,7 +52,6 @@ package HigherOrderFunctions {
                 :>> role = "hof";
                 :>> tooltip = "The returned function retains the value 5.";
                 :>> laneId = "build";
-                :>> laneLabel = "Build the function";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -72,7 +70,6 @@ package HigherOrderFunctions {
                 :>> role = "function";
                 :>> tooltip = "Apply the returned function to 3.";
                 :>> laneId = "call";
-                :>> laneLabel = "Call the function";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -82,7 +79,6 @@ package HigherOrderFunctions {
                 :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "call";
-                :>> laneLabel = "Call the function";
                 :>> laneMemberOrder = "4";
             }
         }

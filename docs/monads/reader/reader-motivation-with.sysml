@@ -111,7 +111,6 @@ package ReaderMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Reader monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -125,7 +124,6 @@ package ReaderMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -134,7 +132,6 @@ package ReaderMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Reader monad";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -147,7 +144,6 @@ package ReaderMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "URL — final value. runReader env supplies the environment exactly once at the top of the chain.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "2";
             }
         }

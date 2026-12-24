@@ -89,7 +89,6 @@ package ProbMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Prob monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -102,7 +101,6 @@ package ProbMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }

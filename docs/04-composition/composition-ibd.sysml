@@ -36,7 +36,6 @@ package CompositionSignature {
                 :>> role = "hof";
                 :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
                 :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -58,7 +57,6 @@ package CompositionSignature {
             @FpNodePresentation {
                 :>> typeLabel = "C";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the composition";
                 :>> laneMemberOrder = "3";
             }
             @FpNodePresentation {
@@ -72,7 +70,6 @@ package CompositionSignature {
                 :>> role = "function";
                 :>> tooltip = "First application: f receives x and produces the intermediate value B.";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the composition";
                 :>> laneMemberOrder = "1";
             }
             port f {
@@ -101,7 +98,6 @@ package CompositionSignature {
                 :>> role = "function";
                 :>> tooltip = "Second application: g receives f(x) and produces the result C.";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the composition";
                 :>> laneMemberOrder = "2";
             }
             port g {

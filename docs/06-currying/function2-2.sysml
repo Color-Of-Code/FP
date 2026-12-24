@@ -68,7 +68,6 @@ package Function2Currying {
                 :>> role = "function";
                 :>> tooltip = "Currying changes the call shape; it supplies no values.";
                 :>> laneId = "build";
-                :>> laneLabel = "Curry the function";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -79,7 +78,6 @@ package Function2Currying {
                 :>> role = "hof";
                 :>> tooltip = "The curried function takes a first, then returns a function for b.";
                 :>> laneId = "build";
-                :>> laneLabel = "Curry the function";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -98,7 +96,6 @@ package Function2Currying {
                 :>> role = "function";
                 :>> tooltip = "Call the curried function with a.";
                 :>> laneId = "first";
-                :>> laneLabel = "Call 1";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -109,7 +106,6 @@ package Function2Currying {
                 :>> role = "hof";
                 :>> tooltip = "The first call returns this function for the second call.";
                 :>> laneId = "first";
-                :>> laneLabel = "Call 1";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -128,7 +124,6 @@ package Function2Currying {
                 :>> role = "function";
                 :>> tooltip = "Call the returned function with b.";
                 :>> laneId = "second";
-                :>> laneLabel = "Call 2";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -138,7 +133,6 @@ package Function2Currying {
                 :>> label = "c";
                 :>> role = "value";
                 :>> laneId = "second";
-                :>> laneLabel = "Call 2";
                 :>> laneMemberOrder = "4";
             }
         }

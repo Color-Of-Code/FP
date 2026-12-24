@@ -90,7 +90,6 @@ package ParserMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits.";
                 :>> laneId = "monad";
-                :>> laneLabel = "Parser monad";
                 :>> laneMemberOrder = "1";
             }
         }
@@ -103,7 +102,6 @@ package ParserMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.";
                 :>> laneId = "plain";
-                :>> laneLabel = "Plain values & functions";
                 :>> laneMemberOrder = "1";
             }
         }

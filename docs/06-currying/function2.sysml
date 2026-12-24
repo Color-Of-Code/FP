@@ -39,7 +39,6 @@ package Function2PartialApplication {
                 :>> typeLabel = "Int";
                 :>> tooltip = "result : Int — what each call returns: add5(3) = 8";
                 :>> laneId = "call";
-                :>> laneLabel = "Call add5";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -50,7 +49,6 @@ package Function2PartialApplication {
                 :>> role = "function";
                 :>> tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged";
                 :>> laneId = "call";
-                :>> laneLabel = "Call add5";
                 :>> laneMemberOrder = "1";
             }
             port b {

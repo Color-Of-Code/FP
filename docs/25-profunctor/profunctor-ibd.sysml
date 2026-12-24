@@ -30,7 +30,6 @@ package ProfunctorSignature {
                 :>> role = "hof";
                 :>> tooltip = "h : A ⟶ B — the original profunctor (here a plain function), left unchanged";
                 :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
                 :>> laneMemberOrder = "2";
             }
         }
@@ -40,7 +39,6 @@ package ProfunctorSignature {
                 :>> role = "hof";
                 :>> tooltip = "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type";
                 :>> laneId = "captured";
-                :>> laneLabel = "Captured functions";
                 :>> laneMemberOrder = "3";
             }
         }
@@ -62,7 +60,6 @@ package ProfunctorSignature {
             @FpNodePresentation {
                 :>> typeLabel = "B'";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the adapted function";
                 :>> laneMemberOrder = "4";
             }
             @FpNodePresentation {
@@ -76,7 +73,6 @@ package ProfunctorSignature {
                 :>> role = "function";
                 :>> tooltip = "Pre-map: turn the new input A' into the A that h expects.";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the adapted function";
                 :>> laneMemberOrder = "1";
             }
             port f {
@@ -105,7 +101,6 @@ package ProfunctorSignature {
                 :>> role = "function";
                 :>> tooltip = "The original function, running on the adapted input.";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the adapted function";
                 :>> laneMemberOrder = "2";
             }
             port h {
@@ -134,7 +129,6 @@ package ProfunctorSignature {
                 :>> role = "function";
                 :>> tooltip = "Post-map: turn h's B into the new output type B'.";
                 :>> laneId = "applications";
-                :>> laneLabel = "Run the adapted function";
                 :>> laneMemberOrder = "3";
             }
             port g {

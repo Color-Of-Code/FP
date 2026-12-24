@@ -233,10 +233,10 @@ supported.
 For an activity showing a type-class operation, use its canonical name in the frame tab (such as
 `bind`, not `>>=` or `flatMap`). Put operator and language aliases in the view's `doc` text.
 
-Within one definition, lanes follow the first appearance of their `laneId` in source order. Members
-sharing a lane must agree on any repeated `laneLabel`. Use `laneMemberOrder` to override an
-individual position. For example, in [the doubling diagram](../docs/01-function/function.sysml), the
-inputs occupy rows `0`, `2` and `4` while the five outputs use declaration order.
+Within one definition, lanes follow the first appearance of their `laneId` in source order. Set
+`laneLabel` on the first member only. Use `laneMemberOrder` to override an individual position. For
+example, in [the doubling diagram](../docs/01-function/function.sysml), the inputs occupy rows `0`,
+`2` and `4` while the five outputs use declaration order.
 
 In monad motivation diagrams, declare lanes in flow order and align member positions so higher-order
 function inputs sit above their combinators. Lanes are decorative: the flows, not the lanes, express
