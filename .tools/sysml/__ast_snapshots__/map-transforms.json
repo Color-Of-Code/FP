@@ -1,0 +1,177 @@
+{
+  "packages": [
+    {
+      "name": "MapTransforms",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
+      "portDefs": [],
+      "partDefs": [],
+      "actionDefs": [
+        {
+          "kind": "actionDef",
+          "name": "MapSquare",
+          "parameters": [
+            {
+              "kind": "parameter",
+              "id": "function",
+              "direction": "in",
+              "typeLabel": "Int ⟶ Int"
+            },
+            {
+              "kind": "parameter",
+              "id": "values",
+              "direction": "in",
+              "typeLabel": "List Int"
+            },
+            {
+              "kind": "parameter",
+              "id": "_",
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Transform",
+          "parameters": [],
+          "body": {
+            "actions": [
+              {
+                "kind": "action",
+                "id": "map",
+                "type": "MapSquare",
+                "definition": "MapTransforms::MapSquare",
+                "role": "function",
+                "tooltip": "map returns one transformed value per input.",
+                "laneId": "list",
+                "laneMemberOrder": 1
+              }
+            ],
+            "items": [
+              {
+                "kind": "item",
+                "id": "square",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x ↦ x * x",
+                "role": "hof",
+                "tooltip": "Square transforms each input value.",
+                "laneId": "function",
+                "laneLabel": "Function argument",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "item",
+                "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "[1, 2, 3, 4]",
+                "role": "value",
+                "laneId": "list",
+                "laneLabel": "List operation",
+                "laneOrder": 1,
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "squares",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[1, 4, 9, 16]",
+                "role": "value",
+                "laneId": "list",
+                "laneMemberOrder": 2
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "square.value",
+                "to": "map.function"
+              },
+              {
+                "kind": "flow",
+                "from": "values.value",
+                "to": "map.values"
+              },
+              {
+                "kind": "flow",
+                "from": "map._",
+                "to": "squares.value"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "function",
+                "label": "Function argument",
+                "members": [
+                  "square"
+                ],
+                "memberOrders": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "list",
+                "label": "List operation",
+                "members": [
+                  "values",
+                  "map",
+                  "squares"
+                ]
+              }
+            ],
+            "shows": {
+              "map": "function",
+              "square": "hof",
+              "values": "value",
+              "squares": "value"
+            },
+            "tooltips": {
+              "map": "map returns one transformed value per input.",
+              "square": "Square transforms each input value."
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "MapTransforms",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MapTransforms::Transform"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
+          "title": " Map transforms ",
+          "alignLaneColumns": true
+        }
+      ]
+    }
+  ]
+}

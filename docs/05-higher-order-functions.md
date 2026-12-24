@@ -76,7 +76,9 @@ filter even [1, 2, 3, 4]  = [2, 4]
 `map` returns one result per input. `filter` returns only the inputs for which its predicate returns
 `true`.
 
-![Map transforms; filter selects](05-higher-order-functions/higher-order-functions-motivation.svg)
+![Map transforms](05-higher-order-functions/map-transforms.svg)
+
+![Filter selects](05-higher-order-functions/filter-selects.svg)
 
 ## Return a function
 

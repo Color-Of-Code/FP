@@ -1,0 +1,177 @@
+{
+  "packages": [
+    {
+      "name": "FilterSelects",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
+      "portDefs": [],
+      "partDefs": [],
+      "actionDefs": [
+        {
+          "kind": "actionDef",
+          "name": "FilterEven",
+          "parameters": [
+            {
+              "kind": "parameter",
+              "id": "predicate",
+              "direction": "in",
+              "typeLabel": "Int ⟶ Bool"
+            },
+            {
+              "kind": "parameter",
+              "id": "values",
+              "direction": "in",
+              "typeLabel": "List Int"
+            },
+            {
+              "kind": "parameter",
+              "id": "_",
+              "direction": "out",
+              "label": "",
+              "typeLabel": "List Int"
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Select",
+          "parameters": [],
+          "body": {
+            "actions": [
+              {
+                "kind": "action",
+                "id": "filter",
+                "type": "FilterEven",
+                "definition": "FilterSelects::FilterEven",
+                "role": "function",
+                "tooltip": "filter keeps inputs for which the predicate is true.",
+                "laneId": "list",
+                "laneMemberOrder": 1
+              }
+            ],
+            "items": [
+              {
+                "kind": "item",
+                "id": "even",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x ↦ x is even",
+                "role": "hof",
+                "tooltip": "even returns true only for even inputs.",
+                "laneId": "function",
+                "laneLabel": "Function argument",
+                "laneOrder": 0,
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "item",
+                "id": "values",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "[1, 2, 3, 4]",
+                "role": "value",
+                "laneId": "list",
+                "laneLabel": "List operation",
+                "laneOrder": 1,
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "evens",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[2, 4]",
+                "role": "value",
+                "laneId": "list",
+                "laneMemberOrder": 2
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "even.value",
+                "to": "filter.predicate"
+              },
+              {
+                "kind": "flow",
+                "from": "values.value",
+                "to": "filter.values"
+              },
+              {
+                "kind": "flow",
+                "from": "filter._",
+                "to": "evens.value"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "function",
+                "label": "Function argument",
+                "members": [
+                  "even"
+                ],
+                "memberOrders": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "list",
+                "label": "List operation",
+                "members": [
+                  "values",
+                  "filter",
+                  "evens"
+                ]
+              }
+            ],
+            "shows": {
+              "filter": "function",
+              "even": "hof",
+              "values": "value",
+              "evens": "value"
+            },
+            "tooltips": {
+              "filter": "filter keeps inputs for which the predicate is true.",
+              "even": "even returns true only for even inputs."
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "FilterSelects",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "FilterSelects::Select"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
+          "title": " Filter selects ",
+          "alignLaneColumns": true
+        }
+      ]
+    }
+  ]
+}
