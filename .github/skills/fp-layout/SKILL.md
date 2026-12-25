@@ -20,8 +20,8 @@ Use this checklist only when visual inspection is explicitly requested.
   ambiguous junctions, clipping or wires through text. Remove avoidable crossings; mark the rest
   with a line jump (dashed over solid).
 - Prioritise straight routes over fixed sizes or pin positions. Align peer baselines and column
-  edges; use symmetry to clarify parallel paths. Group captured inputs in semantic lanes, and
-  give a value crossing lanes its producer's or consumer's `laneSlot` so the wire runs straight; reserve
+  edges; use symmetry to clarify parallel paths. Group captured inputs in semantic lanes, and give a
+  value crossing lanes its producer's or consumer's `laneSlot` so the wire runs straight; reserve
   only the space needed below headers.
 - Flag essential text below 10 px and unrelated labels less than 4 px apart at reading size (review
   targets, not lint rules).

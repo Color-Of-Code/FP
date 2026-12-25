@@ -34,6 +34,9 @@ For geometry-only work, start with SysML layout; no chapter review is needed.
 
 ## Verification
 
+Before committing, run `make -C .tools lint` and `make -C .tools test`. Check their output and exit
+status, and report any warnings or failures.
+
 Run the minimum and change-specific checks in the
 [verification workflow](specs/tooling.md#verification-workflow). Visually inspect rendered output
 only when explicitly requested. Report checks and gaps; lint alone does not establish correctness or

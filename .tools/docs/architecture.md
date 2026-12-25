@@ -186,8 +186,8 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   aligns each cross-lane HOF with its action's x-coordinate, then the routing pass redraws the drop.
   Object flows from an object or decision in another lane enter the action through a top or bottom
   pin; in aligned columns a lone pin on a side sits at its midpoint. An action output feeding an
-  object in the same aligned column of another lane leaves through the facing bottom or top pin. Left-to-right lanes reroute
-  flows between blocks, decisions and merges after the nodes move.
+  object in the same aligned column of another lane leaves through the facing bottom or top pin.
+  Left-to-right lanes reroute flows between blocks, decisions and merges after the nodes move.
 - Action nodes expose real ELK ports for input/output pins (`portConstraints: FIXED_ORDER`, side
   derived from the diagram's rank direction). Edges that connect a known pin reference the port id
   in `sources` / `targets`; other edges connect to node centres.
