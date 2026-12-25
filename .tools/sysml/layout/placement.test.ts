@@ -170,6 +170,26 @@ it.each([
     .toBeUndefined();
 });
 
+it.each(["LR", "TB"] as const)("reorders connected input pins in %s layout", rankdir => {
+  const { edges, first } = inputFixture(rankdir);
+  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine"))
+    .toEqual(["top", "bottom"]);
+});
+
+it.each(["LR", "TB"] as const)("preserves input pin order for equal positions in %s layout", rankdir => {
+  const { edges, first } = inputFixture(rankdir);
+  const positioned = first.positioned.map(n => n.id === "lower"
+    ? { ...n, [rankdir === "LR" ? "y" : "x"]: 0 }
+    : n);
+  expect(inputOrders(positioned, indexFlows(edges), rankdir).get("combine")).toBeUndefined();
+});
+
+it.each(["LR", "TB"] as const)("rejects duplicate input feeds with unchanged edge count in %s layout", rankdir => {
+  const { lower, upper, first } = inputFixture(rankdir);
+  const edges = [lower, { ...upper, dstPin: lower.dstPin }];
+  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine")).toBeUndefined();
+});
+
 it.each([
   ["connected", ["upper", "lower"]],
   ["unconnected", undefined],
