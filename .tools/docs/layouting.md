@@ -156,15 +156,37 @@ defaults, for example when a flow crosses lanes.
 
 ### Occupied space
 
-[node-geometry.ts](../sysml/layout/node-geometry.ts) returns separate bounds for the node body and
-each pin. Keeping them separate leaves space beside a pin available for routing. `pinLabelBounds`
-adds visible pin captions when a collision check needs them; their widths are estimates based on the
-renderer's character-width convention, not measured font glyphs. `visibleBounds` combines both sets.
+[node-geometry.ts](../sysml/layout/node-geometry.ts) provides three views of a node:
 
-For example, a body ending at `x = 140` with an 8-unit right pin extends to `x = 144` at that pin,
-but not along the whole side. `clearanceBounds` grows each occupied rectangle independently by the
-requested clearance. Consumers choose their own clearance and exclude a wire's endpoints when
-checking its route.
+- `occupiedBounds` returns the body and, for an action, each pin as separate rectangles.
+- `pinLabelBounds` returns rectangles for visible, nonempty pin captions.
+- `visibleBounds` combines the body, pins, and captions.
+
+Separate rectangles leave space beside a protruding pin available for routing. For example, a body
+ending at `x = 140` with an 8-unit right pin extends to `x = 144` only at that pin:
+
+```ts
+const parts = [
+  { x0: 60, y0: 80, x1: 140, y1: 120 }, // body
+  { x0: 136, y0: 96, x1: 144, y1: 104 }, // pin
+];
+```
+
+For these bounds, `pathClearsBoxes(path, parts, clearance)` gives:
+
+| Path                      | Clearance | Result                          |
+| ------------------------- | --------- | ------------------------------- |
+| `[[142, 90], [142, 110]]` | 0         | `false`: crosses the pin        |
+| `[[142, 80], [142, 90]]`  | 0         | `true`: beside the pin          |
+| `[[146, 90], [146, 110]]` | 3         | `false`: within pin's clearance |
+
+`clearanceBounds` grows each rectangle independently. Lane rerouting, pinless-block alignment, and
+edge-label placement use visible bounds with their own clearance rules; other placement passes can
+still use body dimensions. Lane rerouting excludes the source and target from obstacles so the wire
+can reach them. It falls back to the default route if it cannot find a clear one.
+
+Caption bounds use estimated character widths, not measured glyphs, so they cannot guarantee text
+clearance. Hidden and empty pin captions contribute no bounds.
 
 ## ELK and SVG boundaries
 

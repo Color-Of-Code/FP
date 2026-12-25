@@ -12,31 +12,29 @@ feedback loop that catches regressions in:
 - the parser AST shape,
 - the SVG output (geometry, colours, escaping, attribute order).
 
-The fixtures already exist as `.sysml` files alongside the expected `.svg` under `docs/diagrams/`,
-`docs/monads/diagrams/`, `docs/optics/diagrams/`.
+Fixtures are `.sysml` files under `docs/`, each alongside its expected `.svg`.
 
 ## Decision
 
 Two Vitest test files exercise every fixture:
 
 - [sysml/parser.test.ts](../../sysml/parser.test.ts) parses each `.sysml` and matches the AST
-  against a JSON snapshot in [sysml/**ast_snapshots**/](../../sysml/__ast_snapshots__).
+  against a JSON snapshot in [sysml/\_\_ast_snapshots\_\_/](../../sysml/__ast_snapshots__).
 - [sysml/render.test.ts](../../sysml/render.test.ts) renders each `.sysml` and matches the SVG
-  against the sibling `.svg` file.
+  against the sibling `.svg` file. It also checks selected geometry, including node overlaps and
+  wires crossing node interiors.
 
-Snapshots are intentionally byte-for-byte. Refresh with `make -C .tools test-update` after
-intentional changes, then review the diff.
+Snapshots are intentionally byte-for-byte. Follow the
+[snapshot workflow](../../../specs/tooling.md#snapshot-workflow) for intentional changes.
 
 ## Consequences
 
-- 82 snapshots gate every renderer or parser change. Cheap (~2 s).
 - Refactors that need to keep output stable (e.g. swapping the parser) can prove parity by passing
-  the suite without `-u`.
+  the suite without updating snapshots.
 - AST snapshots remain valid even when SVG output is intentionally rewritten, so model-level
   regressions remain catchable independently of layout changes.
 - Snapshot churn is expected on visual changes; reviewers must read the diff, not just trust the
   green test.
-- We accept that snapshots can't detect overlap / collision issues; for that we rely on visual
-  review.
+- Geometry checks catch selected collisions but do not establish legibility.
 
 Related: [0003](0003-langium-parser.md), [0004](0004-xmlbuilder2-serialization.md).
