@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { linearLayout } from "./linear-layout.ts";
+import { axisPoint, axisSize, linearLayout } from "./linear-layout.ts";
+
+it("projects sizes and points consistently when axes are exchanged", () => {
+  expect(axisSize({ w: 30, h: 10 }, "horizontal")).toBe(
+    axisSize({ w: 10, h: 30 }, "vertical"),
+  );
+  expect(axisPoint(30, 10, "horizontal")).toEqual([30, 10]);
+  expect(axisPoint(30, 10, "vertical")).toEqual([10, 30]);
+});
 
 describe("linearLayout", () => {
   it("handles empty and singleton layouts", () => {

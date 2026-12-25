@@ -1,3 +1,13 @@
+import type { Point, Size } from "./geometry.ts";
+
+export type LayoutAxis = "horizontal" | "vertical";
+
+export const axisSize = (size: Size, axis: LayoutAxis): number =>
+  axis === "horizontal" ? size.w : size.h;
+
+export const axisPoint = (along: number, across: number, axis: LayoutAxis): Point =>
+  axis === "horizontal" ? [along, across] : [across, along];
+
 export interface LinearLayout {
   readonly starts: readonly number[];
   readonly centers: readonly number[];
