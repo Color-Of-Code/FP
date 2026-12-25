@@ -92,6 +92,8 @@ picked this exact split.
 | Data                | Coordinate convention                                                       |
 | ------------------- | --------------------------------------------------------------------------- |
 | `GNode`             | `x` and `y` are the center; `w` and `h` are dimensions.                     |
+| `CenteredBox`       | `x` and `y` are the center; `w` and `h` are dimensions.                     |
+| `Bounds`            | `x0`, `y0`, `x1`, and `y1` are corner coordinates.                          |
 | `PinBox`            | `x` and `y` are the pin square's top-left, relative to the node's top-left. |
 | ELK nodes and ports | `x` and `y` are top-left positions in their parent coordinate space.        |
 | Routed ELK points   | Absolute diagram coordinates.                                               |
