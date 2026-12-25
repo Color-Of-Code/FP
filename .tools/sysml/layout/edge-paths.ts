@@ -1,4 +1,4 @@
-import { requireAt } from "../lib/fp.ts";
+import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
@@ -75,8 +75,7 @@ function straightenHorizontalInputsOnce(
     const boxes = result.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
     if (!pathClearsBoxes(changedRun, boxes, 2)) return result;
     const otherWireBoxes = result.routedEdges.flatMap(({ path: otherPath }, j) =>
-      j === i ? [] : otherPath.slice(1).map(([x, y], k) => {
-        const [px, py] = requireAt(otherPath, k);
+      j === i ? [] : adjacentPairs(otherPath).map(([[px, py], [x, y]]) => {
         return { x0: Math.min(x, px), x1: Math.max(x, px), y0: Math.min(y, py), y1: Math.max(y, py) };
       }));
     if (!pathClearsBoxes(changedRun, otherWireBoxes, 2)) return result;

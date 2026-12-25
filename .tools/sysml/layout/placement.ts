@@ -1,4 +1,4 @@
-import { groupBy, indexBy, O, RA, pipe, sortBy } from "../lib/fp.ts";
+import { indexBy, O, RA, pipe, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { countRouteCrossings } from "./routing.ts";
 import {
@@ -46,9 +46,9 @@ interface FlowLookups {
 function indexFlows(edges: readonly GEdge[]): FlowLookups {
   const objectFlows = edges.filter(isObjectFlow);
   return {
-    allIncoming: new Map(Object.entries(groupBy(edges, edge => edge.to))),
-    objectIncoming: new Map(Object.entries(groupBy(objectFlows, edge => edge.to))),
-    objectOutgoing: new Map(Object.entries(groupBy(objectFlows, edge => edge.from))),
+    allIncoming: Map.groupBy(edges, edge => edge.to),
+    objectIncoming: Map.groupBy(objectFlows, edge => edge.to),
+    objectOutgoing: Map.groupBy(objectFlows, edge => edge.from),
   };
 }
 

@@ -10,7 +10,7 @@ import {
   isNoteAttachment, isObjectFlow, type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme,
 } from "../types.ts";
 import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
-import { requireAt } from "../lib/fp.ts";
+import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
 import type { WireCrossing } from "./crossings.ts";
@@ -81,9 +81,9 @@ export function roundedPolylineToD(pts: EdgePolyline, radius: number, jumps: rea
   if (pts.length === 0) return "";
   if (pts.length <= 2 && jumps.length === 0) return polylineToD(pts);
   const corners = cornersOf(pts, radius);
-  const runs = pts.slice(1).map((b, i) => {
+  const runs = adjacentPairs(pts).map(([a0, b], i) => {
     const corner = corners[i + 1];
-    const a = corners[i]?.after ?? requireAt(pts, i);
+    const a = corners[i]?.after ?? a0;
     const end = corner?.before ?? b;
     const jump = jumpCommands(jumps, i, a, end);
     return `${jump} L${fmtPoint(end)}${corner ? ` Q${fmtPoint(b)} ${fmtPoint(corner.after)}` : ""}`;

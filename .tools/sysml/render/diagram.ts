@@ -11,7 +11,7 @@ import { laneBand, LANE_LABEL_H } from "./lane.ts";
 import type { GNode } from "../types.ts";
 import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
-import { requireAt } from "../lib/fp.ts";
+import { adjacentPairs, requireAt } from "../lib/fp.ts";
 
 /** Describe the core diagram elements. Coordinates must already be shifted. */
 export function diagramElements(
@@ -31,8 +31,7 @@ export function diagramElements(
       y1: n.y + n.h / 2,
     })),
   ];
-  const wireSegments = shiftedEdges.map(({ path }) => path.slice(1).map((b, j) => {
-    const a = requireAt(path, j);
+  const wireSegments = shiftedEdges.map(({ path }) => adjacentPairs(path).map(([a, b]) => {
     return {
       x0: Math.min(a[0], b[0]) - 1,
       x1: Math.max(a[0], b[0]) + 1,

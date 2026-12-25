@@ -1,6 +1,6 @@
 import { isControlFlow, isNoteAttachment, type GEdge, ARROW_DEPTH, CORNER_RADIUS } from "../types.ts";
 import type { RoutedEdge } from "../layout/types.ts";
-import { requireAt } from "../lib/fp.ts";
+import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { JUMP_RADIUS, UNDERPASS_HALF_GAP, cornersOf, shortenEnd } from "./wires.ts";
 
 export interface WireCrossing {
@@ -100,8 +100,8 @@ export function wireCrossings(wires: readonly RoutedEdge[]): WireCrossing[] {
   const runs = wires.flatMap(({ edge, path }, wire) => {
     const points = isNoteAttachment(edge) ? path : shortenEnd(path, ARROW_DEPTH);
     const corners = cornersOf(points, isNoteAttachment(edge) ? 0 : CORNER_RADIUS);
-    return points.slice(1).map((end, segment): WireRun => {
-      const a = corners[segment]?.after ?? requireAt(points, segment);
+    return adjacentPairs(points).map(([a0, end], segment): WireRun => {
+      const a = corners[segment]?.after ?? a0;
       const b = corners[segment + 1]?.before ?? end;
       return { wire, segment, a, b, dashed: isDashed(edge) };
     });

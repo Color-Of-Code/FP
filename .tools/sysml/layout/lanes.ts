@@ -1,4 +1,4 @@
-import { groupBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
+import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
   isObjectFlow, NODE_NODE, PIN_SZ,
@@ -24,7 +24,7 @@ type PatchMap = ReadonlyMap<string, NodePatch>;
 const emptyPatchMap: PatchMap = new Map();
 
 const indexNodes = (ns: readonly GNode[]): ReadonlyMap<string, GNode> =>
-  new Map(ns.map(n => [n.id, n]));
+  indexBy(ns, n => n.id);
 
 interface CrossLaneEndpoints {
   source: GNode;
@@ -343,7 +343,10 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
         if (laneNodes.length === 0) return { patches: acc, floor };
         const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
         if (hasStackedColumns(lane, ctx)) {
-          const columns = Object.values(groupBy(laneNodes, n => laneColumnOf.get(n.id)));
+          const columns = [...Map.groupBy(
+            laneNodes.filter(n => laneColumnOf.has(n.id)),
+            n => laneColumnOf.get(n.id)!,
+          ).values()];
           const stacks = columns.map(stackColumn);
           const centered = indexNodes(stacks.flat());
           const fitted = stacks.flatMap(stack => stack.length === 1

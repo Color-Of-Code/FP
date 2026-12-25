@@ -1,5 +1,5 @@
 import { EDGE_LABEL, PIN_SZ, type GNode } from "../types.ts";
-import { maxBy, requireAt, times } from "../lib/fp.ts";
+import { adjacentPairs, maxBy, requireAt, times } from "../lib/fp.ts";
 import type { EdgePolyline } from "./types.ts";
 
 export interface LabelBlocker {
@@ -59,7 +59,7 @@ function clearVerticalLabelY(
   const wireX = x - 4;
   const textRight = x + label.length * 5;
   const halfHeight = EDGE_LABEL;
-  const run = pts.slice(1).map((b, i) => [requireAt(pts, i), b] as const).find(([a, b]) =>
+  const run = adjacentPairs(pts).find(([a, b]) =>
     a[0] === wireX && b[0] === wireX && Math.min(a[1], b[1]) <= y && y <= Math.max(a[1], b[1]));
   if (!run) return y;
   const [top, bottom] = [Math.min(run[0][1], run[1][1]), Math.max(run[0][1], run[1][1])];
@@ -81,7 +81,7 @@ function clearHorizontalLabelFromWires(
   const wireY = y + 6;
   const halfWidth = label.length * 2.5 + 2;
   const halfHeight = EDGE_LABEL / 2;
-  const run = pts.slice(1).map((b, i) => [requireAt(pts, i), b] as const).find(([a, b]) =>
+  const run = adjacentPairs(pts).find(([a, b]) =>
     a[1] === wireY && b[1] === wireY && Math.min(a[0], b[0]) <= x && x <= Math.max(a[0], b[0]));
   if (!run) return x;
   const [left, right] = [Math.min(run[0][0], run[1][0]), Math.max(run[0][0], run[1][0])];

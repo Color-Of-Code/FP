@@ -48,4 +48,13 @@ export function requireAt<T>(values: readonly T[], index: number): T {
   return value;
 }
 
+/** Return each pair of consecutive values. */
+export function adjacentPairs<T>(
+  values: readonly T[],
+): readonly (readonly [T, T])[] {
+  return values.slice(1).map((successor, index) =>
+    [requireAt(values, index), successor] as const,
+  );
+}
+
 
