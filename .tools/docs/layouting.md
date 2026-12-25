@@ -31,8 +31,11 @@ For example:
 const node = { x: 100, y: 80, w: 60, h: 40 };
 boxOf(node); // { x0: 70, y0: 60, x1: 130, y1: 100 }
 translate(node, [20, -10]); // { x: 120, y: 70, w: 60, h: 40 }
+resizeHeight(node, 80); // { x: 100, y: 80, w: 60, h: 80 }
 square([100, 80], 8); // { x: 100, y: 80, w: 8, h: 8 }
 pad(node, 5); // { x: 100, y: 80, w: 70, h: 50 }
+pad(node, { top: 2, right: 8, bottom: 6, left: 4 });
+// { x: 102, y: 82, w: 72, h: 48 }
 ```
 
 `union` returns the smallest bounds containing a **non-empty** list of bounds. `grow` adds padding
@@ -40,6 +43,43 @@ to bounds, `inside` tests containment, and `overlap` tests whether interiors ove
 alone do not overlap. `pad` adds space around a centered box; asymmetric padding shifts the outer
 box's center while leaving the original box in place. These operations are defined in
 [geometry.ts](../sysml/lib/geometry.ts).
+
+## Linear layout and composition
+
+[linear-layout.ts](../sysml/lib/linear-layout.ts) arranges sizes along an axis. `linearLayout`
+returns each item's start and center, plus the total extent, excluding the origin:
+
+```ts
+linearLayout([10, 20, 30], 5, 10);
+// { starts: [10, 25, 50], centers: [15, 35, 65], extent: 70 }
+```
+
+The gap appears only between items. An empty layout has no positions and an extent of zero.
+`axisSize` selects width for a horizontal axis and height for a vertical axis; `axisPoint` maps
+along-axis and cross-axis coordinates back to `[x, y]`.
+
+`hstack` and `vstack` apply the same spacing rule to boxes. Each takes sizes and a gap, and returns
+a `box` enclosing the stack and positioned `children` in input order. The stack starts at zero along
+its main axis, and all children share cross-axis center zero:
+
+```ts
+vstack(
+  [
+    { w: 4, h: 10 },
+    { w: 8, h: 20 },
+  ],
+  5,
+);
+// {
+//   box: { x: 0, y: 17.5, w: 8, h: 35 },
+//   children: [{ x: 0, y: 5, w: 4, h: 10 }, { x: 0, y: 25, w: 8, h: 20 }]
+// }
+```
+
+The returned boxes can be translated, padded, or composed further. Lane layout uses these operations
+to stack members and position top-down rows and columns; explicit row slots preserve alignment
+across lanes, including where a lane has no member in a row. Title layout uses a vertical stack for
+line positions and a padded enclosing box for the title's size.
 
 ## Sides and anchors
 
@@ -96,10 +136,11 @@ center `(70, 70)`. If the pin is 8 units wide, its box is centered there and its
 `(66, 70)`. The renderer draws the square using its top-left `(66, 66)`; routing uses the tip. Using
 the same placement avoids a gap between wire and pin.
 
-When a node moves, its pins move with it without changing their offsets. If a node grows vertically
-without moving its center, a left or right pin keeps its vertical position. A top or bottom pin
-moves with its border. If the center moves but a side pin must stay at the same diagram coordinate,
-its offset must be adjusted accordingly.
+Moving a node moves its pins with it. `resizeHeight` changes height without moving the center: a
+left or right pin keeps its vertical position, while a top or bottom pin moves with its border.
+Recentering is different: if the node center moves down by 10 but a side pin must stay at the same
+vertical coordinate, subtract 10 from that pin's offset. Layout uses this distinction when
+straightening an input while keeping other side pins stationary.
 
 ### Default slots
 
