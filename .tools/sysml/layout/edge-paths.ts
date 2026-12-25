@@ -1,6 +1,6 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { boxOf, segmentBox } from "../lib/geometry.ts";
-import { findPinAnchor } from "./pin-geometry.ts";
+import { findPinAnchor, repositionPins, requiredPinHeight } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port, type Vec } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
@@ -60,7 +60,8 @@ function straightenHorizontalInputsOnce(
       || (parallelActions && !parallelActions.has(edge.to))
       || !target || !pins || !pinsFaceLeftToRight(pins)) return result;
     const input = edge.dstPin;
-    const inputPin = input === undefined ? undefined : pins.in[input];
+    if (input === undefined) return result;
+    const inputPin = pins.in[input];
     if (inputPin?.side !== "LEFT") return result;
 
     // Keep an existing fan-out intact and remove only the final dogleg.
@@ -84,16 +85,13 @@ function straightenHorizontalInputsOnce(
       top + (id === input ? pinY : pin.y) + PIN_SZ / 2);
     const outputCenters = Object.values(pins.out).map(pin => top + pin.y + PIN_SZ / 2);
     const y = (Math.min(...inputCenters) + Math.max(...inputCenters)) / 2;
-    const h = Math.max(target.h, 2 * (ACTION_RX
-      + Math.max(...[...inputCenters, ...outputCenters].map(center => Math.abs(center - y)))));
+    const h = requiredPinHeight(target.h, y, [...inputCenters, ...outputCenters], ACTION_RX);
     const shift = top - (y - h / 2);
     const moved = {
       ...target, y, h,
       pinBoxes: {
-        in: Object.fromEntries(Object.entries(pins.in).map(([id, pin]) =>
-          [id, { ...pin, y: (id === input ? pinY : pin.y) + shift }])),
-        out: Object.fromEntries(Object.entries(pins.out).map(([id, pin]) =>
-          [id, { ...pin, y: pin.y + shift }])),
+        in: repositionPins(pins.in, shift, new Map([[input, pinY + shift]])),
+        out: repositionPins(pins.out, shift),
       },
     };
 

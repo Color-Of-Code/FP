@@ -4,7 +4,7 @@
  * wire ends exactly where its pin is drawn.
  */
 
-import { PIN_SZ, type GNode, type Side } from "../types.ts";
+import { PIN_SZ, type GNode, type PinBox, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
 
 export type PinDirection = "in" | "out";
@@ -16,6 +16,24 @@ export interface PinPos {
 }
 
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
+
+export function requiredPinHeight(
+  minHeight: number,
+  center: number,
+  pinCenters: readonly number[],
+  clearance: number,
+): number {
+  return Math.max(minHeight, 2 * (clearance + Math.max(...pinCenters.map(y => Math.abs(y - center)))));
+}
+
+export function repositionPins(
+  pins: Readonly<Record<string, PinBox>>,
+  shift: number,
+  overrides?: ReadonlyMap<string, number>,
+): Record<string, PinBox> {
+  return Object.fromEntries(Object.entries(pins).map(([id, pin]) =>
+    [id, { ...pin, y: overrides?.get(id) ?? pin.y + shift }]));
+}
 
 /** Label placement for a pin square whose top-left corner is (px, py). */
 export function pinLabelAttrs(side: Side, px: number, py: number): Record<string, string | number> {

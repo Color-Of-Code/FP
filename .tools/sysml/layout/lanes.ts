@@ -5,7 +5,7 @@ import {
   type GEdge, type GNode,
 } from "../types.ts";
 import { objectFlowsAt, resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
-import { findPinAnchor } from "./pin-geometry.ts";
+import { findPinAnchor, repositionPins, requiredPinHeight } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
 
 const LANE_PAD_Y = 12;
@@ -284,14 +284,15 @@ function fitStackedInputs(
     || new Set(feeds.map(f => f.source.x)).size !== 1) return node;
 
   const clearance = ACTION_RX + PIN_SZ / 2;
-  const h = Math.max(node.h, 2 * (clearance + Math.max(...feeds.map(f => Math.abs(f.y - node.y)))));
+  const h = requiredPinHeight(node.h, node.y, feeds.map(f => f.y), clearance);
+  const shift = (h - node.h) / 2;
+  const inputs = Object.fromEntries(feeds.map(({ input, box }) => [input, box]));
+  const positions = new Map(feeds.map(({ input, y }) => [input, y - node.y + (h - PIN_SZ) / 2]));
   return {
     ...node, h,
     pinBoxes: {
-      in: Object.fromEntries(feeds.map(({ input, box, y }) =>
-        [input, { ...box, y: y - node.y + (h - PIN_SZ) / 2 }])),
-      out: Object.fromEntries(Object.entries(pins.out).map(([pin, box]) =>
-        [pin, { ...box, y: box.y + (h - node.h) / 2 }])),
+      in: repositionPins(inputs, shift, positions),
+      out: repositionPins(pins.out, shift),
     },
   };
 }
@@ -314,13 +315,14 @@ function fitStackedOutput(
     || target.kind !== "object" || target.boundaryPort || target.y === node.y) return node;
 
   const clearance = ACTION_RX + PIN_SZ / 2;
-  const h = Math.max(node.h, 2 * (clearance + Math.abs(target.y - node.y)));
+  const h = requiredPinHeight(node.h, node.y, [target.y], clearance);
   const shift = (h - node.h) / 2;
   return {
     ...node, h,
     pinBoxes: {
-      in: Object.fromEntries(Object.entries(pins.in).map(([pin, b]) => [pin, { ...b, y: b.y + shift }])),
-      out: { [output]: { ...box, y: target.y - node.y + (h - PIN_SZ) / 2 } },
+      in: repositionPins(pins.in, shift),
+      out: repositionPins({ [output]: box }, shift,
+        new Map([[output, target.y - node.y + (h - PIN_SZ) / 2]])),
     },
   };
 }

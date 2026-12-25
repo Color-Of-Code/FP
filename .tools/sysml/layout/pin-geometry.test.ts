@@ -8,6 +8,8 @@ import {
   pinPosition,
   pinRect,
   pinSlots,
+  repositionPins,
+  requiredPinHeight,
 } from "./pin-geometry.ts";
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
@@ -15,6 +17,21 @@ import { directedPinSlots } from "./pin-geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
+
+it("keeps pin centers within clearance without shrinking the node", () => {
+  expect(requiredPinHeight(40, 100, [80, 125], 12)).toBe(74);
+  expect(requiredPinHeight(40, 100, [100], 12)).toBe(40);
+});
+
+it("shifts existing pins and applies explicit positions without mutating them", () => {
+  const pins = { a: { side: "LEFT" as const, x: 0, y: 5 }, b: { side: "RIGHT" as const, x: 60, y: 15 } };
+  expect(repositionPins(pins, 10, new Map([["a", 0]]))).toEqual({
+    a: { side: "LEFT", x: 0, y: 0 },
+    b: { side: "RIGHT", x: 60, y: 25 },
+  });
+  expect(pins.a.y).toBe(5);
+  expect(pins.b.y).toBe(15);
+});
 
 describe("pinsAndSides", () => {
   it("selects the matching pin array and side map", () => {

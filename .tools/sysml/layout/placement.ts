@@ -1,4 +1,4 @@
-import { indexBy, O, RA, pipe, sortBy } from "../lib/fp.ts";
+import { indexBy, sortBy } from "../lib/fp.ts";
 import { defaultPinSide } from "./pin-geometry.ts";
 import { countRouteCrossings } from "./routing.ts";
 import {
@@ -36,10 +36,8 @@ export function reducesRouteCrossings(baseline: PlacementAttempt, candidate: Pla
     countRouteCrossings(baseline.result.routedEdges);
 }
 
-function uniqueFeed<T>(feeds: readonly T[]): O.Option<T> {
-  const [feed] = feeds;
-  return feeds.length === 1 && feed !== undefined ? O.some(feed) : O.none;
-}
+const uniqueFeed = <T>(feeds: readonly T[]): T | undefined =>
+  feeds.length === 1 ? feeds[0] : undefined;
 
 /** Propose fitting a standalone higher-order call to its two input rows. */
 export function higherOrderProposal(baseline: PlacementAttempt, edges: readonly GEdge[], ctx: LayoutContext) {
@@ -86,32 +84,14 @@ export function parallelActionLayout(nodes: readonly GNode[], ctx: LayoutContext
     if (node.kind !== "action" || node.inPins.length === 0) return [];
     const incoming = ctx.incomingEdges.get(node.id) ?? [];
     const objectIncoming = objectFlowsAt(ctx.incomingEdges, node.id);
-    const inputs = pipe(
-      node.inPins,
-      RA.traverse(O.Applicative)(pin =>
-        pipe(
-          uniqueFeed(objectIncoming.filter(edge => edge.dstPin === pin)),
-          O.chain(feed => O.fromNullable(byId.get(feed.from))),
-          O.chain(source => {
-            if (
-              source.kind !== "object" ||
-              ctx.incomingEdges.has(source.id) ||
-              node.pinBoxes?.in[pin]?.side !== "LEFT"
-            ) return O.none;
-            return O.some({ pin, source });
-          }),
-        ),
-      ),
-    );
-    return pipe(
-      inputs,
-      O.match(
-        () => [],
-        validInputs => incoming.length === validInputs.length
-          ? [{ node, inputs: validInputs, sources: new Set(validInputs.map(input => input.source.id)) }]
-          : [],
-      ),
-    );
+    const inputs = node.inPins.flatMap(pin => {
+      const feed = uniqueFeed(objectIncoming.filter(edge => edge.dstPin === pin));
+      const source = feed && byId.get(feed.from);
+      return source?.kind === "object" && !ctx.incomingEdges.has(source.id)
+        && node.pinBoxes?.in[pin]?.side === "LEFT" ? [{ pin, source }] : [];
+    });
+    return inputs.length === node.inPins.length && incoming.length === inputs.length
+      ? [{ node, inputs, sources: new Set(inputs.map(input => input.source.id)) }] : [];
   });
   return branches.flatMap(({ node, inputs, sources }) => {
     const peers = branches.filter(peer => peer.node.id !== node.id
@@ -139,32 +119,27 @@ export function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, numbe
 
 function changedPinOrder(
   pins: readonly string[],
-  positionOf: (pin: string) => O.Option<number>,
-): O.Option<string[]> {
-  const positions = pipe(
-    pins,
-    RA.traverse(O.Applicative)((pin) =>
-      pipe(positionOf(pin), O.map(position => ({ pin, position }))),
-    ),
-  );
-  return pipe(
-    positions,
-    O.map(values => sortBy(values, value => value.position).map(value => value.pin)),
-    O.filter(ordered => ordered.some((pin, index) => pin !== pins[index])),
-  );
+  positionOf: (pin: string) => number | undefined,
+): string[] | undefined {
+  const positions = pins.flatMap(pin => {
+    const position = positionOf(pin);
+    return position === undefined ? [] : [{ pin, position }];
+  });
+  if (positions.length !== pins.length) return undefined;
+  const ordered = sortBy(positions, value => value.position).map(value => value.pin);
+  return ordered.some((pin, index) => pin !== pins[index]) ? ordered : undefined;
 }
 
 function collectPinOrders(
   nodes: readonly GNode[],
   pinsOf: (node: GNode) => readonly string[],
-  positionOf: (node: GNode) => ((pin: string) => O.Option<number>) | undefined,
+  positionOf: (node: GNode) => ((pin: string) => number | undefined) | undefined,
 ): ReadonlyMap<string, string[]> {
   return new Map(nodes.flatMap(node => {
     const pins = pinsOf(node);
     const position = pins.length >= 2 ? positionOf(node) : undefined;
-    return position
-      ? pipe(changedPinOrder(pins, position), O.map(order => [node.id, order] as const), RA.fromOption)
-      : [];
+    const order = position && changedPinOrder(pins, position);
+    return order ? [[node.id, order] as const] : [];
   }));
 }
 
@@ -172,19 +147,13 @@ export function outputOrders(nodes: readonly GNode[], ctx: LayoutContext): Reado
   const byId = indexBy(nodes, n => n.id);
   return collectPinOrders(nodes, node => node.outPins, node => {
     const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
-    return (pin: string): O.Option<number> => {
-      if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return O.none;
-      return pipe(
-        uniqueFeed(outgoing.filter(edge => edge.srcPin === pin)),
-        O.chain(feed => {
-          const target = byId.get(feed.to);
-          if (!target || target.x <= node.x || feed.dstPin === undefined) return O.none;
-          const input = target.pinBoxes?.in[feed.dstPin];
-          return input?.side === "LEFT"
-            ? O.some(target.y - target.h / 2 + input.y + PIN_SZ / 2)
-            : O.none;
-        }),
-      );
+    return (pin: string): number | undefined => {
+      if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return undefined;
+      const feed = uniqueFeed(outgoing.filter(edge => edge.srcPin === pin));
+      const target = feed && byId.get(feed.to);
+      if (!target || target.x <= node.x || feed.dstPin === undefined) return undefined;
+      const input = target.pinBoxes?.in[feed.dstPin];
+      return input?.side === "LEFT" ? target.y - target.h / 2 + input.y + PIN_SZ / 2 : undefined;
     };
   });
 }
@@ -204,21 +173,14 @@ export function inputOrders(
   return collectPinOrders(nodes, node => node.inPins, node => {
     const incoming = objectFlowsAt(ctx.incomingEdges, node.id);
     if (incoming.length !== node.inPins.length) return undefined;
-    return (pin: string): O.Option<number> => {
-      if (node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
-      return pipe(
-        uniqueFeed(incoming.filter(edge => edge.dstPin === pin)),
-        O.chain(edge => {
-          const source = byId.get(edge.from);
-          if (!source || source[forward] >= node[forward]) return O.none;
-          const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
-          if (source.kind === "action" && sourcePin?.side !== outputSide) return O.none;
-          const position = sourcePin
-            ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2
-            : source[across];
-          return O.some(position);
-        }),
-      );
+    return (pin: string): number | undefined => {
+      if (node.pinBoxes?.in[pin]?.side !== inputSide) return undefined;
+      const edge = uniqueFeed(incoming.filter(edge => edge.dstPin === pin));
+      const source = edge && byId.get(edge.from);
+      if (!source || source[forward] >= node[forward]) return undefined;
+      const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
+      if (source.kind === "action" && sourcePin?.side !== outputSide) return undefined;
+      return sourcePin ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2 : source[across];
     };
   });
 }
