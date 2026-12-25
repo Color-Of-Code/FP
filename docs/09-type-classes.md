@@ -43,15 +43,21 @@ printAll [1, 2, 3]           -- Int instance
 printAll [True, False, True] -- Bool instance
 ```
 
-## Parametric vs ad-hoc polymorphism
+## Parametric vs ad hoc polymorphism
 
-| Kind                    | What varies                             | Example                                |
-| ----------------------- | --------------------------------------- | -------------------------------------- |
-| **Parametric**          | Works for _any_ type `a`                | `id :: a -> a`, `length :: [a] -> Int` |
-| **Ad-hoc** (type class) | Works for types _that have an instance_ | `show :: Show a => a -> String`        |
+| Kind           | What varies                                | Example                         |
+| -------------- | ------------------------------------------ | ------------------------------- |
+| **Parametric** | Uses the same logic for every type `a`     | `length :: [a] -> Int`          |
+| **Ad hoc**     | Can use a different implementation by type | `show :: Show a => a -> String` |
 
-Parametric polymorphism cannot inspect the value at all. Ad-hoc polymorphism dispatches to the
-correct implementation based on the type.
+`length` can inspect the list's structure, but it doesn't need to know the element type. `show` uses
+the `Show` implementation for the argument's type.
+
+> **The distinction:** Ad hoc polymorphism is the ability to use the same operation name with
+> different implementations for different types. A type class is one way to provide that ability:
+> `Printable` names the shared contract, instances supply the implementations, and `Printable a`
+> lets generic code require that contract. Ordinary function overloading (such as separate C++
+> `display` overloads for `int` and `bool`) is also ad hoc polymorphism, but needs no type class.
 
 ## Laws
 
