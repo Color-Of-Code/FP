@@ -288,13 +288,12 @@ function fitStackedInputs(
 
   const clearance = ACTION_RX + PIN_SZ / 2;
   const h = requiredPinHeight(node.h, node.y, feeds.map(f => f.y), clearance);
-  const inputs = Object.fromEntries(feeds.map(({ input, placement }) => [input, placement]));
-  const positions = new Map(feeds.map(({ input, y }) => [input, y - node.y]));
   return {
     ...resizeHeight(node, h),
     pinPlacements: {
-      in: repositionPins(inputs, 0, positions),
-      out: repositionPins(pins.out, 0),
+      in: Object.fromEntries(feeds.map(({ input, placement, y }) =>
+        [input, { ...placement, offset: y - node.y }])),
+      out: pins.out,
     },
   };
 }
