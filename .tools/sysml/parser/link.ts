@@ -15,10 +15,7 @@ import {
 /** Resolved targets keyed by the referencing syntax node. */
 export type Links = ReadonlyMap<AstNode, Resolved>;
 
-export interface LinkedModel {
-  resolver: Resolver;
-  links: Links;
-}
+
 
 const ALL_KINDS: readonly MemberKind[] = [
   "package", "actionDef", "partDef", "portDef", "itemDef", "metadataDef",
@@ -89,7 +86,7 @@ function multipleRenderErrors(packages: readonly G.Package[]): string[] {
  * Resolve every supported reference in `packages` and the bundled library. A source package with
  * the library's name replaces the bundled copy. Throws with all diagnostics when any link fails.
  */
-export function linkModel(packages: readonly G.Package[], library: G.Package): LinkedModel {
+export function linkModel(packages: readonly G.Package[], library: G.Package): Links {
   const declared = new Set(packages.map(pkg => pkg.name));
   const sources = declared.has(library.name) ? packages : [...packages, library];
   const resolver = createResolver([
@@ -105,9 +102,6 @@ export function linkModel(packages: readonly G.Package[], library: G.Package): L
     ...results.flatMap(({ result }) => E.isLeft(result) ? [result.left] : []),
   ];
   if (errors.length > 0) throw new Error([...new Set(errors)].join(" "));
-  return {
-    resolver,
-    links: new Map(results.flatMap(({ node, result }) =>
-      E.isRight(result) ? [[node, result.right] as const] : [])),
-  };
+  return new Map(results.flatMap(({ node, result }) =>
+    E.isRight(result) ? [[node, result.right] as const] : []));
 }

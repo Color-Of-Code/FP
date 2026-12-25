@@ -96,7 +96,7 @@ const fpLibrary = loadFpLibrary();
  */
 export function parse(src: string): Model {
   const model = parseSyntax(src);
-  const { links } = linkModel(model.packages, fpLibrary);
+  const links = linkModel(model.packages, fpLibrary);
   validatePresentation(model.packages, fpLibrary, links);
   return { packages: model.packages.map(pkg => adaptPackage(pkg, links)) };
 }
