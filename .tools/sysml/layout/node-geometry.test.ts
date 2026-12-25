@@ -45,6 +45,18 @@ describe("occupiedBounds", () => {
         { x0: 108, y0: 126, x1: 117, y1: 134 },
       ]);
     });
+
+    it("uses the text anchor for left and right captions", () => {
+      const node = action("a", {
+        x: 100, y: 100, w: 80, h: 40, inPins: ["left"], outPins: ["right"],
+        pinLabels: { in: new Map([["left", "abcd"]]), out: new Map([["right", "xy"]]) },
+      });
+
+      expect(pinLabelBounds(node)).toEqual([
+        { x0: 66, y0: 96, x1: 84, y1: 104 },
+        { x0: 125, y0: 96, x1: 134, y1: 104 },
+      ]);
+    });
   });
 
   it("uses the rendered fallback for unplaced action pins and ignores non-action pin lists", () => {

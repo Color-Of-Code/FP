@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { edgeLabelPosition, positionEdgeLabel } from "./labels.ts";
+import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
 
 describe("edgeLabelPosition", () => {
   it("places the label beside the longest run when it is vertical", () => {
@@ -29,5 +30,20 @@ describe("positionEdgeLabel", () => {
     const label = positionEdgeLabel(pts, "f x", false, [], [], [horizontalWireAt(100)]);
     expect(label.x).toBe(14);
     expect(Math.abs(label.y - 100)).toBeGreaterThan(5);
+  });
+
+  it("avoids a protruding pin near a horizontal edge label", () => {
+    const node = action("a", {
+      x: 100, y: 120, w: 80, h: 40, inPins: ["in"], hideInPinLabels: true,
+      pinPlacements: { in: { in: { side: "UP", offset: 0 } }, out: {} },
+    });
+    const label = positionEdgeLabel([[0, 94], [200, 94]], "edge", false, [node], []);
+    expect(label.x).not.toBe(100);
+  });
+
+  it("does not reserve pin margins for a pinless block", () => {
+    const node = nodeFixture("a", { x: 120, y: 94, w: 20, h: 20 });
+    const label = positionEdgeLabel([[0, 100], [200, 100]], "A", false, [node], []);
+    expect(label.x).toBe(100);
   });
 });

@@ -1,7 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { anchor, boxOf, oppositeSide, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
+import { anchor, boxOf, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
-import { occupiedBounds, pinLabelBounds } from "./node-geometry.ts";
+import { visibleBounds } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
@@ -28,7 +28,7 @@ export function horizontalInputMoveFits(
 ): boolean {
   const edge = requireAt(layout.routedEdges, edgeIndex).edge;
   const boxes = layout.nodes.filter(n => n.id !== edge.from && n.id !== edge.to)
-    .flatMap(n => [...occupiedBounds(n), ...pinLabelBounds(n)]);
+    .flatMap(visibleBounds);
   if (!pathClearsBoxes(changedRun, boxes, 2)) return false;
   const otherWireBoxes = layout.routedEdges.flatMap(({ path }, i) =>
     i === edgeIndex ? [] : adjacentPairs(path).map(([a, b]) => segmentBox(a, b)));
@@ -36,15 +36,15 @@ export function horizontalInputMoveFits(
 
   const box = boxOf(moved);
   const oldBox = boxOf(target);
+  const movedBounds = visibleBounds(moved);
   const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
   return !growsVertically || (box.y0 >= 0 && box.y1 <= layout.height
     && !layout.nodes.some(n => {
       if (n.id === target.id) return false;
-      const other = boxOf(n);
-      return box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1 && other.y0 < box.y1;
+      return visibleBounds(n).some(other => movedBounds.some(part => overlap(part, other)));
     })
     && layout.routedEdges.every(({ edge: other, path }) =>
-      other.from === target.id || other.to === target.id || pathClearsBoxes(path, [box], 2)));
+      other.from === target.id || other.to === target.id || pathClearsBoxes(path, movedBounds, 2)));
 }
 
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
@@ -225,7 +225,7 @@ export function straightenLaneEdges(
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id)
-      .flatMap(n => [...occupiedBounds(n), ...pinLabelBounds(n)]);
+      .flatMap(visibleBounds);
     const targets = attachPorts(tgt, "in", isObjectFlow(edge) ? edge.dstPin : undefined, [src.x, src.y], rankdir);
     const sources = attachPorts(src, "out", isObjectFlow(edge) ? edge.srcPin : undefined, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));

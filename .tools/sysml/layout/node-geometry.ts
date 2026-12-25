@@ -34,3 +34,6 @@ export function pinLabelBounds(node: GNode): readonly Bounds[] {
     return [{ x0, y0, x1: x0 + width, y1 }];
   });
 }
+
+export const visibleBounds = (node: GNode): readonly Bounds[] =>
+  [...occupiedBounds(node), ...pinLabelBounds(node)];

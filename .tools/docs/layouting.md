@@ -154,6 +154,18 @@ In a left-to-right (`LR`) layout the default input and output sides are `LEFT` a
 top-to-bottom (`TB`) layout they are `UP` and `DOWN`. Explicit side assignments can override these
 defaults, for example when a flow crosses lanes.
 
+### Occupied space
+
+[node-geometry.ts](../sysml/layout/node-geometry.ts) returns separate bounds for the node body and
+each pin. Keeping them separate leaves space beside a pin available for routing. `pinLabelBounds`
+adds visible pin captions when a collision check needs them; their widths are estimates based on the
+renderer's character-width convention, not measured font glyphs. `visibleBounds` combines both sets.
+
+For example, a body ending at `x = 140` with an 8-unit right pin extends to `x = 144` at that pin,
+but not along the whole side. `clearanceBounds` grows each occupied rectangle independently by the
+requested clearance. Consumers choose their own clearance and exclude a wire's endpoints when
+checking its route.
+
 ## ELK and SVG boundaries
 
 [elk.ts](../sysml/layout/elk.ts) translates between ELK's top-left coordinates and the graph's

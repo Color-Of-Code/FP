@@ -1,7 +1,7 @@
-import { EDGE_LABEL, PIN_SZ, type GNode } from "../types.ts";
+import { EDGE_LABEL, type GNode } from "../types.ts";
 import { adjacentPairs, maxBy, requireAt } from "../lib/fp.ts";
-import { boxOf } from "../lib/geometry.ts";
 import { placeInFreeIntervals, type Interval } from "../lib/intervals.ts";
+import { visibleBounds } from "./node-geometry.ts";
 import type { EdgePolyline } from "./types.ts";
 
 export interface LabelBlocker {
@@ -36,12 +36,10 @@ function clearHorizontalLabelX(
   const halfWidth = label.length * 2.5;
   const left = Math.min(ax, bx);
   const right = Math.max(ax, bx);
-  const obstacles = nodes.flatMap(n => {
-    const bounds = boxOf(n);
-    return Math.abs(n.y - y) < n.h / 2 + 5 + EDGE_LABEL
-      ? [{ left: bounds.x0 - PIN_SZ / 2, right: bounds.x1 + PIN_SZ / 2 }]
-      : [];
-  }).toSorted((a, b) => a.left - b.left);
+  const obstacles = nodes.flatMap(visibleBounds)
+    .filter(bounds => bounds.y0 - 5 - EDGE_LABEL < y && y < bounds.y1 + 5 + EDGE_LABEL)
+    .map(bounds => ({ left: bounds.x0, right: bounds.x1 }))
+    .toSorted((a, b) => a.left - b.left);
   if (!obstacles.some(box => box.left < x + halfWidth + EDGE_LABEL
     && box.right > x - halfWidth - EDGE_LABEL)) return x;
   const { best } = [...obstacles, { left: right, right }].reduce<{ start: number; best: number }>(

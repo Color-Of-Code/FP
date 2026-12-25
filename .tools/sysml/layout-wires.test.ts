@@ -12,7 +12,7 @@ import {
 import { nodeDimensions } from "./model/measurement.ts";
 import { findPinAnchor, pinCenter } from "./layout/pin-geometry.ts";
 import { buildContext } from "./layout/context.ts";
-import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
+import { attachNotes, ensureArrowApproach, horizontalInputMoveFits, straightenHorizontalInputs } from "./layout/edge-paths.ts";
 import { layoutGraph } from "./layout/index.ts";
 import { adjustLanePositions } from "./layout/lanes.ts";
 import { requireAt } from "./lib/fp.ts";
@@ -59,6 +59,20 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
     }],
   };
   expect(straightenHorizontalInputs(layout)).toBe(layout);
+});
+
+it("rejects a resized action that would overlap a neighbouring pin", () => {
+  const source = node("source", "object", { x: 20, y: 50, w: 20, h: 20 });
+  const target = node("target", "action", { x: 102, y: 50, w: 20, h: 20 });
+  const blocker = node("blocker", "action", {
+    x: 160, y: 75, w: 92, h: 20, inPins: ["in"], hideInPinLabels: true,
+    pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
+  });
+  const layout: LayoutResult = {
+    width: 300, height: 150, lanes: [], nodes: [source, target, blocker],
+    routedEdges: [{ edge: flow("source", "target"), path: [[30, 50], [92, 50]] }],
+  };
+  expect(horizontalInputMoveFits(layout, target, { ...target, h: 60 }, [[30, 50], [92, 50]], 0)).toBe(false);
 });
 
 it("preserves other pin positions when straightening recenters and resizes an action", () => {
