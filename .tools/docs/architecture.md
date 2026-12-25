@@ -194,8 +194,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   inputs so they do not displace the chain's entry point.
 - **Decision→merge routes.** After ELK runs, eligible polylines are snapped to a straight or
   one-bend route, following the layout direction.
-- Edge geometry starts with `edge.sections[0]` and may be adjusted after placement. Rendering rounds
-  corners, marks crossings, and shortens arrowed paths so the marker tip meets the target boundary.
+- Edge geometry starts with `edge.sections[0]` and may be adjusted after placement. Rendering uses
+  prepared wire segments for corners and crossings, shortening arrowed paths so the marker tip meets
+  the target boundary. Labels use the original routed paths.
 - **Canvas bounds.** After routing, the canvas and any lane touching its edge can grow to
   accommodate routes extending beyond the right or bottom edge.
 - **Pinless blocks slide to meet off-centre pins.** When a block without pins has a single wire to a

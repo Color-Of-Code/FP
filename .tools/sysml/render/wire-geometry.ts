@@ -1,6 +1,6 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
-import { ARROW_DEPTH, CORNER_RADIUS, isNoteAttachment } from "../types.ts";
+import { ARROW_DEPTH, CORNER_RADIUS, isNoteAttachment, type GEdge } from "../types.ts";
 
 export type WirePoint = EdgePolyline[number];
 
@@ -15,6 +15,8 @@ export interface WireCorner {
 }
 
 export interface PreparedWire {
+  readonly edge: GEdge;
+  readonly path: EdgePolyline;
   readonly points: EdgePolyline;
   readonly corners: readonly (WireCorner | undefined)[];
   readonly segments: readonly PreparedWireSegment[];
@@ -57,7 +59,7 @@ function roundedCorner(
   };
 }
 
-export function cornersOf(
+function cornersOf(
   pts: EdgePolyline,
   radius: number,
 ): PreparedWire["corners"] {
@@ -80,5 +82,5 @@ export function prepareWire(wire: RoutedEdge): PreparedWire {
     a: corners[i]?.after ?? a0,
     b: corners[i + 1]?.before ?? b,
   }));
-  return { points, corners, segments };
+  return { edge: wire.edge, path: wire.path, points, corners, segments };
 }

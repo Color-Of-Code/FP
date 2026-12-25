@@ -1,7 +1,6 @@
 import { isControlFlow, isNoteAttachment, type GEdge } from "../types.ts";
-import type { RoutedEdge } from "../layout/types.ts";
 import { JUMP_RADIUS, UNDERPASS_HALF_GAP } from "./wires.ts";
-import { prepareWire, type PreparedWire } from "./wire-geometry.ts";
+import type { PreparedWire, WirePoint } from "./wire-geometry.ts";
 
 export interface WireCrossing {
   x: number;
@@ -13,13 +12,11 @@ export interface WireCrossing {
   bulge: 1 | -1;
 }
 
-type Point = RoutedEdge["path"][number];
-
 interface WireRun {
   wire: number;
   segment: number;
-  a: Point;
-  b: Point;
+  a: WirePoint;
+  b: WirePoint;
   dashed: boolean;
 }
 
@@ -96,16 +93,10 @@ function removeCrowdedJumps(crossings: readonly WireCrossing[]): WireCrossing[] 
   );
 }
 
-export function wireCrossings(
-  wires: readonly RoutedEdge[],
-  preparedWires?: readonly PreparedWire[],
-): WireCrossing[] {
-  const runs = wires.flatMap(({ edge }, wire) => {
-    const prepared = preparedWires?.[wire] ?? prepareWire(wires[wire]!);
-    return prepared.segments.map(({ a, b }, segment): WireRun => {
-      return { wire, segment, a, b, dashed: isDashed(edge) };
-    });
-  });
+export function wireCrossings(wires: readonly PreparedWire[]): WireCrossing[] {
+  const runs = wires.flatMap(({ edge, segments }, wire) =>
+    segments.map(({ a, b }, segment): WireRun => ({ wire, segment, a, b, dashed: isDashed(edge) })),
+  );
   const horizontal = runs.filter(({ a, b }) => a[1] === b[1]);
   const vertical = runs.filter(({ a, b }) => a[0] === b[0]);
   const candidates = horizontal.flatMap((h) =>

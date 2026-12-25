@@ -7,15 +7,14 @@
  */
 
 import {
-  isNoteAttachment, isObjectFlow, type GEdge, ARROW_DEPTH, CORNER_RADIUS, COL, theme,
+  isNoteAttachment, isObjectFlow, type GEdge, ARROW_DEPTH, COL, theme,
 } from "../types.ts";
-import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
-import { adjacentPairs, requireAt } from "../lib/fp.ts";
+import type { EdgePolyline } from "../layout/types.ts";
+import { requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
 import type { WireCrossing } from "./crossings.ts";
 import type { PreparedWire } from "./wire-geometry.ts";
-import { cornersOf } from "./wire-geometry.ts";
 
 type Point = EdgePolyline[number];
 export const JUMP_RADIUS = 3.5;
@@ -51,22 +50,17 @@ export function polylineToD(pts: readonly (readonly [number, number])[]): string
  * half the length of the shorter adjacent segment so corners never overshoot.
  */
 export function roundedPolylineToD(
-  pts: EdgePolyline,
-  radius: number,
+  { points, corners, segments }: PreparedWire,
   jumps: readonly WireCrossing[] = [],
-  prepared?: PreparedWire,
 ): string {
-  if (pts.length === 0) return "";
-  if (pts.length <= 2 && jumps.length === 0) return polylineToD(pts);
-  const corners = prepared?.corners ?? cornersOf(pts, radius);
-  const runs = adjacentPairs(pts).map(([a0, b], i) => {
+  if (points.length === 0) return "";
+  if (points.length <= 2 && jumps.length === 0) return polylineToD(points);
+  const runs = segments.map(({ a, b }, i) => {
     const corner = corners[i + 1];
-    const a = corners[i]?.after ?? a0;
-    const end = corner?.before ?? b;
-    const jump = jumpCommands(jumps, i, a, end);
-    return `${jump} L${fmtPoint(end)}${corner ? ` Q${fmtPoint(b)} ${fmtPoint(corner.after)}` : ""}`;
+    const jump = jumpCommands(jumps, i, a, b);
+    return `${jump} L${fmtPoint(b)}${corner ? ` Q${fmtPoint(requireAt(points, i + 1))} ${fmtPoint(corner.after)}` : ""}`;
   });
-  return `M${fmtPoint(requireAt(pts, 0))}${runs.join("")}`;
+  return `M${fmtPoint(requireAt(points, 0))}${runs.join("")}`;
 }
 
 
@@ -81,7 +75,6 @@ interface WireStyle {
 }
 
 export interface WireRenderDecorations {
-  readonly prepared?: PreparedWire;
   readonly labelObstacles?: readonly LabelBlocker[];
   readonly jumps?: readonly WireCrossing[];
   readonly underpasses?: readonly WireCrossing[];
@@ -149,9 +142,10 @@ function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]):
  * (and an optional label) that follows the ELK-routed geometry.
  */
 export function renderGEdge(
-  { edge: e, path: pts }: RoutedEdge,
+  wire: PreparedWire,
   decorations: WireRenderDecorations = {},
 ): SvgChild {
+  const { edge: e, path: pts, points } = wire;
   if (pts.length < 2) return null;
 
   const labelObstacles = decorations.labelObstacles ?? [];
@@ -159,14 +153,13 @@ export function renderGEdge(
   const underpasses = decorations.underpasses ?? [];
   const labelBlockers = decorations.labelBlockers ?? [];
   const labelWires = decorations.labelWires ?? [];
-  const prepared = decorations.prepared;
   const style = wireStyle(e);
   // Note attachments have no arrowhead, so they keep their original endpoints.
   const d = isNoteAttachment(e)
     ? (jumps.length > 0
-      ? roundedPolylineToD(prepared?.points ?? pts, 0, jumps, prepared)
-      : polylineToD(prepared?.points ?? pts))
-    : roundedPolylineToD(prepared?.points ?? pts, CORNER_RADIUS, jumps, prepared);
+      ? roundedPolylineToD(wire, jumps)
+      : polylineToD(points))
+    : roundedPolylineToD(wire, jumps);
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;

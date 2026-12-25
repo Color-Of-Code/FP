@@ -25,9 +25,9 @@ export function diagramElements(
 ): SvgChild {
   const geometries = shiftedNodes.map(nodeGeometry);
   const nodeBounds = geometries.flatMap(geometry => geometry.visible);
-  const preparedWires = shiftedEdges.map(prepareWire);
-  const crossings = wireCrossings(shiftedEdges, preparedWires);
-  const labelled = shiftedEdges.some(({ edge }) =>
+  const wires = shiftedEdges.map(prepareWire);
+  const crossings = wireCrossings(wires);
+  const labelled = wires.some(({ edge }) =>
     (edge.kind === "objectFlow" || edge.kind === "controlFlow") && edge.label !== undefined);
   const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
@@ -35,7 +35,7 @@ export function diagramElements(
     ...nodeBounds,
   ] : [];
   const wireSegments = labelled
-    ? shiftedEdges.map(({ path }) =>
+    ? wires.map(({ path }) =>
       adjacentPairs(path).map(([a, b]) => segmentBox(a, b, 1)))
     : [];
   const jumpsByEdge = Map.groupBy(crossings, crossing => crossing.over);
@@ -43,8 +43,7 @@ export function diagramElements(
 
   return [
     shiftedLanes.map(laneBand),
-    shiftedEdges.map((wire, i) => renderGEdge(wire, {
-      prepared: preparedWires[i],
+    wires.map((wire, i) => renderGEdge(wire, {
       labelObstacles: avoidBlocksForLabels ? nodeBounds : [],
       jumps: jumpsByEdge.get(i) ?? [],
       underpasses: underpassesByEdge.get(i) ?? [],

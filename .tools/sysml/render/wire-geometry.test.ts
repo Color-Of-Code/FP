@@ -10,17 +10,20 @@ describe("wire geometry preparation", () => {
   });
 
   it("prepares arrow and rounded geometry once", () => {
-    const prepared = prepareWire({
+    const wire = {
       edge: { kind: "objectFlow", from: "a", to: "b", isHof: false },
       path: [[0, 0], [10, 0], [10, 20]],
-    });
+    } as const;
+    const prepared = prepareWire(wire);
+    expect(prepared.edge).toBe(wire.edge);
+    expect(prepared.path).toBe(wire.path);
     expect(prepared.points).toEqual([[0, 0], [10, 0], [10, 20 - ARROW_DEPTH]]);
     expect(prepared.segments).toHaveLength(2);
   });
 
   it("does not shorten note attachments", () => {
     const prepared = prepareWire({
-      edge: { kind: "noteAttachment", from: "n", to: "b" } as never,
+      edge: { kind: "noteAttachment", from: "n", to: "b" },
       path: [[0, 0], [10, 20]],
     });
     expect(prepared.points).toEqual([[0, 0], [10, 20]]);

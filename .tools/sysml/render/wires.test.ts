@@ -1,10 +1,19 @@
 import { describe, it, expect } from "vitest";
 import {
   polylineToD,
+  renderGEdge,
   roundedPolylineToD,
 } from "./wires.ts";
-import { shortenEnd } from "./wire-geometry.ts";
+import { prepareWire, shortenEnd } from "./wire-geometry.ts";
 import { requireAt } from "../lib/fp.ts";
+import { createSvgRoot, renderSvgTree } from "../lib/svg.ts";
+import type { EdgePolyline } from "../layout/types.ts";
+import { ARROW_DEPTH } from "../types.ts";
+
+const wireFor = (path: EdgePolyline) => prepareWire({
+  edge: { kind: "objectFlow", from: "a", to: "b", isHof: false },
+  path,
+});
 
 // ── shortenEnd ─────────────────────────────────────────────────────────────
 
@@ -49,18 +58,30 @@ describe("polylineToD", () => {
 
 describe("roundedPolylineToD", () => {
   it("falls back to polylineToD for ≤2 points", () => {
-    expect(roundedPolylineToD([[0, 0], [10, 0]], 5)).toBe(polylineToD([[0, 0], [10, 0]]));
+    const wire = wireFor([[0, 0], [10, 0]]);
+    expect(roundedPolylineToD(wire)).toBe(polylineToD(wire.points));
   });
 
   it("produces Q curves at corners", () => {
-    const d = roundedPolylineToD([[0, 0], [10, 0], [10, 10]], 3);
+    const d = roundedPolylineToD(wireFor([[0, 0], [10, 0], [10, 20]]));
     expect(d).toContain("Q");
     expect(d).toMatch(/^M/);
   });
 
   it("handles collinear points without curves", () => {
-    const d = roundedPolylineToD([[0, 0], [5, 0], [10, 0]], 3);
+    const d = roundedPolylineToD(wireFor([[0, 0], [10, 0], [30, 0]]));
     expect(d).not.toContain("Q");
   });
 });
 
+it("positions labels on the original path while drawing the shortened path", () => {
+  const wire = prepareWire({
+    edge: { kind: "objectFlow", from: "a", to: "b", isHof: false, label: "value" },
+    path: [[0, 20], [100, 20]],
+  });
+  const root = createSvgRoot(100, 40);
+  renderSvgTree(root.svg, renderGEdge(wire));
+  const svg = root.serialize();
+  expect(svg).toContain(`d="M0.0,20.0 L${(100 - ARROW_DEPTH).toFixed(1)},20.0"`);
+  expect(svg).toMatch(/<text x="50" y="14"[^>]*>value<\/text>/);
+});
