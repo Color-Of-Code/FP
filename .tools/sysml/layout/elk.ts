@@ -1,6 +1,7 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
+import { anchor } from "../lib/geometry.ts";
 import { directedPinSlots, defaultPinSide, pinPosition, type PinSlot } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -142,10 +143,10 @@ export function controlNodePorts(
   outSide: Side,
   altSide: Side,
 ): ControlNodePorts {
+  const localBox = { x: node.w / 2, y: node.h / 2, w: node.w, h: node.h };
   const vertexPort = (id: string, side: Side): ElkPort => {
     const elkSide = ELK_SIDE[side];
-    const x = side === "RIGHT" ? node.w : side === "LEFT" ? 0 : node.w / 2;
-    const y = side === "DOWN" ? node.h : side === "UP" ? 0 : node.h / 2;
+    const [x, y] = anchor(localBox, side);
     return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
   };
   const ports = [
