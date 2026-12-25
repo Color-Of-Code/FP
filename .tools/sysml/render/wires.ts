@@ -14,6 +14,8 @@ import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
 import type { WireCrossing } from "./crossings.ts";
+import { cornersOf, prepareWire, shortenEnd } from "./wire-geometry.ts";
+export { shortenEnd, cornersOf } from "./wire-geometry.ts";
 
 type Point = EdgePolyline[number];
 export const JUMP_RADIUS = 3.5;
@@ -33,36 +35,7 @@ function jumpCommands(jumps: readonly WireCrossing[], segment: number, a: Point,
   }).toSorted((a, b) => a.position - b.position).map(jump => jump.d).join("");
 }
 
-function roundedCorner(a: Point, b: Point, c: Point, radius: number) {
-  const [ix, iy] = [b[0] - a[0], b[1] - a[1]];
-  const [ox, oy] = [c[0] - b[0], c[1] - b[1]];
-  if (Math.abs(ix * oy - iy * ox) < 0.01) return undefined;
-  const input = Math.hypot(ix, iy), output = Math.hypot(ox, oy);
-  const r = Math.min(radius, input / 2, output / 2);
-  return {
-    before: [b[0] - ix / input * r, b[1] - iy / input * r] as const,
-    after: [b[0] + ox / output * r, b[1] + oy / output * r] as const,
-  };
-}
-
 // ── Path utilities ─────────────────────────────────────────────────────────
-
-/**
- * Shorten a polyline by `depth` units along its final segment, preserving the
- * direction of approach.  This makes room for the arrowhead.
- */
-export function shortenEnd(pts: readonly (readonly [number, number])[], depth: number): [number, number][] {
-  if (pts.length < 2) return pts.map(p => [p[0], p[1]] as [number, number]);
-  const [px, py] = requireAt(pts, pts.length - 2);
-  const [ex, ey] = requireAt(pts, pts.length - 1);
-  const dx = ex - px, dy = ey - py;
-  const len = Math.hypot(dx, dy) || 1;
-  const k = Math.max(0, len - depth) / len;
-  return [
-    ...pts.slice(0, -1).map(p => [p[0], p[1]] as [number, number]),
-    [px + dx * k, py + dy * k],
-  ];
-}
 
 /** Build the SVG path `d` attribute from a polyline. */
 export function polylineToD(pts: readonly (readonly [number, number])[]): string {
@@ -91,12 +64,6 @@ export function roundedPolylineToD(pts: EdgePolyline, radius: number, jumps: rea
   return `M${fmtPoint(requireAt(pts, 0))}${runs.join("")}`;
 }
 
-export function cornersOf(pts: EdgePolyline, radius: number) {
-  return pts.map((p, i) => {
-    const prev = pts[i - 1], next = pts[i + 1];
-    return radius > 0 && prev && next ? roundedCorner(prev, p, next, radius) : undefined;
-  });
-}
 
 // ── Edge renderer ──────────────────────────────────────────────────────────
 
@@ -178,10 +145,11 @@ export function renderGEdge(
   if (pts.length < 2) return null;
 
   const style = wireStyle(e);
+  const prepared = prepareWire({ edge: e, path: pts });
   // Note attachments have no arrowhead, so they keep their original endpoints.
   const d = isNoteAttachment(e)
-    ? (jumps.length > 0 ? roundedPolylineToD(pts, 0, jumps) : polylineToD(pts))
-    : roundedPolylineToD(shortenEnd(pts, ARROW_DEPTH), CORNER_RADIUS, jumps);
+    ? (jumps.length > 0 ? roundedPolylineToD(prepared.points, 0, jumps) : polylineToD(prepared.points))
+    : roundedPolylineToD(prepared.points, CORNER_RADIUS, jumps);
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;

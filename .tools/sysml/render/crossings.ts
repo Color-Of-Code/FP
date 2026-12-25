@@ -1,7 +1,7 @@
-import { isControlFlow, isNoteAttachment, type GEdge, ARROW_DEPTH, CORNER_RADIUS } from "../types.ts";
+import { isControlFlow, isNoteAttachment, type GEdge } from "../types.ts";
 import type { RoutedEdge } from "../layout/types.ts";
-import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { JUMP_RADIUS, UNDERPASS_HALF_GAP, cornersOf, shortenEnd } from "./wires.ts";
+import { JUMP_RADIUS, UNDERPASS_HALF_GAP } from "./wires.ts";
+import { prepareWire } from "./wire-geometry.ts";
 
 export interface WireCrossing {
   x: number;
@@ -98,11 +98,8 @@ function removeCrowdedJumps(crossings: readonly WireCrossing[]): WireCrossing[] 
 
 export function wireCrossings(wires: readonly RoutedEdge[]): WireCrossing[] {
   const runs = wires.flatMap(({ edge, path }, wire) => {
-    const points = isNoteAttachment(edge) ? path : shortenEnd(path, ARROW_DEPTH);
-    const corners = cornersOf(points, isNoteAttachment(edge) ? 0 : CORNER_RADIUS);
-    return adjacentPairs(points).map(([a0, end], segment): WireRun => {
-      const a = corners[segment]?.after ?? a0;
-      const b = corners[segment + 1]?.before ?? end;
+    const prepared = prepareWire({ edge, path });
+    return prepared.segments.map(({ a, b }, segment): WireRun => {
       return { wire, segment, a, b, dashed: isDashed(edge) };
     });
   });
