@@ -1,10 +1,9 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
-import { anchor } from "../lib/geometry.ts";
+import { anchor, SIDE_TANGENT } from "../lib/geometry.ts";
 import {
-  directedPinSlots, defaultPinSide, pinBoxFromPlacement, pinPlacementForSlot,
-  pinPlacementFromElk, type PinSlot,
+  directedPinSlots, defaultPinSide, pinPlacementForSlot, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -375,11 +374,9 @@ function buildElkGraph(
     const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
     const position = ({ side, index, total }: PinSlot) => {
       if (n.pinGap === undefined) return {};
-      const { x, y } = pinBoxFromPlacement(
-        pinPlacementForSlot(side, index, total, localBox, n.pinGap),
-        localBox,
-      );
-      return { x, y };
+      const placement = pinPlacementForSlot(side, index, total, localBox, n.pinGap);
+      const [x, y] = anchor(localBox, side, placement.offset);
+      return { x: x - PIN_SZ / 2, y: y - PIN_SZ / 2 };
     };
     return {
       id: n.id,
@@ -483,7 +480,11 @@ export function applyElkPositions(
         const sidePin = side === "LEFT" || side === "RIGHT";
         const x = centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
         const y = centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
-        return [[pin, pinPlacementFromElk({ side, x, y }, n)]];
+        const [tx] = SIDE_TANGENT[side];
+        const offset = tx === 1
+          ? x + PIN_SZ / 2 - n.w / 2
+          : y + PIN_SZ / 2 - n.h / 2;
+        return [[pin, { side, offset }]];
       }));
     return {
       ...n,

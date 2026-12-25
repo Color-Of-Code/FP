@@ -26,13 +26,6 @@ export function pinsAndSides(
     : { pins: node.outPins, sides: node.outPinSides };
 }
 
-/** A pin square in ELK port coordinates, relative to the node's top-left. */
-export interface PinBox {
-  side: Side;
-  x: number;
-  y: number;
-}
-
 /** A pin's side and center-relative offset along it. */
 export interface PinPlacement {
   readonly side: Side;

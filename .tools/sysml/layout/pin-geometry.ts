@@ -4,7 +4,7 @@
  * wire ends exactly where its pin is drawn.
  */
 
-import { PIN_SZ, type GNode, type PinBox, type PinPlacement, type Side } from "../types.ts";
+import { PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import {
   anchor, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
@@ -13,33 +13,6 @@ import {
 export type PinDirection = "in" | "out";
 
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
-
-export function pinPlacementFromElk(
-  pin: PinBox,
-  node: Pick<GNode, "w" | "h">,
-): PinPlacement {
-  const [tx] = SIDE_TANGENT[pin.side];
-  const offset = tx === 1
-    ? pin.x + PIN_SZ / 2 - node.w / 2
-    : pin.y + PIN_SZ / 2 - node.h / 2;
-  return { side: pin.side, offset };
-}
-
-export function pinBoxFromPlacement(
-  placement: PinPlacement,
-  node: Pick<GNode, "w" | "h">,
-): PinBox {
-  const [x, y] = anchor(
-    { x: node.w / 2, y: node.h / 2, w: node.w, h: node.h },
-    placement.side,
-    placement.offset,
-  );
-  return {
-    side: placement.side,
-    x: x - PIN_SZ / 2,
-    y: y - PIN_SZ / 2,
-  };
-}
 
 export const pinCenter = (node: Box, placement: PinPlacement): Point =>
   anchor(node, placement.side, placement.offset);
@@ -167,13 +140,6 @@ export function nodePinSlots(
   );
 }
 
-export interface PinRect {
-  readonly side: Side;
-  /** Top-left corner of the pin square in diagram coordinates. */
-  readonly px: number;
-  readonly py: number;
-}
-
 export function pinPlacementForNode(
   node: GNode,
   direction: PinDirection,
@@ -186,19 +152,6 @@ export function pinPlacementForNode(
   return slot
     ? pinPlacementForSlot(slot.side, slot.index, slot.total, node, node.pinGap)
     : undefined;
-}
-
-/** The drawn pin square: as placed by layout when recorded, else the default slot. */
-export function pinRect(
-  n: GNode,
-  direction: PinDirection,
-  pin: string,
-  rankdir: "LR" | "TB" = "LR",
-): PinRect | undefined {
-  const placement = pinPlacementForNode(n, direction, pin, rankdir);
-  if (!placement) return undefined;
-  const box = pinBox(n, placement);
-  return { side: placement.side, px: box.x - box.w / 2, py: box.y - box.h / 2 };
 }
 
 export interface PinAnchor {
@@ -217,10 +170,8 @@ export function findPinAnchor(
   pin: string,
   rankdir: "LR" | "TB" = "LR",
 ): PinAnchor | undefined {
-  const r = pinRect(n, direction, pin, rankdir);
-  if (!r) return undefined;
-  const half = PIN_SZ / 2;
-  const pinBox = square([r.px + half, r.py + half], PIN_SZ);
-  const [x, y] = anchor(pinBox, r.side);
-  return { x, y, side: r.side, outward: SIDE_OUTWARD[r.side] };
+  const placement = pinPlacementForNode(n, direction, pin, rankdir);
+  if (!placement) return undefined;
+  const [x, y] = pinTip(n, placement);
+  return { x, y, side: placement.side, outward: SIDE_OUTWARD[placement.side] };
 }

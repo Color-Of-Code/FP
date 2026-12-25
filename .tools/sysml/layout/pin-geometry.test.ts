@@ -5,12 +5,10 @@ import {
   findPinAnchor,
   nodePinSlots,
   pinBox,
-  pinBoxFromPlacement,
   pinCenter,
   pinLabelAttrs,
-  pinPlacementFromElk,
+  pinPlacementForNode,
   pinPlacementForSlot,
-  pinRect,
   pinSlots,
   pinTip,
   repositionPins,
@@ -19,7 +17,6 @@ import {
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import { directedPinSlots } from "./pin-geometry.ts";
-import { anchor } from "../lib/geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
@@ -78,23 +75,6 @@ describe("pinSlots", () => {
       { pin: "b", side: "UP", index: 0, total: 1 },
       { pin: "c", side: "LEFT", index: 1, total: 2 },
     ]);
-  });
-});
-
-describe("pinPlacementFromElk", () => {
-  const nodeSize = { w: 80, h: 60 };
-  const centeredNode = { x: 0, y: 0, ...nodeSize };
-
-  it.each([
-    [{ side: "UP", x: 16, y: -4 }, { side: "UP", offset: -20 }, [-20, -30]],
-    [{ side: "DOWN", x: 56, y: 56 }, { side: "DOWN", offset: 20 }, [20, 30]],
-    [{ side: "LEFT", x: -4, y: 6 }, { side: "LEFT", offset: -20 }, [-40, -20]],
-    [{ side: "RIGHT", x: 76, y: 46 }, { side: "RIGHT", offset: 20 }, [40, 20]],
-  ] as const)("round-trips an ELK pin corner into a center-relative placement", (pin, expected, center) => {
-    const placement = pinPlacementFromElk(pin, nodeSize);
-    expect(placement).toEqual(expected);
-    expect(anchor(centeredNode, placement.side, placement.offset)).toEqual(center);
-    expect(pinBoxFromPlacement(placement, nodeSize)).toEqual(pin);
   });
 });
 
@@ -181,25 +161,29 @@ describe("pinLabelAttrs", () => {
   });
 });
 
-describe("pinRect", () => {
+describe("pinPlacementForNode", () => {
   it("uses the position layout recorded rather than recomputing it", () => {
     const n = node({
       inPins: ["a"],
       pinPlacements: { in: { a: { side: "LEFT", offset: -19 } }, out: {} },
     });
-    expect(pinRect(n, "in", "a")).toEqual({ side: "LEFT", px: 100 - 40 - 4, py: 100 - 30 + 7 });
+    expect(pinPlacementForNode(n, "in", "a")).toEqual({ side: "LEFT", offset: -19 });
   });
 
   it("falls back to the evenly spaced slot", () => {
     const n = node({ inPins: ["a", "b"] });
-    const a = pinRect(n, "in", "a")!, b = pinRect(n, "in", "b")!;
-    expect(a.px).toBe(b.px);
-    expect(a.py).toBeLessThan(b.py);
-    expect(a).toEqual({ side: "LEFT", px: 56, py: 86 });
+    expect(pinPlacementForNode(n, "in", "a")).toEqual({ side: "LEFT", offset: -10 });
+    expect(pinPlacementForNode(n, "in", "b")).toEqual({ side: "LEFT", offset: 10 });
+  });
+
+  it("uses the node's configured gap for fallback slots", () => {
+    const n = node({ inPins: ["a", "b"], pinGap: 8 });
+    expect(pinPlacementForNode(n, "in", "a")?.offset).toBe(-8);
+    expect(pinPlacementForNode(n, "in", "b")?.offset).toBe(8);
   });
 
   it("is undefined for a pin the node does not have", () => {
-    expect(pinRect(node(), "in", "missing")).toBeUndefined();
+    expect(pinPlacementForNode(node(), "in", "missing")).toBeUndefined();
   });
 });
 
