@@ -24,19 +24,19 @@ export function diagramElements(
 ): SvgChild {
   const preparedWires = shiftedEdges.map(prepareWire);
   const crossings = wireCrossings(shiftedEdges, preparedWires);
-  const labelBlockers = [
+  const labelled = shiftedEdges.some(({ edge }) =>
+    (edge.kind === "objectFlow" || edge.kind === "controlFlow") && edge.label !== undefined);
+  const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
       .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
     ...shiftedNodes.map(boxOf),
-  ];
-  const wireSegments = shiftedEdges.map(({ path }) =>
-    adjacentPairs(path).map(([a, b]) => segmentBox(a, b, 1)));
-  const jumpsByEdge = new Map<number, typeof crossings>();
-  const underpassesByEdge = new Map<number, typeof crossings>();
-  crossings.forEach(crossing => {
-    jumpsByEdge.set(crossing.over, [...(jumpsByEdge.get(crossing.over) ?? []), crossing]);
-    underpassesByEdge.set(crossing.under, [...(underpassesByEdge.get(crossing.under) ?? []), crossing]);
-  });
+  ] : [];
+  const wireSegments = labelled
+    ? shiftedEdges.map(({ path }) =>
+      adjacentPairs(path).map(([a, b]) => segmentBox(a, b, 1)))
+    : [];
+  const jumpsByEdge = Map.groupBy(crossings, crossing => crossing.over);
+  const underpassesByEdge = Map.groupBy(crossings, crossing => crossing.under);
 
   return [
     shiftedLanes.map(laneBand),
