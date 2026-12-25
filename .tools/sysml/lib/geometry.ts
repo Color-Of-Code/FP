@@ -29,6 +29,13 @@ export const square = (center: Point, size: number): CenteredBox => ({
   h: size,
 });
 
+export const translate = (box: CenteredBox, delta: Vec): CenteredBox => ({
+  x: box.x + delta[0],
+  y: box.y + delta[1],
+  w: box.w,
+  h: box.h,
+});
+
 export const boxOf = (node: CenteredBox): Bounds => ({
   x0: node.x - node.w / 2,
   y0: node.y - node.h / 2,
