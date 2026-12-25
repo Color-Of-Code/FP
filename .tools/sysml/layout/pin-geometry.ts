@@ -33,7 +33,12 @@ export function requiredPinHeight(
 }
 
 /** Label placement derived from the same centered square used to draw the pin. */
-export function pinLabelAttrs(node: Box, placement: PinPlacement): Record<string, string | number> {
+export function pinLabelAttrs(node: Box, placement: PinPlacement): {
+  x: number;
+  y: number;
+  "text-anchor": "start" | "end";
+  "dominant-baseline": "alphabetic" | "hanging" | "middle";
+} {
   const box = pinBox(node, placement);
   const left = box.x - box.w / 2;
   const top = box.y - box.h / 2;

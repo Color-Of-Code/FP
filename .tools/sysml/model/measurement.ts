@@ -15,6 +15,8 @@ import { displayName } from "./names.ts";
 
 export const ACTION_LINE_HEIGHT = 13;
 export const NOTE_LINE_HEIGHT = 14;
+export const PIN_LABEL_FONT_SIZE = 8;
+export const PIN_LABEL_CHAR_WIDTH = 4.4;
 
 export function measureTextBlock(
   lines: readonly string[],
@@ -38,7 +40,7 @@ export function measureAction(n: GNode): [number, number] {
   const captionWidth = (pins: readonly string[], direction: "in" | "out", visible: boolean): number =>
     visible
       ? Math.max(0, ...pins.map(pin =>
-        Math.ceil((n.pinLabels?.[direction].get(pin) ?? displayName(pin)).length * 4.4)))
+        Math.ceil((n.pinLabels?.[direction].get(pin) ?? displayName(pin)).length * PIN_LABEL_CHAR_WIDTH)))
       : 0;
   const pinsOn = (side: Side, direction: "in" | "out"): readonly string[] => {
     const selection = direction === "in"

@@ -19,7 +19,7 @@ import {
   pinBox, pinLabelAttrs, pinPlacementForNode, type PinDirection,
 } from "../layout/pin-geometry.ts";
 import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
-import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT } from "../model/measurement.ts";
+import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 
 export { pinPlacementForSlot } from "../layout/pin-geometry.ts";
 
@@ -51,7 +51,7 @@ function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boo
     showLabel && label
       ? svgText(label, {
           ...pinLabelAttrs(n, placement),
-          "font-size": 8,
+          "font-size": PIN_LABEL_FONT_SIZE,
           "font-family": theme.fontFamily,
           fill: COL.pinLabel,
         })

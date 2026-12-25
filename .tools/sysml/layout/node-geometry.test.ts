@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
-import { occupiedBounds } from "./node-geometry.ts";
+import { occupiedBounds, pinLabelBounds } from "./node-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 
 describe("occupiedBounds", () => {
@@ -13,6 +13,7 @@ describe("occupiedBounds", () => {
         out: { right: { side: "RIGHT", offset: 0 }, bottom: { side: "DOWN", offset: 0 } },
       },
     });
+
     const bounds = occupiedBounds(node);
 
     expect(bounds).toEqual([
@@ -24,6 +25,25 @@ describe("occupiedBounds", () => {
     ]);
     expect(pathClearsBoxes([[142, 90], [142, 110]], bounds)).toBe(false);
     expect(pathClearsBoxes([[142, 80], [142, 90]], bounds)).toBe(true);
+  });
+
+  describe("pinLabelBounds", () => {
+    it("uses caption positions, visible labels, and measured text width", () => {
+      const node = action("a", {
+        x: 100, y: 100, w: 80, h: 40, inPins: ["hidden"], outPins: ["top", "bottom"],
+        hideInPinLabels: true,
+        pinLabels: { in: new Map(), out: new Map([["top", "abc"], ["bottom", "de"]]) },
+        pinPlacements: {
+          in: { hidden: { side: "LEFT", offset: 0 } },
+          out: { top: { side: "UP", offset: 0 }, bottom: { side: "DOWN", offset: 0 } },
+        },
+      });
+
+      expect(pinLabelBounds(node)).toEqual([
+        { x0: 108, y0: 66, x1: 122, y1: 76 },
+        { x0: 108, y0: 126, x1: 117, y1: 134 },
+      ]);
+    });
   });
 
   it("uses the rendered fallback for unplaced action pins and ignores non-action pin lists", () => {
