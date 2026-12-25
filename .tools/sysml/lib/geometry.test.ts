@@ -8,6 +8,16 @@ describe("geometry primitives", () => {
     });
   });
 
+  it("preserves center and dimensions when converting centered boxes to bounds", () => {
+    const centered = { x: -4.5, y: 7.25, w: 11.5, h: 8.25 };
+    const bounds = boxOf(centered);
+
+    expect((bounds.x0 + bounds.x1) / 2).toBe(centered.x);
+    expect((bounds.y0 + bounds.y1) / 2).toBe(centered.y);
+    expect(bounds.x1 - bounds.x0).toBe(centered.w);
+    expect(bounds.y1 - bounds.y0).toBe(centered.h);
+  });
+
   it("creates centered squares at positive, negative, and fractional coordinates", () => {
     expect(square([10, 20], 8)).toEqual({ x: 10, y: 20, w: 8, h: 8 });
     expect(square([-10, -20], 8)).toEqual({ x: -10, y: -20, w: 8, h: 8 });
