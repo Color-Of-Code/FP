@@ -1,5 +1,6 @@
 import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import { boxOf, resizeHeight } from "../lib/geometry.ts";
+import { vstack } from "../lib/linear-layout.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
   isObjectFlow, NODE_NODE, PIN_SZ,
@@ -257,9 +258,8 @@ const stackedLaneInset = (label: string | undefined): number =>
   LANE_PAD_Y + (label ? LANE_HEADER_H : 0);
 
 function stackColumn(column: readonly GNode[]): GNode[] {
-  const tops = pipe(column, RA.scanLeft(0, (y, node) => y + node.h + NODE_NODE));
-  const height = requireAt(tops, column.length) - NODE_NODE;
-  return column.map((node, i) => ({ ...node, y: requireAt(tops, i) + (node.h - height) / 2 }));
+  const { box, children } = vstack(column, NODE_NODE);
+  return column.map((node, i) => ({ ...node, y: requireAt(children, i).y - box.y }));
 }
 
 /** Match named west pins to a stack of inputs without moving the action off the lane centre. */

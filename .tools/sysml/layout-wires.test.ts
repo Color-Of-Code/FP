@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  ARROW_APPROACH, ARROW_DEPTH, type GEdge, type GNode,
+  ARROW_APPROACH, ARROW_DEPTH, NODE_NODE, type GEdge, type GNode,
   type NoteAttachmentEdge, type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
@@ -392,6 +392,21 @@ describe("lanes", () => {
     const [x, h] = [byId(out, "x"), byId(out, "h")];
     expect(x.x).toBe(h.x); // both aligned over the action...
     expect(Math.abs(x.y - h.y)).toBeGreaterThanOrEqual((x.h + h.h) / 2); // ...but not on top of each other
+  });
+
+  it("keeps uneven stacked members in lane order with the configured gap", () => {
+    const placed = [
+      node("a", "object", { w: 40, h: 10 }),
+      node("b", "object", { w: 60, h: 20 }),
+      node("c", "object", { w: 50, h: 30 }),
+    ];
+    const lane = [{ id: "values", members: ["a", "b", "c"], memberSlots: [0, 0, 0] }];
+    const result = adjustLanePositions(placed, [], buildContext(placed, [], "LR", lane));
+    const [a, b, c] = ["a", "b", "c"].map(id => byId(result, id));
+
+    expect([a!.x, b!.x, c!.x]).toEqual([a!.x, a!.x, a!.x]);
+    close(b!.y - b!.h / 2 - (a!.y + a!.h / 2), NODE_NODE);
+    close(c!.y - c!.h / 2 - (b!.y + b!.h / 2), NODE_NODE);
   });
 
   it("keeps each lane below the one above it", async () => {
