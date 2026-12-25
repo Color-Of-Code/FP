@@ -18,6 +18,7 @@ import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
 import { permits } from "../model/directions.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
+import { placeBoundaryPorts } from "./boundary-ports.ts";
 import type { RenderPlan } from "./title.ts";
 
 // ── IBD port squares ───────────────────────────────────────────────────────
@@ -99,26 +100,17 @@ export async function renderIbd(
   const leftRoom  = labelRoom(inPorts);
   const rightRoom = labelRoom(outPorts);
 
-  // Snap boundary-port nodes onto the frame and stretch their edges to it.
-  const portY = new Map(shiftedNodes.filter(n => n.boundaryPort).map(n => [n.id, n.y]));
-  const snappedEdges = shiftedEdges.map(({ edge, path }) => ({
-    edge,
-    path: path.map((p, j) => {
-      if (j === 0 && portY.has(edge.from)) return [PIN_SZ / 2, p[1]] as const;
-      if (j === path.length - 1 && portY.has(edge.to)) return [frameW - PIN_SZ / 2, p[1]] as const;
-      return p;
-    }),
-  }));
-  const edgeYOf = (id: string, end: "first" | "last"): number | undefined => {
-    const wire = snappedEdges.find(({ edge }) => (end === "first" ? edge.from : edge.to) === id);
-    return (end === "first" ? wire?.path[0] : wire?.path.at(-1))?.[1];
-  };
-  const portCenter = (p: PortUsage, idx: number, all: readonly PortUsage[]): number => {
-    const id = boundaryPortNodeId(p.id);
-    return edgeYOf(id, permits(p.direction, "out") ? "last" : "first")
-      ?? portY.get(id)
-      ?? frameH * (idx + 1) / (all.length + 1);
-  };
+  const placement = placeBoundaryPorts(
+    shiftedNodes,
+    shiftedEdges,
+    frameW,
+    frameH,
+    inPorts,
+    outPorts,
+  );
+  const snappedEdges = placement.snappedEdges;
+  const portCenter = (port: PortUsage): number =>
+    placement.centers.get(boundaryPortNodeId(port.id))!;
 
   return {
     width: leftRoom + frameW + rightRoom,
@@ -132,8 +124,8 @@ export async function renderIbd(
           shiftedLanes,
           true,
         ),
-        inPorts.map((p, i) => portSquare(p, "left", 0, portCenter(p, i, inPorts))),
-        outPorts.map((p, i) => portSquare(p, "right", frameW, portCenter(p, i, outPorts))),
+        inPorts.map(p => portSquare(p, "left", 0, portCenter(p))),
+        outPorts.map(p => portSquare(p, "right", frameW, portCenter(p))),
       ];
       return leftRoom > 0
         ? svgGroup({ transform: `translate(${leftRoom},0)` }, block)
