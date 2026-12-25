@@ -16,6 +16,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+import { auditSvg } from "./test-utils/svg-geometry.ts";
 
 async function render(file: string): Promise<string> {
   const src    = fs.readFileSync(file, "utf8");
@@ -37,6 +38,7 @@ describe("SysML → SVG snapshots", () => {
     const rel = path.relative(repoRoot, file);
     it(rel, async () => {
       const svg = await render(file);
+      expect(auditSvg(svg).map(finding => `${finding.kind}: ${finding.detail}`)).toEqual([]);
       const snapshotPath = file.replace(/\.sysml$/, ".svg");
       await expect(svg).toMatchFileSnapshot(snapshotPath);
     });

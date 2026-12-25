@@ -14,7 +14,7 @@ import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
 import { ACTION_H, ARROW_DEPTH } from "./types.ts";
 import { auditSvg, type Finding } from "./test-utils/svg-geometry.ts";
-import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+import { repoRoot } from "./test-utils/fixtures.ts";
 
 const rect = (x: number, y: number, w: number, h: number, extra = ""): string =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fp-obj-fill)" ${extra}/>`;
@@ -46,7 +46,6 @@ it("makes the map example taller and centres its result between two straight inp
   expect((upper! + lower!) / 2).toBeCloseTo(centre);
   expect([output, pin, result]).toEqual([centre, centre, centre]);
 });
-
 it("straightens the element, shape, and results wires in the map IBD", async () => {
   const file = path.join(repoRoot, "docs/05-higher-order-functions/map-ibd.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "map-ibd");
@@ -56,7 +55,6 @@ it("straightens the element, shape, and results wires in the map IBD", async () 
     expect(wire?.[1], label).toMatch(/^M[\d.]+,([\d.]+) L[\d.]+,\1$/);
   });
 });
-
 it("gives single-input sibling actions fed by the same object equal widths", async () => {
   const file = path.join(repoRoot, "docs/30-observable-effects/observable-effects-motivation.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "observable-effects-motivation");
@@ -295,17 +293,5 @@ describe("auditSvg", () => {
   it("lets a wire touch the pin square that straddles a node border", () => {
     const pin = rect(196, 56, 8, 8);
     expect(auditSvg(svgOf(nodeA, nodeB, pin, wire("M60,60 L184,60")))).toEqual([]);
-  });
-});
-
-describe("rendered diagrams", () => {
-  const files = findSysmlFiles();
-
-  files.forEach(file => {
-    it(`${path.relative(repoRoot, file)} has clean wire geometry`, async () => {
-      const model = parse(fs.readFileSync(file, "utf8"));
-      const svg = await modelToSvg(model, path.basename(file, ".sysml"));
-      expect(auditSvg(svg).map(f => `${f.kind}: ${f.detail}`)).toEqual([]);
-    });
   });
 });
