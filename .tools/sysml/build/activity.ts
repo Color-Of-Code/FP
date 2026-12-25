@@ -10,7 +10,8 @@ import {
 } from "../types.ts";
 import { findActionDef } from "../model/project.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
 import { displayName, featureChain } from "../model/names.ts";
 
@@ -22,16 +23,15 @@ const buildActionNode = (
   hideInPinLabels: boolean,
 ) => (a: ActionBody["actions"][number]): GNode => {
   const parameters = (a.definition === undefined ? undefined : findActionDef(packages, a.definition))?.parameters ?? [];
-  const pinIds  = (dir: "in" | "out") =>
-    parameters.filter(p => p.direction === dir || p.direction === "inout").map(p => p.id);
+  const pins = pinConfiguration(parameters);
   return {
     id: a.id, label: a.label ?? displayName(a.id), stereotype: a.typeLabel ?? a.type,
     kind: "action", isHof: false,
     hideInPinLabels,
     tooltip: diagram.tooltips[a.id],
     x: 0, y: 0, w: ACTION_W, h: ACTION_H,
-    inPins: pinIds("in"), outPins: pinIds("out"),
-    pinLabels: pinLabelOverrides(parameters),
+    inPins: pins.inPins, outPins: pins.outPins,
+    pinLabels: pins.pinLabels,
   };
 };
 

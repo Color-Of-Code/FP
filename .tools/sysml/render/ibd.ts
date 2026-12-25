@@ -16,6 +16,7 @@ import { boundaryPortNodeId, buildIbdGraph, structureLabel } from "../build/ibd.
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
+import { permits } from "../model/directions.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import type { RenderPlan } from "./title.ts";
 
@@ -114,7 +115,7 @@ export async function renderIbd(
   };
   const portCenter = (p: PortUsage, idx: number, all: readonly PortUsage[]): number => {
     const id = boundaryPortNodeId(p.id);
-    return edgeYOf(id, p.direction === "out" ? "last" : "first")
+    return edgeYOf(id, permits(p.direction, "out") ? "last" : "first")
       ?? portY.get(id)
       ?? frameH * (idx + 1) / (all.length + 1);
   };

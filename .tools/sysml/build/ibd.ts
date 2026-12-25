@@ -10,7 +10,8 @@ import {
   PIN_SZ,
 } from "../types.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { buildLaneSpecs, buildNotes, pinLabelOverrides, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNotes, withNodeDimensions } from "./graph.ts";
+import { permits, pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
 import { displayName, featureChain } from "../model/names.ts";
 
@@ -39,8 +40,8 @@ export interface BuiltIbdGraph {
 /** Build the layout inputs for one IBD. */
 export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdGraph {
   assertValidGraph(partDef);
-  const inPorts = partDef.ports.filter(p => p.direction === "in" || p.direction === "inout");
-  const outPorts = partDef.ports.filter(p => p.direction === "out");
+  const inPorts = partDef.ports.filter(p => permits(p.direction, "in"));
+  const outPorts = partDef.ports.filter(p => permits(p.direction, "out"));
   const boundaryIds = new Set(partDef.ports.map(p => p.id));
   const nodeIdOf = (id: string): string => boundaryIds.has(id) ? boundaryPortNodeId(id) : id;
   const resolveEndpoint = (path: string): Endpoint => {
@@ -51,21 +52,22 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
   const partNodes: GNode[] = partDef.parts.map(p => {
     const role = diagram.shows[p.id] ?? "type";
     const hasPorts = p.ports.length > 0;
+    const pins = pinConfiguration(p.ports);
     const base: GNode = {
       id: p.id, label: structureLabel(p), stereotype: undefined,
       kind: role === "function" || hasPorts ? "action" : "object",
       isHof: role === "hof",
       tooltip: diagram.tooltips[p.id],
       x: 0, y: 0, w: 0, h: 0,
-      inPins: p.ports.filter(q => q.direction !== "out").map(q => q.id),
-      outPins: p.ports.filter(q => q.direction === "out").map(q => q.id),
-      pinLabels: pinLabelOverrides(p.ports),
+      inPins: pins.inPins,
+      outPins: pins.outPins,
+      pinLabels: pins.pinLabels,
     };
     return withNodeDimensions(base);
   });
   const portNodes: GNode[] = partDef.ports.map(p => ({
     id: boundaryPortNodeId(p.id), label: "", kind: "object", isHof: false,
-    boundaryPort: p.direction === "out" ? "out" : "in",
+    boundaryPort: permits(p.direction, "out") ? "out" : "in",
     x: 0, y: 0, w: PIN_SZ, h: PIN_SZ,
     inPins: [], outPins: [],
   }));

@@ -1,7 +1,8 @@
-import type { ActionBody, ActionDef, DirectedFeature, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
+import type { ActionBody, ActionDef, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
 import { featureChain } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
+import { permits } from "../model/directions.ts";
 
 type Side = "source" | "target";
 
@@ -20,10 +21,6 @@ function endpointErrors(
       return error ? [`${kind} '${from}' -> '${to}': ${error}`] : [];
     }),
   );
-}
-
-function permits(direction: DirectedFeature["direction"] | undefined, required: "in" | "out"): boolean {
-  return direction === required || direction === "inout";
 }
 
 const EMPTY_BODY: ActionBody = {
