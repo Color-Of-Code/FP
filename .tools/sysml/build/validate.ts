@@ -1,5 +1,5 @@
 import type { ActionBody, ActionDef, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
-import { featureChain } from "../model/names.ts";
+import { resolveEndpoint } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
 import { permits } from "../model/directions.ts";
@@ -34,8 +34,8 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
     action.id, action.definition === undefined ? undefined : findActionDef(packages, action.definition)?.parameters,
   ]));
   const flowErrors = endpointErrors(def.flows, (path, side) => {
-    const [id, feature, ...rest] = featureChain(path);
-    if (id === undefined || feature === undefined || rest.length > 0) {
+    const { node: id, feature, remainder } = resolveEndpoint(path);
+    if (feature === undefined || remainder.length > 0) {
       return `expected a named feature endpoint, received '${path}'`;
     }
     const node = directedNodes.find(candidate => candidate.id === id);
@@ -53,18 +53,18 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
     const conditionError = (): string | undefined => {
       if (!guard) return undefined;
       const decision = def.decisions.find(candidate => candidate.id === from);
-      const [id, feature, ...rest] = featureChain(guard.condition);
+      const { node: id, feature, remainder } = resolveEndpoint(guard.condition);
       const condition = decision?.features?.find(candidate => candidate.id === feature);
       const type = condition?.typeDefinition;
       const isBoolean = type?.kind === "dataType" && type.qualifiedName === "ScalarValues::Boolean";
-      return id === from && rest.length === 0 && condition && isBoolean && permits(condition.direction, "out")
+      return id === from && remainder.length === 0 && condition && isBoolean && permits(condition.direction, "out")
         ? undefined
         : `guard '${guard.condition}' must name a Boolean output of decision '${from}'`;
     };
     const errors = [
       nodes.some(node => node.id === from) ? undefined : `unknown source '${from}'`,
       flow || nodes.some(node => node.id === to) ? undefined : `unknown target '${to}'`,
-      flow && from !== featureChain(flow.from)[0] ? `flow '${to}' does not originate at '${from}'` : undefined,
+      flow && from !== resolveEndpoint(flow.from).node ? `flow '${to}' does not originate at '${from}'` : undefined,
       flow && def.successions.slice(0, index).some(earlier => earlier.to === to)
         ? `flow '${to}' already has a controlling succession` : undefined,
       conditionError(),
@@ -85,7 +85,7 @@ function structureErrors(def: PartDef): string[] {
     ...duplicateIds([...def.parts, ...def.ports, ...def.notes, ...namedConnections], "structure members"),
     ...def.parts.flatMap(part => duplicateIds(part.ports, `ports of part '${part.id}'`)),
     ...endpointErrors(def.connections, (path, side) => {
-      const [id, port, ...rest] = featureChain(path);
+      const { node: id, feature: port, remainder } = resolveEndpoint(path);
       const part = def.parts.find(candidate => candidate.id === id);
       if (port === undefined) {
         const boundary = def.ports.find(candidate => candidate.id === id);
@@ -99,7 +99,7 @@ function structureErrors(def: PartDef): string[] {
       }
       if (!part) return `unknown part '${id ?? ""}'`;
       const match = part.ports.find(candidate => candidate.id === port);
-      if (rest.length > 0 || !match) return `unknown port '${path}'`;
+      if (remainder.length > 0 || !match) return `unknown port '${path}'`;
       const required = side === "source" ? "out" : "in";
       if (!permits(match.direction, required)) {
         return `port '${path}' is not an ${required === "in" ? "input" : "output"} port`;

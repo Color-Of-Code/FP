@@ -13,12 +13,7 @@ import type { LaneSpec } from "../layout/types.ts";
 import { buildLaneSpecs, buildNotes, withNodeDimensions } from "./graph.ts";
 import { permits, pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
-import { displayName, featureChain } from "../model/names.ts";
-
-interface Endpoint {
-  node: string;
-  pin?: string;
-}
+import { displayName, resolveEndpoint } from "../model/names.ts";
 
 const BOUNDARY_PREFIX = "port:";
 export const boundaryPortNodeId = (id: string): string => BOUNDARY_PREFIX + id;
@@ -44,10 +39,6 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
   const outPorts = partDef.ports.filter(p => permits(p.direction, "out"));
   const boundaryIds = new Set(partDef.ports.map(p => p.id));
   const nodeIdOf = (id: string): string => boundaryIds.has(id) ? boundaryPortNodeId(id) : id;
-  const resolveEndpoint = (path: string): Endpoint => {
-    const [id = path, pin] = featureChain(path);
-    return { node: id, pin };
-  };
 
   const partNodes: GNode[] = partDef.parts.map(p => {
     const role = diagram.shows[p.id] ?? "type";
@@ -84,8 +75,8 @@ export function buildIbdGraph(partDef: PartDef, diagram: DiagramMeta): BuiltIbdG
     const isHof = srcRole === "hof";
     return {
       kind: "objectFlow", from: nodeIdOf(src.node), to: nodeIdOf(dst.node), label: connection.label, isHof,
-      ...(src.pin === undefined ? {} : { srcPin: src.pin }),
-      ...(dst.pin === undefined ? {} : { dstPin: dst.pin }),
+      ...(src.feature === undefined ? {} : { srcPin: src.feature }),
+      ...(dst.feature === undefined ? {} : { dstPin: dst.feature }),
     };
   });
   const edges = [...connectionEdges, ...noteEdges];

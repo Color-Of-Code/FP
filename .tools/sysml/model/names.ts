@@ -12,6 +12,17 @@ export const qualifiedSegments = (reference: string): string[] =>
 export const featureChain = (reference: string): string[] =>
   reference.match(/(?:'(?:[^'\\]|\\.)*'|[^'.])+/gs) ?? [];
 
+export interface Endpoint {
+  readonly node: string;
+  readonly feature?: string;
+  readonly remainder: readonly string[];
+}
+
+export const resolveEndpoint = (reference: string): Endpoint => {
+  const [node = reference, feature, ...remainder] = featureChain(reference);
+  return { node, feature, remainder };
+};
+
 export const displayName = (reference: string): string =>
   tokens(reference).map(token => token.startsWith("'") ? ValueConverter.convertString(token) : token).join("");
 

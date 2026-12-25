@@ -13,7 +13,7 @@ import type { LaneSpec } from "../layout/types.ts";
 import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
 import { pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
-import { displayName, featureChain } from "../model/names.ts";
+import { displayName, resolveEndpoint } from "../model/names.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
@@ -65,16 +65,18 @@ function guardLabel(s: ActionBody["successions"][number] | undefined): string | 
 
 const buildFlowEdge = (nodeMap: ReadonlyMap<string, GNode>, controls: ReadonlyMap<string, ActionBody["successions"][number]>) =>
   (f: ActionBody["flows"][number]): GEdge => {
-    const [from = f.from, srcPin] = featureChain(f.from);
-    const [to = f.to, dstPin] = featureChain(f.to);
+    const src = resolveEndpoint(f.from);
+    const dst = resolveEndpoint(f.to);
+    const from = src.node;
+    const to = dst.node;
     const source = nodeMap.get(from);
     return {
     kind: "objectFlow",
       from, to,
       label: f.label ?? (f.id === undefined ? undefined : guardLabel(controls.get(f.id))),
       isHof: source?.isHof ?? false,
-      ...(source?.kind === "action" ? { srcPin } : {}),
-      ...(nodeMap.get(to)?.kind === "action" ? { dstPin } : {}),
+      ...(source?.kind === "action" ? { srcPin: src.feature } : {}),
+      ...(nodeMap.get(to)?.kind === "action" ? { dstPin: dst.feature } : {}),
     };
   };
 
