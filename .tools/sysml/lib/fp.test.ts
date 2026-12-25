@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { adjacentPairs, indexBy, requireAt } from "./fp.ts";
+import { adjacentPairs, duplicatesBy, indexBy, requireAt } from "./fp.ts";
+
+describe("duplicatesBy", () => {
+  it("returns duplicate keys once in first-occurrence order", () => {
+    expect(duplicatesBy(["b", "a", "b", "c", "a"], value => value)).toEqual(["b", "a"]);
+  });
+
+  it("supports grouping item objects by a key", () => {
+    expect(duplicatesBy([{ id: "x" }, { id: "y" }, { id: "x" }], item => item.id)).toEqual(["x"]);
+  });
+});
 
 describe("adjacentPairs", () => {
   it("returns consecutive pairs", () => {

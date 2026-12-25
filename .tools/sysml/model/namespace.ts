@@ -7,7 +7,7 @@
  * are visible only inside the importing package.
  */
 
-import { countBy, E } from "../lib/fp.ts";
+import { duplicatesBy, E } from "../lib/fp.ts";
 import { displayName, qualifiedSegments } from "./names.ts";
 
 export type MemberKind =
@@ -88,9 +88,6 @@ export const STANDARD_LIBRARY: readonly Namespace[] = [
   },
 ];
 
-const duplicateNames = (names: readonly string[]): string[] =>
-  Object.entries(countBy(names)).flatMap(([name, count]) => count > 1 ? [name] : []);
-
 interface ResolvedNamespace extends Namespace {
   members: readonly Resolved[];
   root: Resolved;
@@ -105,9 +102,9 @@ export interface Resolver {
 
 export function createResolver(namespaces: readonly Namespace[]): Resolver {
   const errors = [
-    ...duplicateNames(namespaces.map(namespace => namespace.name))
+    ...duplicatesBy(namespaces, namespace => namespace.name)
       .map(name => `Duplicate package '${name}'.`),
-    ...namespaces.flatMap(namespace => duplicateNames(namespace.members.map(member => member.name))
+    ...namespaces.flatMap(namespace => duplicatesBy(namespace.members, member => member.name)
       .map(name => `Duplicate member '${displayName(name)}' in package '${namespace.name}'.`)),
   ];
   if (errors.length > 0) throw new Error([...new Set(errors)].join(" "));

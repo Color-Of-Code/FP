@@ -5,7 +5,7 @@
 
 import { CstUtils, GrammarUtils, type AstNode, type CstNode } from "langium";
 import * as G from "../generated/ast.ts";
-import { fromPairs, isNil, sortBy } from "../lib/fp.ts";
+import { duplicatesBy, fromPairs, isNil, sortBy } from "../lib/fp.ts";
 import type {
   ActionBody, ActionDef, ActionUsage, AttributeUsage, ConnectionUsage,
   DecisionNode, DirectedFeature, FlowUsage, ItemUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage,
@@ -285,10 +285,9 @@ function adaptActionBody(g: G.ActionDef, links: Links): ActionBody {
 
 const adaptActionDef = (links: Links) => (g: G.ActionDef): ActionDef => {
   const parameters = g.members.filter(G.isPinDeclaration).map(adaptParameter(links));
-  const duplicate = [...Map.groupBy(parameters, parameter => parameter.id).entries()]
-    .find(([, matches]) => matches.length > 1);
-  if (duplicate) {
-    throw new Error(`Duplicate parameter name '${duplicate[0]}' in action definition '${g.name}'.`);
+  const [duplicate] = duplicatesBy(parameters, parameter => parameter.id);
+  if (duplicate !== undefined) {
+    throw new Error(`Duplicate parameter name '${duplicate}' in action definition '${g.name}'.`);
   }
   const hasBody = g.members.some(member => !G.isPinDeclaration(member));
   return {

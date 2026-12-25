@@ -1,12 +1,12 @@
 import type { ActionBody, ActionDef, DirectedFeature, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
 import { featureChain } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
+import { duplicatesBy } from "../lib/fp.ts";
 
 type Side = "source" | "target";
 
 function duplicateIds(nodes: readonly { id: string }[], scope: string): string[] {
-  const ids = nodes.map(node => node.id);
-  return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))]
+  return duplicatesBy(nodes, node => node.id)
     .map(id => `duplicate ID '${id}' in ${scope}`);
 }
 

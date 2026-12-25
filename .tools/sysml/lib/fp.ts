@@ -38,6 +38,15 @@ export function collectIds<T>(
   return new Set(items.map(key));
 }
 
+/** Return keys that occur more than once, in first-occurrence order. */
+export function duplicatesBy<T, K>(
+  items: readonly T[],
+  key: (item: T) => K,
+): readonly K[] {
+  return [...Map.groupBy(items, key).entries()]
+    .flatMap(([value, matches]) => matches.length > 1 ? [value] : []);
+}
+
 /** Option-returning `Map.get` — composable in `pipe` / `flow`. */
 export const lookup = <K, V>(m: ReadonlyMap<K, V>) =>
   (k: K): Opt.Option<V> => Opt.fromNullable(m.get(k));
