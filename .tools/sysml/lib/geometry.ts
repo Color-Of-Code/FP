@@ -46,7 +46,26 @@ export interface CenteredBox extends Size {
   readonly y: number;
 }
 
+export interface Insets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
 export type SizedPoint = CenteredBox;
+
+export const pad = (box: CenteredBox, padding: number | Insets): CenteredBox => {
+  const { top, right, bottom, left } = typeof padding === "number"
+    ? { top: padding, right: padding, bottom: padding, left: padding }
+    : padding;
+  return {
+    x: box.x + (right - left) / 2,
+    y: box.y + (bottom - top) / 2,
+    w: box.w + left + right,
+    h: box.h + top + bottom,
+  };
+};
 
 export const square = (center: Point, size: number): CenteredBox => ({
   x: center[0],

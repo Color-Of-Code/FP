@@ -32,11 +32,14 @@ const node = { x: 100, y: 80, w: 60, h: 40 };
 boxOf(node); // { x0: 70, y0: 60, x1: 130, y1: 100 }
 translate(node, [20, -10]); // { x: 120, y: 70, w: 60, h: 40 }
 square([100, 80], 8); // { x: 100, y: 80, w: 8, h: 8 }
+pad(node, 5); // { x: 100, y: 80, w: 70, h: 50 }
 ```
 
 `union` returns the smallest bounds containing a **non-empty** list of bounds. `grow` adds padding
 to bounds, `inside` tests containment, and `overlap` tests whether interiors overlap; touching edges
-alone do not overlap. These operations are defined in [geometry.ts](../sysml/lib/geometry.ts).
+alone do not overlap. `pad` adds space around a centered box; asymmetric padding shifts the outer
+box's center while leaving the original box in place. These operations are defined in
+[geometry.ts](../sysml/lib/geometry.ts).
 
 ## Sides and anchors
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  alignAt, anchor, boxOf, grow, oppositeSide, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
+  alignAt, anchor, boxOf, grow, oppositeSide, overlap, pad, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
   square, translate, union,
 } from "./geometry.ts";
 
@@ -76,6 +76,14 @@ describe("geometry primitives", () => {
     expect(square([10, 20], 8)).toEqual({ x: 10, y: 20, w: 8, h: 8 });
     expect(square([-10, -20], 8)).toEqual({ x: -10, y: -20, w: 8, h: 8 });
     expect(square([1.5, -2.25], 3.5)).toEqual({ x: 1.5, y: -2.25, w: 3.5, h: 3.5 });
+  });
+
+  it("pads centered boxes symmetrically and asymmetrically", () => {
+    const box = { x: 10, y: 20, w: 8, h: 6 };
+    expect(pad(box, 2)).toEqual({ x: 10, y: 20, w: 12, h: 10 });
+    expect(pad(box, { top: 1, right: 3, bottom: 5, left: 7 }))
+      .toEqual({ x: 8, y: 22, w: 18, h: 12 });
+    expect(box).toEqual({ x: 10, y: 20, w: 8, h: 6 });
   });
 
   it("translates centered boxes without changing their dimensions", () => {
