@@ -12,6 +12,9 @@ import { requireAt } from "../lib/fp.ts";
 const stub = (type: string, props: Record<string, unknown> = {}): Record<string, unknown> =>
   ({ $type: type, ...props });
 
+const toPackage = (node: Record<string, unknown>): Package =>
+  node as unknown as Package;
+
 const adaptPackage = (pkg: Package) => adaptLinkedPackage(pkg, new Map(
   AstUtils.streamAllContents(pkg).filter(isMetadataUsage).map(usage => [usage, {
     name: usage.name,
@@ -21,7 +24,7 @@ const adaptPackage = (pkg: Package) => adaptLinkedPackage(pkg, new Map(
 ));
 
 const actionBody = (pkg: Record<string, unknown>) => {
-  const body = requireAt(adaptPackage(pkg as never).actionDefs, 0).body;
+  const body = requireAt(adaptPackage(toPackage(pkg)).actionDefs, 0).body;
   if (!body) throw new Error("expected an action body");
   return body;
 };
@@ -67,13 +70,13 @@ function adaptViewDirection(direction?: string): string | undefined {
     members: [presentationMetadata("FpViewPresentation", fields)],
   });
   const pkg = stub("Package", { name: "P", members: [view] });
-  return requireAt(adaptPackage(pkg as never).views, 0).direction;
+  return requireAt(adaptPackage(toPackage(pkg)).views, 0).direction;
 }
 
 describe("adaptPackage", () => {
   it("partitions empty members", () => {
     const pkg = stub("Package", { name: "P", members: [] });
-    const result = adaptPackage(pkg as never);
+    const result = adaptPackage(toPackage(pkg));
     expect(result).toEqual({
       name: "P",
       imports: [],
@@ -87,7 +90,7 @@ describe("adaptPackage", () => {
   it("adapts a PortDef member", () => {
     const portDef = stub("PortDef", { name: "Eth" });
     const pkg = stub("Package", { name: "P", members: [portDef] });
-    const result = adaptPackage(pkg as never);
+    const result = adaptPackage(toPackage(pkg));
     expect(result.portDefs).toEqual([{ kind: "portDef", name: "Eth" }]);
   });
 
@@ -95,7 +98,7 @@ describe("adaptPackage", () => {
     const pin = stub("PinDeclaration", { id: "x", type: "Int", direction: "in", metadata: [] });
     const actionDef = stub("ActionDef", { name: "add", members: [pin] });
     const pkg = stub("Package", { name: "P", members: [actionDef] });
-    const result = adaptPackage(pkg as never);
+    const result = adaptPackage(toPackage(pkg));
     expect(result.actionDefs).toEqual([{
       kind: "actionDef",
       name: "add",
@@ -111,7 +114,7 @@ describe("adaptPackage", () => {
         stub("ImportDeclaration", { path: "B::X", visibility: "public" }),
       ],
     });
-    expect(adaptPackage(pkg as never).imports).toEqual([
+    expect(adaptPackage(toPackage(pkg)).imports).toEqual([
       { path: "A::*", visibility: "private" },
       { path: "B::X", visibility: "public" },
     ]);
@@ -132,7 +135,7 @@ describe("adaptPackage", () => {
     const conn = stub("ConnectionUsage", { from: "a", to: "b", metadata: [] });
     const partDef = stub("PartDef", { name: "Board", members: [port, part, conn] });
     const pkg = stub("Package", { name: "P", members: [partDef] });
-    const result = adaptPackage(pkg as never);
+    const result = adaptPackage(toPackage(pkg));
     const pd = requireAt(result.partDefs, 0);
     expect(pd.ports).toEqual([expect.objectContaining({ id: "p1", direction: "in", type: "Int" })]);
     expect(pd.parts).toHaveLength(1);
@@ -291,7 +294,7 @@ describe("adaptPackage", () => {
     });
     const pkg = stub("Package", { name: "P", members: [view] });
 
-    expect(() => adaptPackage(pkg as never)).toThrow(
+    expect(() => adaptPackage(toPackage(pkg))).toThrow(
       'Invalid FpViewPresentation.direction value "sideways"',
     );
   });
@@ -309,7 +312,7 @@ describe("adaptPackage", () => {
     });
     const partDef = stub("PartDef", { name: "X", members: [conn] });
     const pkg = stub("Package", { name: "P", members: [partDef] });
-    const result = adaptPackage(pkg as never);
+    const result = adaptPackage(toPackage(pkg));
     const c = requireAt(requireAt(result.partDefs, 0).connections, 0);
     expect(c.id).toBe("c1");
     expect(c.label).toBe("Link");
@@ -326,7 +329,7 @@ describe("adaptPackage", () => {
       metadata: [],
     });
     const pkg = stub("Package", { name: "P", members: [stub("PartDef", { name: "X", members: [port] })] });
-    expect(() => adaptPackage(pkg as never)).toThrow("Port 'p' must own exactly one 'in' or 'out' feature.");
+    expect(() => adaptPackage(toPackage(pkg))).toThrow("Port 'p' must own exactly one 'in' or 'out' feature.");
   });
 });
 
@@ -346,7 +349,7 @@ describe("adaptPackage views", () => {
       ],
     });
     const pkg = stub("Package", { name: "Example", members: [view] });
-    expect(requireAt(adaptPackage(pkg as never).views, 0)).toEqual({
+    expect(requireAt(adaptPackage(toPackage(pkg)).views, 0)).toEqual({
       id: "diagram",
       packageName: "Example",
       viewType: "FpIbdView",
