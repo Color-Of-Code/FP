@@ -171,12 +171,13 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   call with a function input and a value input, it can space the pins to match the input rows and
   grow the action. It keeps the retry only when all three wires are straight and the result is
   centred. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas
-  bounds. Aligned columns are spaced to fit wire labels, plus bend room where labeled wires fan into
-  one node. Top-down activity views place lanes side by side and size each row to its tallest
-  member. In left-to-right views, lower-lane compaction measures each gap from the adjusted
-  predecessor, accounting for edge labels and incoming higher-order function widths without moving
-  members to the right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after
-  placement.
+  bounds. Aligned columns leave room for wire labels and bends. Within a left-to-right lane, members
+  sharing a column stack around the lane centre. A receiving action in its own column can grow to
+  match its named pins to that stack without moving off centre. Top-down activity views place lanes
+  side by side and size each row to its tallest member. In left-to-right views, lower-lane
+  compaction measures each gap from the adjusted predecessor, accounting for edge labels and
+  incoming higher-order function widths without moving members to the right.
+  [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
 - **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
   merging edges sends horizontal links through the inter-row routing channel. After placement,
   eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with

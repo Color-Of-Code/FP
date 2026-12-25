@@ -90,16 +90,35 @@ it("moves a vertical wire label off lane headers and blocks", async () => {
     .toEqual([]);
 });
 
-it("leaves room for labeled wires that fan into one node across aligned lane columns", async () => {
+it("fits both pick blocks to straight wires and centres the results below the lane headers", async () => {
   const file = path.join(repoRoot, "docs/10-lazy-evaluation/lazy-evaluation.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "lazy-evaluation");
 
-  ["x = 2", "y = 6"].forEach(label => {
-    const d = new RegExp(`<path d="([^"]+)"[^>]+/>\\s*<text[^>]+>${label}</text>`).exec(svg)?.[1] ?? "";
-    const xs = [...d.matchAll(/([\d.]+),[\d.]+/g)].map(([, x]) => Number(x));
-    expect(xs.length, label).toBeGreaterThan(1);
-    expect(xs.every((x, i) => i === 0 || x >= xs[i - 1]!), `${label} doubles back: ${d}`).toBe(true);
+  const wires = [...svg.matchAll(/<g class="edge">\s*<path d="([^"]+)"/g)];
+  expect(wires).toHaveLength(7);
+  wires.forEach(([, d]) => {
+    const [, start, , end] = /^M([\d.]+),([\d.]+) L([\d.]+),\2$/.exec(d ?? "") ?? [];
+    expect(Number(end), d).toBeGreaterThan(Number(start));
   });
+
+  const rectBounds = '<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"';
+  const blocks = (label: string) => [...svg.matchAll(new RegExp(
+    `${rectBounds}[^>]*\\/>\\s*<text[^>]+>${label}</text>`, "g",
+  ))].map(([, top, height]) => ({ y: Number(top) + Number(height) / 2, h: Number(height) }));
+  const laneCentres = ["eager", "lazy"].map(lane => {
+    const [, top, height, , header] = new RegExp(
+      `class="swimlane lane-${lane}">\\s*${rectBounds}[^>]*\\/>\\s*${rectBounds}`,
+    ).exec(svg) ?? [];
+    return Number(top) + (Number(height) + Number(header)) / 2;
+  });
+
+  const picks = blocks("pick");
+  picks.forEach(pick => {
+    expect(pick.h).toBeGreaterThan(ACTION_H);
+  });
+  expect(picks.map(pick => pick.y)).toEqual(laneCentres);
+  expect(blocks("2").map(result => result.y)).toEqual(laneCentres);
+  expect(blocks("force: 1 \\+ 1").map(force => force.y)).toEqual([laneCentres[1]]);
 });
 
 it("straightens writer's log bypass once the result wire frees its pin slot", async () => {

@@ -1,22 +1,24 @@
-import { O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
+import { groupBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import {
-  ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment, isObjectFlow, NODE_NODE,
+  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
+  isObjectFlow, NODE_NODE, PIN_SZ,
   type GEdge, type GNode,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
-import type { LaneGeom } from "./types.ts";
+import { findPinAnchor } from "./pin-geometry.ts";
+import type { LaneGeom, LaneSpec } from "./types.ts";
 
 const LANE_PAD_Y = 12;
 const LANE_HEADER_H = 18;
 const ALIGNED_HEADER_GAP = 8;
 const TOP_LANE_CLEARANCE = 10;
 const LANE_COLUMN_GAP = 2 * ARROW_APPROACH;
-/** Vertical room between the lowest node of one lane and the highest of the next (header included). */
+/** Default gap between the bottom of one lane's content and the top of the next (header included). */
 const LANE_BAND_GAP = 40;
 const TOP_LANE_NODE_SHIFT = 8;
 const LOWER_LANE_NODE_SHIFT = 14;
 
-type NodePatch = Partial<Pick<GNode, "x" | "y">>;
+type NodePatch = Partial<Pick<GNode, "x" | "y" | "h" | "pinBoxes">>;
 type PatchMap = ReadonlyMap<string, NodePatch>;
 
 const emptyPatchMap: PatchMap = new Map();
@@ -217,8 +219,7 @@ function columnGap(
   previous: number,
   column: number,
 ): number {
-  const crossing = edges.filter(edge => {
-    if (isNoteAttachment(edge)) return false;
+  const crossing = edges.filter(edge => !isNoteAttachment(edge)).filter(edge => {
     const a = laneColumnOf.get(edge.from), b = laneColumnOf.get(edge.to);
     return (a === previous && b === column) || (b === previous && a === column);
   });
@@ -249,12 +250,57 @@ function alignLaneColumns(
   };
 }
 
-/**
- * Keep lanes as separate bands. Within a lane, members that overlap
- * (after the column alignments above) are stacked in top-to-bottom order; each
- * lane is then pushed below the one above it, leaving room for its header.
- */
-function stackLanes(ctx: LayoutContext) {
+function hasStackedColumns(lane: LaneSpec, { laneColumnOf }: LayoutContext): boolean {
+  const columns = lane.members.map(id => laneColumnOf.get(id));
+  return !columns.includes(undefined) && new Set(columns).size < columns.length;
+}
+
+const stackedLaneInset = (label: string | undefined): number =>
+  LANE_PAD_Y + (label ? LANE_HEADER_H : 0);
+
+function stackColumn(column: readonly GNode[]): GNode[] {
+  const tops = pipe(column, RA.scanLeft(0, (y, node) => y + node.h + NODE_NODE));
+  const height = requireAt(tops, column.length) - NODE_NODE;
+  return column.map((node, i) => ({ ...node, y: requireAt(tops, i) + (node.h - height) / 2 }));
+}
+
+/** Match named west pins to a stack of inputs without moving the action off the lane centre. */
+function fitStackedInputs(
+  node: GNode,
+  members: ReadonlyMap<string, GNode>,
+  edges: readonly GEdge[],
+): GNode {
+  const pins = node.pinBoxes;
+  if (!pins || node.inPins.length < 2 || Object.values(pins.out).some(pin => pin.side !== "E")) return node;
+  const incoming = edges.filter(isObjectFlow).filter(e => e.to === node.id);
+  const feeds = incoming.flatMap(edge => {
+    const source = members.get(edge.from);
+    const input = edge.dstPin;
+    const box = input === undefined ? undefined : pins.in[input];
+    if (!source || source.x >= node.x || input === undefined || box?.side !== "W") return [];
+    if (source.kind === "object" && !source.boundaryPort) return [{ input, box, source, y: source.y }];
+    const anchor = edge.srcPin === undefined ? undefined : findPinAnchor(source, "out", edge.srcPin);
+    return source.kind === "action" && anchor?.outward[0] === 1 ? [{ input, box, source, y: anchor.y }] : [];
+  });
+  if (feeds.length !== incoming.length || new Set(feeds.map(f => f.input)).size !== node.inPins.length
+    || new Set(feeds.map(f => f.source.id)).size !== feeds.length
+    || new Set(feeds.map(f => f.source.x)).size !== 1) return node;
+
+  const clearance = ACTION_RX + PIN_SZ / 2;
+  const h = Math.max(node.h, 2 * (clearance + Math.max(...feeds.map(f => Math.abs(f.y - node.y)))));
+  return {
+    ...node, h,
+    pinBoxes: {
+      in: Object.fromEntries(feeds.map(({ input, box, y }) =>
+        [input, { ...box, y: y - node.y + (h - PIN_SZ) / 2 }])),
+      out: Object.fromEntries(Object.entries(pins.out).map(([pin, box]) =>
+        [pin, { ...box, y: box.y + (h - node.h) / 2 }])),
+    },
+  };
+}
+
+/** Stack overlapping members, then place each lane below the previous lane's content. */
+function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
   const { lanes, laneColumnOf } = ctx;
   const overlapping = (a: GNode, b: GNode): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 + NODE_NODE && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + NODE_NODE;
@@ -265,23 +311,37 @@ function stackLanes(ctx: LayoutContext) {
     const { patches } = lanes.reduce(
       ({ patches: acc, floor }, lane) => {
         const laneNodes = lane.members.flatMap(id => nix.get(id) ?? []);
+        if (laneNodes.length === 0) return { patches: acc, floor };
         const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
+        if (hasStackedColumns(lane, ctx)) {
+          const columns = Object.values(groupBy(laneNodes, n => laneColumnOf.get(n.id)));
+          const stacks = columns.map(stackColumn);
+          const centered = indexNodes(stacks.flat());
+          const fitted = stacks.flatMap(stack => stack.length === 1
+            ? [fitStackedInputs(requireAt(stack, 0), centered, edges)]
+            : stack);
+          const dy = Math.max(-TOP_LANE_NODE_SHIFT, floor) + stackedLaneInset(lane.label) - top(fitted);
+          return {
+            patches: new Map([...acc, ...fitted.map(n =>
+              [n.id, { y: n.y + dy, h: n.h, pinBoxes: n.pinBoxes }] as const)]),
+            floor: bottom(fitted) + dy + LANE_PAD_Y,
+          };
+        }
         const baseline = LANE_HEADER_H + ALIGNED_HEADER_GAP - TOP_LANE_NODE_SHIFT
           + Math.max(0, ...laneNodes.map(n => n.h / 2));
         const members = aligned
           ? laneNodes.map(n => ({ ...n, y: baseline }))
           : sortBy(laneNodes, n => n.y);
-        if (members.length === 0) return { patches: acc, floor };
         const stacked = members.reduce<GNode[]>((done, n) => {
           const blockers = done.filter(d => overlapping(d, n));
           const y = Math.max(n.y, ...blockers.map(d => d.y + d.h / 2 + NODE_NODE + n.h / 2));
           return [...done, { ...n, y }];
         }, []);
-        const drop = Math.max(0, floor + LANE_BAND_GAP - top(stacked));
+        const drop = Math.max(0, floor + LANE_HEADER_H + ALIGNED_HEADER_GAP - top(stacked));
         const placed = stacked.map(n => ({ ...n, y: n.y + drop }));
         return {
           patches: new Map([...acc, ...placed.map(n => [n.id, { y: n.y }] as const)]),
-          floor: bottom(placed),
+          floor: bottom(placed) + LANE_BAND_GAP - LANE_HEADER_H - ALIGNED_HEADER_GAP,
         };
       },
       { patches: emptyPatchMap, floor: -Infinity },
@@ -319,7 +379,7 @@ export function adjustLanePositions(
     alignCrossLaneObjects(edges, ctx),
     compactLowerLanes(edges, ctx),
     ...horizontalPasses,
-    stackLanes(ctx),
+    stackLanes(ctx, edges),
     shiftLaneMembersVertically(ctx),
   ]);
 }
@@ -395,20 +455,19 @@ export function computeCanvasAndLanes(
     const memberNodes = l.members.map(m => nix.get(m)).filter((n): n is GNode => n != null);
     const minY = memberNodes.length > 0 ? Math.min(...memberNodes.map(n => n.y - n.h / 2)) : 0;
     const maxY = memberNodes.length > 0 ? Math.max(...memberNodes.map(n => n.y + n.h / 2)) : 0;
-    return { id: l.id, label: l.label, minY, maxY };
+    return { id: l.id, label: l.label, minY, maxY, stacked: hasStackedColumns(l, ctx) };
   });
 
   const laneOrder = sortBy(
     laneBoxes.map((b, i) => ({ b, i })),
     o => o.b.minY,
   );
-  const rawExtents = laneOrder.map(({ b }) => ({ minY: b.minY, maxY: b.maxY }));
-
-  const tops = rawExtents.map((curRaw, k) => {
+  const tops = laneOrder.map(({ b: curRaw }, k) => {
     if (ctx.laneColumnOf.size > 0) {
-      return Math.max(0, curRaw.minY - LANE_HEADER_H - ALIGNED_HEADER_GAP);
+      const inset = curRaw.stacked ? stackedLaneInset(curRaw.label) : LANE_HEADER_H + ALIGNED_HEADER_GAP;
+      return Math.max(0, curRaw.minY - inset);
     }
-    const prevRaw = rawExtents[k - 1];
+    const prevRaw = laneOrder[k - 1]?.b;
     return prevRaw
       ? (prevRaw.maxY + curRaw.minY) / 2
       : Math.max(0, curRaw.minY - LANE_PAD_Y - LANE_HEADER_H - TOP_LANE_CLEARANCE);
