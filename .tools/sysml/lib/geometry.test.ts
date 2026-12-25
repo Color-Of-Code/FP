@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  anchor, boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square, translate, union,
+  alignAt, anchor, boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square,
+  translate, union,
 } from "./geometry.ts";
 
 describe("geometry primitives", () => {
+  it.each(["UP", "DOWN", "LEFT", "RIGHT"] as const)(
+    "aligns the %s anchor at the requested point",
+    side => {
+      const box = { x: 10, y: 20, w: 80, h: 40 };
+      const target = [200, 100] as const;
+      const aligned = alignAt(box, side, target, 12);
+
+      expect(anchor(aligned, side, 12)).toEqual(target);
+      expect(aligned).toMatchObject({ w: box.w, h: box.h });
+    },
+  );
+
   it.each([
     ["UP", [100, 180], [110, 180]],
     ["DOWN", [100, 220], [110, 220]],

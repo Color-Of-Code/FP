@@ -62,6 +62,16 @@ export const anchor = (box: CenteredBox, side: Side, offset = 0): Point => {
   ];
 };
 
+export const alignAt = (
+  box: CenteredBox,
+  side: Side,
+  target: Point,
+  offset = 0,
+): CenteredBox => {
+  const current = anchor(box, side, offset);
+  return translate(box, [target[0] - current[0], target[1] - current[1]]);
+};
+
 export const boxOf = (node: CenteredBox): Bounds => ({
   x0: node.x - node.w / 2,
   y0: node.y - node.h / 2,
