@@ -1,5 +1,6 @@
 import { EDGE_LABEL, PIN_SZ, type GNode } from "../types.ts";
-import { adjacentPairs, maxBy, requireAt, times } from "../lib/fp.ts";
+import { adjacentPairs, maxBy, requireAt } from "../lib/fp.ts";
+import { placeInFreeIntervals, type Interval } from "../lib/intervals.ts";
 import type { EdgePolyline } from "./types.ts";
 
 export interface LabelBlocker {
@@ -11,11 +12,13 @@ export interface LabelBlocker {
 
 /** Put the label above a horizontal run or beside a vertical one. */
 export function edgeLabelPosition(pts: EdgePolyline, nearSource: boolean) {
-  const segments = times(nearSource ? 1 : pts.length - 1, i => {
-    const [ax, ay] = requireAt(pts, i);
-    const [bx, by] = requireAt(pts, i + 1);
-    return { dx: bx - ax, len: Math.hypot(bx - ax, by - ay), x: (ax + bx) / 2, y: (ay + by) / 2 };
-  });
+  const pairs = adjacentPairs(pts);
+  const segments = (nearSource ? pairs.slice(0, 1) : pairs).map(([a, b]) => ({
+    dx: b[0] - a[0],
+    len: Math.hypot(b[0] - a[0], b[1] - a[1]),
+    x: (a[0] + b[0]) / 2,
+    y: (a[1] + b[1]) / 2,
+  }));
   const best = maxBy(segments, s => s.len) ?? requireAt(segments, 0);
   return Math.abs(best.dx) < 0.5
     ? { x: best.x + 4, y: best.y, "text-anchor": "start" }
@@ -39,7 +42,6 @@ function clearHorizontalLabelX(
   ).toSorted((a, b) => a.left - b.left);
   if (!obstacles.some(box => box.left < x + halfWidth + EDGE_LABEL
     && box.right > x - halfWidth - EDGE_LABEL)) return x;
-
   const { best } = [...obstacles, { left: right, right }].reduce<{ start: number; best: number }>(
     ({ start, best }, box) => {
       const end = Math.min(box.left, right);
@@ -67,12 +69,13 @@ function clearVerticalLabelY(
     .toSorted((a, b) => a.y0 - b.y0);
   if (!bands.some(b => b.y0 < y + halfHeight && y - halfHeight < b.y1)) return y;
 
-  const { gaps, start } = bands.reduce<{ gaps: [number, number][]; start: number }>(
-    ({ gaps, start }, b) => ({ gaps: [...gaps, [start, Math.max(start, b.y0)]], start: Math.max(start, b.y1) }),
-    { gaps: [], start: top });
-  const spans: readonly (readonly [number, number])[] = [...gaps, [start, bottom]];
-  const widest = maxBy(spans, ([from, to]) => to - from);
-  return widest && widest[1] - widest[0] >= 2 * halfHeight ? (widest[0] + widest[1]) / 2 : y;
+  return placeInFreeIntervals(
+    [top, bottom],
+    bands.map(b => [b.y0, b.y1] as Interval),
+    y,
+    halfHeight,
+    "widest",
+  ) ?? y;
 }
 
 function clearHorizontalLabelFromWires(
@@ -88,11 +91,13 @@ function clearHorizontalLabelFromWires(
   const bands = wires.filter(w => w.y0 < y + halfHeight && y - halfHeight < w.y1 && w.x0 < right && left < w.x1)
     .toSorted((a, b) => a.x0 - b.x0);
   if (!bands.some(w => w.x0 < x + halfWidth && x - halfWidth < w.x1)) return x;
-
-  const { gaps, start } = bands.reduce<{ gaps: [number, number][]; start: number }>(
-    ({ gaps, start }, w) => ({ gaps: [...gaps, [start, Math.max(start, w.x0)]], start: Math.max(start, w.x1) }),
+  const { gaps, start } = bands.reduce<{ gaps: Interval[]; start: number }>(
+    ({ gaps, start }, w) => ({
+      gaps: [...gaps, [start, Math.max(start, w.x0)]],
+      start: Math.max(start, w.x1),
+    }),
     { gaps: [], start: left });
-  const candidates = [...gaps, [start, right] as [number, number]]
+  const candidates = [...gaps, [start, right] as Interval]
     .filter(([from, to]) => to - from >= 2 * halfWidth)
     .map(([from, to]) => Math.min(Math.max(x, from + halfWidth), to - halfWidth));
   return candidates.length > 0 ? maxBy(candidates, c => -Math.abs(c - x))! : x;
