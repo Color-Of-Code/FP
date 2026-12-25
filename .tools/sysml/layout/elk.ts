@@ -121,6 +121,54 @@ export function parallelComponents(nodes: readonly GNode[], edges: readonly GEdg
     && Math.max(...depths) - Math.min(...depths) <= 1;
 }
 
+export interface ControlNodePorts {
+  readonly ports: readonly ElkPort[];
+  readonly sourcePorts: ReadonlyMap<number, string>;
+  readonly targetPorts: ReadonlyMap<number, string>;
+}
+
+export function controlNodePorts(
+  node: GNode,
+  incoming: readonly { edge: GEdge; index: number }[],
+  outgoing: readonly { edge: GEdge; index: number }[],
+  mergeIds: ReadonlySet<string>,
+  inSide: Side,
+  outSide: Side,
+  altSide: Side,
+): ControlNodePorts {
+  const vertexPort = (id: string, side: Side): ElkPort => {
+    const elkSide = ELK_SIDE[side];
+    const x = side === "RIGHT" ? node.w : side === "LEFT" ? 0 : node.w / 2;
+    const y = side === "DOWN" ? node.h : side === "UP" ? 0 : node.h / 2;
+    return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
+  };
+  const ports = [
+    ...(node.kind === "merge" && incoming.length > 0
+      ? [vertexPort(decisionPortIdOf(node.id, "in", 0), inSide)]
+      : incoming.map(({ index }, i) =>
+        vertexPort(decisionPortIdOf(node.id, "in", i), inSide))),
+    ...outgoing.map(({ edge, index }, i) => {
+      const toMerge = mergeIds.has(edge.to);
+      const side = node.kind === "decision" && toMerge ? altSide : outSide;
+      const role = side === outSide ? "outFwd" : "outAlt";
+      return vertexPort(decisionPortIdOf(node.id, role, i), side);
+    }),
+  ];
+  const targetPorts = new Map(incoming.map(({ index }, i) => [
+    index,
+    node.kind === "merge" && incoming.length > 0
+      ? decisionPortIdOf(node.id, "in", 0)
+      : decisionPortIdOf(node.id, "in", i),
+  ]));
+  const sourcePorts = new Map(outgoing.map(({ edge, index }, i) => {
+    const toMerge = mergeIds.has(edge.to);
+    const side = node.kind === "decision" && toMerge ? altSide : outSide;
+    const role = side === outSide ? "outFwd" : "outAlt";
+    return [index, decisionPortIdOf(node.id, role, i)];
+  }));
+  return { ports, sourcePorts, targetPorts };
+}
+
 /**
  * Build the full ELK input graph from nodes, edges, and context.
  *
@@ -233,23 +281,9 @@ function buildElkGraph(
   decMergeNodes.forEach(n => {
     const inEdges = ctx.incomingEdges.get(n.id) ?? [];
     const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-
-    const inTgt = (n.kind === "merge" && inEdges.length > 0)
-      ? (() => {
-          const pid = decisionPortIdOf(n.id, "in", 0);
-          return inEdges.map(({ index }) => [index, pid] as const);
-        })()
-      : inEdges.map(({ index }, i) => [index, decisionPortIdOf(n.id, "in", i)] as const);
-
-    const outSrc = outEdges.map(({ edge, index }, i) => {
-      const toMerge = mergeIds.has(edge.to);
-      const side = (n.kind === "decision" && toMerge) ? altSide : outSide;
-      const role = side === outSide ? "outFwd" : "outAlt";
-      return [index, decisionPortIdOf(n.id, role, i)] as const;
-    });
-
-    inTgt.forEach(([idx, port]) => edgeTgtPort.set(idx, port));
-    outSrc.forEach(([idx, port]) => edgeSrcPort.set(idx, port));
+    const prepared = controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
+    prepared.targetPorts.forEach((port, index) => edgeTgtPort.set(index, port));
+    prepared.sourcePorts.forEach((port, index) => edgeSrcPort.set(index, port));
   });
 
   // ── Build ELK children ─────────────────────────────────────────────────
@@ -257,29 +291,10 @@ function buildElkGraph(
     if (isControlNode(n)) {
       const inEdges = ctx.incomingEdges.get(n.id) ?? [];
       const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-
-      // Ports have zero size and sit on the diamond's vertices, so every wire
-      // touches a vertex even when several share one side.
-      const vertexPort = (id: string, side: Side): ElkPort => {
-        const elkSide = ELK_SIDE[side];
-        const x = side === "RIGHT" ? n.w : side === "LEFT" ? 0 : n.w / 2;
-        const y = side === "DOWN" ? n.h : side === "UP" ? 0 : n.h / 2;
-        return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
-      };
-
-      const inPorts: ElkPort[] = (n.kind === "merge" && inEdges.length > 0)
-        ? [vertexPort(decisionPortIdOf(n.id, "in", 0), inSide)]
-        : inEdges.map((_, i) => vertexPort(decisionPortIdOf(n.id, "in", i), inSide));
-
-      const outPorts: ElkPort[] = outEdges.map(({ edge }, i) => {
-        const toMerge = mergeIds.has(edge.to);
-        const side = (n.kind === "decision" && toMerge) ? altSide : outSide;
-        const role = side === outSide ? "outFwd" : "outAlt";
-        return vertexPort(decisionPortIdOf(n.id, role, i), side);
-      });
+      const { ports } = controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
 
       return {
-        id: n.id, width: n.w, height: n.h, ports: [...inPorts, ...outPorts],
+        id: n.id, width: n.w, height: n.h, ports: [...ports],
         layoutOptions: { "portConstraints": "FIXED_POS" },
       };
     }
