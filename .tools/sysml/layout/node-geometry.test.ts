@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { clearanceBounds } from "../lib/geometry.ts";
+import { boxOf, clearanceBounds } from "../lib/geometry.ts";
 import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
-import { nodeGeometry, nodeGeometryCache } from "./node-geometry.ts";
+import { geometryChanges, nodeGeometry, nodeGeometryCache } from "./node-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 
 describe("occupied geometry", () => {
@@ -96,5 +96,74 @@ describe("occupied geometry", () => {
 
     expect(geometryOf(node)).toBe(original);
     expect(moved.pins[0]!.box.x - original.pins[0]!.box.x).toBe(50);
+  });
+});
+
+describe("geometry changes", () => {
+  const node = action("a", {
+    x: 100, y: 100, w: 80, h: 40, inPins: ["same"], outPins: ["same"],
+    pinPlacements: {
+      in: { same: { side: "LEFT", offset: -10 } },
+      out: { same: { side: "RIGHT", offset: 0 } },
+    },
+    pinLabels: { in: new Map([["same", "input"]]), out: new Map([["same", "output"]]) },
+  });
+
+  it("reports no changes for equivalent geometry", () => {
+    expect(geometryChanges(nodeGeometry(node), nodeGeometry({ ...node }))).toEqual({
+      bodyChanged: false, changedPins: [], changedBounds: [],
+    });
+  });
+
+  it("matches pins by direction and name and reports a moved pin and its caption", () => {
+    const moved = {
+      ...node,
+      pinPlacements: { ...node.pinPlacements!, in: { same: { side: "LEFT" as const, offset: 10 } } },
+    };
+    const proposed = nodeGeometry(moved);
+    const pin = proposed.pins[0]!;
+    const changes = geometryChanges(nodeGeometry(node), proposed);
+    expect(changes).toEqual({
+      bodyChanged: false,
+      changedPins: [boxOf(pin.box), pin.caption!.bounds],
+      changedBounds: [boxOf(pin.box), pin.caption!.bounds],
+    });
+  });
+
+  it("reports changed or added captions but not removed captions", () => {
+    const previous = nodeGeometry(node);
+    const changed = nodeGeometry({
+      ...node,
+      pinLabels: { ...node.pinLabels!, in: new Map([["same", "longer input"]]) },
+    });
+    const hidden = nodeGeometry({
+      ...node,
+      pinLabels: { ...node.pinLabels!, in: new Map([["same", ""]]) },
+    });
+    expect(geometryChanges(previous, changed).changedPins).toEqual([changed.pins[0]!.caption!.bounds]);
+    expect(geometryChanges(hidden, previous).changedPins).toEqual([previous.pins[0]!.caption!.bounds]);
+    expect(geometryChanges(previous, hidden).changedPins).toEqual([]);
+  });
+
+  it("includes the bounds and caption of a new pin", () => {
+    const proposed = nodeGeometry({
+      ...node,
+      inPins: ["same", "new"],
+      pinPlacements: {
+        ...node.pinPlacements!,
+        in: { ...node.pinPlacements!.in, new: { side: "LEFT", offset: 10 } },
+      },
+    });
+    const pin = proposed.pins[1]!;
+    expect(geometryChanges(nodeGeometry(node), proposed).changedPins)
+      .toEqual([boxOf(pin.box), pin.caption!.bounds]);
+  });
+
+  it("checks all proposed visible bounds when the body changes", () => {
+    const proposed = nodeGeometry({ ...node, h: 60 });
+    const changes = geometryChanges(nodeGeometry(node), proposed);
+    expect(changes).toEqual({
+      bodyChanged: true, changedPins: [], changedBounds: proposed.visible,
+    });
   });
 });

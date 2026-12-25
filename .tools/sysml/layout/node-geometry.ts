@@ -17,6 +17,7 @@ export interface PinGeometry {
 }
 
 export interface NodeGeometry {
+  readonly body: Bounds;
   readonly pins: readonly PinGeometry[];
   readonly occupied: readonly Bounds[];
   readonly captions: readonly Bounds[];
@@ -45,10 +46,35 @@ export function pinGeometry(node: GNode): readonly PinGeometry[] {
 }
 
 export function nodeGeometry(node: GNode): NodeGeometry {
+  const body = boxOf(node);
   const pins = pinGeometry(node);
-  const occupied = [boxOf(node), ...pins.map(pin => boxOf(pin.box))];
+  const occupied = [body, ...pins.map(pin => boxOf(pin.box))];
   const captions = pins.flatMap(pin => pin.caption ? [pin.caption.bounds] : []);
-  return { pins, occupied, captions, visible: [...occupied, ...captions] };
+  return { body, pins, occupied, captions, visible: [...occupied, ...captions] };
+}
+
+export interface GeometryChanges {
+  readonly bodyChanged: boolean;
+  readonly changedPins: readonly Bounds[];
+  readonly changedBounds: readonly Bounds[];
+}
+
+const sameBounds = (a: Bounds, b: Bounds): boolean =>
+  a.x0 === b.x0 && a.y0 === b.y0 && a.x1 === b.x1 && a.y1 === b.y1;
+
+/** Changed pin bounds include their captions; removed geometry cannot cause new collisions. */
+export function geometryChanges(previous: NodeGeometry, proposed: NodeGeometry): GeometryChanges {
+  const bodyChanged = !sameBounds(previous.body, proposed.body);
+  const changedPins = proposed.pins.flatMap(pin => {
+    const old = previous.pins.find(p => p.direction === pin.direction && p.name === pin.name);
+    const bounds = boxOf(pin.box);
+    const caption = pin.caption?.bounds;
+    return [
+      ...(old && sameBounds(bounds, boxOf(old.box)) ? [] : [bounds]),
+      ...(caption && (!old?.caption || !sameBounds(caption, old.caption.bounds)) ? [caption] : []),
+    ];
+  });
+  return { bodyChanged, changedPins, changedBounds: bodyChanged ? proposed.visible : changedPins };
 }
 
 /** Reuse geometry only while node objects remain unchanged within a phase. */
