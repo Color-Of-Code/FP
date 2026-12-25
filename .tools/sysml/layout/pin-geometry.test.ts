@@ -17,6 +17,7 @@ import {
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import { directedPinSlots } from "./pin-geometry.ts";
+import { resizeHeight } from "../lib/geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
@@ -24,6 +25,17 @@ const node = (extra: Partial<GNode> = {}): GNode =>
 it("keeps pin centers within clearance without shrinking the node", () => {
   expect(requiredPinHeight(40, 100, [80, 125], 12)).toBe(74);
   expect(requiredPinHeight(40, 100, [100], 12)).toBe(40);
+});
+
+it("resizes around the node center without shifting side pins vertically", () => {
+  const n = node();
+  const pins = [{ side: "LEFT", offset: -20 }, { side: "RIGHT", offset: 15 }] as const;
+  const resized = resizeHeight(n, 100);
+
+  expect(resized).toMatchObject({ x: n.x, y: n.y, w: n.w, h: 100 });
+  expect(pins.map(pin => pinCenter(resized, pin)[1]))
+    .toEqual(pins.map(pin => pinCenter(n, pin)[1]));
+  expect(n.h).toBe(60);
 });
 
 it("shifts existing pins and applies explicit positions without mutating them", () => {

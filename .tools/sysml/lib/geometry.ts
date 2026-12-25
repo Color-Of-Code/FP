@@ -62,6 +62,11 @@ export const translate = (box: CenteredBox, delta: Vec): CenteredBox => ({
   h: box.h,
 });
 
+export const resizeHeight = <T extends CenteredBox>(box: T, height: number): T => ({
+  ...box,
+  h: height,
+});
+
 export const anchor = (box: CenteredBox, side: Side, offset = 0): Point => {
   const [nx, ny] = SIDE_OUTWARD[side];
   const [tx, ty] = SIDE_TANGENT[side];

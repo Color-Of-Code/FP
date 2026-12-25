@@ -1,4 +1,5 @@
 import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
+import { resizeHeight } from "../lib/geometry.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
   isObjectFlow, NODE_NODE, PIN_SZ,
@@ -290,7 +291,7 @@ function fitStackedInputs(
   const inputs = Object.fromEntries(feeds.map(({ input, placement }) => [input, placement]));
   const positions = new Map(feeds.map(({ input, y }) => [input, y - node.y]));
   return {
-    ...node, h,
+    ...resizeHeight(node, h),
     pinPlacements: {
       in: repositionPins(inputs, 0, positions),
       out: repositionPins(pins.out, 0),
@@ -318,7 +319,7 @@ function fitStackedOutput(
   const clearance = ACTION_RX + PIN_SZ / 2;
   const h = requiredPinHeight(node.h, node.y, [target.y], clearance);
   return {
-    ...node, h,
+    ...resizeHeight(node, h),
     pinPlacements: {
       in: repositionPins(pins.in, 0),
       out: repositionPins({ [output]: box }, 0, new Map([[output, target.y - node.y]])),
