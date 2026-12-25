@@ -13,7 +13,7 @@ import { nodeDimensions } from "./model/measurement.ts";
 import { findPinAnchor, pinCenter } from "./layout/pin-geometry.ts";
 import { buildContext } from "./layout/context.ts";
 import { attachNotes, ensureArrowApproach, horizontalInputMoveFits, straightenHorizontalInputs } from "./layout/edge-paths.ts";
-import { layoutGraph } from "./layout/index.ts";
+import { containLayout, layoutGraph } from "./layout/index.ts";
 import { adjustLanePositions } from "./layout/lanes.ts";
 import { requireAt } from "./lib/fp.ts";
 import { boxOf, overlap } from "./lib/geometry.ts";
@@ -44,6 +44,108 @@ const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === 
 const close = (a: number, b: number): void => {
   expect(a).toBeCloseTo(b, 5);
 };
+
+describe("canvas containment", () => {
+  it("translates nodes, wires and lanes together when a route leaves the top or left", () => {
+    const target = node("target", "action", { x: 40, y: 30, w: 20, h: 20 });
+    const layout: LayoutResult = {
+      width: 100, height: 80, nodes: [target],
+      lanes: [
+        { id: "lane", x: 0, y: 0, w: 100, h: 80 },
+        { id: "inner", x: 10, y: 15, w: 20, h: 15 },
+      ],
+      routedEdges: [{ edge: control("a", "target"), path: [[-20, -10], [10, -10], [10, 30]] }],
+    };
+    const result = containLayout(layout);
+    const dx = result.nodes[0]!.x - target.x;
+    const dy = result.nodes[0]!.y - target.y;
+
+    expect(dx).toBeGreaterThanOrEqual(20);
+    expect(dy).toBeGreaterThanOrEqual(10);
+    expect(result.routedEdges[0]!.path).toEqual([[-20 + dx, -10 + dy], [10 + dx, -10 + dy], [10 + dx, 30 + dy]]);
+    expect(result.lanes[0]).toMatchObject({ x: dx, y: dy });
+    expect(result.lanes[0]!.x + result.lanes[0]!.w).toBe(result.width);
+    expect(result.lanes[0]!.y + result.lanes[0]!.h).toBe(result.height);
+    expect(result.lanes[1]).toMatchObject({ x: 10 + dx, y: 15 + dy, w: 20, h: 15 });
+    expect(result.width).toBeGreaterThanOrEqual(layout.width + dx);
+    expect(result.height).toBeGreaterThanOrEqual(layout.height + dy);
+  });
+
+  it("contains pins and captions extending beyond the node body and canvas", () => {
+    const target = node("target", "action", {
+      x: 50, y: 50, w: 80, h: 80, outPins: ["top", "bottom"],
+      pinLabels: { in: new Map(), out: new Map([["top", "a long pin caption extending past the frame"], ["bottom", ""]]) },
+      pinPlacements: {
+        in: {}, out: { top: { side: "UP", offset: 0 }, bottom: { side: "DOWN", offset: 0 } },
+      },
+    });
+    const layout: LayoutResult = {
+      width: 100, height: 92, nodes: [target], lanes: [], routedEdges: [],
+    };
+    const result = containLayout(layout);
+    const bounds = nodeGeometry(result.nodes[0]!).visible;
+
+    expect(bounds.every(b => b.x0 >= 0 && b.y0 >= 0 && b.x1 <= result.width && b.y1 <= result.height)).toBe(true);
+    expect(result.width).toBeGreaterThan(layout.width);
+    expect(result.height).toBeGreaterThan(layout.height);
+    expect(containLayout(result)).toBe(result);
+  });
+
+  it("extends edge-touching lanes when a route exceeds the bottom and right", () => {
+    const layout: LayoutResult = {
+      width: 100, height: 80, nodes: [],
+      lanes: [{ id: "lane", x: 0, y: 0, w: 100, h: 80 }],
+      routedEdges: [{ edge: control("a", "b"), path: [[20, 20], [130, 20], [130, 90]] }],
+    };
+    const result = containLayout(layout);
+
+    expect([result.width, result.height]).toEqual([142, 102]);
+    expect(result.lanes[0]).toMatchObject({ x: 0, y: 0, w: 142, h: 102 });
+    expect(result.routedEdges[0]!.path).toEqual(layout.routedEdges[0]!.path);
+  });
+
+  it("translates negative captions and preserves pin anchors", () => {
+    const target = node("target", "action", {
+      x: 30, y: 8, w: 40, h: 16, outPins: ["top", "right"],
+      pinLabels: { in: new Map(), out: new Map([["right", "a long right pin caption"]]) },
+      pinPlacements: {
+        in: {}, out: { top: { side: "UP", offset: 0 }, right: { side: "RIGHT", offset: 0 } },
+      },
+    });
+    const layout: LayoutResult = { width: 100, height: 80, nodes: [target], lanes: [], routedEdges: [] };
+    const result = containLayout(layout);
+    const moved = result.nodes[0]!;
+    const bounds = nodeGeometry(moved).visible;
+    const originalTip = findPinAnchor(target, "out", "top")!;
+    const movedTip = findPinAnchor(moved, "out", "top")!;
+
+    expect(bounds.every(b => b.x0 >= 0 && b.y0 >= 0 && b.x1 <= result.width && b.y1 <= result.height)).toBe(true);
+    expect(movedTip.x - originalTip.x).toBe(moved.x - target.x);
+    expect(movedTip.y - originalTip.y).toBe(moved.y - target.y);
+    expect(moved.x).toBeGreaterThan(target.x);
+    expect(moved.y).toBeGreaterThan(target.y);
+  });
+
+  it("keeps an already contained layout unchanged", () => {
+    const target = node("target", "object", { x: 40, y: 40, w: 20, h: 20 });
+    const layout: LayoutResult = { width: 100, height: 100, nodes: [target], lanes: [], routedEdges: [] };
+    expect(containLayout(layout)).toBe(layout);
+  });
+
+  it("contains a long top-pin caption in the real layout pipeline", async () => {
+    const target = node("target", "action", {
+      outPins: ["top"], outPinSides: { top: "UP" },
+      pinLabels: { in: new Map(), out: new Map([["top", "a long pin caption ".repeat(6)]]) },
+    });
+    const result = await layoutGraph([target], []);
+    const caption = nodeGeometry(result.nodes[0]!).captions[0]!;
+
+    expect(caption.x0).toBeGreaterThanOrEqual(0);
+    expect(caption.y0).toBeGreaterThanOrEqual(0);
+    expect(caption.x1).toBeLessThanOrEqual(result.width);
+    expect(caption.y1).toBeLessThanOrEqual(result.height);
+  });
+});
 
 it("keeps a bent input when straightening it would hit a neighbouring block", () => {
   const layout: LayoutResult = {

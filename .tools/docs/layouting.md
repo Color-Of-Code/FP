@@ -215,7 +215,9 @@ Placement and routing share the pin's derived tip and outward direction. For exa
 can align a receiving pin with a source and reroute the wire to the resulting tip. Adjustments check
 the surrounding geometry before replacing eligible bends. A moved pin or caption must also clear
 other wires attached to the same action, without blocking their unchanged pin contacts. Pinless
-nodes attach to border anchors instead. Finally, the canvas grows as needed to contain routed wires.
+nodes attach to border anchors instead. Finally, the canvas encloses visible node bodies, pins,
+captions, and routed wires. Content outside the top or left shifts nodes, wires, and lanes together;
+lanes touching the right or bottom edge grow with the canvas.
 
 For verification of layout changes and generated diagrams, follow the
 [snapshot workflow](../../specs/tooling.md#snapshot-workflow).

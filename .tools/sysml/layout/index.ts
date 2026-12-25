@@ -1,4 +1,5 @@
 import { indexBy } from "../lib/fp.ts";
+import { union } from "../lib/geometry.ts";
 import { isNoteAttachment, type GNode, type GEdge } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
 import { buildContext, type LayoutContext } from "./context.ts";
@@ -8,6 +9,8 @@ import {
 } from "./edge-paths.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./lanes.ts";
 import { alignBlocksWithPins } from "./pin-alignment.ts";
+import { shiftCoordinates } from "./coordinates.ts";
+import { nodeGeometry } from "./node-geometry.ts";
 import { optimizePlacement } from "./placement.ts";
 import type { LaneSpec, LayoutResult, RoutedEdge } from "./types.ts";
 
@@ -48,21 +51,31 @@ function routeEdges(
 // Matches the lane padding below the lowest node.
 const ROUTE_CLEARANCE = 12;
 
-/** Grow the canvas, and lanes that touch its edges, so that every routed wire stays inside. */
-function containRoutes(layout: LayoutResult): LayoutResult {
+/** Contain visible nodes and routes, moving the composition when it extends above or left of the canvas. */
+export function containLayout(layout: LayoutResult): LayoutResult {
   const points = layout.routedEdges.flatMap(({ path }) => path);
-  const width = Math.max(layout.width, ...points.map(([x]) => x + ROUTE_CLEARANCE));
-  const height = Math.max(layout.height, ...points.map(([, y]) => y + ROUTE_CLEARANCE));
-  if (width === layout.width && height === layout.height) return layout;
+  const bounds = union([
+    { x0: 0, y0: 0, x1: layout.width, y1: layout.height },
+    ...layout.nodes.flatMap(node => nodeGeometry(node).visible),
+    ...points.map(([x, y]) => ({ x0: x, y0: y, x1: x + ROUTE_CLEARANCE, y1: y + ROUTE_CLEARANCE })),
+  ]);
+  const dx = -bounds.x0, dy = -bounds.y0;
+  const width = bounds.x1 + dx, height = bounds.y1 + dy;
+  if (dx === 0 && dy === 0 && width === layout.width && height === layout.height) return layout;
+  const { shiftedNodes, shiftedEdges, shiftedLanes } = dx === 0 && dy === 0
+    ? { shiftedNodes: layout.nodes, shiftedEdges: layout.routedEdges, shiftedLanes: layout.lanes }
+    : shiftCoordinates(layout.nodes, layout.routedEdges, layout.lanes, dx, dy);
   const touches = (edge: number, limit: number) => Math.abs(edge - limit) < 0.5;
   return {
     ...layout,
     width,
     height,
-    lanes: layout.lanes.map(lane => ({
+    nodes: shiftedNodes,
+    routedEdges: shiftedEdges,
+    lanes: shiftedLanes.map((lane, i) => ({
       ...lane,
-      w: touches(lane.x + lane.w, layout.width) ? width - lane.x : lane.w,
-      h: touches(lane.y + lane.h, layout.height) ? height - lane.y : lane.h,
+      w: touches(layout.lanes[i]!.x + lane.w, layout.width) ? width - lane.x : lane.w,
+      h: touches(layout.lanes[i]!.y + lane.h, layout.height) ? height - lane.y : lane.h,
     })),
   };
 }
@@ -103,5 +116,5 @@ export async function layoutGraph(
   const finalized = placement.parallelActions.size === 0
     ? base
     : straightenHorizontalInputs(base, placement.parallelActions);
-  return containRoutes(alignBlocksWithPins(finalized));
+  return containLayout(alignBlocksWithPins(finalized));
 }
