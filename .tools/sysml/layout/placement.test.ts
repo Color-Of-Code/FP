@@ -1,11 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { GNode, Side } from "../types.ts";
+import type { GEdge, GNode, Side } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import {
   acceptsHigherOrderPlacement,
   higherOrderProposal,
-  indexFlows,
   inputOrders,
   keepBaselineUnlessAccepted,
   columnWidths,
@@ -44,6 +43,7 @@ function node(id: string, overrides: Partial<GNode>): GNode {
 }
 
 const pin = (side: Side, y = 0) => ({ side, x: 0, y });
+const flowContext = (edges: readonly GEdge[]) => buildContext([], edges, "LR", []);
 
 function higherOrderFixture() {
   const nodes = [
@@ -222,13 +222,13 @@ it.each([
 ] as const)("orders input pins directly in %s layout (%s)", (rankdir, connectivity) => {
   const { lower, upper, first } = inputFixture(rankdir);
   const edges = connectivity === "unconnected" ? [lower] : [lower, upper, lower];
-  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine"))
+  expect(inputOrders(first.positioned, flowContext(edges), rankdir).get("combine"))
     .toBeUndefined();
 });
 
 it.each(["LR", "TB"] as const)("reorders connected input pins in %s layout", rankdir => {
   const { edges, first } = inputFixture(rankdir);
-  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine"))
+  expect(inputOrders(first.positioned, flowContext(edges), rankdir).get("combine"))
     .toEqual(["top", "bottom"]);
 });
 
@@ -237,13 +237,13 @@ it.each(["LR", "TB"] as const)("preserves input pin order for equal positions in
   const positioned = first.positioned.map(n => n.id === "lower"
     ? { ...n, [rankdir === "LR" ? "y" : "x"]: 0 }
     : n);
-  expect(inputOrders(positioned, indexFlows(edges), rankdir).get("combine")).toBeUndefined();
+  expect(inputOrders(positioned, flowContext(edges), rankdir).get("combine")).toBeUndefined();
 });
 
 it.each(["LR", "TB"] as const)("rejects duplicate input feeds with unchanged edge count in %s layout", rankdir => {
   const { lower, upper, first } = inputFixture(rankdir);
   const edges = [lower, { ...upper, dstPin: lower.dstPin }];
-  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine")).toBeUndefined();
+  expect(inputOrders(first.positioned, flowContext(edges), rankdir).get("combine")).toBeUndefined();
 });
 
 it.each([
@@ -253,7 +253,7 @@ it.each([
   ["equal position", undefined],
 ] as const)("orders output pins directly (%s)", (connectivity, expected) => {
   const { nodes, edges } = outputFixture(connectivity);
-  expect(outputOrders(nodes, indexFlows(edges)).get("split")).toEqual(expected);
+  expect(outputOrders(nodes, flowContext(edges)).get("split")).toEqual(expected);
 });
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {
@@ -310,14 +310,20 @@ it.each(["LR", "TB"] as const)("runs ELK once for %s lane layouts", async rankdi
 
 it("builds a width-only parallel-branch proposal", () => {
   const { nodes, edges } = parallelBranchFixture();
-  expect(parallelActionLayout(nodes, edges, indexFlows(edges)))
+  expect(parallelActionLayout(nodes, flowContext(edges)))
     .toEqual([{ id: "narrow", inPins: ["value"], width: 80, changed: true },
       { id: "wide", inPins: ["value"], width: 80, changed: false }]);
 });
 
 it("rejects a parallel branch with an extra non-object incoming edge", () => {
   const { nodes, edges } = parallelBranchFixture(true);
-  expect(parallelActionLayout(nodes, edges, indexFlows(edges))).toEqual([]);
+  expect(parallelActionLayout(nodes, flowContext(edges))).toEqual([]);
+});
+
+it("rejects a parallel branch whose source has an incoming note attachment", () => {
+  const { nodes, edges } = parallelBranchFixture();
+  const annotated = [...edges, { kind: "noteAttachment" as const, from: "note", to: "source" }];
+  expect(parallelActionLayout(nodes, flowContext(annotated))).toEqual([]);
 });
 
 it("widens peer blocks in the same column", () => {

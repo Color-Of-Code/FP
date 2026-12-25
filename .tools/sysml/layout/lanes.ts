@@ -4,7 +4,7 @@ import {
   isObjectFlow, NODE_NODE, PIN_SZ,
   type GEdge, type GNode,
 } from "../types.ts";
-import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
+import { objectFlowsAt, resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
 
@@ -265,11 +265,11 @@ function stackColumn(column: readonly GNode[]): GNode[] {
 function fitStackedInputs(
   node: GNode,
   members: ReadonlyMap<string, GNode>,
-  edges: readonly GEdge[],
+  ctx: LayoutContext,
 ): GNode {
   const pins = node.pinBoxes;
   if (!pins || node.inPins.length < 2 || Object.values(pins.out).some(pin => pin.side !== "RIGHT")) return node;
-  const incoming = edges.filter(isObjectFlow).filter(e => e.to === node.id);
+  const incoming = objectFlowsAt(ctx.incomingEdges, node.id);
   const feeds = incoming.flatMap(edge => {
     const source = members.get(edge.from);
     const input = edge.dstPin;
@@ -300,14 +300,14 @@ function fitStackedInputs(
 function fitStackedOutput(
   node: GNode,
   members: ReadonlyMap<string, GNode>,
-  edges: readonly GEdge[],
+  ctx: LayoutContext,
 ): GNode {
   const pins = node.pinBoxes;
   const outputs = Object.entries(pins?.out ?? {});
   const [entry] = outputs;
   if (!pins || !entry || outputs.length !== 1) return node;
   const [output, box] = entry;
-  const outgoing = edges.filter(isObjectFlow).filter(e => e.from === node.id);
+  const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
   const targets = outgoing.flatMap(e => members.get(e.to) ?? []);
   const target = targets[0];
   if (box.side !== "RIGHT" || outgoing.length !== 1 || !target || target.x <= node.x
@@ -327,7 +327,7 @@ function fitStackedOutput(
 
 /** Stack overlapping members, then place each lane below the previous lane's content. */
 /* eslint-disable functional/immutable-data -- local patch accumulation avoids copying a map for each node */
-function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
+function stackLanes(ctx: LayoutContext) {
   const { lanes, laneColumnOf } = ctx;
   const overlapping = (a: GNode, b: GNode): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 + NODE_NODE && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + NODE_NODE;
@@ -349,7 +349,7 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
           const stacks = columns.map(stackColumn);
           const centered = indexNodes(stacks.flat());
           const fitted = stacks.flatMap(stack => stack.length === 1
-            ? [fitStackedOutput(fitStackedInputs(requireAt(stack, 0), centered, edges), centered, edges)]
+            ? [fitStackedOutput(fitStackedInputs(requireAt(stack, 0), centered, ctx), centered, ctx)]
             : stack);
           const dy = Math.max(-TOP_LANE_NODE_SHIFT, floor) + stackedLaneInset(lane.label) - top(fitted);
           fitted.forEach(n => patches.set(n.id, {
@@ -414,7 +414,7 @@ export function adjustLanePositions(
     alignCrossLaneObjects(edges, ctx),
     compactLowerLanes(edges, ctx),
     ...horizontalPasses,
-    stackLanes(ctx, edges),
+    stackLanes(ctx),
     shiftLaneMembersVertically(ctx),
   ]);
 }

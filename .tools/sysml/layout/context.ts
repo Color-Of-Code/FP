@@ -1,5 +1,5 @@
 import { indexBy } from "../lib/fp.ts";
-import { isNoteAttachment, type GEdge, type GNode } from "../types.ts";
+import { isNoteAttachment, isObjectFlow, type GEdge, type GNode, type ObjectFlowEdge } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
 import { O } from "../lib/fp.ts";
 
@@ -25,6 +25,13 @@ export interface CrossLaneEndpoints {
   readonly target: GNode;
   readonly sourceRank: number;
   readonly targetRank: number;
+}
+
+export function objectFlowsAt(
+  index: LayoutContext["incomingEdges"],
+  nodeId: string,
+): ObjectFlowEdge[] {
+  return (index.get(nodeId) ?? []).map(({ edge }) => edge).filter(isObjectFlow);
 }
 
 export function resolveCrossLaneEndpoints(

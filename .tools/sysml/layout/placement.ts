@@ -8,9 +8,8 @@ import {
   PIN_SZ,
   type GEdge,
   type GNode,
-  type ObjectFlowEdge,
 } from "../types.ts";
-import type { LayoutContext } from "./context.ts";
+import { objectFlowsAt, type LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { PlacementCandidate } from "./types.ts";
 
@@ -35,21 +34,6 @@ export function withinWidthAllowance(baseline: PlacementAttempt, candidate: Plac
 export function reducesRouteCrossings(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
   return countRouteCrossings(candidate.result.routedEdges) <
     countRouteCrossings(baseline.result.routedEdges);
-}
-
-interface FlowLookups {
-  allIncoming: ReadonlyMap<string, readonly GEdge[]>;
-  objectIncoming: ReadonlyMap<string, readonly ObjectFlowEdge[]>;
-  objectOutgoing: ReadonlyMap<string, readonly ObjectFlowEdge[]>;
-}
-
-export function indexFlows(edges: readonly GEdge[]): FlowLookups {
-  const objectFlows = edges.filter(isObjectFlow);
-  return {
-    allIncoming: Map.groupBy(edges, edge => edge.to),
-    objectIncoming: Map.groupBy(objectFlows, edge => edge.to),
-    objectOutgoing: Map.groupBy(objectFlows, edge => edge.from),
-  };
 }
 
 function uniqueFeed<T>(feeds: readonly T[]): O.Option<T> {
@@ -96,13 +80,12 @@ export function acceptsHigherOrderPlacement(
   return !!drawn && !!placedSink && straight && Math.abs(drawn.y - placedSink.y) < 0.5;
 }
 
-export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
+export function parallelActionLayout(nodes: readonly GNode[], ctx: LayoutContext) {
   const byId = indexBy(nodes, n => n.id);
-  const targets = new Set(edges.map(e => e.to));
   const branches = nodes.flatMap(node => {
     if (node.kind !== "action" || node.inPins.length === 0) return [];
-    const incoming = flows.allIncoming.get(node.id) ?? [];
-    const objectIncoming = flows.objectIncoming.get(node.id) ?? [];
+    const incoming = ctx.incomingEdges.get(node.id) ?? [];
+    const objectIncoming = objectFlowsAt(ctx.incomingEdges, node.id);
     const inputs = pipe(
       node.inPins,
       RA.traverse(O.Applicative)(pin =>
@@ -112,7 +95,7 @@ export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GE
           O.chain(source => {
             if (
               source.kind !== "object" ||
-              targets.has(source.id) ||
+              ctx.incomingEdges.has(source.id) ||
               node.pinBoxes?.in[pin]?.side !== "LEFT"
             ) return O.none;
             return O.some({ pin, source });
@@ -185,10 +168,10 @@ function collectPinOrders(
   }));
 }
 
-export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
+export function outputOrders(nodes: readonly GNode[], ctx: LayoutContext): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   return collectPinOrders(nodes, node => node.outPins, node => {
-    const outgoing = flows.objectOutgoing.get(node.id) ?? [];
+    const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
     return (pin: string): O.Option<number> => {
       if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return O.none;
       return pipe(
@@ -208,7 +191,7 @@ export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): Reado
 
 export function inputOrders(
   nodes: readonly GNode[],
-  flows: FlowLookups,
+  ctx: LayoutContext,
   rankdir: "LR" | "TB",
 ): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
@@ -219,7 +202,7 @@ export function inputOrders(
   const inputSide = defaultPinSide("in", rankdir);
   const outputSide = defaultPinSide("out", rankdir);
   return collectPinOrders(nodes, node => node.inPins, node => {
-    const incoming = flows.objectIncoming.get(node.id) ?? [];
+    const incoming = objectFlowsAt(ctx.incomingEdges, node.id);
     if (incoming.length !== node.inPins.length) return undefined;
     return (pin: string): O.Option<number> => {
       if (node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
@@ -260,14 +243,13 @@ export async function optimizePlacement(
   };
 
   const { rankdir } = ctx;
-  const flows = indexFlows(edges);
   const parallel = rankdir === "LR"
-    ? parallelActionLayout(first.positioned, edges, flows)
+    ? parallelActionLayout(first.positioned, ctx)
     : [];
   const byId = indexBy(parallel, branch => branch.id);
   const canOrderIbdPins = rankdir === "LR" && sizedNodes.some(n => n.boundaryPort);
   const outputs = canOrderIbdPins
-    ? outputOrders(first.positioned, flows)
+    ? outputOrders(first.positioned, ctx)
     : new Map<string, string[]>();
   const orderedNodes = sizedNodes.map(n => ({
     ...n, inPins: byId.get(n.id)?.inPins ?? n.inPins, outPins: outputs.get(n.id) ?? n.outPins,
@@ -288,7 +270,7 @@ export async function optimizePlacement(
   const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
   const baseline = await tryPlacement(unaligned, alignedProposal, withinWidthAllowance);
   const inputs = canOrderIbdPins || rankdir === "TB"
-    ? inputOrders(baseline.result.positioned, flows, rankdir)
+    ? inputOrders(baseline.result.positioned, ctx, rankdir)
     : new Map<string, string[]>();
   const reorderedProposal = inputs.size > 0
     ? {
