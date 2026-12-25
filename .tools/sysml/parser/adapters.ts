@@ -25,6 +25,23 @@ function presentationName(links: Links, metadata: G.MetadataUsage): string {
   }
   return definition.name;
 }
+
+export function presentationFieldReader(
+  fields: readonly { readonly key: string; readonly value: string }[],
+): (key: string) => string | undefined {
+  return (key: string) => fields.find(field => field.key === key)?.value;
+}
+
+export function presentationFields(
+  links: Links,
+  metadata: readonly G.MetadataUsage[],
+  presentation: string,
+): readonly { readonly key: string; readonly value: string }[] {
+  return metadata
+    .filter(item => presentationName(links, item) === presentation)
+    .flatMap(item => item.fields);
+}
+
 const ROLE_NAMES: readonly Role[] = [
   "hof", "type", "value", "function", "initial", "final", "decision", "merge", "note",
 ];
@@ -41,10 +58,9 @@ function finiteSlot(key: string, value: string | undefined): number | undefined 
 }
 
 function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = []): NodePresentation {
-  const fields = metadata
-    .filter(item => presentationName(links, item) === "FpNodePresentation")
-    .flatMap(item => item.fields);
-  const readField = (key: string) => fields.find(field => field.key === key)?.value;
+  const readField = presentationFieldReader(
+    presentationFields(links, metadata, "FpNodePresentation"),
+  );
   const readSlot = (key: string) => finiteSlot(key, readField(key));
   const role = readField("role");
   return {
@@ -101,8 +117,9 @@ const adaptPartUsage = (links: Links) => (g: G.PartUsage): PartUsage => {
 };
 
 function edgeLabel(links: Links, metadata: readonly G.MetadataUsage[]): string | undefined {
-  return metadata.filter(item => presentationName(links, item) === "FpEdgePresentation")
-    .flatMap(item => item.fields).find(field => field.key === "label")?.value;
+  return presentationFieldReader(
+    presentationFields(links, metadata, "FpEdgePresentation"),
+  )("label");
 }
 
 const adaptConnection = (links: Links) => (g: G.ConnectionUsage): ConnectionUsage => ({
@@ -295,7 +312,7 @@ const adaptActionDef = (links: Links) => (g: G.ActionDef): ActionDef => {
 function adaptViewUsage(g: G.ViewUsage, packageName: string, links: Links): ViewUsage {
   const options = g.members.filter(G.isMetadataUsage)
     .find(metadata => presentationName(links, metadata) === "FpViewPresentation");
-  const option = (key: string) => options?.fields.find(field => field.key === key)?.value;
+  const option = presentationFieldReader(options?.fields ?? []);
   const doc = g.members.find(G.isDocumentation);
   const docMatch = doc?.text.match(/^doc\s*\/\*([\s\S]*)\*\/$/);
   const direction = option("direction");
