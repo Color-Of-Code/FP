@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
-  shortenEnd,
   polylineToD,
   roundedPolylineToD,
 } from "./wires.ts";
+import { shortenEnd } from "./wire-geometry.ts";
 import { requireAt } from "../lib/fp.ts";
 
 // ── shortenEnd ─────────────────────────────────────────────────────────────

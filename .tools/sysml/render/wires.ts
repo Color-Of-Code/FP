@@ -14,8 +14,8 @@ import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { positionEdgeLabel, type LabelBlocker } from "../layout/labels.ts";
 import type { WireCrossing } from "./crossings.ts";
-import { cornersOf, prepareWire, shortenEnd } from "./wire-geometry.ts";
-export { shortenEnd, cornersOf } from "./wire-geometry.ts";
+import type { PreparedWire } from "./wire-geometry.ts";
+import { cornersOf } from "./wire-geometry.ts";
 
 type Point = EdgePolyline[number];
 export const JUMP_RADIUS = 3.5;
@@ -50,10 +50,15 @@ export function polylineToD(pts: readonly (readonly [number, number])[]): string
  * corner with a quadratic Bézier fillet.  The fillet radius is clamped to
  * half the length of the shorter adjacent segment so corners never overshoot.
  */
-export function roundedPolylineToD(pts: EdgePolyline, radius: number, jumps: readonly WireCrossing[] = []): string {
+export function roundedPolylineToD(
+  pts: EdgePolyline,
+  radius: number,
+  jumps: readonly WireCrossing[] = [],
+  prepared?: PreparedWire,
+): string {
   if (pts.length === 0) return "";
   if (pts.length <= 2 && jumps.length === 0) return polylineToD(pts);
-  const corners = cornersOf(pts, radius);
+  const corners = prepared?.corners ?? cornersOf(pts, radius);
   const runs = adjacentPairs(pts).map(([a0, b], i) => {
     const corner = corners[i + 1];
     const a = corners[i]?.after ?? a0;
@@ -76,6 +81,7 @@ interface WireStyle {
 }
 
 export interface WireRenderDecorations {
+  readonly prepared?: PreparedWire;
   readonly labelObstacles?: readonly GNode[];
   readonly jumps?: readonly WireCrossing[];
   readonly underpasses?: readonly WireCrossing[];
@@ -153,12 +159,14 @@ export function renderGEdge(
   const underpasses = decorations.underpasses ?? [];
   const labelBlockers = decorations.labelBlockers ?? [];
   const labelWires = decorations.labelWires ?? [];
+  const prepared = decorations.prepared;
   const style = wireStyle(e);
-  const prepared = prepareWire({ edge: e, path: pts });
   // Note attachments have no arrowhead, so they keep their original endpoints.
   const d = isNoteAttachment(e)
-    ? (jumps.length > 0 ? roundedPolylineToD(prepared.points, 0, jumps) : polylineToD(prepared.points))
-    : roundedPolylineToD(prepared.points, CORNER_RADIUS, jumps);
+    ? (jumps.length > 0
+      ? roundedPolylineToD(prepared?.points ?? pts, 0, jumps, prepared)
+      : polylineToD(prepared?.points ?? pts))
+    : roundedPolylineToD(prepared?.points ?? pts, CORNER_RADIUS, jumps, prepared);
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;
