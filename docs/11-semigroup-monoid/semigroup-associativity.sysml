@@ -17,7 +17,7 @@ package SemigroupAssociativity {
                 :>> label = "x = [1]";
                 :>> laneId = "leftGrouping";
                 :>> laneLabel = "(x <> y) <> z";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item y1 {
@@ -25,7 +25,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "y = [2]";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action xy : Combine {
@@ -34,7 +34,7 @@ package SemigroupAssociativity {
                 :>> role = "function";
                 :>> tooltip = "Combine x and y first.";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item xy1 {
@@ -42,7 +42,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "[1, 2]";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item z1 {
@@ -50,7 +50,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "z = [3]";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action xyz : Combine {
@@ -59,7 +59,7 @@ package SemigroupAssociativity {
                 :>> role = "function";
                 :>> tooltip = "Then combine the result with z.";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item leftResult {
@@ -67,7 +67,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "[1, 2, 3]";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
         item same {
@@ -77,7 +77,7 @@ package SemigroupAssociativity {
                 :>> role = "function";
                 :>> tooltip = "Both groupings produce the same result.";
                 :>> laneId = "leftGrouping";
-                :>> laneMemberOrder = "5";
+                :>> laneSlot = "5";
             }
         }
         item y2 {
@@ -86,7 +86,7 @@ package SemigroupAssociativity {
                 :>> label = "y = [2]";
                 :>> laneId = "rightGrouping";
                 :>> laneLabel = "x <> (y <> z)";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item z2 {
@@ -94,7 +94,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "z = [3]";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action yz : Combine {
@@ -103,7 +103,7 @@ package SemigroupAssociativity {
                 :>> role = "function";
                 :>> tooltip = "Combine y and z first.";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item x2 {
@@ -111,7 +111,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "x = [1]";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item yz2 {
@@ -119,7 +119,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "[2, 3]";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action xyz2 : Combine {
@@ -128,7 +128,7 @@ package SemigroupAssociativity {
                 :>> role = "function";
                 :>> tooltip = "Then combine x with the result.";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item rightResult {
@@ -136,7 +136,7 @@ package SemigroupAssociativity {
             @FpNodePresentation {
                 :>> label = "[1, 2, 3]";
                 :>> laneId = "rightGrouping";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 

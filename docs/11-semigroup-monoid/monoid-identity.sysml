@@ -17,7 +17,7 @@ package MonoidIdentity {
                 :>> label = "mempty = []";
                 :>> laneId = "leftIdentity";
                 :>> laneLabel = "mempty <> x";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item x1 {
@@ -25,7 +25,7 @@ package MonoidIdentity {
             @FpNodePresentation {
                 :>> label = "x = [1]";
                 :>> laneId = "leftIdentity";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action emptyX : Combine {
@@ -34,7 +34,7 @@ package MonoidIdentity {
                 :>> role = "function";
                 :>> tooltip = "Combine mempty with x.";
                 :>> laneId = "leftIdentity";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item leftResult {
@@ -42,7 +42,7 @@ package MonoidIdentity {
             @FpNodePresentation {
                 :>> label = "[1] = x";
                 :>> laneId = "leftIdentity";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item x2 {
@@ -51,7 +51,7 @@ package MonoidIdentity {
                 :>> label = "x = [1]";
                 :>> laneId = "rightIdentity";
                 :>> laneLabel = "x <> mempty";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item empty2 {
@@ -59,7 +59,7 @@ package MonoidIdentity {
             @FpNodePresentation {
                 :>> label = "mempty = []";
                 :>> laneId = "rightIdentity";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action xEmpty : Combine {
@@ -68,7 +68,7 @@ package MonoidIdentity {
                 :>> role = "function";
                 :>> tooltip = "Combine x with mempty.";
                 :>> laneId = "rightIdentity";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item rightResult {
@@ -76,7 +76,7 @@ package MonoidIdentity {
             @FpNodePresentation {
                 :>> label = "[1] = x";
                 :>> laneId = "rightIdentity";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

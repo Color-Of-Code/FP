@@ -94,7 +94,7 @@
                 "role": "function",
                 "tooltip": "Currying changes the call shape; it supplies no values.",
                 "laneId": "build",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -104,7 +104,7 @@
                 "role": "function",
                 "tooltip": "Call the curried function with a.",
                 "laneId": "first",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "action",
@@ -114,7 +114,7 @@
                 "role": "function",
                 "tooltip": "Call the returned function with b.",
                 "laneId": "second",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -132,7 +132,7 @@
                 "tooltip": "One argument: the input is a pair.",
                 "laneId": "build",
                 "laneLabel": "Curry the function",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -147,7 +147,7 @@
                 "role": "hof",
                 "tooltip": "The curried function takes a first, then returns a function for b.",
                 "laneId": "build",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -162,7 +162,7 @@
                 "role": "value",
                 "laneId": "first",
                 "laneLabel": "Call 1",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -177,7 +177,7 @@
                 "role": "hof",
                 "tooltip": "The first call returns this function for the second call.",
                 "laneId": "first",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "item",
@@ -192,7 +192,7 @@
                 "role": "value",
                 "laneId": "second",
                 "laneLabel": "Call 2",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -206,7 +206,7 @@
                 "label": "c",
                 "role": "value",
                 "laneId": "second",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -275,7 +275,7 @@
                   "applyFirst",
                   "partialFunction"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   2,
                   3
@@ -290,7 +290,7 @@
                   "applySecond",
                   "result"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   3,
                   4

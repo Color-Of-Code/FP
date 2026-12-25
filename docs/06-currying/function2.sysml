@@ -19,7 +19,7 @@ package Function2PartialApplication {
                 :>> tooltip = "a = 5 — fixed when add5 was created; captured in the closure, never passed again";
                 :>> laneId = "captured";
                 :>> laneLabel = "Captured argument";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -30,7 +30,7 @@ package Function2PartialApplication {
                 :>> tooltip = "b : Int — actual parameter, supplied on every call: add5(3)";
                 :>> laneId = "call";
                 :>> laneLabel = "Call add5";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         port result {
@@ -39,7 +39,7 @@ package Function2PartialApplication {
                 :>> typeLabel = "Int";
                 :>> tooltip = "result : Int — what each call returns: add5(3) = 8";
                 :>> laneId = "call";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -49,7 +49,7 @@ package Function2PartialApplication {
                 :>> role = "function";
                 :>> tooltip = "add : (Int, Int) => Int — the original two-parameter function, unchanged";
                 :>> laneId = "call";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
             port b {
                 in value : ScalarValues::Integer;

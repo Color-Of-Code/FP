@@ -70,7 +70,7 @@ package ParserMotivationWith {
                 :>> tooltip = "λd. letter >>= λl. pure (d, l). HOF argument — captures d and produces a Parser (Char, Char).";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -81,7 +81,7 @@ package ParserMotivationWith {
                 :>> tooltip = "digit : Parser Char — consumes one digit, leaves the rest of the string in its state.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Parser monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -90,7 +90,7 @@ package ParserMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : runs letter on the input that digit left behind. Failure in either step short-circuits.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -102,7 +102,7 @@ package ParserMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "runParser supplies the input string and returns (value, rest) — or Nothing if any step failed.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 

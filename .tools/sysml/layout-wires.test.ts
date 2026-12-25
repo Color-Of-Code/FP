@@ -360,8 +360,8 @@ describe("lanes", () => {
 
   it("places vertical lanes side by side and routes a function into the matching row", async () => {
     const columns = [
-      { id: "functions", members: ["h"], memberOrders: [1] },
-      { id: "list", members: ["x", "bind", "result"], memberOrders: [0, 1, 2] },
+      { id: "functions", members: ["h"], memberSlots: [1] },
+      { id: "list", members: ["x", "bind", "result"], memberSlots: [0, 1, 2] },
     ];
     const layout = await layoutGraph([...nodes, node("result", "object")],
       [...edges, flow("bind", "result", { srcPin: "_" })], "TB", columns);
@@ -431,8 +431,8 @@ describe("lanes", () => {
 
   it("aligns explicit columns on compact row baselines, including unconnected values", () => {
     const columnLanes: LaneSpec[] = [
-      { id: "mapped", label: "Mapped", members: ["input", "output"], memberOrders: [0, 1] },
-      { id: "codomain", label: "Codomain", members: ["unreached"], memberOrders: [1] },
+      { id: "mapped", label: "Mapped", members: ["input", "output"], memberSlots: [0, 1] },
+      { id: "codomain", label: "Codomain", members: ["unreached"], memberSlots: [1] },
     ];
     const placed = [
       node("input", "object", { x: 60, y: 50, w: 110, h: 38 }),
@@ -450,8 +450,8 @@ describe("lanes", () => {
 
   it("grows the canvas and lanes to contain a return wire that loops below its source", async () => {
     const lanes: LaneSpec[] = [
-      { id: "caller", members: ["call"], memberOrders: [0] },
-      { id: "callee", members: ["step", "last"], memberOrders: [1, 2] },
+      { id: "caller", members: ["call"], memberSlots: [0] },
+      { id: "callee", members: ["step", "last"], memberSlots: [1, 2] },
     ];
     const nodes = [
       node("call", "action", { inPins: ["returned"], outPins: ["arg"] }),
@@ -472,7 +472,7 @@ describe("lanes", () => {
   });
 
   it.each(["LR", "TB"] as const)("slides a %s input block across the flow to meet an off-centre pin", async dir => {
-    const lanes: LaneSpec[] = [{ id: "program", members: ["xs", "bind", "result"], memberOrders: [0, 1, 2] }];
+    const lanes: LaneSpec[] = [{ id: "program", members: ["xs", "bind", "result"], memberSlots: [0, 1, 2] }];
     const nodes = [
       node("xs", "object", { w: 100, h: 36 }),
       node("bind", "action", { inPins: ["list", "returned"], outPins: ["done", "element"] }),
@@ -485,7 +485,7 @@ describe("lanes", () => {
       flow("bind", "f", { srcPin: "element", dstPin: "x" }),
       flow("f", "bind", { srcPin: "y", dstPin: "returned" }),
     ];
-    const r = await layoutGraph(nodes, edges, dir, [...lanes, { id: "fn", members: ["f"], memberOrders: [1] }]);
+    const r = await layoutGraph(nodes, edges, dir, [...lanes, { id: "fn", members: ["f"], memberSlots: [1] }]);
     const bind = byId(r.nodes, "bind");
     const across = (p: { x: number; y: number }) => dir === "TB" ? p.x : p.y;
     const ends = ([["xs", "bind", "list", "in"], ["bind", "result", "done", "out"]] as const).map(([from, to, pin, direction]) => {
@@ -500,8 +500,8 @@ describe("lanes", () => {
 
   it("keeps the call row straight when a function arrives at a perpendicular pin", async () => {
     const columnLanes: LaneSpec[] = [
-      { id: "function", members: ["f"], memberOrders: [1] },
-      { id: "call", members: ["arg", "apply", "result"], memberOrders: [0, 1, 2] },
+      { id: "function", members: ["f"], memberSlots: [1] },
+      { id: "call", members: ["arg", "apply", "result"], memberSlots: [0, 1, 2] },
     ];
     const callNodes = [
       node("f", "object", { isHof: true }),

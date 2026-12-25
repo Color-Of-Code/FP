@@ -60,7 +60,7 @@ package FunctionTotality {
                 :>> role = "value";
                 :>> laneId = "quotients";
                 :>> laneLabel = "2 div x (partial)";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -94,7 +94,7 @@ package FunctionTotality {
                 :>> label = "1";
                 :>> role = "value";
                 :>> laneId = "quotients";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

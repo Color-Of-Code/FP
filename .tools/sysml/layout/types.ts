@@ -22,7 +22,7 @@ export interface LaneSpec {
   label?:  string;
   members: string[];
   /** Shared columns (LR) or rows (TB) for aligned views; otherwise members are only ordered. */
-  memberOrders?: number[];
+  memberSlots?: number[];
 }
 
 /** Geometry of one rendered lane band (absolute SVG coordinates). */

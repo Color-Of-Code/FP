@@ -91,7 +91,7 @@ package ReaderMotivationWith {
                 :>> tooltip = "λhost. asksPort >>= λport. pure (host, port). HOF argument — captures host in scope while running asksPort under the same env.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -102,7 +102,7 @@ package ReaderMotivationWith {
                 :>> tooltip = "asks (.host) : Reader Config String — projects host out of the implicit env.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Reader monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -111,7 +111,7 @@ package ReaderMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : runs asksHost with env, then runs the continuation (which itself returns a Reader) with the SAME env.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -124,7 +124,7 @@ package ReaderMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λ(host, port). pure (build host port). HOF argument — wraps the pure URL back into Reader.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindPair  : Bind {
@@ -132,7 +132,7 @@ package ReaderMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : final bind — turns the (host, port) pair into the URL via build, lifted with pure.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -144,7 +144,7 @@ package ReaderMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "URL — final value. runReader env supplies the environment exactly once at the top of the chain.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

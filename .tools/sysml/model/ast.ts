@@ -20,7 +20,7 @@ export interface NodePresentation {
   tooltip?: string;
   laneId?: string;
   laneLabel?: string;
-  laneMemberOrder?: number;
+  laneSlot?: number;
 }
 
 /** A diagram element that has an identifier and presentation metadata. */
@@ -164,7 +164,7 @@ export interface LaneBlock {
   id:      string;
   label?:  string;
   members: string[];
-  memberOrders?: number[];
+  memberSlots?: number[];
 }
 
 export interface ActionBody extends PresentationMaps {

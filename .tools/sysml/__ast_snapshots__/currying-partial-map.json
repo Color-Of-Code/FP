@@ -109,7 +109,7 @@
                 "role": "function",
                 "tooltip": "Call add5 with 3.",
                 "laneId": "call",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "action",
@@ -119,7 +119,7 @@
                 "role": "function",
                 "tooltip": "Call curriedAdd with 5 to return add5.",
                 "laneId": "build",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -129,7 +129,7 @@
                 "role": "function",
                 "tooltip": "map applies add5 to each list element.",
                 "laneId": "map",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               }
             ],
             "items": [
@@ -146,7 +146,7 @@
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call add5 once",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -160,7 +160,7 @@
                 "label": "8",
                 "role": "value",
                 "laneId": "call",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "item",
@@ -175,7 +175,7 @@
                 "role": "value",
                 "laneId": "build",
                 "laneLabel": "Build add5 once",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -190,7 +190,7 @@
                 "role": "hof",
                 "tooltip": "The returned function keeps 5 and waits for its input.",
                 "laneId": "build",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -205,7 +205,7 @@
                 "role": "value",
                 "laneId": "map",
                 "laneLabel": "Map add5",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -220,7 +220,7 @@
                 "role": "value",
                 "tooltip": "Each element is increased by 5; the list order is unchanged.",
                 "laneId": "map",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "decisions": [],
@@ -281,7 +281,7 @@
                   "apply",
                   "eight"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   2,
                   3
@@ -306,7 +306,7 @@
                   "map",
                   "results"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   2,
                   3

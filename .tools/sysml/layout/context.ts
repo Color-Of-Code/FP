@@ -50,7 +50,7 @@ export function buildContext(
   );
   const laneColumnOf = new Map(
     rankdir === "LR" ? lanes.flatMap(l => l.members.flatMap((id, i) => {
-      const column = l.memberOrders?.[i];
+      const column = l.memberSlots?.[i];
       return column !== undefined && Number.isFinite(column) && nodeIndex.has(id)
         ? [[id, column] as const] : [];
     })) : [],

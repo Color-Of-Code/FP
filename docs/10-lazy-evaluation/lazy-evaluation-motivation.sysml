@@ -17,14 +17,14 @@ package LazyEvaluationMotivation {
                 :>> label = "[2..1000]";
                 :>> laneId = "eager";
                 :>> laneLabel = "Eager: each step finishes a whole list";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action eagerFilter : Step {
             @FpNodePresentation {
                 :>> label = "filter isPrime";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item storedPrimes {
@@ -32,14 +32,14 @@ package LazyEvaluationMotivation {
             @FpNodePresentation {
                 :>> label = "168 primes";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action eagerTake : Step {
             @FpNodePresentation {
                 :>> label = "take 3";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item eagerResult {
@@ -48,7 +48,7 @@ package LazyEvaluationMotivation {
                 :>> label = "[2, 3, 5]";
                 :>> role = "value";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 
@@ -58,21 +58,21 @@ package LazyEvaluationMotivation {
                 :>> label = "[2..]";
                 :>> laneId = "lazy";
                 :>> laneLabel = "Lazy: take pulls one value at a time";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action lazyFilter : Step {
             @FpNodePresentation {
                 :>> label = "filter isPrime";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action lazyTake : Step {
             @FpNodePresentation {
                 :>> label = "take 3";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item lazyResult {
@@ -81,7 +81,7 @@ package LazyEvaluationMotivation {
                 :>> label = "[2, 3, 5]";
                 :>> role = "value";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 

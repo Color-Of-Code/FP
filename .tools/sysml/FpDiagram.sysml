@@ -10,7 +10,7 @@ package FpDiagram {
         attribute tooltip : String;
         attribute laneId : String;
         attribute laneLabel : String;
-        attribute laneMemberOrder : String;
+        attribute laneSlot : String;
     }
 
     metadata def FpViewPresentation {

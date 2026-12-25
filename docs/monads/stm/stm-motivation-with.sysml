@@ -66,7 +66,7 @@ package STMMotivationWith {
                 :>> tooltip = "λaVal. writeTVar accountA (aVal - delta) >> readTVar accountB. HOF argument — captures aVal in scope.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -77,7 +77,7 @@ package STMMotivationWith {
                 :>> tooltip = "readTVar accountA : STM Int — STM action. Read tracked, not committed alone.";
                 :>> laneId = "monad";
                 :>> laneLabel = "STM monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -86,7 +86,7 @@ package STMMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences writeA(-delta) and the readB step. Reads/writes accumulate in the transaction.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -97,7 +97,7 @@ package STMMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λbVal. writeTVar accountB (bVal + delta). HOF argument — captures bVal.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindWriteB  : Bind {
@@ -105,7 +105,7 @@ package STMMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences writeB(+delta). Final step before commit.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -117,7 +117,7 @@ package STMMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "atomically — commits all four operations as one unit, or restarts the whole transaction on conflict. No deadlock possible.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

@@ -48,7 +48,7 @@
                 "role": "function",
                 "tooltip": "Combine x and y first.",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -59,7 +59,7 @@
                 "role": "function",
                 "tooltip": "Then combine the result with z.",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "action",
@@ -70,7 +70,7 @@
                 "role": "function",
                 "tooltip": "Combine y and z first.",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -81,7 +81,7 @@
                 "role": "function",
                 "tooltip": "Then combine x with the result.",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -97,7 +97,7 @@
                 "label": "x = [1]",
                 "laneId": "leftGrouping",
                 "laneLabel": "(x <> y) <> z",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -110,7 +110,7 @@
                 ],
                 "label": "y = [2]",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -123,7 +123,7 @@
                 ],
                 "label": "[1, 2]",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -136,7 +136,7 @@
                 ],
                 "label": "z = [3]",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -149,7 +149,7 @@
                 ],
                 "label": "[1, 2, 3]",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               },
               {
                 "kind": "item",
@@ -164,7 +164,7 @@
                 "role": "function",
                 "tooltip": "Both groupings produce the same result.",
                 "laneId": "leftGrouping",
-                "laneMemberOrder": 5
+                "laneSlot": 5
               },
               {
                 "kind": "item",
@@ -178,7 +178,7 @@
                 "label": "y = [2]",
                 "laneId": "rightGrouping",
                 "laneLabel": "x <> (y <> z)",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -191,7 +191,7 @@
                 ],
                 "label": "z = [3]",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -204,7 +204,7 @@
                 ],
                 "label": "x = [1]",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -217,7 +217,7 @@
                 ],
                 "label": "[2, 3]",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -230,7 +230,7 @@
                 ],
                 "label": "[1, 2, 3]",
                 "laneId": "rightGrouping",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -324,7 +324,7 @@
                   "leftResult",
                   "same"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   0,
                   1,
@@ -348,7 +348,7 @@
                   "xyz2",
                   "rightResult"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   0,
                   1,

@@ -147,7 +147,7 @@
                 "tooltip": "pure : A → State s A. Returns (a, s) — leaves s untouched.",
                 "laneId": "monad",
                 "laneLabel": "State monad",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "action",
@@ -157,7 +157,7 @@
                 "role": "function",
                 "tooltip": ">>= : runs the State action, threads s' into step1, returns step1's (b, s'').",
                 "laneId": "monad",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -167,7 +167,7 @@
                 "role": "function",
                 "tooltip": ">>= : threads the latest state into step2 automatically. No way to supply the wrong state.",
                 "laneId": "monad",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "action",
@@ -177,7 +177,7 @@
                 "role": "function",
                 "tooltip": ">>= : threads the latest state into step3 automatically.",
                 "laneId": "monad",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -206,7 +206,7 @@
                 "tooltip": "Plain input value of type A — does not include the state.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -221,7 +221,7 @@
                 "role": "hof",
                 "tooltip": "step1 : A → State s B. HOF argument — its input is A, not State s A.",
                 "laneId": "plain",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "item",
@@ -236,7 +236,7 @@
                 "role": "hof",
                 "tooltip": "step2 : B → State s C. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -251,7 +251,7 @@
                 "role": "hof",
                 "tooltip": "step3 : C → State s D. Same: supplied to bind as the continuation.",
                 "laneId": "plain",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "item",
@@ -266,7 +266,7 @@
                 "role": "type",
                 "tooltip": "runState s0 supplies the initial state and returns the final value alongside the final state.",
                 "laneId": "plain",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],

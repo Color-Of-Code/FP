@@ -92,7 +92,7 @@ package EitherMotivationWith {
                 :>> tooltip = "Raw input — for example a request body or untrusted user data.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -103,7 +103,7 @@ package EitherMotivationWith {
                 :>> tooltip = "pure : String → Either e String. Lifts the plain value so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Either monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -115,7 +115,7 @@ package EitherMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "parse : String → Either e Parsed. HOF argument — its input is String, not Either e String, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindParse    : Bind {
@@ -123,7 +123,7 @@ package EitherMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Either e String and (String → Either e Parsed). Right-path runs parse; Left propagates.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -134,7 +134,7 @@ package EitherMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "validate : Parsed → Either e Valid. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action bindValidate : Bind {
@@ -142,7 +142,7 @@ package EitherMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Either e Parsed and (Parsed → Either e Valid). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -153,7 +153,7 @@ package EitherMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "save : Valid → Either e Saved. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         action bindSave     : Bind {
@@ -161,7 +161,7 @@ package EitherMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Either e Valid and (Valid → Either e Saved). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 
@@ -173,7 +173,7 @@ package EitherMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "Either e Saved — Right on the happy path; the very first Left otherwise.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 

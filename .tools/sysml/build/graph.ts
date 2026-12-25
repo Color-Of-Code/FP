@@ -24,7 +24,7 @@ export const buildLaneSpecs = (
   id: lane.id,
   label: lane.label,
   members: lane.members,
-  memberOrders: alignLaneColumns ? lane.memberOrders ?? lane.members.map((_, i) => i) : undefined,
+  memberSlots: alignLaneColumns ? lane.memberSlots ?? lane.members.map((_, i) => i) : undefined,
 }));
 
 // ── Node-map builder (used by every renderer) ─────────────────────────────

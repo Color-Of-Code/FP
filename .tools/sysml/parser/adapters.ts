@@ -30,15 +30,15 @@ const ROLE_NAMES: readonly Role[] = [
   "hof", "type", "value", "function", "initial", "final", "decision", "merge", "note",
 ];
 
-function finiteOrder(key: string, value: string | undefined): number | undefined {
+function finiteSlot(key: string, value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
-  const order = Number(value);
-  if (value.trim() === "" || !Number.isFinite(order)) {
+  const slot = Number(value);
+  if (value.trim() === "" || !Number.isFinite(slot)) {
     throw new Error(
       `Invalid FpNodePresentation.${key} value ${JSON.stringify(value)}: expected a finite number.`,
     );
   }
-  return order;
+  return slot;
 }
 
 function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = []): NodePresentation {
@@ -46,7 +46,7 @@ function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = [
     .filter(item => presentationName(links, item) === "FpNodePresentation")
     .flatMap(item => item.fields);
   const readField = (key: string) => fields.find(field => field.key === key)?.value;
-  const readOrder = (key: string) => finiteOrder(key, readField(key));
+  const readSlot = (key: string) => finiteSlot(key, readField(key));
   const role = readField("role");
   return {
     label: readField("label"),
@@ -55,7 +55,7 @@ function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = [
     tooltip: readField("tooltip"),
     laneId: readField("laneId"),
     laneLabel: readField("laneLabel"),
-    laneMemberOrder: readOrder("laneMemberOrder"),
+    laneSlot: readSlot("laneSlot"),
   };
 }
 
@@ -227,15 +227,15 @@ function adaptLanes(
     }
     const sorted = sortBy(entries.map((node, index) => ({
       member: node.id,
-      memberOrder: node.laneMemberOrder ?? index,
-    })), entry => entry.memberOrder);
-    const memberOrders = sorted.map(entry => entry.memberOrder);
+      memberSlot: node.laneSlot ?? index,
+    })), entry => entry.memberSlot);
+    const memberSlots = sorted.map(entry => entry.memberSlot);
     return {
       kind: "lane",
       id,
       label,
       members: sorted.map(entry => entry.member),
-      ...(memberOrders.some((column, i) => column !== i) ? { memberOrders } : {}),
+      ...(memberSlots.some((column, i) => column !== i) ? { memberSlots } : {}),
     };
   });
 }

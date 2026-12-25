@@ -8,7 +8,7 @@ package Immutability {
                 :>> role = "value";
                 :>> laneId = "original";
                 :>> laneLabel = "Original list";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         part ys {
@@ -17,7 +17,7 @@ package Immutability {
                 :>> role = "value";
                 :>> laneId = "prepend";
                 :>> laneLabel = "After prepending 0";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         part head {
@@ -25,7 +25,7 @@ package Immutability {
                 :>> typeLabel = "0";
                 :>> role = "value";
                 :>> laneId = "prepend";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         part shared {
@@ -34,7 +34,7 @@ package Immutability {
                 :>> role = "value";
                 :>> tooltip = "The whole original list and the tail of the new list are the same cells.";
                 :>> laneId = "prepend";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

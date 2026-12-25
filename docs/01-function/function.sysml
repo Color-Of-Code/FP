@@ -35,7 +35,7 @@ package FunctionMapping {
                 :>> label = "1";
                 :>> role = "value";
                 :>> laneId = "domain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item twiceOne {
@@ -61,7 +61,7 @@ package FunctionMapping {
                 :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "domain";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
         item twiceTwo {

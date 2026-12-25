@@ -27,7 +27,7 @@ package CompositionSignature {
                 :>> tooltip = "f : A ⟶ B — fixed when h was built; runs first";
                 :>> laneId = "captured";
                 :>> laneLabel = "Captured functions";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         part g : FunctionBC {
@@ -36,7 +36,7 @@ package CompositionSignature {
                 :>> role = "hof";
                 :>> tooltip = "g : B ⟶ C — fixed when h was built; runs second. Its input type must equal f's output type.";
                 :>> laneId = "captured";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -46,7 +46,7 @@ package CompositionSignature {
                 :>> typeLabel = "A";
                 :>> laneId = "applications";
                 :>> laneLabel = "Run the composition";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
             @FpNodePresentation {
                 :>> tooltip = "x : A — actual parameter, supplied on every call: h x";
@@ -57,7 +57,7 @@ package CompositionSignature {
             @FpNodePresentation {
                 :>> typeLabel = "C";
                 :>> laneId = "applications";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
             @FpNodePresentation {
                 :>> tooltip = "result : C — what each call returns: h x = g (f x)";
@@ -70,7 +70,7 @@ package CompositionSignature {
                 :>> role = "function";
                 :>> tooltip = "First application: f receives x and produces the intermediate value B.";
                 :>> laneId = "applications";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
             port f {
                 in value : FunctionAB;
@@ -98,7 +98,7 @@ package CompositionSignature {
                 :>> role = "function";
                 :>> tooltip = "Second application: g receives f(x) and produces the result C.";
                 :>> laneId = "applications";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
             port g {
                 in value : FunctionBC;

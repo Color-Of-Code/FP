@@ -10,7 +10,7 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias a refers to the same mutable user as b.";
                 :>> laneId = "mutation";
                 :>> laneLabel = "Mutation";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item mutB {
@@ -20,7 +20,7 @@ package ImmutabilityMotivation {
                 :>> role = "value";
                 :>> tooltip = "Alias b refers to the same mutable user as a.";
                 :>> laneId = "mutation";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item mutatedUser {
@@ -30,7 +30,7 @@ package ImmutabilityMotivation {
                 :>> role = "type";
                 :>> tooltip = "The shared record starts at age 30 and mutation changes it to 31.";
                 :>> laneId = "mutation";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -42,7 +42,7 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Alias a still refers to the original user.";
                 :>> laneId = "update";
                 :>> laneLabel = "Immutable update";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         item copyB {
@@ -52,7 +52,7 @@ package ImmutabilityMotivation {
                 :>> role = "value";
                 :>> tooltip = "Alias b still refers to the original user.";
                 :>> laneId = "update";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item original {
@@ -62,7 +62,7 @@ package ImmutabilityMotivation {
                 :>> role = "type";
                 :>> tooltip = "The original user remains at age 30.";
                 :>> laneId = "update";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item older {
@@ -73,7 +73,7 @@ package ImmutabilityMotivation {
                 :>> tooltip = "Only the new value has age 31.";
                 :>> laneId = "copy";
                 :>> laneLabel = "New record";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 

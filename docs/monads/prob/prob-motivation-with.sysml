@@ -69,7 +69,7 @@ package ProbMotivationWith {
                 :>> tooltip = "rollDie : CoinFace → Prob Int. HOF argument — its input is CoinFace, not Prob CoinFace.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -80,7 +80,7 @@ package ProbMotivationWith {
                 :>> tooltip = "biasedCoin : Prob CoinFace — distribution over the coin outcomes.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Prob monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -89,7 +89,7 @@ package ProbMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : applies the conditional distribution to every branch; multiplies probabilities and flattens.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -101,7 +101,7 @@ package ProbMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "Prob Int — the joint distribution. bind has multiplied probabilities and flattened the nested list automatically.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 

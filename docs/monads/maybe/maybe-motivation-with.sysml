@@ -104,7 +104,7 @@ package MaybeMotivationWith {
                 :>> tooltip = "The input: a plain UserId.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -115,7 +115,7 @@ package MaybeMotivationWith {
                 :>> tooltip = "pure : UserId → Maybe UserId. Lifts the plain value into Maybe so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Maybe monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -128,7 +128,7 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_user : UserId → Maybe User. Passed as an argument to bind — its input type is UserId, not Maybe UserId, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindUser     : Bind {
@@ -136,7 +136,7 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe UserId and (UserId → Maybe User). Unwraps Just id and applies findUser; propagates Nothing.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -147,7 +147,7 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_address : User → Maybe Address. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action bindAddr     : Bind {
@@ -155,7 +155,7 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe User and (User → Maybe Address). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -166,7 +166,7 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "find_city : Address → Maybe City. Same: supplied to bind as the continuation.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         action bindCity     : Bind {
@@ -174,7 +174,7 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe Address and (Address → Maybe City). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 
@@ -185,7 +185,7 @@ package MaybeMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "lift_name : City → Maybe String (= pure ∘ .name). Lifts the plain String back into Maybe.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
         action bindName     : Bind {
@@ -193,7 +193,7 @@ package MaybeMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : takes Maybe City and (City → Maybe String). Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 
@@ -205,7 +205,7 @@ package MaybeMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "Maybe String — Just city.name on success; Nothing if any step failed.\nNo explicit null checks anywhere in this chain; pure starts it, bind drives it.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "5";
+                :>> laneSlot = "5";
             }
         }
 

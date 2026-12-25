@@ -42,7 +42,7 @@
                 "definition": "LazyEvaluationMotivation::Step",
                 "label": "filter isPrime",
                 "laneId": "eager",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -51,7 +51,7 @@
                 "definition": "LazyEvaluationMotivation::Step",
                 "label": "take 3",
                 "laneId": "eager",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "action",
@@ -60,7 +60,7 @@
                 "definition": "LazyEvaluationMotivation::Step",
                 "label": "filter isPrime",
                 "laneId": "lazy",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -69,7 +69,7 @@
                 "definition": "LazyEvaluationMotivation::Step",
                 "label": "take 3",
                 "laneId": "lazy",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -85,7 +85,7 @@
                 "label": "[2..1000]",
                 "laneId": "eager",
                 "laneLabel": "Eager: each step finishes a whole list",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -98,7 +98,7 @@
                 ],
                 "label": "168 primes",
                 "laneId": "eager",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -112,7 +112,7 @@
                 "label": "[2, 3, 5]",
                 "role": "value",
                 "laneId": "eager",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               },
               {
                 "kind": "item",
@@ -126,7 +126,7 @@
                 "label": "[2..]",
                 "laneId": "lazy",
                 "laneLabel": "Lazy: take pulls one value at a time",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -140,7 +140,7 @@
                 "label": "[2, 3, 5]",
                 "role": "value",
                 "laneId": "lazy",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -210,7 +210,7 @@
                   "lazyTake",
                   "lazyResult"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   1,
                   3,

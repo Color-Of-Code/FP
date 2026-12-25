@@ -68,20 +68,20 @@ package PropertyBasedTesting {
                 :>> tooltip = "A universally stated law expressed as an executable predicate.";
                 :>> laneId = "property";
                 :>> laneLabel = "Property";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action generate : Generate {
             @FpNodePresentation {
                 :>> laneId = "run";
                 :>> laneLabel = "Run";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action check : Check {
             @FpNodePresentation {
                 :>> laneId = "run";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         decide outcome {
@@ -91,20 +91,20 @@ package PropertyBasedTesting {
             out allPassed : ScalarValues::Boolean;
             @FpNodePresentation {
                 :>> laneId = "run";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action shrink : Shrink {
             @FpNodePresentation {
                 :>> laneId = "failure";
                 :>> laneLabel = "On failure";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action report : Report {
             @FpNodePresentation {
                 :>> laneId = "failure";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item passed {
@@ -112,7 +112,7 @@ package PropertyBasedTesting {
             @FpNodePresentation {
                 :>> label = "all generated cases pass";
                 :>> laneId = "run";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 

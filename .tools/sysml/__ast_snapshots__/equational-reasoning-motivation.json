@@ -103,7 +103,7 @@
                 "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -112,7 +112,7 @@
                 "definition": "EquationalReasoningMotivation::Tick",
                 "role": "function",
                 "laneId": "state",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "action",
@@ -122,7 +122,7 @@
                 "role": "function",
                 "laneId": "sum",
                 "laneLabel": "Returned values",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -139,7 +139,7 @@
                 "role": "value",
                 "laneId": "state",
                 "laneLabel": "Counter state",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -153,7 +153,7 @@
                 "label": "counter 2",
                 "role": "value",
                 "laneId": "state",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               },
               {
                 "kind": "item",
@@ -167,7 +167,7 @@
                 "label": "sum 3",
                 "role": "value",
                 "laneId": "sum",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -220,7 +220,7 @@
                   "tick2",
                   "finish"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   1,
                   2,
@@ -235,7 +235,7 @@
                   "add",
                   "sum"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   3,
                   4
                 ]

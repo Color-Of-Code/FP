@@ -50,7 +50,7 @@
                 "role": "function",
                 "tooltip": "filter keeps inputs for which the predicate is true.",
                 "laneId": "list",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               }
             ],
             "items": [
@@ -68,7 +68,7 @@
                 "tooltip": "even returns true only for even inputs.",
                 "laneId": "function",
                 "laneLabel": "Function argument",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "item",
@@ -83,7 +83,7 @@
                 "role": "value",
                 "laneId": "list",
                 "laneLabel": "List operation",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -97,7 +97,7 @@
                 "label": "[2, 4]",
                 "role": "value",
                 "laneId": "list",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               }
             ],
             "decisions": [],
@@ -129,7 +129,7 @@
                 "members": [
                   "even"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   1
                 ]
               },

@@ -66,13 +66,13 @@ package PropertyBasedTestingMotivation {
                 :>> label = "test(0), test(1), test(-1), …";
                 :>> laneId = "examples";
                 :>> laneLabel = "Example tests";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action examples : RunExamples {
             @FpNodePresentation {
                 :>> laneId = "examples";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item invariant {
@@ -81,26 +81,26 @@ package PropertyBasedTestingMotivation {
                 :>> label = "property holds for all inputs";
                 :>> laneId = "property";
                 :>> laneLabel = "Property";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action generate : GenerateMany {
             @FpNodePresentation {
                 :>> laneId = "generated";
                 :>> laneLabel = "Property tests";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action check : CheckProperty {
             @FpNodePresentation {
                 :>> laneId = "generated";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action shrink : Minimize {
             @FpNodePresentation {
                 :>> laneId = "generated";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 

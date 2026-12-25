@@ -118,10 +118,10 @@ describe("adaptPackage", () => {
   });
 
   it("adapts a PartDef with mixed members", () => {
-    const laneMetadata = (memberOrder: number) => [presentationMetadata("FpNodePresentation", {
+    const laneMetadata = (memberSlot: number) => [presentationMetadata("FpNodePresentation", {
       laneId: "application",
       laneLabel: "Applications",
-      laneMemberOrder: String(memberOrder),
+      laneSlot: String(memberSlot),
     })];
     const port = stub("InlinePort", {
       id: "p1",
@@ -142,7 +142,7 @@ describe("adaptPackage", () => {
       id: "application",
       label: "Applications",
       members: ["port:p1", "cpu"],
-      memberOrders: [0, 2],
+      memberSlots: [0, 2],
     }]);
     expect(pd.shows).toEqual({});
     expect(pd.tooltips).toEqual({});
@@ -158,7 +158,7 @@ describe("adaptPackage", () => {
         tooltip: "object tip",
         laneId: "plain",
         laneLabel: "Plain values",
-        laneMemberOrder: "1",
+        laneSlot: "1",
       })],
     });
     const decision = stub("DecisionNode", { id: "d1", features: [] });
@@ -187,7 +187,7 @@ describe("adaptPackage", () => {
       id: "plain",
       label: "Plain values",
       members: ["o1"],
-      memberOrders: [1],
+      memberSlots: [1],
     });
     expect(ad.shows).toEqual({ o1: "value" });
     expect(ad.tooltips).toEqual({ o1: "object tip" });
@@ -214,20 +214,20 @@ describe("adaptPackage", () => {
     expect(requireAt(actionBody(pkg).items, 0)).toMatchObject({ kind: "item", type: undefined });
   });
 
-  it("preserves absent member order, zero, and explicit lane-member gaps", () => {
+  it("preserves absent member slots, zero, and explicit slot gaps", () => {
     const defaults = requireAt(adaptActivityObjects({}).items, 0);
-    expect(defaults.laneMemberOrder).toBeUndefined();
+    expect(defaults.laneSlot).toBeUndefined();
 
     const activity = adaptActivityObjects(
       {
         laneId: "captured",
         laneLabel: "Captured",
-        laneMemberOrder: "0",
+        laneSlot: "0",
       },
       {
         laneId: "captured",
         laneLabel: "Captured",
-        laneMemberOrder: "2",
+        laneSlot: "2",
       },
     );
     expect(activity.lanes).toEqual([{
@@ -235,7 +235,7 @@ describe("adaptPackage", () => {
       id: "captured",
       label: "Captured",
       members: ["item-0", "item-1"],
-      memberOrders: [0, 2],
+      memberSlots: [0, 2],
     }]);
   });
 
@@ -244,10 +244,10 @@ describe("adaptPackage", () => {
       { laneId: "10" },
       { laneId: "2", laneLabel: "B" },
       { laneId: "10", laneLabel: "A" },
-      { laneId: "10", laneMemberOrder: "4" },
+      { laneId: "10", laneSlot: "4" },
     );
     expect(activity.lanes).toEqual([
-      { kind: "lane", id: "10", label: "A", members: ["item-0", "item-2", "item-3"], memberOrders: [0, 1, 4] },
+      { kind: "lane", id: "10", label: "A", members: ["item-0", "item-2", "item-3"], memberSlots: [0, 1, 4] },
       { kind: "lane", id: "2", label: "B", members: ["item-1"] },
     ]);
   });
@@ -265,18 +265,18 @@ describe("adaptPackage", () => {
 
   it("uses the first matching presentation field across metadata blocks", () => {
     const object = adaptActivityObjectWithMetadata(
-      { role: "value", laneMemberOrder: "0" },
-      { role: "type", tooltip: "second block", laneMemberOrder: "Infinity" },
+      { role: "value", laneSlot: "0" },
+      { role: "type", tooltip: "second block", laneSlot: "Infinity" },
     );
 
     expect(object.role).toBe("value");
     expect(object.tooltip).toBe("second block");
-    expect(object.laneMemberOrder).toBe(0);
+    expect(object.laneSlot).toBe(0);
   });
 
   it.each([
-    ["laneMemberOrder", "NaN"],
-    ["laneMemberOrder", ""],
+    ["laneSlot", "NaN"],
+    ["laneSlot", ""],
   ])("rejects invalid %s value %j", (field, value) => {
     expect(() => adaptActivityObjects({ [field]: value })).toThrow(
       `Invalid FpNodePresentation.${field} value ${JSON.stringify(value)}`,

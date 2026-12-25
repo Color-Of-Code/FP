@@ -29,7 +29,7 @@ package FilterSelects {
                 :>> tooltip = "even returns true only for even inputs.";
                 :>> laneId = "function";
                 :>> laneLabel = "Function argument";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item values {
@@ -39,7 +39,7 @@ package FilterSelects {
                 :>> role = "value";
                 :>> laneId = "list";
                 :>> laneLabel = "List operation";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action 'filter' : FilterEven {
@@ -47,7 +47,7 @@ package FilterSelects {
                 :>> role = "function";
                 :>> tooltip = "filter keeps inputs for which the predicate is true.";
                 :>> laneId = "list";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item evens {
@@ -56,7 +56,7 @@ package FilterSelects {
                 :>> label = "[2, 4]";
                 :>> role = "value";
                 :>> laneId = "list";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

@@ -212,17 +212,17 @@ view diagram : FpActivityView {
 }
 ```
 
-| Metadata field          | Purpose                                                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `label`                 | Overrides the visible caption. An empty pin label hides its caption without changing its name.                       |
-| `typeLabel`             | Text to display in place of the type in a part or boundary port caption, without changing the model type.            |
-| `role`                  | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.                |
-| `tooltip`               | Adds hover text to a node.                                                                                           |
-| `laneId`, `laneLabel`   | Give every member the lane ID. Set the label once per lane.                                                          |
-| `laneMemberOrder`       | Member positions default to declaration order within each lane, starting at `0`.                                     |
-| View `name`             | Short frame label.                                                                                                   |
-| View `direction`        | `LR` runs left to right in horizontal lanes. `TB` runs top to bottom in vertical lanes.                              |
-| View `alignLaneColumns` | Set to `"true"` to align equal `laneMemberOrder` values across lanes: a shared column in `LR`, a shared row in `TB`. |
+| Metadata field          | Purpose                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `label`                 | Overrides the visible caption. An empty pin label hides its caption without changing its name.                |
+| `typeLabel`             | Text to display in place of the type in a part or boundary port caption, without changing the model type.     |
+| `role`                  | Selects node styling: `hof`, `type`, `value`, `function`, `initial`, `final`, `decision`, or `merge`.         |
+| `tooltip`               | Adds hover text to a node.                                                                                    |
+| `laneId`, `laneLabel`   | Give every member the lane ID. Set the label once per lane.                                                   |
+| `laneSlot`              | Member slots default to declaration order within each lane, starting at `0`. Members sharing a slot stack.    |
+| View `name`             | Short frame label.                                                                                            |
+| View `direction`        | `LR` runs left to right in horizontal lanes. `TB` runs top to bottom in vertical lanes.                       |
+| View `alignLaneColumns` | Set to `"true"` to align equal `laneSlot` values across lanes: a shared column in `LR`, a shared row in `TB`. |
 
 Each source has exactly one `view` that exposes exactly one definition. `expose` selects what is
 visible and `render` selects how it is presented: `fpActivityDiagram` for an `FpActivityView`,
@@ -234,16 +234,16 @@ For an activity showing a type-class operation, use its canonical name in the fr
 `bind`, not `>>=` or `flatMap`). Put operator and language aliases in the view's `doc` text.
 
 Within one definition, lanes follow the first appearance of their `laneId` in source order. Set
-`laneLabel` on the first member only. Use `laneMemberOrder` to override an individual position. For
-example, in [the doubling diagram](../docs/01-function/function.sysml), the inputs occupy rows `0`,
-`2` and `4` while the five outputs use declaration order.
+`laneLabel` on the first member only. Use `laneSlot` to override an individual slot. For example, in
+[the doubling diagram](../docs/01-function/function.sysml), the inputs occupy rows `0`, `2` and `4`
+while the five outputs use declaration order.
 
-In monad motivation diagrams, declare lanes in flow order and align member positions so higher-order
+In monad motivation diagrams, declare lanes in flow order and align member slots so higher-order
 function inputs sit above their combinators. Lanes are decorative: the flows, not the lanes, express
 direction and semantics.
 
-In a vertical activity grid, assign every node to a lane and give each member a distinct order
-within that lane. Order lanes from left to right and members from top to bottom. For example, the
+In a vertical activity grid, assign every node to a lane and give each member a distinct slot within
+that lane. Order lanes from left to right and members from top to bottom. For example, the
 [List Cartesian product](../docs/monads/list/list-motivation-with.sysml) gives each definition
 (`xs >>= f`, `f x`, and `pairWith x y`) its own lane. Each `bind` sends elements to its function and
 receives the returned lists, so the inner `bind` connects to the outer one through the call and its

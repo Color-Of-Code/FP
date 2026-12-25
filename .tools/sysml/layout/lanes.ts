@@ -419,7 +419,7 @@ interface CanvasAndLanes {
   laneGeoms: LaneGeom[];
 }
 
-/** In a top-down view each lane is a column. Shared member orders leave
+/** In a top-down view each lane is a column. Shared member slots leave
  * empty cells where a step has no corresponding input in another lane. */
 export function verticalLaneLayout(
   nodes: readonly GNode[],
@@ -430,7 +430,7 @@ export function verticalLaneLayout(
     const members = lane.members.map((id, i) => {
       const node = index.get(id);
       if (!node) throw new Error(`Unknown member '${id}' in lane '${lane.id}'`);
-      return { node, row: lane.memberOrders?.[i] ?? i };
+      return { node, row: lane.memberSlots?.[i] ?? i };
     });
     const width = Math.max((lane.label?.length ?? 0) * 7, ...members.map(m => m.node.w))
       + LANE_COLUMN_GAP;
@@ -450,7 +450,7 @@ export function verticalLaneLayout(
   }));
   const positions = new Map(columns.flatMap(({ lane, members, width }, i) => {
     if (new Set(members.map(m => m.row)).size !== members.length) {
-      throw new Error(`Vertical lane '${lane.id}' needs distinct member orders`);
+      throw new Error(`Vertical lane '${lane.id}' needs distinct member slots`);
     }
     const x = requireAt(laneGeoms, i).x + width / 2;
     return members.map(({ node, row }) => [node.id, { x, y: rowY.get(row)! }] as const);

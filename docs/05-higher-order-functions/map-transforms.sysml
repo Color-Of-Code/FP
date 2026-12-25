@@ -29,7 +29,7 @@ package MapTransforms {
                 :>> tooltip = "Square transforms each input value.";
                 :>> laneId = "function";
                 :>> laneLabel = "Function argument";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item values {
@@ -39,7 +39,7 @@ package MapTransforms {
                 :>> role = "value";
                 :>> laneId = "list";
                 :>> laneLabel = "List operation";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action map : MapSquare {
@@ -47,7 +47,7 @@ package MapTransforms {
                 :>> role = "function";
                 :>> tooltip = "map returns one transformed value per input.";
                 :>> laneId = "list";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item squares {
@@ -56,7 +56,7 @@ package MapTransforms {
                 :>> label = "[1, 4, 9, 16]";
                 :>> role = "value";
                 :>> laneId = "list";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 

@@ -50,7 +50,7 @@
                 "role": "function",
                 "tooltip": "map returns one transformed value per input.",
                 "laneId": "list",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               }
             ],
             "items": [
@@ -68,7 +68,7 @@
                 "tooltip": "Square transforms each input value.",
                 "laneId": "function",
                 "laneLabel": "Function argument",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "item",
@@ -83,7 +83,7 @@
                 "role": "value",
                 "laneId": "list",
                 "laneLabel": "List operation",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -97,7 +97,7 @@
                 "label": "[1, 4, 9, 16]",
                 "role": "value",
                 "laneId": "list",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               }
             ],
             "decisions": [],
@@ -129,7 +129,7 @@
                 "members": [
                   "square"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   1
                 ]
               },

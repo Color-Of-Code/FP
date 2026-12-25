@@ -27,7 +27,7 @@ package LazyEvaluation {
             @FpNodePresentation {
                 :>> label = "1 + 1";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
                 :>> laneLabel = "Eager: evaluate arguments, then call";
             }
         }
@@ -35,14 +35,14 @@ package LazyEvaluation {
             @FpNodePresentation {
                 :>> label = "2 * 3";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action pickEager : Pick {
             @FpNodePresentation {
                 :>> label = "pick";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item eagerResult {
@@ -51,7 +51,7 @@ package LazyEvaluation {
                 :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "eager";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 
@@ -60,7 +60,7 @@ package LazyEvaluation {
             @FpNodePresentation {
                 :>> label = "thunk: 1 + 1";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
                 :>> laneLabel = "Lazy: call, then evaluate what is used";
             }
         }
@@ -69,21 +69,21 @@ package LazyEvaluation {
             @FpNodePresentation {
                 :>> label = "thunk: 2 * 3";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action pickLazy : Pick {
             @FpNodePresentation {
                 :>> label = "pick";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action force : Force {
             @FpNodePresentation {
                 :>> label = "force: 1 + 1";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item lazyResult {
@@ -92,7 +92,7 @@ package LazyEvaluation {
                 :>> label = "2";
                 :>> role = "value";
                 :>> laneId = "lazy";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 

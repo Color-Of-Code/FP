@@ -75,7 +75,7 @@
                 "tooltip": ">>= : applies outerFn to every element of xs and concatenates the results.",
                 "laneId": "monad",
                 "laneLabel": "List monad",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "action",
@@ -85,7 +85,7 @@
                 "role": "function",
                 "tooltip": ">>= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.",
                 "laneId": "monad",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -95,7 +95,7 @@
                 "role": "function",
                 "tooltip": "pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.",
                 "laneId": "monad",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               }
             ],
             "items": [
@@ -113,7 +113,7 @@
                 "tooltip": "[A] — first list. Outer iteration.",
                 "laneId": "plain",
                 "laneLabel": "Plain values & functions",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -128,7 +128,7 @@
                 "role": "value",
                 "tooltip": "[B] — second list. Inner iteration (under each x).",
                 "laneId": "plain",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "item",
@@ -143,7 +143,7 @@
                 "role": "hof",
                 "tooltip": "λx. ys >>= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].",
                 "laneId": "plain",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -158,7 +158,7 @@
                 "role": "hof",
                 "tooltip": "λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.",
                 "laneId": "plain",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "item",
@@ -173,7 +173,7 @@
                 "role": "type",
                 "tooltip": "[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.",
                 "laneId": "plain",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],

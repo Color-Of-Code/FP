@@ -77,7 +77,7 @@
                 "label": "1 + 1",
                 "laneId": "eager",
                 "laneLabel": "Eager: evaluate arguments, then call",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "action",
@@ -86,7 +86,7 @@
                 "definition": "LazyEvaluation::Compute",
                 "label": "2 * 3",
                 "laneId": "eager",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "action",
@@ -95,7 +95,7 @@
                 "definition": "LazyEvaluation::Pick",
                 "label": "pick",
                 "laneId": "eager",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -104,7 +104,7 @@
                 "definition": "LazyEvaluation::Pick",
                 "label": "pick",
                 "laneId": "lazy",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -113,7 +113,7 @@
                 "definition": "LazyEvaluation::Force",
                 "label": "force: 1 + 1",
                 "laneId": "lazy",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               }
             ],
             "items": [
@@ -129,7 +129,7 @@
                 "label": "2",
                 "role": "value",
                 "laneId": "eager",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               },
               {
                 "kind": "item",
@@ -143,7 +143,7 @@
                 "label": "thunk: 1 + 1",
                 "laneId": "lazy",
                 "laneLabel": "Lazy: call, then evaluate what is used",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -156,7 +156,7 @@
                 ],
                 "label": "thunk: 2 * 3",
                 "laneId": "lazy",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -170,7 +170,7 @@
                 "label": "2",
                 "role": "value",
                 "laneId": "lazy",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "decisions": [],
@@ -230,7 +230,7 @@
                   "pickEager",
                   "eagerResult"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   0,
                   1,
@@ -248,7 +248,7 @@
                   "force",
                   "lazyResult"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   0,
                   0,
                   1,

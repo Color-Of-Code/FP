@@ -13,12 +13,12 @@ import { buildIbdGraph } from "./ibd.ts";
 import { buildNoteNode } from "./graph.ts";
 import { graphErrors } from "./validate.ts";
 
-const lane = (memberOrders?: number[]): LaneBlock => ({
+const lane = (memberSlots?: number[]): LaneBlock => ({
   kind: "lane",
   id: "lane",
   label: "Lane",
   members: ["first", "second"],
-  ...(memberOrders === undefined ? {} : { memberOrders }),
+  ...(memberSlots === undefined ? {} : { memberSlots }),
 });
 
 const diagram = (diagType: DiagramMeta["diagType"], alignLaneColumns: boolean): DiagramMeta => ({
@@ -28,12 +28,12 @@ const diagram = (diagType: DiagramMeta["diagType"], alignLaneColumns: boolean): 
   alignLaneColumns,
 });
 
-const buildActivityLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
-  const definition = activity([], [lane(memberOrders)]);
+const buildActivityLanes = (alignLaneColumns: boolean, memberSlots?: number[]) => {
+  const definition = activity([], [lane(memberSlots)]);
   return buildActivityGraph(definition, diagram("activity", alignLaneColumns), []).lanes;
 };
 
-const buildIbdLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
+const buildIbdLanes = (alignLaneColumns: boolean, memberSlots?: number[]) => {
   const partDef: PartDef = {
     kind: "partDef",
     name: "Example",
@@ -41,7 +41,7 @@ const buildIbdLanes = (alignLaneColumns: boolean, memberOrders?: number[]) => {
     ports: [],
     connections: [],
     notes: [],
-    lanes: [lane(memberOrders)],
+    lanes: [lane(memberSlots)],
     shows: {},
     tooltips: {},
   };
@@ -134,13 +134,13 @@ describe("buildNoteNode", () => {
 
 const testLaneAlignment = (kind: string, buildLanes: typeof buildActivityLanes): void => {
   describe(`${kind} lane alignment`, () => {
-    it("omits column orders when alignment is disabled", () => {
-      expect(buildLanes(false)[0]?.memberOrders).toBeUndefined();
+    it("omits member slots when alignment is disabled", () => {
+      expect(buildLanes(false)[0]?.memberSlots).toBeUndefined();
     });
 
-    it("preserves explicit gaps and derives member positions when orders are absent", () => {
-      expect(buildLanes(true, [0, 2])[0]?.memberOrders).toEqual([0, 2]);
-      expect(buildLanes(true)[0]?.memberOrders).toEqual([0, 1]);
+    it("preserves explicit gaps and derives member slots when none are given", () => {
+      expect(buildLanes(true, [0, 2])[0]?.memberSlots).toEqual([0, 2]);
+      expect(buildLanes(true)[0]?.memberSlots).toEqual([0, 1]);
     });
   });
 };

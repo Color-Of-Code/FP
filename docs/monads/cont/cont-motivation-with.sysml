@@ -95,7 +95,7 @@ package ContMotivationWith {
                 :>> tooltip = "step1 : b → Cont r c. HOF argument — input is b, not Cont r b.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -107,7 +107,7 @@ package ContMotivationWith {
                 :>> tooltip = "callCC : ((b → Cont r b) → Cont r b) → Cont r b. Captures the current continuation as exit and seeds the chain.";
                 :>> laneId = "monad";
                 :>> laneLabel = "Cont monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -116,7 +116,7 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step1 after callCC. Skipped if exit was already called.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -127,7 +127,7 @@ package ContMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "step2 : c → Cont r d. HOF argument.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindStep2 : Bind {
@@ -135,7 +135,7 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step2. Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -146,7 +146,7 @@ package ContMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "step3 : d → Cont r e. HOF argument.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action bindStep3 : Bind {
@@ -154,7 +154,7 @@ package ContMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences step3. Same pattern.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 
@@ -166,7 +166,7 @@ package ContMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "r — the final continuation result. Reached either by completing the chain or by the exit shortcut.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 

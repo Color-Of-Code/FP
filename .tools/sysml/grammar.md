@@ -34,13 +34,12 @@ and `fpIbdDiagram` rendering **usages** typed by `Views::GraphicalRendering`. Im
 rendering definition is not a valid `render` target. The metadata definitions import
 `ScalarValues::String` and provide presentation information consumed by the local renderer:
 
-- `FpNodePresentation`: node captions, role, tooltip, and explicit lane/member ordering.
+- `FpNodePresentation`: node captions, role, tooltip, and explicit lane slots.
 - `FpViewPresentation`: short diagram name and layout direction.
 - `FpEdgePresentation`: the visible label of a flow, succession, or connection.
 
-Supplied view directions must be `LR` or `TB`, and supplied lane-order values must be finite
-numbers. Omitted values keep their existing defaults; zero and gaps in lane-member order are
-preserved.
+Supplied view directions must be `LR` or `TB`, and supplied lane-slot values must be finite numbers.
+Omitted values keep their existing defaults; zero and gaps in lane slots are preserved.
 
 Write presentation metadata as an owned `@` usage. Its body redefines declared string attributes
 with `:>>` (or `redefines`). For example, inside an activity:
@@ -154,7 +153,7 @@ package Example {
                 :>> tooltip = "The function argument";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -163,7 +162,7 @@ package Example {
                 :>> role = "function";
                 :>> laneId = "monad";
                 :>> laneLabel = "Functor";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         flow from f.value to map.fn;
@@ -195,8 +194,8 @@ order. The view's documentation supplies the SVG title; node tooltips and visual
   connections, and comments must refer to declared endpoints. IBD connections may refer to boundary
   ports by name or to a part port as `part.port`.
 - Put math-heavy captions such as `"F(a ⟶ b)"` in presentation metadata, not type positions.
-- Metadata field values are string literals; lane orders are numeric strings.
-- Lane and lane-member ordering must be explicit to keep the motivation diagrams aligned.
+- Metadata field values are string literals; lane slots are numeric strings.
+- Lane order and lane slots must be explicit to keep the motivation diagrams aligned.
 - Use the independent Pilot validator to check standard-library references and SysML semantics.
 - Run `make -C .tools lint-diagrams` to check view/alt-text consistency, source/output links, and
   the 20-node budget.

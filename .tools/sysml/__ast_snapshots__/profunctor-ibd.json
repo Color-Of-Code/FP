@@ -23,7 +23,7 @@
               "tooltip": "f : A' ⟶ A — pre-map (contravariant): adapts the new input to what h expects; fixed when dimap was applied",
               "laneId": "captured",
               "laneLabel": "Captured functions",
-              "laneMemberOrder": 1
+              "laneSlot": 1
             },
             {
               "kind": "part",
@@ -33,7 +33,7 @@
               "role": "hof",
               "tooltip": "h : A ⟶ B — the original profunctor (here a plain function), left unchanged",
               "laneId": "captured",
-              "laneMemberOrder": 2
+              "laneSlot": 2
             },
             {
               "kind": "part",
@@ -43,7 +43,7 @@
               "role": "hof",
               "tooltip": "g : B ⟶ B' — post-map (covariant): adapts h's output to the new output type",
               "laneId": "captured",
-              "laneMemberOrder": 3
+              "laneSlot": 3
             },
             {
               "kind": "part",
@@ -73,7 +73,7 @@
               "role": "function",
               "tooltip": "Pre-map: turn the new input A' into the A that h expects.",
               "laneId": "applications",
-              "laneMemberOrder": 1
+              "laneSlot": 1
             },
             {
               "kind": "part",
@@ -103,7 +103,7 @@
               "role": "function",
               "tooltip": "The original function, running on the adapted input.",
               "laneId": "applications",
-              "laneMemberOrder": 2
+              "laneSlot": 2
             },
             {
               "kind": "part",
@@ -133,7 +133,7 @@
               "role": "function",
               "tooltip": "Post-map: turn h's B into the new output type B'.",
               "laneId": "applications",
-              "laneMemberOrder": 3
+              "laneSlot": 3
             }
           ],
           "ports": [
@@ -145,7 +145,7 @@
               "tooltip": "x : A' — actual parameter, supplied on every call of the adapted function",
               "laneId": "applications",
               "laneLabel": "Run the adapted function",
-              "laneMemberOrder": 0
+              "laneSlot": 0
             },
             {
               "kind": "port",
@@ -154,7 +154,7 @@
               "typeLabel": "B'",
               "tooltip": "result : B' — what each call returns: g (h (f x))",
               "laneId": "applications",
-              "laneMemberOrder": 4
+              "laneSlot": 4
             }
           ],
           "connections": [
@@ -211,7 +211,7 @@
                 "h",
                 "g"
               ],
-              "memberOrders": [
+              "memberSlots": [
                 1,
                 2,
                 3

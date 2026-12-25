@@ -87,7 +87,7 @@ package IOMotivationWith {
                 :>> tooltip = "FilePath — plain input. Pure callers see only this in the API.";
                 :>> laneId = "plain";
                 :>> laneLabel = "Plain values & functions";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -98,7 +98,7 @@ package IOMotivationWith {
                 :>> tooltip = "pure : FilePath → IO FilePath. Lifts the plain path so the chain can start uniformly with bind.";
                 :>> laneId = "monad";
                 :>> laneLabel = "IO monad";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
 
@@ -110,7 +110,7 @@ package IOMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "readFile : FilePath → IO Config. HOF argument — its input is FilePath, not IO FilePath, so it cannot sit on the main flow.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action bindRead    : Bind {
@@ -118,7 +118,7 @@ package IOMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences readFile after pure. The runtime guarantees this effect happens before the next bind.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
 
@@ -131,7 +131,7 @@ package IOMotivationWith {
                 :>> role = "hof";
                 :>> tooltip = "λcfg. logMessage cfg >> compute cfg : Config → IO Int. HOF argument — runs both side-effects in order, both seeing cfg.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action bindLogComp : Bind {
@@ -139,7 +139,7 @@ package IOMotivationWith {
                 :>> role = "function";
                 :>> tooltip = ">>= : sequences the (logMessage cfg >> compute cfg) continuation. Effect order is deterministic.";
                 :>> laneId = "monad";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
 
@@ -151,7 +151,7 @@ package IOMotivationWith {
                 :>> role = "type";
                 :>> tooltip = "IO Int — the final described program. The runtime (main) is the only thing that actually executes it.";
                 :>> laneId = "plain";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
 

@@ -84,7 +84,7 @@
                 "role": "function",
                 "tooltip": "Adder takes an integer and returns a function.",
                 "laneId": "build",
-                "laneMemberOrder": 1
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -94,7 +94,7 @@
                 "role": "function",
                 "tooltip": "Apply the returned function to 3.",
                 "laneId": "call",
-                "laneMemberOrder": 3
+                "laneSlot": 3
               }
             ],
             "items": [
@@ -111,7 +111,7 @@
                 "role": "value",
                 "laneId": "build",
                 "laneLabel": "Build the function",
-                "laneMemberOrder": 0
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -126,7 +126,7 @@
                 "role": "hof",
                 "tooltip": "The returned function retains the value 5.",
                 "laneId": "build",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -141,7 +141,7 @@
                 "role": "value",
                 "laneId": "call",
                 "laneLabel": "Call the function",
-                "laneMemberOrder": 2
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -155,7 +155,7 @@
                 "label": "8",
                 "role": "value",
                 "laneId": "call",
-                "laneMemberOrder": 4
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -209,7 +209,7 @@
                   "apply",
                   "eight"
                 ],
-                "memberOrders": [
+                "memberSlots": [
                   2,
                   3,
                   4

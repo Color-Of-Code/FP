@@ -28,21 +28,21 @@ package EquationalReasoningMotivation {
                 :>> role = "value";
                 :>> laneId = "state";
                 :>> laneLabel = "Counter state";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action tick1 : Tick {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "state";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         action tick2 : Tick {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "state";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         item finish {
@@ -51,7 +51,7 @@ package EquationalReasoningMotivation {
                 :>> label = "counter 2";
                 :>> role = "value";
                 :>> laneId = "state";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
         action add : Add {
@@ -59,7 +59,7 @@ package EquationalReasoningMotivation {
                 :>> role = "function";
                 :>> laneId = "sum";
                 :>> laneLabel = "Returned values";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item sum {
@@ -68,7 +68,7 @@ package EquationalReasoningMotivation {
                 :>> label = "sum 3";
                 :>> role = "value";
                 :>> laneId = "sum";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 

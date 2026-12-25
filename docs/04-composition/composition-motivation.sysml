@@ -20,14 +20,14 @@ package CompositionLaws {
                 :>> role = "value";
                 :>> laneId = "firstPair";
                 :>> laneLabel = "Package the first two steps";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action add1ThenDouble : IntFunction {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "firstPair";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item eight {
@@ -36,14 +36,14 @@ package CompositionLaws {
                 :>> label = "8";
                 :>> role = "value";
                 :>> laneId = "firstPair";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action square : IntFunction {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "firstPair";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item firstResult {
@@ -52,7 +52,7 @@ package CompositionLaws {
                 :>> label = "64";
                 :>> role = "value";
                 :>> laneId = "firstPair";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 
@@ -63,14 +63,14 @@ package CompositionLaws {
                 :>> role = "value";
                 :>> laneId = "lastPair";
                 :>> laneLabel = "Package the last two steps";
-                :>> laneMemberOrder = "0";
+                :>> laneSlot = "0";
             }
         }
         action add1 : IntFunction {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "lastPair";
-                :>> laneMemberOrder = "1";
+                :>> laneSlot = "1";
             }
         }
         item four {
@@ -79,14 +79,14 @@ package CompositionLaws {
                 :>> label = "4";
                 :>> role = "value";
                 :>> laneId = "lastPair";
-                :>> laneMemberOrder = "2";
+                :>> laneSlot = "2";
             }
         }
         action doubleThenSquare : IntFunction {
             @FpNodePresentation {
                 :>> role = "function";
                 :>> laneId = "lastPair";
-                :>> laneMemberOrder = "3";
+                :>> laneSlot = "3";
             }
         }
         item secondResult {
@@ -95,7 +95,7 @@ package CompositionLaws {
                 :>> label = "64";
                 :>> role = "value";
                 :>> laneId = "lastPair";
-                :>> laneMemberOrder = "4";
+                :>> laneSlot = "4";
             }
         }
 
