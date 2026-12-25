@@ -1,0 +1,394 @@
+{
+  "packages": [
+    {
+      "name": "SemigroupAssociativity",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
+      "portDefs": [],
+      "partDefs": [],
+      "actionDefs": [
+        {
+          "kind": "actionDef",
+          "name": "Combine",
+          "parameters": [
+            {
+              "kind": "parameter",
+              "id": "left",
+              "direction": "in"
+            },
+            {
+              "kind": "parameter",
+              "id": "right",
+              "direction": "in"
+            },
+            {
+              "kind": "parameter",
+              "id": "_",
+              "direction": "out",
+              "label": ""
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Associativity",
+          "parameters": [],
+          "body": {
+            "actions": [
+              {
+                "kind": "action",
+                "id": "xy",
+                "type": "Combine",
+                "definition": "SemigroupAssociativity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Combine x and y first.",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "action",
+                "id": "xyz",
+                "type": "Combine",
+                "definition": "SemigroupAssociativity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Then combine the result with z.",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 3
+              },
+              {
+                "kind": "action",
+                "id": "yz",
+                "type": "Combine",
+                "definition": "SemigroupAssociativity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Combine y and z first.",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "action",
+                "id": "xyz2",
+                "type": "Combine",
+                "definition": "SemigroupAssociativity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Then combine x with the result.",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 3
+              }
+            ],
+            "items": [
+              {
+                "kind": "item",
+                "id": "x1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = [1]",
+                "laneId": "leftGrouping",
+                "laneLabel": "(x <> y) <> z",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "y1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "y = [2]",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "xy1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
+                "label": "[1, 2]",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "z1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "z = [3]",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "leftResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
+                "label": "[1, 2, 3]",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 4
+              },
+              {
+                "kind": "item",
+                "id": "same",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "=",
+                "role": "function",
+                "tooltip": "Both groupings produce the same result.",
+                "laneId": "leftGrouping",
+                "laneMemberOrder": 5
+              },
+              {
+                "kind": "item",
+                "id": "y2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "y = [2]",
+                "laneId": "rightGrouping",
+                "laneLabel": "x <> (y <> z)",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "z2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "z = [3]",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "x2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = [1]",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "yz2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
+                "label": "[2, 3]",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "rightResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
+                "label": "[1, 2, 3]",
+                "laneId": "rightGrouping",
+                "laneMemberOrder": 4
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "x1.value",
+                "to": "xy.left"
+              },
+              {
+                "kind": "flow",
+                "from": "y1.value",
+                "to": "xy.right"
+              },
+              {
+                "kind": "flow",
+                "from": "xy._",
+                "to": "xy1.value"
+              },
+              {
+                "kind": "flow",
+                "from": "xy1.value",
+                "to": "xyz.left"
+              },
+              {
+                "kind": "flow",
+                "from": "z1.value",
+                "to": "xyz.right"
+              },
+              {
+                "kind": "flow",
+                "from": "xyz._",
+                "to": "leftResult.value"
+              },
+              {
+                "kind": "flow",
+                "from": "leftResult.value",
+                "to": "same.value"
+              },
+              {
+                "kind": "flow",
+                "from": "y2.value",
+                "to": "yz.left"
+              },
+              {
+                "kind": "flow",
+                "from": "z2.value",
+                "to": "yz.right"
+              },
+              {
+                "kind": "flow",
+                "from": "yz._",
+                "to": "yz2.value"
+              },
+              {
+                "kind": "flow",
+                "from": "x2.value",
+                "to": "xyz2.left"
+              },
+              {
+                "kind": "flow",
+                "from": "yz2.value",
+                "to": "xyz2.right"
+              },
+              {
+                "kind": "flow",
+                "from": "xyz2._",
+                "to": "rightResult.value"
+              },
+              {
+                "kind": "flow",
+                "from": "rightResult.value",
+                "to": "same.value"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "leftGrouping",
+                "label": "(x <> y) <> z",
+                "members": [
+                  "x1",
+                  "y1",
+                  "xy",
+                  "xy1",
+                  "z1",
+                  "xyz",
+                  "leftResult",
+                  "same"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "rightGrouping",
+                "label": "x <> (y <> z)",
+                "members": [
+                  "y2",
+                  "z2",
+                  "yz",
+                  "x2",
+                  "yz2",
+                  "xyz2",
+                  "rightResult"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            ],
+            "shows": {
+              "xy": "function",
+              "xyz": "function",
+              "yz": "function",
+              "xyz2": "function",
+              "same": "function"
+            },
+            "tooltips": {
+              "xy": "Combine x and y first.",
+              "xyz": "Then combine the result with z.",
+              "yz": "Combine y and z first.",
+              "xyz2": "Then combine x with the result.",
+              "same": "Both groupings produce the same result."
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "SemigroupAssociativity",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "SemigroupAssociativity::Associativity"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
+          "title": " Semigroup associativity law ",
+          "alignLaneColumns": true
+        }
+      ]
+    }
+  ]
+}

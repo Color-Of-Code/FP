@@ -1,0 +1,245 @@
+{
+  "packages": [
+    {
+      "name": "MonoidIdentity",
+      "imports": [
+        {
+          "path": "FpDiagram::*",
+          "visibility": "private"
+        }
+      ],
+      "portDefs": [],
+      "partDefs": [],
+      "actionDefs": [
+        {
+          "kind": "actionDef",
+          "name": "Combine",
+          "parameters": [
+            {
+              "kind": "parameter",
+              "id": "left",
+              "direction": "in"
+            },
+            {
+              "kind": "parameter",
+              "id": "right",
+              "direction": "in"
+            },
+            {
+              "kind": "parameter",
+              "id": "_",
+              "direction": "out",
+              "label": ""
+            }
+          ]
+        },
+        {
+          "kind": "actionDef",
+          "name": "Identity",
+          "parameters": [],
+          "body": {
+            "actions": [
+              {
+                "kind": "action",
+                "id": "emptyX",
+                "type": "Combine",
+                "definition": "MonoidIdentity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Combine mempty with x.",
+                "laneId": "leftIdentity",
+                "laneMemberOrder": 1
+              },
+              {
+                "kind": "action",
+                "id": "xEmpty",
+                "type": "Combine",
+                "definition": "MonoidIdentity::Combine",
+                "label": "<>",
+                "role": "function",
+                "tooltip": "Combine x with mempty.",
+                "laneId": "rightIdentity",
+                "laneMemberOrder": 1
+              }
+            ],
+            "items": [
+              {
+                "kind": "item",
+                "id": "empty1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "mempty = []",
+                "laneId": "leftIdentity",
+                "laneLabel": "mempty <> x",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "x1",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = [1]",
+                "laneId": "leftIdentity",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "leftResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[1] = x",
+                "laneId": "leftIdentity",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "x2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = [1]",
+                "laneId": "rightIdentity",
+                "laneLabel": "x <> mempty",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "empty2",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "mempty = []",
+                "laneId": "rightIdentity",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "rightResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[1] = x",
+                "laneId": "rightIdentity",
+                "laneMemberOrder": 2
+              }
+            ],
+            "decisions": [],
+            "merges": [],
+            "flows": [
+              {
+                "kind": "flow",
+                "from": "empty1.value",
+                "to": "emptyX.left"
+              },
+              {
+                "kind": "flow",
+                "from": "x1.value",
+                "to": "emptyX.right"
+              },
+              {
+                "kind": "flow",
+                "from": "emptyX._",
+                "to": "leftResult.value"
+              },
+              {
+                "kind": "flow",
+                "from": "x2.value",
+                "to": "xEmpty.left"
+              },
+              {
+                "kind": "flow",
+                "from": "empty2.value",
+                "to": "xEmpty.right"
+              },
+              {
+                "kind": "flow",
+                "from": "xEmpty._",
+                "to": "rightResult.value"
+              }
+            ],
+            "successions": [],
+            "notes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "leftIdentity",
+                "label": "mempty <> x",
+                "members": [
+                  "empty1",
+                  "x1",
+                  "emptyX",
+                  "leftResult"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "rightIdentity",
+                "label": "x <> mempty",
+                "members": [
+                  "x2",
+                  "empty2",
+                  "xEmpty",
+                  "rightResult"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  2
+                ]
+              }
+            ],
+            "shows": {
+              "emptyX": "function",
+              "xEmpty": "function"
+            },
+            "tooltips": {
+              "emptyX": "Combine mempty with x.",
+              "xEmpty": "Combine x with mempty."
+            }
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "diagram",
+          "packageName": "MonoidIdentity",
+          "viewType": "FpDiagram::FpActivityView",
+          "exposes": [
+            "MonoidIdentity::Identity"
+          ],
+          "rendering": "FpDiagram::fpActivityDiagram",
+          "title": " Monoid left and right identity laws ",
+          "alignLaneColumns": true
+        }
+      ]
+    }
+  ]
+}

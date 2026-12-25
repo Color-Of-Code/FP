@@ -11,8 +11,6 @@
 **Semigroup** and **Monoid** capture the idea of **combining values** of the same type in an
 associative way. They are among the simplest and most widely useful abstractions in FP.
 
-![Semigroup associativity and monoid identity laws](11-semigroup-monoid/semigroup-monoid.svg)
-
 ## Semigroup
 
 A **semigroup** is a type `a` with an associative binary operation:
@@ -27,6 +25,8 @@ A **semigroup** is a type `a` with an associative binary operation:
 The law guarantees that order of grouping does not matter, only the order of elements. This makes
 parallel reduction safe: split the work arbitrarily, combine the results.
 
+![Semigroup associativity law](11-semigroup-monoid/semigroup-associativity.svg)
+
 ## Monoid
 
 A **monoid** extends a semigroup with an **identity element** `mempty`:
@@ -40,6 +40,8 @@ x <> mempty = x            -- right identity
 ```
 
 `mempty` is a neutral value: combining it with anything leaves that thing unchanged.
+
+![Monoid left and right identity laws](11-semigroup-monoid/monoid-identity.svg)
 
 ## Common instances
 

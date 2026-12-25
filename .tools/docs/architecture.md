@@ -173,11 +173,12 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   centred. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas
   bounds. Aligned columns leave room for wire labels and bends. Within a left-to-right lane, members
   sharing a column stack around the lane centre. A receiving action in its own column can grow to
-  match its named pins to that stack without moving off centre. Top-down activity views place lanes
-  side by side and size each row to its tallest member. In left-to-right views, lower-lane
-  compaction measures each gap from the adjusted predecessor, accounting for edge labels and
-  incoming higher-order function widths without moving members to the right.
-  [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
+  match its named pins to that stack without moving off centre; its single output pin likewise
+  levels with a stacked value it feeds. Top-down activity views place lanes side by side and size
+  each row to its tallest member. In left-to-right views, lower-lane compaction measures each gap
+  from the adjusted predecessor, accounting for edge labels and incoming higher-order function
+  widths without moving members to the right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts
+  routes after placement.
 - **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
   merging edges sends horizontal links through the inter-row routing channel. After placement,
   eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with

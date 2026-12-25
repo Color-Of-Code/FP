@@ -299,6 +299,35 @@ function fitStackedInputs(
   };
 }
 
+/** Move a single east output pin level with the stacked object it feeds. */
+function fitStackedOutput(
+  node: GNode,
+  members: ReadonlyMap<string, GNode>,
+  edges: readonly GEdge[],
+): GNode {
+  const pins = node.pinBoxes;
+  const outputs = Object.entries(pins?.out ?? {});
+  const [entry] = outputs;
+  if (!pins || !entry || outputs.length !== 1) return node;
+  const [output, box] = entry;
+  const outgoing = edges.filter(isObjectFlow).filter(e => e.from === node.id);
+  const targets = outgoing.flatMap(e => members.get(e.to) ?? []);
+  const target = targets[0];
+  if (box.side !== "E" || outgoing.length !== 1 || !target || target.x <= node.x
+    || target.kind !== "object" || target.boundaryPort || target.y === node.y) return node;
+
+  const clearance = ACTION_RX + PIN_SZ / 2;
+  const h = Math.max(node.h, 2 * (clearance + Math.abs(target.y - node.y)));
+  const shift = (h - node.h) / 2;
+  return {
+    ...node, h,
+    pinBoxes: {
+      in: Object.fromEntries(Object.entries(pins.in).map(([pin, b]) => [pin, { ...b, y: b.y + shift }])),
+      out: { [output]: { ...box, y: target.y - node.y + (h - PIN_SZ) / 2 } },
+    },
+  };
+}
+
 /** Stack overlapping members, then place each lane below the previous lane's content. */
 function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
   const { lanes, laneColumnOf } = ctx;
@@ -318,7 +347,7 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
           const stacks = columns.map(stackColumn);
           const centered = indexNodes(stacks.flat());
           const fitted = stacks.flatMap(stack => stack.length === 1
-            ? [fitStackedInputs(requireAt(stack, 0), centered, edges)]
+            ? [fitStackedOutput(fitStackedInputs(requireAt(stack, 0), centered, edges), centered, edges)]
             : stack);
           const dy = Math.max(-TOP_LANE_NODE_SHIFT, floor) + stackedLaneInset(lane.label) - top(fitted);
           return {

@@ -121,6 +121,16 @@ it("fits both pick blocks to straight wires and centres the results below the la
   expect(blocks("force: 1 \\+ 1").map(force => force.y)).toEqual([laneCentres[1]]);
 });
 
+it("levels a lone action's output with the stacked value it feeds", async () => {
+  const file = path.join(repoRoot, "docs/11-semigroup-monoid/semigroup-associativity.sysml");
+  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "semigroup-associativity");
+
+  const wires = [...svg.matchAll(/<g class="edge">\s*<path d="([^"]+)"/g)].map(([, d]) => d ?? "");
+  const bent = wires.filter(d => !/^M[\d.]+,([\d.]+) L[\d.]+,\1$/.test(d));
+  expect(wires).toHaveLength(14);
+  expect(bent).toHaveLength(1);
+});
+
 it("straightens writer's log bypass once the result wire frees its pin slot", async () => {
   const file = path.join(repoRoot, "docs/monads/writer/writer-ibd.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "writer-ibd");
