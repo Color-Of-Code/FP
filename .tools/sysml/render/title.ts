@@ -3,6 +3,8 @@
 import { createSvgRoot, renderSvgTree, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { arrowDefs } from "./arrows.ts";
 import { COL, theme, themeCss } from "../types.ts";
+import { linearLayout } from "../lib/linear-layout.ts";
+import { requireAt } from "../lib/fp.ts";
 
 // Title typography
 const TITLE_PRIMARY_PT   = 14;
@@ -82,7 +84,11 @@ export function createSvgDocument(
   });
 
   const titleElements = lines.map((line, i) => {
-    const y = lines.slice(0, i).reduce((sum, previous) => sum + lineHeight(previous) + TITLE_LINE_GAP, TITLE_PAD_TOP);
+    const y = requireAt(linearLayout(
+      lines.map(lineHeight),
+      TITLE_LINE_GAP,
+      TITLE_PAD_TOP,
+    ).starts, i);
     const lh = lineHeight(line);
     const baselineY = y + Math.round(lh * 0.78);
     return svgText(line.text, {

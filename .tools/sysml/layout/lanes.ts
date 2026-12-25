@@ -7,6 +7,7 @@ import {
 import type { LayoutContext } from "./context.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
+import { linearLayout } from "../lib/linear-layout.ts";
 
 const LANE_PAD_Y = 12;
 const LANE_HEADER_H = 18;
@@ -262,9 +263,10 @@ const stackedLaneInset = (label: string | undefined): number =>
   LANE_PAD_Y + (label ? LANE_HEADER_H : 0);
 
 function stackColumn(column: readonly GNode[]): GNode[] {
-  const tops = pipe(column, RA.scanLeft(0, (y, node) => y + node.h + NODE_NODE));
-  const height = requireAt(tops, column.length) - NODE_NODE;
-  return column.map((node, i) => ({ ...node, y: requireAt(tops, i) + (node.h - height) / 2 }));
+  const layout = linearLayout(column.map(node => node.h), NODE_NODE);
+  const height = layout.extent - NODE_NODE;
+  return column.map((node, i) =>
+    ({ ...node, y: requireAt(layout.starts, i) + (node.h - height) / 2 }));
 }
 
 /** Match named west pins to a stack of inputs without moving the action off the lane centre. */
@@ -449,14 +451,14 @@ export function verticalLaneLayout(
   const cells = columns.flatMap(column => column.members);
   const rows = [...new Set(cells.map(cell => cell.row))].sort((a, b) => a - b);
   const heights = rows.map(row => Math.max(...cells.filter(c => c.row === row).map(c => c.node.h)));
-  const tops = pipe(heights, RA.scanLeft(LANE_HEADER_H + ALIGNED_HEADER_GAP, (y, h) => y + h + LANE_COLUMN_GAP));
-  const rowY = new Map(rows.map((row, i) => [row, requireAt(tops, i) + requireAt(heights, i) / 2]));
-  const totalH = requireAt(tops, rows.length) - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
-  const lefts = pipe(columns, RA.scanLeft(0, (x, column) => x + column.width));
-  const totalW = requireAt(lefts, columns.length);
+  const rowLayout = linearLayout(heights, LANE_COLUMN_GAP, LANE_HEADER_H + ALIGNED_HEADER_GAP);
+  const rowY = new Map(rows.map((row, i) => [row, requireAt(rowLayout.centers, i)]));
+  const totalH = rowLayout.extent - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
+  const columnLayout = linearLayout(columns.map(column => column.width), 0);
+  const totalW = columnLayout.extent;
   const laneGeoms = columns.map(({ lane, width }, i) => ({
     id: lane.id, label: lane.label, w: width, h: totalH, y: 0,
-    x: requireAt(lefts, i),
+    x: requireAt(columnLayout.starts, i),
   }));
   const positions = new Map(columns.flatMap(({ lane, members, width }, i) => {
     if (new Set(members.map(m => m.row)).size !== members.length) {
