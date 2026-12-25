@@ -10,6 +10,14 @@ export const SIDE_OUTWARD: Readonly<Record<Side, Vec>> = {
   RIGHT: [1, 0],
 };
 
+/** Positive offsets move right on horizontal sides and down on vertical sides. */
+export const SIDE_TANGENT: Readonly<Record<Side, Vec>> = {
+  UP: [1, 0],
+  DOWN: [1, 0],
+  LEFT: [0, 1],
+  RIGHT: [0, 1],
+};
+
 export interface Bounds {
   readonly x0: number;
   readonly y0: number;

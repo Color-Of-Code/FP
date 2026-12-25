@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, square, translate, union,
+  boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square, translate, union,
 } from "./geometry.ts";
 
 describe("geometry primitives", () => {
@@ -12,6 +12,15 @@ describe("geometry primitives", () => {
   ] as const)("defines the %s outward unit vector", (side, vector) => {
     expect(SIDE_OUTWARD[side]).toEqual(vector);
     expect(Math.hypot(...SIDE_OUTWARD[side])).toBe(1);
+  });
+
+  it.each([
+    ["UP", [1, 0]],
+    ["DOWN", [1, 0]],
+    ["LEFT", [0, 1]],
+    ["RIGHT", [0, 1]],
+  ] as const)("defines the positive along-side offset for %s", (side, vector) => {
+    expect(SIDE_TANGENT[side]).toEqual(vector);
   });
 
   it("creates a node box from centre and size", () => {
