@@ -66,22 +66,53 @@ package PropertyBasedTesting {
                 :>> label = "property: input ⟶ Bool";
                 :>> role = "hof";
                 :>> tooltip = "A universally stated law expressed as an executable predicate.";
+                :>> laneId = "property";
+                :>> laneLabel = "Property";
+                :>> laneMemberOrder = "0";
             }
         }
-        action generate : Generate;
-        action check : Check;
+        action generate : Generate {
+            @FpNodePresentation {
+                :>> laneId = "run";
+                :>> laneLabel = "Run";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action check : Check {
+            @FpNodePresentation {
+                :>> laneId = "run";
+                :>> laneMemberOrder = "1";
+            }
+        }
         decide outcome {
             in value;
             out passedResult;
             out failedResult;
             out allPassed : ScalarValues::Boolean;
+            @FpNodePresentation {
+                :>> laneId = "run";
+                :>> laneMemberOrder = "2";
+            }
         }
-        action shrink : Shrink;
-        action report : Report;
+        action shrink : Shrink {
+            @FpNodePresentation {
+                :>> laneId = "failure";
+                :>> laneLabel = "On failure";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action report : Report {
+            @FpNodePresentation {
+                :>> laneId = "failure";
+                :>> laneMemberOrder = "3";
+            }
+        }
         item passed {
             in value;
             @FpNodePresentation {
                 :>> label = "all generated cases pass";
+                :>> laneId = "run";
+                :>> laneMemberOrder = "3";
             }
         }
 
@@ -97,6 +128,7 @@ package PropertyBasedTesting {
     }
 
     view diagram : FpActivityView {
+        @FpViewPresentation { :>> alignLaneColumns = "true"; }
         doc /* Property tests generate cases and shrink failures */
         expose PropertyWorkflow;
         render fpActivityDiagram;

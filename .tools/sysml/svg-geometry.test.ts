@@ -131,6 +131,20 @@ it("levels a lone action's output with the stacked value it feeds", async () => 
   expect(bent).toHaveLength(1);
 });
 
+it("drops the property and the failing branch straight into their lanes", async () => {
+  const dir = path.join(repoRoot, "docs/12-property-based-testing");
+  const wiresOf = async (name: string) => {
+    const svg = await modelToSvg(parse(fs.readFileSync(path.join(dir, `${name}.sysml`), "utf8")), name);
+    return [...svg.matchAll(/<g class="edge[^"]*">\s*<path d="([^"]+)"/g)].map(([, d]) => d ?? "");
+  };
+  const isVertical = (d: string) => /^M([\d.]+),[\d.]+ L\1,[\d.]+$/.test(d);
+
+  // property → check and decision → shrink
+  expect((await wiresOf("property-based-testing")).filter(isVertical)).toHaveLength(2);
+  // property → generate
+  expect((await wiresOf("property-based-testing-motivation")).filter(isVertical)).toHaveLength(1);
+});
+
 it("straightens writer's log bypass once the result wire frees its pin slot", async () => {
   const file = path.join(repoRoot, "docs/monads/writer/writer-ibd.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "writer-ibd");

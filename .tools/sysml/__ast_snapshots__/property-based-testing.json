@@ -103,25 +103,35 @@
                 "kind": "action",
                 "id": "generate",
                 "type": "Generate",
-                "definition": "PropertyBasedTesting::Generate"
+                "definition": "PropertyBasedTesting::Generate",
+                "laneId": "run",
+                "laneLabel": "Run",
+                "laneMemberOrder": 0
               },
               {
                 "kind": "action",
                 "id": "check",
                 "type": "Check",
-                "definition": "PropertyBasedTesting::Check"
+                "definition": "PropertyBasedTesting::Check",
+                "laneId": "run",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
                 "id": "shrink",
                 "type": "Shrink",
-                "definition": "PropertyBasedTesting::Shrink"
+                "definition": "PropertyBasedTesting::Shrink",
+                "laneId": "failure",
+                "laneLabel": "On failure",
+                "laneMemberOrder": 2
               },
               {
                 "kind": "action",
                 "id": "report",
                 "type": "Report",
-                "definition": "PropertyBasedTesting::Report"
+                "definition": "PropertyBasedTesting::Report",
+                "laneId": "failure",
+                "laneMemberOrder": 3
               }
             ],
             "items": [
@@ -136,7 +146,10 @@
                 ],
                 "label": "property: input ⟶ Bool",
                 "role": "hof",
-                "tooltip": "A universally stated law expressed as an executable predicate."
+                "tooltip": "A universally stated law expressed as an executable predicate.",
+                "laneId": "property",
+                "laneLabel": "Property",
+                "laneMemberOrder": 0
               },
               {
                 "kind": "item",
@@ -147,7 +160,9 @@
                     "direction": "in"
                   }
                 ],
-                "label": "all generated cases pass"
+                "label": "all generated cases pass",
+                "laneId": "run",
+                "laneMemberOrder": 3
               }
             ],
             "decisions": [
@@ -177,7 +192,9 @@
                     },
                     "direction": "out"
                   }
-                ]
+                ],
+                "laneId": "run",
+                "laneMemberOrder": 2
               }
             ],
             "merges": [],
@@ -243,7 +260,40 @@
               }
             ],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "property",
+                "label": "Property",
+                "members": [
+                  "property"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "run",
+                "label": "Run",
+                "members": [
+                  "generate",
+                  "check",
+                  "outcome",
+                  "passed"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "failure",
+                "label": "On failure",
+                "members": [
+                  "shrink",
+                  "report"
+                ],
+                "memberOrders": [
+                  2,
+                  3
+                ]
+              }
+            ],
             "shows": {
               "property": "hof"
             },
@@ -262,7 +312,8 @@
             "PropertyBasedTesting::PropertyWorkflow"
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
-          "title": " Property tests generate cases and shrink failures "
+          "title": " Property tests generate cases and shrink failures ",
+          "alignLaneColumns": true
         }
       ]
     }

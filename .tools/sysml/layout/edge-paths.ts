@@ -2,7 +2,7 @@ import { requireAt } from "../lib/fp.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
+  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
   type GNode, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
@@ -196,7 +196,8 @@ export function straightenLaneEdges(
   ctx: LayoutContext,
 ): RoutedEdge[] {
   const { rankdir, nodeIndex } = ctx;
-  const obstacles = [...nodeIndex.values()].filter(n => rankdir === "TB" || isBlock(n));
+  const placed = (n: GNode): boolean => isBlock(n) || isControlNode(n);
+  const obstacles = [...nodeIndex.values()].filter(n => rankdir === "TB" || placed(n));
 
   return wires.map(wire => {
     const { edge, path } = wire;
@@ -204,7 +205,7 @@ export function straightenLaneEdges(
     if (rankdir === "LR" && !isObjectFlow(edge)) return wire;
     const src = nodeIndex.get(edge.from);
     const tgt = nodeIndex.get(edge.to);
-    if (!src || !tgt || (rankdir === "LR" && (!isBlock(src) || !isBlock(tgt)))) return wire;
+    if (!src || !tgt || (rankdir === "LR" && (!placed(src) || !placed(tgt)))) return wire;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);

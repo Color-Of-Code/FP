@@ -141,7 +141,7 @@ function buildElkGraph(
         if (!isObjectFlow(e) || !e.dstPin) return acc;
         const src = nodeIndex.get(e.from);
         const tgt = nodeIndex.get(e.to);
-        if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return acc;
+        if (!src || !tgt || (src.kind !== "object" && src.kind !== "decision") || tgt.kind !== "action") return acc;
         const sr = ctx.laneRankOf.get(src.id);
         const tr = ctx.laneRankOf.get(tgt.id);
         if (sr === undefined || tr === undefined || sr === tr) return acc;
@@ -152,6 +152,7 @@ function buildElkGraph(
         const compass = actSide[0] as Side;
         const existingPatch = acc.pinSidePatches.get(tgt.id) ?? {};
         const newPatches = new Map([...acc.pinSidePatches, [tgt.id, { ...existingPatch, [e.dstPin]: compass }]]);
+        if (src.kind === "decision") return { ...acc, pinSidePatches: newPatches };
 
         const portId = objectPortIdOf(src.id, objSide);
         const list = acc.objectPorts.get(src.id) ?? [];
@@ -392,6 +393,7 @@ export function applyElkPositions(
     const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
     const slots = (["in", "out"] as const).flatMap(direction =>
       nodePinSlots(n, direction, ctx.rankdir).map(slot => ({ ...slot, direction })));
+    const solitary = (side: Side): boolean => slots.filter(slot => slot.side === side).length === 1;
     const boxesOf = (direction: "in" | "out") =>
       Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
         const port = placed.get(portIdOf(n.id, direction, pin));
@@ -402,10 +404,10 @@ export function applyElkPositions(
         // Grid rows route again after placement. Keep solitary side pins on the row
         // baseline even if ELK offsets them to leave room for a perpendicular pin.
         const vertical = ctx.useLanes && ctx.rankdir === "TB";
-        const solitary = slots.filter(slot => slot.side === side).length === 1;
+        const centred = solitary(side) && (vertical || ctx.laneColumnOf.has(n.id));
         const sidePin = side === "W" || side === "E";
-        const x = solitary && vertical && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
-        const y = solitary && (vertical || ctx.laneColumnOf.has(n.id)) && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
+        const x = centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
+        const y = centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
         return [[pin, { side, x, y }]];
       }));
     return {
