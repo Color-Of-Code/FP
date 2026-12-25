@@ -34,15 +34,7 @@ const snapshotDir = path.join(here, "__ast_snapshots__");
 const snapshotName = (file: string): string => `${path.basename(file, ".sysml")}.json`;
 
 const snapshotCollisions = (files: readonly string[]): string[] =>
-  Object.entries(
-    files.reduce<Record<string, string[]>>((destinations, file) => {
-      const destination = snapshotName(file);
-      return {
-        ...destinations,
-        [destination]: [...(destinations[destination] ?? []), file],
-      };
-    }, {}),
-  )
+  [...Map.groupBy(files, file => snapshotName(file)).entries()]
     .filter(([, sources]) => sources.length > 1)
     .map(([destination, sources]) =>
       [
@@ -58,11 +50,21 @@ const assertUniqueSnapshotDestinations = (files: readonly string[]): void => {
   }
 };
 
-function assertNoObsoleteSnapshots(files: readonly string[], directory: string): void {
-  const expected = new Set(files.map(snapshotName));
-  const obsolete = fs.readdirSync(directory)
+export const obsoleteSnapshots = (
+  expectedNames: readonly string[],
+  existingNames: readonly string[],
+): string[] => {
+  const expected = new Set(expectedNames);
+  return existingNames
     .filter(name => name.endsWith(".json") && !expected.has(name))
     .toSorted();
+};
+
+function assertNoObsoleteSnapshots(files: readonly string[], directory: string): void {
+  const obsolete = obsoleteSnapshots(
+    files.map(snapshotName),
+    fs.readdirSync(directory),
+  );
   if (obsolete.length > 0) {
     throw new Error(`Obsolete AST snapshots:\n${obsolete.map(name => `  ${name}`).join("\n")}`);
   }
@@ -92,6 +94,13 @@ describe("SysML → AST snapshots", () => {
     );
   });
 
+  it("calculates obsolete snapshots from names", () => {
+    expect(obsoleteSnapshots(
+      ["keep.json", "new-name.json"],
+      ["old-name.json", "keep.json", "new-name.json", "notes.txt"],
+    )).toEqual(["old-name.json"]);
+  });
+
   it("reports obsolete snapshots left by a renamed fixture without deleting files", () => {
     const temporaryRoot = tempDirectory("fp-obsolete-ast-snapshot-");
     const docsDirectory = path.join(temporaryRoot, "docs");
@@ -99,22 +108,18 @@ describe("SysML → AST snapshots", () => {
     const fixtureDirectory = path.join(docsDirectory, "chapter");
     const oldSnapshot = path.join(snapshotDirectory, "old-name.json");
     const newSnapshot = path.join(snapshotDirectory, "new-name.json");
-    try {
-      fs.mkdirSync(fixtureDirectory, { recursive: true });
-      fs.mkdirSync(snapshotDirectory, { recursive: true });
-      fs.writeFileSync(path.join(fixtureDirectory, "new-name.sysml"), "");
-      fs.writeFileSync(oldSnapshot, '{"old":true}');
-      fs.writeFileSync(newSnapshot, '{"new":true}');
+    fs.mkdirSync(fixtureDirectory, { recursive: true });
+    fs.mkdirSync(snapshotDirectory, { recursive: true });
+    fs.writeFileSync(path.join(fixtureDirectory, "new-name.sysml"), "");
+    fs.writeFileSync(oldSnapshot, '{"old":true}');
+    fs.writeFileSync(newSnapshot, '{"new":true}');
 
-      expect(() => {
-        assertNoObsoleteSnapshots(findSysmlFiles(docsDirectory), snapshotDirectory);
-      })
-        .toThrow("Obsolete AST snapshots:\n  old-name.json");
-      expect(fs.existsSync(oldSnapshot)).toBe(true);
-      expect(fs.existsSync(newSnapshot)).toBe(true);
-    } finally {
-      fs.rmSync(temporaryRoot, { recursive: true, force: true });
-    }
+    expect(() => {
+      assertNoObsoleteSnapshots(findSysmlFiles(docsDirectory), snapshotDirectory);
+    })
+      .toThrow("Obsolete AST snapshots:\n  old-name.json");
+    expect(fs.existsSync(oldSnapshot)).toBe(true);
+    expect(fs.existsSync(newSnapshot)).toBe(true);
   });
 
   it("accepts the current snapshot corpus without modifying its files", () => {
