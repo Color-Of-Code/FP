@@ -1,5 +1,10 @@
 # Agent Guidelines — FP Learning Track
 
+## Commit messages
+
+Do not add any commit trailers, unless the user explicitly requests one. Commit titles must contain
+only the Conventional Commit title.
+
 Use [Chapter 1](docs/01-function.md) as the FP lesson benchmark, not a template or diagram quota.
 
 ## Choose the relevant skills
