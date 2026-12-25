@@ -13,10 +13,6 @@ export function permits(
   return direction === required || direction === "inout";
 }
 
-export function reverseDirection(direction: Direction): Direction {
-  return direction === "in" ? "out" : direction === "out" ? "in" : "inout";
-}
-
 export function pinIds(
   pins: readonly DirectedPin[],
   direction: "in" | "out",

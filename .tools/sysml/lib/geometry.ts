@@ -15,12 +15,6 @@ export interface SizedPoint {
   readonly h: number;
 }
 
-export interface Segment {
-  readonly a: Point;
-  readonly b: Point;
-  readonly box: Box;
-}
-
 export const boxOf = (node: SizedPoint): Box => ({
   x0: node.x - node.w / 2,
   y0: node.y - node.h / 2,
@@ -34,13 +28,6 @@ export const segmentBox = (a: Point, b: Point, padding = 0): Box => ({
   x1: Math.max(a[0], b[0]) + padding,
   y1: Math.max(a[1], b[1]) + padding,
 });
-
-export const segments = (points: readonly Point[], padding = 0): readonly Segment[] =>
-  points.slice(1).map((b, i) => {
-    const a = points[i];
-    if (!a) throw new RangeError("Cannot form a segment without a start point");
-    return { a, b, box: segmentBox(a, b, padding) };
-  });
 
 export const grow = (box: Box, by: number): Box => ({
   x0: box.x0 - by,

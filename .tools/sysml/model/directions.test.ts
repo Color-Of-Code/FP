@@ -1,17 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { permits, pinConfiguration, pinIds, reverseDirection } from "./directions.ts";
+import { permits, pinConfiguration, pinIds } from "./directions.ts";
 
 describe("directed features", () => {
   it("permits inout for both directions", () => {
     expect(permits("inout", "in")).toBe(true);
     expect(permits("inout", "out")).toBe(true);
     expect(permits("in", "out")).toBe(false);
-  });
-
-  it("conjugates input and output directions", () => {
-    expect(reverseDirection("in")).toBe("out");
-    expect(reverseDirection("out")).toBe("in");
-    expect(reverseDirection("inout")).toBe("inout");
   });
 
   it("builds input and output pins with inout labels on both sides", () => {

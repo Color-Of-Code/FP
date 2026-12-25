@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, grow, overlap, segmentBox, segments } from "./geometry.ts";
+import { boxOf, grow, overlap, segmentBox } from "./geometry.ts";
 
 describe("geometry primitives", () => {
   it("creates a node box from centre and size", () => {
@@ -8,11 +8,10 @@ describe("geometry primitives", () => {
     });
   });
 
-  it("creates padded segment boxes and segment records", () => {
+  it("creates padded segment boxes", () => {
     expect(segmentBox([5, 8], [2, 3], 1)).toEqual({
       x0: 1, y0: 2, x1: 6, y1: 9,
     });
-    expect(segments([[0, 0], [3, 0], [3, 4]])).toHaveLength(2);
   });
 
   it("grows and detects overlapping boxes", () => {
