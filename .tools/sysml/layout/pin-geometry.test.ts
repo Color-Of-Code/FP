@@ -4,6 +4,7 @@ import {
   defaultPinSide,
   findPinAnchor,
   nodePinSlots,
+  pinBox,
   pinBoxFromPlacement,
   pinCenter,
   pinLabelAttrs,
@@ -106,6 +107,22 @@ describe("pinCenter", () => {
     [{ side: "RIGHT", offset: 20 }, [140, 220]],
   ] as const)("places a %s pin center", (placement, expected) => {
     expect(pinCenter(node, placement)).toEqual(expected);
+  });
+});
+
+describe("pinBox", () => {
+  const node = { x: 100, y: 200, w: 80, h: 60 };
+
+  it.each([
+    { side: "UP", offset: -20 },
+    { side: "DOWN", offset: 20 },
+    { side: "LEFT", offset: -20 },
+    { side: "RIGHT", offset: 20 },
+  ] as const)("builds a PIN_SZ square for a %s pin", placement => {
+    const center = pinCenter(node, placement);
+    expect(pinBox(node, placement)).toEqual({
+      x: center[0], y: center[1], w: PIN_SZ, h: PIN_SZ,
+    });
   });
 });
 
