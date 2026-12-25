@@ -5,6 +5,7 @@
  */
 
 import { PIN_SZ, type GNode, type Side } from "../types.ts";
+import { pinsAndSides } from "../model/graph.ts";
 
 export type PinDirection = "in" | "out";
 
@@ -81,10 +82,10 @@ export function nodePinSlots(
   rankdir: "LR" | "TB" = "LR",
 ): PinSlot[] {
   const fallback = defaultPinSide(direction, rankdir);
-  const sides = direction === "in" ? n.inPinSides : n.outPinSides;
+  const selection = pinsAndSides(n, direction);
   return pinSlots(
-    direction === "in" ? n.inPins : n.outPins,
-    pin => sides?.[pin] ?? fallback,
+    selection.pins,
+    pin => selection.sides?.[pin] ?? fallback,
   );
 }
 

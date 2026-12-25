@@ -10,9 +10,29 @@ import {
   pinSlots,
 } from "./pin-geometry.ts";
 import { action } from "../test-utils/graph-fixtures.ts";
+import { pinsAndSides } from "../model/graph.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
+
+describe("pinsAndSides", () => {
+  it("selects the matching pin array and side map", () => {
+    const n = node({
+      inPins: ["a"],
+      outPins: ["b"],
+      inPinSides: { a: "N" },
+      outPinSides: { b: "S" },
+    });
+    expect(pinsAndSides(n, "in")).toEqual({
+      pins: ["a"],
+      sides: { a: "N" },
+    });
+    expect(pinsAndSides(n, "out")).toEqual({
+      pins: ["b"],
+      sides: { b: "S" },
+    });
+  });
+});
 
 describe("defaultPinSide", () => {
   it("puts in pins west and out pins east in LR layouts", () => {

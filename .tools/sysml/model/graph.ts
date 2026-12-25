@@ -21,6 +21,20 @@ export type Side = "N" | "S" | "E" | "W";
 /** The side each pin of one direction sits on, keyed by pin name. */
 export type PinSides = Record<string, Side>;
 
+export interface PinsAndSides {
+  readonly pins: readonly string[];
+  readonly sides: PinSides | undefined;
+}
+
+export function pinsAndSides(
+  node: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
+  direction: "in" | "out",
+): PinsAndSides {
+  return direction === "in"
+    ? { pins: node.inPins, sides: node.inPinSides }
+    : { pins: node.outPins, sides: node.outPinSides };
+}
+
 /** A pin square placed by layout: its side and top-left corner relative to the node's top-left. */
 export interface PinBox {
   side: Side;
@@ -148,9 +162,9 @@ export function nodeDims(n: GNode): [number, number] {
         ? Math.max(0, ...pins.map(pin => Math.ceil(pinLabel(n, direction, pin).length * 4.4)))
         : 0;
     const pinsOn = (side: Side, direction: "in" | "out"): string[] => {
-      const pins = direction === "in" ? n.inPins : n.outPins;
-      const sides = direction === "in" ? n.inPinSides : n.outPinSides;
-      return pins.filter(pin => (sides?.[pin] ?? (direction === "in" ? "W" : "E")) === side);
+      const selection = pinsAndSides(n, direction);
+      return selection.pins.filter(pin =>
+        (selection.sides?.[pin] ?? (direction === "in" ? "W" : "E")) === side);
     };
     const sides = (["W", "E"] as const).map(side => ({
       inputs: pinsOn(side, "in"),
