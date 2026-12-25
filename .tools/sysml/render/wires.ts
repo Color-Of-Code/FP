@@ -7,7 +7,7 @@
  */
 
 import {
-  isNoteAttachment, isObjectFlow, type GEdge, type GNode, ARROW_DEPTH, CORNER_RADIUS, COL, theme,
+  isNoteAttachment, isObjectFlow, type GEdge, ARROW_DEPTH, CORNER_RADIUS, COL, theme,
 } from "../types.ts";
 import type { EdgePolyline, RoutedEdge } from "../layout/types.ts";
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
@@ -82,7 +82,7 @@ interface WireStyle {
 
 export interface WireRenderDecorations {
   readonly prepared?: PreparedWire;
-  readonly labelObstacles?: readonly GNode[];
+  readonly labelObstacles?: readonly LabelBlocker[];
   readonly jumps?: readonly WireCrossing[];
   readonly underpasses?: readonly WireCrossing[];
   readonly labelBlockers?: readonly LabelBlocker[];

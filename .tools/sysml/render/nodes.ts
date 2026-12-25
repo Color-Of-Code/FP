@@ -10,14 +10,12 @@
  */
 
 import {
-  type GNode, pinLabel,
+  type GNode,
   ACTION_RX, PIN_SZ,
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL, theme,
 } from "../types.ts";
-import {
-  pinBox, pinLabelAttrs, pinPlacementForNode, type PinDirection,
-} from "../layout/pin-geometry.ts";
+import type { NodeGeometry, PinGeometry } from "../layout/node-geometry.ts";
 import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
 import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 
@@ -31,13 +29,9 @@ const centeredLabel = (fontSize: number, fill: string) => ({
   fill,
 });
 
-function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boolean): SvgElement {
-  const placement = pinPlacementForNode(n, direction, pin);
-  if (!placement) return svgGroup();
-  const box = pinBox(n, placement);
+function pinGroup({ direction, box, caption }: PinGeometry): SvgElement {
   const px = box.x - box.w / 2;
   const py = box.y - box.h / 2;
-  const label = pinLabel(n, direction, pin);
   return svgGroup({ class: `pin pin-${direction}` }, [
     svgElement("rect", {
       x: px,
@@ -48,9 +42,9 @@ function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boo
       stroke: COL.pinStroke,
       "stroke-width": 1,
     }),
-    showLabel && label
-      ? svgText(label, {
-          ...pinLabelAttrs(n, placement),
+    caption
+      ? svgText(caption.text, {
+          ...caption.attrs,
           "font-size": PIN_LABEL_FONT_SIZE,
           "font-family": theme.fontFamily,
           fill: COL.pinLabel,
@@ -59,7 +53,7 @@ function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boo
   ]);
 }
 
-function actionNode(n: GNode): SvgElement {
+function actionNode(n: GNode, geometry: NodeGeometry): SvgElement {
   const nameLines = n.label.split("\n");
   return svgGroup({ class: "action-node" }, [
     n.tooltip ? svgText(n.tooltip, {}, "title") : null,
@@ -79,8 +73,7 @@ function actionNode(n: GNode): SvgElement {
       y: n.y + (i - (nameLines.length - 1) / 2) * ACTION_LINE_HEIGHT,
       ...centeredLabel(11, COL.labelFill),
     })),
-    n.inPins.map(pin => pinGroup(n, pin, "in", !n.hideInPinLabels)),
-    n.outPins.map(pin => pinGroup(n, pin, "out", true)),
+    geometry.pins.map(pinGroup),
   ]);
 }
 
@@ -172,9 +165,9 @@ function noteNode(n: GNode): SvgElement {
 }
 
 /** Describe any graph node as an SVG `<g>` element. */
-export function renderGNode(n: GNode): SvgElement {
+export function renderGNode(n: GNode, geometry: NodeGeometry): SvgElement {
   switch (n.kind) {
-    case "action": return actionNode(n);
+    case "action": return actionNode(n, geometry);
     case "object": return objectNode(n);
     case "initial": return svgGroup({ class: "initial-node" }, [
       svgElement("circle", { cx: n.x, cy: n.y, r: INIT_R, fill: COL.initFill }),

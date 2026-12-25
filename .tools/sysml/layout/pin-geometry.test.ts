@@ -158,7 +158,7 @@ describe("pinLabelAttrs", () => {
     [{ side: "LEFT", offset: -20 }, { x: 66, y: 180, "text-anchor": "start", "dominant-baseline": "middle" }],
     [{ side: "RIGHT", offset: 20 }, { x: 134, y: 220, "text-anchor": "end", "dominant-baseline": "middle" }],
   ] as const)("preserves the %s label coordinates", (placement, expected) => {
-    expect(pinLabelAttrs(node, placement)).toEqual(expected);
+    expect(pinLabelAttrs(pinBox(node, placement), placement.side)).toEqual(expected);
   });
 });
 

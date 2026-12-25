@@ -5,7 +5,7 @@ import type {
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
-import { occupiedBounds, pinLabelBounds } from "./layout/node-geometry.ts";
+import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
   applyElkPositions, buildRootLayoutOptions, extractRoutedEdges, parallelComponents,
@@ -400,7 +400,7 @@ describe("straightenLaneEdges", () => {
     const path = straighten(edge, [[150, 25], [150, 175]], ctx);
 
     expect(path).not.toEqual([[150, 25], [150, 175]]);
-    expect(pathClearsBoxes(path, occupiedBounds(blocker), 8)).toBe(true);
+    expect(pathClearsBoxes(path, nodeGeometry(blocker).occupied, 8)).toBe(true);
   });
 
   it("keeps lane wires clear of a neighbouring pin caption", () => {
@@ -415,7 +415,7 @@ describe("straightenLaneEdges", () => {
     const path = straighten(edge, [[15, 65], [185, 65]], ctx);
 
     expect(path).not.toEqual([[15, 65], [185, 65]]);
-    expect(pathClearsBoxes(path, pinLabelBounds(blocker), 8)).toBe(true);
+    expect(pathClearsBoxes(path, nodeGeometry(blocker).captions, 8)).toBe(true);
   });
 });
 

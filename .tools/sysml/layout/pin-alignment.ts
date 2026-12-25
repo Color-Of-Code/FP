@@ -1,6 +1,6 @@
 import { isBlock, isObjectFlow, ARROW_APPROACH, NODE_NODE, type GNode } from "../types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
-import { visibleBounds } from "./node-geometry.ts";
+import { nodeGeometryCache } from "./node-geometry.ts";
 import { countRouteCrossings, pathClearsBoxes, type Point } from "./routing.ts";
 import {
   anchor, boxOf, centreOf, grow, inside, oppositeSide, overlap, withAxis,
@@ -19,6 +19,7 @@ type Axis = 0 | 1;
  * along the pin's direction and moves only on the perpendicular axis.
  */
 export function alignBlocksWithPins(layout: LayoutResult): LayoutResult {
+  const geometryOf = nodeGeometryCache();
   return layout.routedEdges.reduce((result, { edge, path }, i) => {
     if (!isObjectFlow(edge) || path.length < 3) return result;
     const wiresAt = (id: string) => result.routedEdges.filter(w => w.edge.from === id || w.edge.to === id).length;
@@ -56,12 +57,12 @@ export function alignBlocksWithPins(layout: LayoutResult): LayoutResult {
       : { x0: 0, y0: 0, x1: result.width, y1: result.height };
     if (!inside(box, grow(area, -LANE_MARGIN))) return result;
     const others = result.nodes.filter(n => n.id !== mover.id);
-    if (others.some(n => visibleBounds(n).some(bounds => overlap(box, grow(bounds, NODE_NODE))))) return result;
+    if (others.some(n => geometryOf(n).visible.some(bounds => overlap(box, grow(bounds, NODE_NODE))))) return result;
 
     const border = anchor(moved, oppositeSide(pinAnchor.side));
     const straight: Point[] = direction === "in" ? [border, tip] : [tip, border];
     const otherWires = result.routedEdges.filter((_, j) => j !== i);
-    if (!pathClearsBoxes(straight, others.filter(n => n.id !== partner.id).flatMap(visibleBounds), 2)) return result;
+    if (!pathClearsBoxes(straight, others.filter(n => n.id !== partner.id).flatMap(n => geometryOf(n).visible), 2)) return result;
     if (otherWires.some(w => !pathClearsBoxes(w.path, [box], 2))) return result;
     const routedEdges = result.routedEdges.map((w, j) => j === i ? { ...w, path: straight } : w);
     if (countRouteCrossings(routedEdges) > countRouteCrossings(result.routedEdges)) return result;

@@ -1,7 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { anchor, boxOf, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
-import { visibleBounds } from "./node-geometry.ts";
+import { nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
@@ -25,10 +25,11 @@ export function horizontalInputMoveFits(
   moved: GNode,
   changedRun: EdgePolyline,
   edgeIndex: number,
+  geometryOf: (node: GNode) => NodeGeometry = nodeGeometryCache(),
 ): boolean {
   const edge = requireAt(layout.routedEdges, edgeIndex).edge;
   const boxes = layout.nodes.filter(n => n.id !== edge.from && n.id !== edge.to)
-    .flatMap(visibleBounds);
+    .flatMap(n => geometryOf(n).visible);
   if (!pathClearsBoxes(changedRun, boxes, 2)) return false;
   const otherWireBoxes = layout.routedEdges.flatMap(({ path }, i) =>
     i === edgeIndex ? [] : adjacentPairs(path).map(([a, b]) => segmentBox(a, b)));
@@ -36,12 +37,12 @@ export function horizontalInputMoveFits(
 
   const box = boxOf(moved);
   const oldBox = boxOf(target);
-  const movedBounds = visibleBounds(moved);
+  const movedBounds = geometryOf(moved).visible;
   const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
   return !growsVertically || (box.y0 >= 0 && box.y1 <= layout.height
     && !layout.nodes.some(n => {
       if (n.id === target.id) return false;
-      return visibleBounds(n).some(other => movedBounds.some(part => overlap(part, other)));
+      return geometryOf(n).visible.some(other => movedBounds.some(part => overlap(part, other)));
     })
     && layout.routedEdges.every(({ edge: other, path }) =>
       other.from === target.id || other.to === target.id || pathClearsBoxes(path, movedBounds, 2)));
@@ -51,13 +52,18 @@ export function horizontalInputMoveFits(
 export function straightenHorizontalInputs(
   layout: LayoutResult, parallelActions?: ReadonlySet<string>,
 ): LayoutResult {
+  const geometryOf = nodeGeometryCache();
   // Straightening one feed can free the pin slot another feed needs, so repeat until stable.
-  const next = straightenHorizontalInputsOnce(layout, parallelActions);
-  return next === layout ? layout : straightenHorizontalInputs(next, parallelActions);
+  const stabilize = (current: LayoutResult): LayoutResult => {
+    const next = straightenHorizontalInputsOnce(current, parallelActions, geometryOf);
+    return next === current ? current : stabilize(next);
+  };
+  return stabilize(layout);
 }
 
 function straightenHorizontalInputsOnce(
-  layout: LayoutResult, parallelActions?: ReadonlySet<string>,
+  layout: LayoutResult, parallelActions: ReadonlySet<string> | undefined,
+  geometryOf: (node: GNode) => NodeGeometry,
 ): LayoutResult {
   return layout.routedEdges.reduce((result, { edge, path }, i) => {
     const target = result.nodes.find(n => n.id === edge.to);
@@ -105,7 +111,7 @@ function straightenHorizontalInputsOnce(
 
     const straight: EdgePolyline = [...path.slice(0, start + 1), [tx, sy]];
     const changedRun: EdgePolyline = [[parallelActions ? nextX : sx, sy], [tx, sy]];
-    if (!horizontalInputMoveFits(result, target, moved, changedRun, i)) return result;
+    if (!horizontalInputMoveFits(result, target, moved, changedRun, i, geometryOf)) return result;
 
     return {
       ...result,
@@ -212,6 +218,7 @@ export function straightenLaneEdges(
   ctx: LayoutContext,
 ): RoutedEdge[] {
   const { rankdir, nodeIndex } = ctx;
+  const geometryOf = nodeGeometryCache();
   const placed = (n: GNode): boolean => isBlock(n) || isControlNode(n);
   const obstacles = [...nodeIndex.values()].filter(n => rankdir === "TB" || placed(n));
 
@@ -225,7 +232,7 @@ export function straightenLaneEdges(
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id)
-      .flatMap(visibleBounds);
+      .flatMap(n => geometryOf(n).visible);
     const targets = attachPorts(tgt, "in", isObjectFlow(edge) ? edge.dstPin : undefined, [src.x, src.y], rankdir);
     const sources = attachPorts(src, "out", isObjectFlow(edge) ? edge.srcPin : undefined, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));

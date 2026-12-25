@@ -1,7 +1,6 @@
-import { EDGE_LABEL, type GNode } from "../types.ts";
+import { EDGE_LABEL } from "../types.ts";
 import { adjacentPairs, maxBy, requireAt } from "../lib/fp.ts";
 import { placeInFreeIntervals, type Interval } from "../lib/intervals.ts";
-import { visibleBounds } from "./node-geometry.ts";
 import type { EdgePolyline } from "./types.ts";
 
 export interface LabelBlocker {
@@ -27,7 +26,7 @@ export function edgeLabelPosition(pts: EdgePolyline, nearSource: boolean) {
 }
 
 function clearHorizontalLabelX(
-  pts: EdgePolyline, label: string, nodes: readonly GNode[], x: number, y: number,
+  pts: EdgePolyline, label: string, bounds: readonly LabelBlocker[], x: number, y: number,
 ): number {
   const [ax, ay] = requireAt(pts, 0);
   const [bx, by] = requireAt(pts, 1);
@@ -36,7 +35,7 @@ function clearHorizontalLabelX(
   const halfWidth = label.length * 2.5;
   const left = Math.min(ax, bx);
   const right = Math.max(ax, bx);
-  const obstacles = nodes.flatMap(visibleBounds)
+  const obstacles = bounds
     .filter(bounds => bounds.y0 - 5 - EDGE_LABEL < y && y < bounds.y1 + 5 + EDGE_LABEL)
     .map(bounds => ({ left: bounds.x0, right: bounds.x1 }))
     .toSorted((a, b) => a.left - b.left);
@@ -107,13 +106,13 @@ export function positionEdgeLabel(
   pts: EdgePolyline,
   label: string,
   nearSource: boolean,
-  nodes: readonly GNode[],
+  bounds: readonly LabelBlocker[],
   blockers: readonly LabelBlocker[],
   wires: readonly LabelBlocker[] = [],
 ) {
   const position = edgeLabelPosition(pts, nearSource);
   const vertical = position["text-anchor"] === "start";
-  const x = clearHorizontalLabelX(pts, label, nodes, position.x, position.y);
+  const x = clearHorizontalLabelX(pts, label, bounds, position.x, position.y);
   return {
     ...position,
     x: vertical ? x : clearHorizontalLabelFromWires(pts, label, wires, x, position.y),

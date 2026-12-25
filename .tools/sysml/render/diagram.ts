@@ -13,7 +13,7 @@ import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
 import { adjacentPairs } from "../lib/fp.ts";
 import { segmentBox } from "../lib/geometry.ts";
-import { visibleBounds } from "../layout/node-geometry.ts";
+import { nodeGeometry } from "../layout/node-geometry.ts";
 import { prepareWire } from "./wire-geometry.ts";
 
 /** Describe the core diagram elements. Coordinates must already be shifted. */
@@ -23,6 +23,8 @@ export function diagramElements(
   shiftedLanes: readonly LaneGeom[],
   avoidBlocksForLabels = false,
 ): SvgChild {
+  const geometries = shiftedNodes.map(nodeGeometry);
+  const nodeBounds = geometries.flatMap(geometry => geometry.visible);
   const preparedWires = shiftedEdges.map(prepareWire);
   const crossings = wireCrossings(shiftedEdges, preparedWires);
   const labelled = shiftedEdges.some(({ edge }) =>
@@ -30,7 +32,7 @@ export function diagramElements(
   const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
       .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
-    ...shiftedNodes.flatMap(visibleBounds),
+    ...nodeBounds,
   ] : [];
   const wireSegments = labelled
     ? shiftedEdges.map(({ path }) =>
@@ -43,12 +45,12 @@ export function diagramElements(
     shiftedLanes.map(laneBand),
     shiftedEdges.map((wire, i) => renderGEdge(wire, {
       prepared: preparedWires[i],
-      labelObstacles: avoidBlocksForLabels ? shiftedNodes : [],
+      labelObstacles: avoidBlocksForLabels ? nodeBounds : [],
       jumps: jumpsByEdge.get(i) ?? [],
       underpasses: underpassesByEdge.get(i) ?? [],
       labelBlockers,
       labelWires: wireSegments.flatMap((segments, j) => j === i ? [] : segments),
     })),
-    shiftedNodes.map(renderGNode),
+    shiftedNodes.map((node, i) => renderGNode(node, geometries[i]!)),
   ];
 }
