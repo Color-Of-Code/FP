@@ -17,6 +17,7 @@ import {
 } from "../types.ts";
 import { pinLabelAttrs, pinRect, type PinDirection } from "../layout/pin-geometry.ts";
 import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
+import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT } from "../model/measurement.ts";
 
 export { pinPosition } from "../layout/pin-geometry.ts";
 
@@ -70,7 +71,7 @@ function actionNode(n: GNode): SvgElement {
     nameLines.map((line, i) => svgText(line, {
       class: "action-label",
       x: n.x,
-      y: n.y + (i - (nameLines.length - 1) / 2) * 13,
+      y: n.y + (i - (nameLines.length - 1) / 2) * ACTION_LINE_HEIGHT,
       ...centeredLabel(11, COL.labelFill),
     })),
     n.inPins.map(pin => pinGroup(n, pin, "in", !n.hideInPinLabels)),
@@ -141,7 +142,7 @@ function noteNode(n: GNode): SvgElement {
   const bodyPoints = `${x0},${y0} ${x1 - fold},${y0} ${x1},${y0 + fold} ${x1},${y1} ${x0},${y1}`;
   const foldPoints = `${x1 - fold},${y0} ${x1 - fold},${y0 + fold} ${x1},${y0 + fold}`;
   const lines = n.noteLines ?? [n.label];
-  const lineHeight = 14;
+  const lineHeight = NOTE_LINE_HEIGHT;
   const startY = n.y - lines.length * lineHeight / 2 + lineHeight * 0.7;
   return svgGroup({ class: "note-node" }, [
     n.tooltip ? svgText(n.tooltip, {}, "title") : null,

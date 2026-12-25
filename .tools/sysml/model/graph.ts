@@ -4,14 +4,12 @@
  */
 
 import {
-  ACTION_W, ACTION_H,
-  OBJECT_W, OBJECT_H,
   INIT_R, FINAL_R,
   DECISION_SZ,
-  PIN_SZ, PIN_PIN,
+  PIN_SZ,
 } from "../theme/theme.ts";
-import { maxBy } from "../lib/fp.ts";
 import { displayName } from "./names.ts";
+import { measureAction, measureNote, measureObject } from "./measurement.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────
 
@@ -153,53 +151,8 @@ export function nodeDims(n: GNode): [number, number] {
     const w = n.label ? Math.max(DECISION_SZ, n.label.length * 6 + 16) : DECISION_SZ;
     return [w, DECISION_SZ];
   }
-  if (n.kind === "action") {
-    // Reserve room for the centred action label plus captions on both sides.
-    const longest = maxBy(n.label.split("\n"), l => l.length)?.length ?? 0;
-    const charW = 6.0; // 11pt sans
-    const captionW = (pins: readonly string[], direction: "in" | "out", visible: boolean): number =>
-      visible
-        ? Math.max(0, ...pins.map(pin => Math.ceil(pinLabel(n, direction, pin).length * 4.4)))
-        : 0;
-    const pinsOn = (side: Side, direction: "in" | "out"): string[] => {
-      const selection = pinsAndSides(n, direction);
-      return selection.pins.filter(pin =>
-        (selection.sides?.[pin] ?? (direction === "in" ? "W" : "E")) === side);
-    };
-    const sides = (["W", "E"] as const).map(side => ({
-      inputs: pinsOn(side, "in"),
-      outputs: pinsOn(side, "out"),
-    }));
-    const centreLabel = Math.ceil(longest * charW);
-    const baseWidth = Math.max(ACTION_W, centreLabel + 36);
-    const pinSpan = (count: number, gap: number) =>
-      count * PIN_SZ + Math.max(0, count - 1) * gap + 12;
-    const width = Math.max(
-      baseWidth,
-      ...sides.map(({ inputs, outputs }) =>
-        centreLabel + 2 * (Math.max(captionW(inputs, "in", !n.hideInPinLabels), captionW(outputs, "out", true)) + 12)),
-    );
-    const pinRows = Math.max(...sides.map(({ inputs, outputs }) => inputs.length + outputs.length));
-    const height = Math.max(
-      ACTION_H,
-      pinRows > 2 || (pinRows === 2 && width > baseWidth) ? 56 : ACTION_H,
-      pinSpan(pinRows, n.pinGap ?? PIN_PIN),
-      n.label.split("\n").length * 13 + 16,
-    );
-    return [width, height];
-  }
-  if (n.kind === "note") {
-    // Width = longest line; height = number of lines × line-height + padding.
-    const lines = n.noteLines ?? [n.label];
-    const longest = maxBy(lines, l => l.length)?.length ?? 0;
-    const charW = 5.7; // 11pt regular sans
-    const w = Math.max(80, Math.ceil(longest * charW) + 18);
-    const h = Math.max(28, lines.length * 14 + 12);
-    return [w, h];
-  }
+  if (n.kind === "action") return measureAction(n);
+  if (n.kind === "note") return measureNote(n);
   if (n.boundaryPort) return [PIN_SZ, PIN_SZ];
-  // object node: width scales with label length
-  const charW = 7.2;
-  const w = Math.max(OBJECT_W, n.label.length * charW + 20);
-  return [w, OBJECT_H];
+  return measureObject(n);
 }
