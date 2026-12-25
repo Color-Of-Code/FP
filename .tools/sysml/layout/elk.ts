@@ -3,10 +3,11 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
 import { directedPinSlots, defaultPinSide, nodePinSlots, pinPosition, type PinSlot } from "./pin-geometry.ts";
 import {
-  isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
+  isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
+import { nodeDimensions } from "../model/measurement.ts";
 import type { LayoutContext } from "./context.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
@@ -214,7 +215,7 @@ function buildElkGraph(
       inPinSides: sidesOf(n.inPins, n.inPinSides, crossLane.pinSidePatches.get(n.id), "in"),
       outPinSides: sidesOf(n.outPins, n.outPinSides, crossLane.outPinSidePatches.get(n.id), "out"),
     };
-    const [w, h] = nodeDims(resolved);
+    const [w, h] = nodeDimensions(resolved);
     return { ...resolved, w: Math.max(w, minWidths.get(n.id) ?? 0), h };
   });
 

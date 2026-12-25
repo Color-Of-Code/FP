@@ -80,3 +80,16 @@ export function measureNote(n: GNode): [number, number] {
 export function measureObject(n: GNode): [number, number] {
   return [Math.max(OBJECT_W, n.label.length * 7.2 + 20), OBJECT_H];
 }
+
+export function nodeDimensions(n: GNode): [number, number] {
+  if (n.kind === "initial") return [INIT_R * 2, INIT_R * 2];
+  if (n.kind === "final") return [FINAL_R * 2, FINAL_R * 2];
+  if (n.kind === "decision" || n.kind === "merge") {
+    const w = n.label ? Math.max(DECISION_SZ, n.label.length * 6 + 16) : DECISION_SZ;
+    return [w, DECISION_SZ];
+  }
+  if (n.kind === "action") return measureAction(n);
+  if (n.kind === "note") return measureNote(n);
+  if (n.boundaryPort) return [PIN_SZ, PIN_SZ];
+  return measureObject(n);
+}

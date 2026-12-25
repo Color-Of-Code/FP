@@ -1,15 +1,8 @@
 /**
  * Graph node and edge types used by the layout engine and all renderers.
- * Also provides nodeDims() — the canonical size of each node kind.
  */
 
-import {
-  INIT_R, FINAL_R,
-  DECISION_SZ,
-  PIN_SZ,
-} from "../theme/theme.ts";
 import { displayName } from "./names.ts";
-import { measureAction, measureNote, measureObject } from "./measurement.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────
 
@@ -140,19 +133,3 @@ export const isHofFlow = (edge: GEdge): boolean =>
 
 export const pinLabel = (node: GNode, direction: "in" | "out", pin: string): string =>
   node.pinLabels?.[direction].get(pin) ?? displayName(pin);
-
-// ── Node dimensions ────────────────────────────────────────────────────────
-
-/** Return the (width, height) of a node based on its kind and label. */
-export function nodeDims(n: GNode): [number, number] {
-  if (n.kind === "initial")   return [INIT_R * 2,    INIT_R * 2];
-  if (n.kind === "final")     return [FINAL_R * 2,   FINAL_R * 2];
-  if (isControlNode(n)) {
-    const w = n.label ? Math.max(DECISION_SZ, n.label.length * 6 + 16) : DECISION_SZ;
-    return [w, DECISION_SZ];
-  }
-  if (n.kind === "action") return measureAction(n);
-  if (n.kind === "note") return measureNote(n);
-  if (n.boundaryPort) return [PIN_SZ, PIN_SZ];
-  return measureObject(n);
-}

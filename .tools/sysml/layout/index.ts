@@ -1,5 +1,6 @@
 import { indexBy } from "../lib/fp.ts";
-import { isNoteAttachment, nodeDims, type GNode, type GEdge } from "../types.ts";
+import { isNoteAttachment, type GNode, type GEdge } from "../types.ts";
+import { nodeDimensions } from "../model/measurement.ts";
 import { buildContext, type LayoutContext } from "./context.ts";
 import {
   attachNotes, ensureArrowApproach, snapDecisionMergeEdges,
@@ -45,7 +46,7 @@ function prepareGraph(
 ): PreparedGraph {
   const sizedNodes = nodes.map(node => {
     if (node.kind === "action") return node; // Action sizing depends on the resolved pin sides.
-    const [w, h] = nodeDims(node);
+    const [w, h] = nodeDimensions(node);
     return { ...node, w, h };
   });
 

@@ -7,10 +7,10 @@
 import type { GNode, GEdge } from "../types.ts";
 import type { LaneBlock } from "../model/ast.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { nodeDims } from "../types.ts";
+import { nodeDimensions } from "../model/measurement.ts";
 /** Recompute a node's canonical width and height from its kind and labels. */
 export const withNodeDimensions = (node: GNode): GNode => {
-  const [w, h] = nodeDims(node);
+  const [w, h] = nodeDimensions(node);
   return { ...node, w, h };
 };
 

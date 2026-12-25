@@ -7,8 +7,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type ControlFlowEdge, type GEdge, type GNode,
-  type NoteAttachmentEdge, type ObjectFlowEdge, nodeDims,
+  type NoteAttachmentEdge, type ObjectFlowEdge,
 } from "./types.ts";
+import { nodeDimensions } from "./model/measurement.ts";
 import { findPinAnchor } from "./layout/pin-geometry.ts";
 import { buildContext } from "./layout/context.ts";
 import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
@@ -163,8 +164,8 @@ describe("action sizing", () => {
       inPins: ["function", "value"],
       outPins: ["_"],
     });
-    const [simpleW, simpleH] = nodeDims(simple);
-    const [multiW, multiH] = nodeDims(multi);
+    const [simpleW, simpleH] = nodeDimensions(simple);
+    const [multiW, multiH] = nodeDimensions(multi);
     expect(multiW).toBeGreaterThan(simpleW);
     expect(multiH).toBeGreaterThan(simpleH);
   });

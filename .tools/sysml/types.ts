@@ -4,7 +4,7 @@
  *
  * Sub-modules:
  *   model/ast.ts       — SysML v2 parser AST types
- *   model/graph.ts     — GNode, GEdge, nodeDims
+ *   model/graph.ts     — GNode, GEdge
  *   theme/theme.ts     — shared dimensions, light/dark palette, and SVG defaults
  */
 
