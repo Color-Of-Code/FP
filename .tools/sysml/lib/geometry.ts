@@ -8,12 +8,17 @@ export interface Box {
   readonly y1: number;
 }
 
-export interface SizedPoint {
-  readonly x: number;
-  readonly y: number;
+export interface Size {
   readonly w: number;
   readonly h: number;
 }
+
+export interface CenteredBox extends Size {
+  readonly x: number;
+  readonly y: number;
+}
+
+export type SizedPoint = CenteredBox;
 
 export const boxOf = (node: SizedPoint): Box => ({
   x0: node.x - node.w / 2,
