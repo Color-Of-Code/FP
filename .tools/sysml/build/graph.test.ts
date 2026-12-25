@@ -11,7 +11,11 @@ import type {
 import { buildActivityGraph } from "./activity.ts";
 import { buildIbdGraph } from "./ibd.ts";
 import { buildNoteNode } from "./graph.ts";
-import { graphErrors } from "./validate.ts";
+import {
+  graphErrors,
+  validateConnectionEndpoint,
+  validateGuard,
+} from "./validate.ts";
 
 const lane = (memberSlots?: number[]): LaneBlock => ({
   kind: "lane",
@@ -183,5 +187,46 @@ describe("activity action parameters", () => {
     expect(graphErrors(flows("first.remoteOut", "second.remoteIn"), packages)).toEqual([]);
     expect(graphErrors(flows("first.localOut", "second.remoteIn"), packages))
       .toEqual(["flow 'first.localOut' -> 'second.remoteIn': unknown feature 'first.localOut'"]);
+  });
+});
+
+describe("graph validation rules", () => {
+  it("validates a Boolean output guard without graph execution", () => {
+    const def = activity([]);
+    def.body.decisions.push({
+      kind: "decision",
+      id: "choose",
+      features: [{
+        id: "ready",
+        direction: "out",
+        typeDefinition: { name: "Boolean", kind: "dataType", qualifiedName: "ScalarValues::Boolean" },
+      }],
+    });
+    expect(validateGuard(def.body, "choose", { condition: "choose.ready", negated: false })).toBeUndefined();
+  });
+
+  it("validates a connection endpoint with indexed local data", () => {
+    const partDef: PartDef = {
+      kind: "partDef",
+      name: "Example",
+      parts: [{
+        kind: "part",
+        id: "block",
+        ports: [{
+          kind: "port",
+          id: "input",
+          direction: "in",
+        }],
+      }],
+      ports: [],
+      connections: [],
+      notes: [],
+      lanes: [],
+      shows: {},
+      tooltips: {},
+    };
+    expect(validateConnectionEndpoint(partDef, "block.input", "target")).toBeUndefined();
+    expect(validateConnectionEndpoint(partDef, "block.input", "source"))
+      .toBe("port 'block.input' is not an output port");
   });
 });

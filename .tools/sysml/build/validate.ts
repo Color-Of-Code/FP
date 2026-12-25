@@ -1,4 +1,7 @@
-import type { ActionBody, ActionDef, Endpoints, PackageDecl, PartDef } from "../model/ast.ts";
+import type {
+  ActionBody, ActionDef, DirectedFeature, Endpoints, FlowUsage, PackageDecl, PartDef,
+  SuccessionUsage,
+} from "../model/ast.ts";
 import { resolveEndpoint } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
@@ -23,6 +26,65 @@ function endpointErrors(
   );
 }
 
+export interface ActivityValidationLookups {
+  readonly directedNodes: ReadonlyMap<string, readonly DirectedFeature[] | undefined>;
+  readonly parameters: ReadonlyMap<string, readonly DirectedFeature[] | undefined>;
+  readonly nodes: ReadonlySet<string>;
+  readonly namedFlows: ReadonlyMap<string, FlowUsage>;
+}
+
+export function validateFlowEndpoint(
+  path: string,
+  side: Side,
+  lookups: ActivityValidationLookups,
+): string | undefined {
+  const { node: id, feature, remainder } = resolveEndpoint(path);
+  if (feature === undefined || remainder.length > 0) {
+    return `expected a named feature endpoint, received '${path}'`;
+  }
+  const node = lookups.directedNodes.get(id);
+  if (!lookups.parameters.has(id) && !node) return `unknown node '${id}'`;
+  const features = lookups.parameters.get(id) ?? node;
+  const match = features?.find(candidate => candidate.id === feature);
+  if (!match) return `unknown feature '${path}'`;
+  const required = side === "source" ? "out" : "in";
+  return permits(match.direction, required) ? undefined : `feature '${path}' is not directed '${required}'`;
+}
+
+export function validateGuard(
+  def: ActionBody,
+  from: string,
+  guard: { condition: string; negated: boolean } | undefined,
+): string | undefined {
+  if (!guard) return undefined;
+  const decision = def.decisions.find(candidate => candidate.id === from);
+  const { node: id, feature, remainder } = resolveEndpoint(guard.condition);
+  const condition = decision?.features?.find(candidate => candidate.id === feature);
+  const type = condition?.typeDefinition;
+  const isBoolean = type?.kind === "dataType" && type.qualifiedName === "ScalarValues::Boolean";
+  return id === from && remainder.length === 0 && condition && isBoolean && permits(condition.direction, "out")
+    ? undefined
+    : `guard '${guard.condition}' must name a Boolean output of decision '${from}'`;
+}
+
+export function validateSuccession(
+  def: ActionBody,
+  succession: SuccessionUsage,
+  index: number,
+  lookups: ActivityValidationLookups,
+): string[] {
+  const { from, to, guard } = succession;
+  const flow = lookups.namedFlows.get(to);
+  return [
+    lookups.nodes.has(from) ? undefined : `unknown source '${from}'`,
+    flow || lookups.nodes.has(to) ? undefined : `unknown target '${to}'`,
+    flow && from !== resolveEndpoint(flow.from).node ? `flow '${to}' does not originate at '${from}'` : undefined,
+    flow && def.successions.slice(0, index).some(earlier => earlier.to === to)
+      ? `flow '${to}' already has a controlling succession` : undefined,
+    validateGuard(def, from, guard),
+  ].flatMap(error => error === undefined ? [] : [error]);
+}
+
 const EMPTY_BODY: ActionBody = {
   actions: [], items: [], decisions: [], merges: [], flows: [], successions: [], notes: [], lanes: [],
   shows: {}, tooltips: {},
@@ -33,50 +95,55 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
   const parameters = new Map(def.actions.map(action => [
     action.id, action.definition === undefined ? undefined : findActionDef(packages, action.definition)?.parameters,
   ]));
+  const namedFlows = def.flows.flatMap(flow => flow.id === undefined ? [] : [[flow.id, flow] as const]);
+  const lookups: ActivityValidationLookups = {
+    directedNodes: new Map(directedNodes.map(node => [node.id, node.features])),
+    parameters,
+    nodes: new Set([...def.actions, ...directedNodes].map(node => node.id)),
+    namedFlows: new Map(namedFlows),
+  };
   const flowErrors = endpointErrors(def.flows, (path, side) => {
-    const { node: id, feature, remainder } = resolveEndpoint(path);
-    if (feature === undefined || remainder.length > 0) {
-      return `expected a named feature endpoint, received '${path}'`;
-    }
-    const node = directedNodes.find(candidate => candidate.id === id);
-    if (!parameters.has(id) && !node) return `unknown node '${id}'`;
-    const features = parameters.get(id) ?? node?.features;
-    const match = features?.find(candidate => candidate.id === feature);
-    if (!match) return `unknown feature '${path}'`;
-    const required = side === "source" ? "out" : "in";
-    if (!permits(match.direction, required)) return `feature '${path}' is not directed '${required}'`;
+    return validateFlowEndpoint(path, side, lookups);
   });
-  const namedFlows = def.flows.flatMap(flow => flow.id === undefined ? [] : [{ ...flow, id: flow.id }]);
   const nodes = [...def.actions, ...directedNodes];
-  const successionErrors = def.successions.flatMap(({ from, to, guard }, index) => {
-    const flow = namedFlows.find(candidate => candidate.id === to);
-    const conditionError = (): string | undefined => {
-      if (!guard) return undefined;
-      const decision = def.decisions.find(candidate => candidate.id === from);
-      const { node: id, feature, remainder } = resolveEndpoint(guard.condition);
-      const condition = decision?.features?.find(candidate => candidate.id === feature);
-      const type = condition?.typeDefinition;
-      const isBoolean = type?.kind === "dataType" && type.qualifiedName === "ScalarValues::Boolean";
-      return id === from && remainder.length === 0 && condition && isBoolean && permits(condition.direction, "out")
-        ? undefined
-        : `guard '${guard.condition}' must name a Boolean output of decision '${from}'`;
-    };
-    const errors = [
-      nodes.some(node => node.id === from) ? undefined : `unknown source '${from}'`,
-      flow || nodes.some(node => node.id === to) ? undefined : `unknown target '${to}'`,
-      flow && from !== resolveEndpoint(flow.from).node ? `flow '${to}' does not originate at '${from}'` : undefined,
-      flow && def.successions.slice(0, index).some(earlier => earlier.to === to)
-        ? `flow '${to}' already has a controlling succession` : undefined,
-      conditionError(),
-    ];
-    return errors.flatMap(error => error === undefined ? [] : [`succession '${from}' -> '${to}': ${error}`]);
-  });
+  const namedFlowObjects = def.flows.flatMap(flow =>
+    flow.id === undefined ? [] : [{ ...flow, id: flow.id }]);
+  const successionErrors = def.successions.flatMap((succession, index) =>
+    validateSuccession(def, succession, index, lookups)
+      .map(error => `succession '${succession.from}' -> '${succession.to}': ${error}`),
+  );
   return [
-    ...duplicateIds([...nodes, ...def.notes, ...namedFlows], "activity members"),
+    ...duplicateIds([...nodes, ...def.notes, ...namedFlowObjects], "activity members"),
     ...directedNodes.flatMap(node => duplicateIds(node.features ?? [], `features of '${node.id}'`)),
     ...flowErrors,
     ...successionErrors,
   ];
+}
+
+export function validateConnectionEndpoint(
+  def: PartDef,
+  path: string,
+  side: Side,
+): string | undefined {
+  const { node: id, feature: port, remainder } = resolveEndpoint(path);
+  const part = def.parts.find(candidate => candidate.id === id);
+  if (port === undefined) {
+    const boundary = def.ports.find(candidate => candidate.id === id);
+    if (boundary) {
+      const required = side === "source" ? "in" : "out";
+      return permits(boundary.direction, required)
+        ? undefined : `boundary port '${path}' is not an ${required === "in" ? "input" : "output"} port`;
+    }
+    if (!part) return `unknown node '${path}'`;
+    return part.ports.length > 0 ? `part '${path}' requires an explicit port endpoint` : undefined;
+  }
+  if (!part) return `unknown part '${id ?? ""}'`;
+  const match = part.ports.find(candidate => candidate.id === port);
+  if (remainder.length > 0 || !match) return `unknown port '${path}'`;
+  const required = side === "source" ? "out" : "in";
+  return permits(match.direction, required)
+    ? undefined
+    : `port '${path}' is not an ${required === "in" ? "input" : "output"} port`;
 }
 
 function structureErrors(def: PartDef): string[] {
@@ -84,27 +151,8 @@ function structureErrors(def: PartDef): string[] {
   return [
     ...duplicateIds([...def.parts, ...def.ports, ...def.notes, ...namedConnections], "structure members"),
     ...def.parts.flatMap(part => duplicateIds(part.ports, `ports of part '${part.id}'`)),
-    ...endpointErrors(def.connections, (path, side) => {
-      const { node: id, feature: port, remainder } = resolveEndpoint(path);
-      const part = def.parts.find(candidate => candidate.id === id);
-      if (port === undefined) {
-        const boundary = def.ports.find(candidate => candidate.id === id);
-        if (boundary) {
-          const required = side === "source" ? "in" : "out";
-          return permits(boundary.direction, required)
-            ? undefined : `boundary port '${path}' is not an ${required === "in" ? "input" : "output"} port`;
-        }
-        if (!part) return `unknown node '${path}'`;
-        return part.ports.length > 0 ? `part '${path}' requires an explicit port endpoint` : undefined;
-      }
-      if (!part) return `unknown part '${id ?? ""}'`;
-      const match = part.ports.find(candidate => candidate.id === port);
-      if (remainder.length > 0 || !match) return `unknown port '${path}'`;
-      const required = side === "source" ? "out" : "in";
-      if (!permits(match.direction, required)) {
-        return `port '${path}' is not an ${required === "in" ? "input" : "output"} port`;
-      }
-    }),
+    ...endpointErrors(def.connections, (path, side) =>
+      validateConnectionEndpoint(def, path, side)),
   ];
 }
 
