@@ -377,7 +377,7 @@ renderer code; semantic tokens keep diagrams consistent and allow contrast to be
 | Initial node     | filled circle                      | `initFill`                                 | Start pseudo-node                                          |
 | Final node       | bull's-eye (outer + inner circle)  | `finalStroke`, `finalFill`                 | End pseudo-node                                            |
 | Activity frame   | rounded rect + pentagon name tab   | `frameFill`, `frameStroke`, `frameTabFill` | Encloses the activity, tab shows `«activity» Name`         |
-| Pins             | small squares on action boundary   | `pinFill`, `pinStroke`                     | Input pins (left) / output pins (right) from action def    |
+| Pins             | small squares on action boundary   | `pinFill`, `pinStroke`                     | Input and output parameters from action def                |
 
 **Routing takes priority over fixed sizes and pin positions.** Prefer straight horizontal and
 vertical wires with no avoidable crossings. Reorder physical pins if that untangles a route, but

@@ -89,21 +89,9 @@ picked this exact split.
 
 ## Coordinate conventions
 
-| Data                | Coordinate convention                                                       |
-| ------------------- | --------------------------------------------------------------------------- |
-| `GNode`             | `x` and `y` are the center; `w` and `h` are dimensions.                     |
-| `CenteredBox`       | `x` and `y` are the center; `w` and `h` are dimensions.                     |
-| `Bounds`            | `x0`, `y0`, `x1`, and `y1` are corner coordinates.                          |
-| `PinBox`            | `x` and `y` are the pin square's top-left, relative to the node's top-left. |
-| ELK nodes and ports | `x` and `y` are top-left positions in their parent coordinate space.        |
-| Routed ELK points   | Absolute diagram coordinates.                                               |
-| `LaneGeom`          | `x` and `y` are the absolute top-left; `w` and `h` are dimensions.          |
-| SVG rectangles      | `x` and `y` are top-left positions in the diagram coordinate space.         |
-
-`boxOf` converts center-based node geometry to corner-based bounds. At the ELK boundary,
-`applyElkPositions` converts node positions back to centers and retains port top-left offsets as
-`PinBox` values. `pinRect` converts those local offsets to absolute diagram coordinates for both
-wire attachment and SVG drawing. Lane geometry is already corner-based and is emitted directly.
+Nodes use center coordinates, while ELK positions and SVG rectangles use top-left coordinates. Pins
+are stored by side and center-relative offset. See [layouting.md](layouting.md) for geometry,
+anchors, conversions, and examples.
 
 ## Build orchestration
 
@@ -170,74 +158,52 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - [layout/index.ts](../sysml/layout/index.ts) orchestrates placement and routing. The shared
   [context](../sysml/layout/context.ts) indexes the graph and lane membership, and
   [types.ts](../sysml/layout/types.ts) defines the layout inputs and results.
-- Layout moves through `PreparedGraph → PositionedGraph → RoutedGraph → LayoutResult`. Each stage
-  carries the data its next transformation needs: prepared nodes and context, positioned nodes and
-  routes, then the final geometry and routes.
+- Layout prepares and sizes nodes, obtains an ELK placement and routes, adjusts lane positions and
+  paths, and returns a `LayoutResult`.
 - [coordinates.ts](../sysml/layout/coordinates.ts) translates final layout geometry into the diagram
   frame.
 - [elk.ts](../sysml/layout/elk.ts) contains the ELK-specific graph and response handling, using the
   library's API types, then translates results to a `PlacementCandidate` of domain nodes and routed
   edges. It uses `algorithm: layered` and `edgeRouting: ORTHOGONAL`. ELK is the only engine.
-- The adapter rejects missing nodes or action-pin ports and non-finite geometry; an edge with no
-  route section remains a skipped edge with an empty path.
+- The adapter rejects missing nodes or action-pin ports and non-finite geometry; an ELK edge with no
+  route section starts with an empty path.
 - Each `RoutedEdge` keeps the graph edge and its polyline together through route adjustments,
-  coordinate shifts, crossing detection, and rendering. Skipped edges retain an empty polyline in
-  input order and draw nothing.
-- [placement.ts](../sysml/layout/placement.ts) accepts equal column widths when they add at most 0.5
-  units of width. It uses the selected placement's input nodes and width overrides for the pin-order
-  retry, and keeps that retry only if it strictly reduces crossings. For a standalone left-to-right
-  call with a function input and a value input, it can space the pins to match the input rows and
-  grow the action. It keeps the retry only when all three wires are straight and the result is
-  centred. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas
-  bounds. Aligned columns leave room for wire labels and bends. Within a left-to-right lane, members
-  sharing a column stack around the lane centre. A receiving action in its own column can grow to
-  match its named pins to that stack without moving off centre; its single output pin likewise
-  levels with a stacked value it feeds. Top-down activity views place lanes side by side and size
-  each row to its tallest member. In left-to-right views, lower-lane compaction measures each gap
-  from the adjusted predecessor, accounting for edge labels and incoming higher-order function
-  widths without moving members to the right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts
-  routes after placement.
-- **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
-  merging edges sends horizontal links through the inter-row routing channel. After placement,
-  eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with
-  topological layering and compressed columns when used to align HOF inputs. Instead the lane pass
-  aligns each cross-lane HOF with its action's x-coordinate, then the routing pass redraws the drop.
-  Object flows from an object or decision in another lane enter the action through a top or bottom
-  pin; in aligned columns a lone pin on a side sits at its midpoint. An action output feeding an
-  object in the same aligned column of another lane leaves through the facing bottom or top pin.
-  Left-to-right lanes reroute flows between blocks, decisions and merges after the nodes move.
-- Action nodes expose real ELK ports for input/output pins (`portConstraints: FIXED_ORDER`, side
-  derived from the diagram's rank direction). Edges that connect a known pin reference the port id
-  in `sources` / `targets`; other edges connect to node centres.
+  coordinate shifts, crossing detection, and rendering. Edges remain in input order; an empty path
+  draws nothing.
+- [placement.ts](../sysml/layout/placement.ts) considers pin order, column widths, and eligible
+  higher-order call alignment. It accepts candidate placements according to width, crossing, or
+  straightness criteria. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes
+  lane and canvas bounds. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after
+  placement.
+- **Lane routing.** Lane layouts use ELK's `INTERACTIVE` placement with `mergeEdges = false`.
+  Cross-lane object flows use facing pin sides appropriate to the layout direction. After lane
+  members move, eligible edges are rerouted to their actual attachment points.
+- Action nodes expose ELK ports for input and output pins. ELK uses `FIXED_ORDER` normally and
+  `FIXED_POS` when a pin gap is specified. Pin sides follow the layout direction unless explicitly
+  assigned or overridden for cross-lane flows. Object flows with named action pins reference their
+  port IDs; control flows and certain cross-lane object flows can also use ports.
 - **Decision and merge nodes also expose ports**, derived from edge topology rather than the source.
   A decision's outgoing edge that targets a merge gets a port on the perpendicular side (south for
   LR, east for TB) so it forms a clean alt-exit drop; everything else exits forward. A merge gets a
   single shared inbound port so multiple incoming branches converge into one trunk.
-- **Edge labels reserve layer space.** Each user-supplied label is attached to its ELK edge with
-  width `text.length × 5 + 4 px` and height `14 px`, so layers expand to fit their labels and layers
-  without labels stay tight.
+- **Edge labels reserve layer space.** User-supplied labels are attached to ELK edges with measured
+  dimensions so the layout can reserve space.
 - **Topological layer pinning.** Object/final nodes that are pure sinks (no outgoing edges) are
   given `elk.layered.layering.layerConstraint = LAST`, keeping independent happy-path and
   failure-path outputs in one column. Eligible object/initial sources get `FIRST`, excluding HOF
   inputs so they do not displace the chain's entry point.
-- **Post-layout polyline rewrite for decision→merge edges.** ELK routes each alt-exit independently
-  and pushes them to distinct rails to avoid edge-edge overlap, which produces visual zig-zags.
-  After ELK runs, those polylines are rewritten to a clean two-bend L: drop straight from the
-  decision's perpendicular port to the merge's inbound y, then run forward into the merge. All such
-  edges share the same rail and overlap, reading as a single trunk with tributaries.
-- Edge geometry comes from `edge.sections[0]` (or the rewrite above) and is emitted as a polyline
-  (`M x0,y0 L … L xn,yn`) with rounded joins. The final segment is shortened by `ARROW_DEPTH` so the
-  marker tip lands exactly on the target boundary.
-- **The canvas contains every route.** After routing, the canvas, and any lane that touches its
-  edge, grows to keep each wire at least lane padding inside. A return wire that loops below the
-  last row therefore stays inside the frame.
+- **Decision→merge routes.** After ELK runs, eligible polylines are snapped to a straight or
+  one-bend route, following the layout direction.
+- Edge geometry starts with `edge.sections[0]` and may be adjusted after placement. Rendering rounds
+  corners, marks crossings, and shortens arrowed paths so the marker tip meets the target boundary.
+- **Canvas bounds.** After routing, the canvas and any lane touching its edge can grow to
+  accommodate routes extending beyond the right or bottom edge.
 - **Pinless blocks slide to meet off-centre pins.** When a block without pins has a single wire to a
   pin, layout moves the block across the flow so that the wire runs straight. The pin's outward
   vector selects the axes, so the same pass serves left-to-right and top-down views. The block must
   stay inside its lane, avoid other nodes and wires, and add no crossings; otherwise it stays put.
-- **Edge labels avoid other wires.** A label slides along its own run to the nearest gap that no
-  other wire segment crosses. A label beside a vertical run treats other wires like nodes and lane
-  headers.
+- **Edge labels.** Labels can move along their runs to avoid nodes, lane headers, and wires when
+  suitable space is available.
 - The `layout = dagre | elk` SysML field is still parsed for backward compat with existing fixtures,
   but its value is ignored at render time.
 - See [decisions/0007-orthogonal-routing.md](decisions/0007-orthogonal-routing.md).

@@ -1,0 +1,142 @@
+# Layout geometry
+
+The SysML renderer uses ELK for layered node placement and orthogonal routing. The layout code then
+adjusts positions and routes where needed before rendering SVG. This guide explains the coordinate
+conventions shared by those stages; see [architecture.md](architecture.md) for the full pipeline.
+
+## Coordinates and boxes
+
+Diagram coordinates follow SVG: x increases to the right and y increases downwards. Points and
+vectors are `[x, y]` tuples.
+
+| Geometry          | Position                                     | Dimensions or extent     |
+| ----------------- | -------------------------------------------- | ------------------------ |
+| `GNode`           | Center `(x, y)`                              | Width `w`, height `h`    |
+| `CenteredBox`     | Center `(x, y)`                              | Width `w`, height `h`    |
+| `Bounds`          | Corners `(x0, y0)` and `(x1, y1)`            | Derived from the corners |
+| `LaneGeom`        | Top-left `(x, y)` in diagram coordinates     | Width `w`, height `h`    |
+| ELK node          | Top-left `(x, y)` relative to its parent     | Width and height         |
+| ELK port          | Top-left `(x, y)` relative to its node       | Width and height         |
+| SVG rectangle     | Top-left `(x, y)` in its coordinate space    | Width and height         |
+| Routed edge point | `[x, y]` in the layout's diagram coordinates | Point on a polyline      |
+
+`CenteredBox` is useful when moving, aligning, or resizing around a center. `Bounds` is useful for
+containment and intersection checks. They describe the same rectangle differently; do not treat a
+center as a top-left corner. In [geometry.ts](../sysml/lib/geometry.ts), `Box` is an alias for
+`Bounds`, while `SizedPoint` is an alias for `CenteredBox`.
+
+For example:
+
+```ts
+const node = { x: 100, y: 80, w: 60, h: 40 };
+boxOf(node); // { x0: 70, y0: 60, x1: 130, y1: 100 }
+translate(node, [20, -10]); // { x: 120, y: 70, w: 60, h: 40 }
+square([100, 80], 8); // { x: 100, y: 80, w: 8, h: 8 }
+```
+
+`union` returns the smallest bounds containing a **non-empty** list of bounds. `grow` adds padding
+to bounds, `inside` tests containment, and `overlap` tests whether interiors overlap; touching edges
+alone do not overlap. These operations are defined in [geometry.ts](../sysml/lib/geometry.ts).
+
+## Sides and anchors
+
+An anchor is a point on a side of a centered box. With no offset it is the side's midpoint. Offsets
+run along the side in screen-coordinate order, not clockwise around the box:
+
+| Side    | Outward vector | Positive offset |
+| ------- | -------------- | --------------- |
+| `UP`    | `[0, -1]`      | Right           |
+| `DOWN`  | `[0, 1]`       | Right           |
+| `LEFT`  | `[-1, 0]`      | Down            |
+| `RIGHT` | `[1, 0]`       | Down            |
+
+The outward vector points away from the node and helps determine how a wire approaches a side. The
+tangent vector gives the direction of positive offsets. For a side with normal `n`, tangent `t`,
+center `c`, and offset `d`, `anchor` calculates the side midpoint from `c` and the relevant
+half-dimension, then adds `d * t`.
+
+```ts
+const node = { x: 100, y: 80, w: 60, h: 40 };
+anchor(node, "RIGHT"); // [130, 80]
+anchor(node, "RIGHT", -10); // [130, 70]
+anchor(node, "UP", 10); // [110, 60]
+```
+
+`alignAt(box, side, target, offset)` translates the box so that its chosen anchor meets `target`; it
+does not change the box's dimensions. For example, aligning the right anchor above to `[200, 70]`
+moves the node center to `(170, 80)`. The same anchor convention is used for pinless border
+attachments and decision or merge vertices.
+
+## Pin placement
+
+An action's `pinPlacements` stores each input and output pin separately as a `PinPlacement`:
+
+```ts
+{ side: "LEFT", offset: -10 }
+```
+
+The offset is measured from the node center along the indicated side. A pin square straddles the
+node border: its center is on that border. Its size comes from the shared `PIN_SZ` theme value, not
+from its placement.
+
+[pin-geometry.ts](../sysml/layout/pin-geometry.ts) derives the geometry used by routing and
+rendering:
+
+1. `pinCenter(node, placement)` finds the anchor on the node border.
+2. `pinBox(node, placement)` constructs a centered square around that point.
+3. `pinTip(node, placement)` finds the midpoint of the square's outward edge, where the wire meets
+   the pin.
+4. `pinLabelAttrs(node, placement)` places the caption relative to the same square.
+
+For a node centered at `(100, 80)` with width `60` and height `40`, a left pin at offset `-10` has
+center `(70, 70)`. If the pin is 8 units wide, its box is centered there and its outward tip is
+`(66, 70)`. The renderer draws the square using its top-left `(66, 66)`; routing uses the tip. Using
+the same placement avoids a gap between wire and pin.
+
+When a node moves, its pins move with it without changing their offsets. If a node grows vertically
+without moving its center, a left or right pin keeps its vertical position. A top or bottom pin
+moves with its border. If the center moves but a side pin must stay at the same diagram coordinate,
+its offset must be adjusted accordingly.
+
+### Default slots
+
+When layout has not recorded a placement, `pinPlacementForNode` finds the pin's slot and derives an
+offset. Pins are numbered separately by direction and side. Without a configured gap they are spaced
+evenly along the side; with `pinGap`, adjacent centers are `PIN_SZ + pinGap` apart and the group is
+centered. For example, two pins on a 60-unit side have offsets `-10` and `10` with even spacing.
+With an 8-unit pin and an 8-unit gap, their offsets are `-8` and `8`.
+
+In a left-to-right (`LR`) layout the default input and output sides are `LEFT` and `RIGHT`; in a
+top-to-bottom (`TB`) layout they are `UP` and `DOWN`. Explicit side assignments can override these
+defaults, for example when a flow crosses lanes.
+
+## ELK and SVG boundaries
+
+[elk.ts](../sysml/layout/elk.ts) translates between ELK's top-left coordinates and the graph's
+center-based representation. For an ELK node at `(40, 60)` with size `60 × 40`, the graph node
+center is `(70, 80)`. For a pin port, the adapter converts its node-local top-left to a pin center,
+then measures its offset from the node center along its side.
+
+For example, on a 60-by-40 node, an 8-by-8 left port at `(-4, 6)` has local center `(0, 10)`. The
+node's local center is `(30, 20)`, so the placement is `{ side: "LEFT", offset: -10 }`. For
+fixed-position ELK ports, the adapter performs the reverse conversion. ELK pin ports use a border
+offset so that their squares straddle the node border.
+
+The renderer converts centered boxes to SVG rectangle corners when drawing. Lane rectangles are
+already stored by top-left corner. When the diagram is shifted into its frame,
+[coordinates.ts](../sysml/layout/coordinates.ts) translates nodes, routes, and lanes together;
+node-relative pin offsets do not change.
+
+## Placement and routing
+
+[layout/index.ts](../sysml/layout/index.ts) sizes the graph, requests ELK placement and routes,
+applies lane positioning when needed, and adjusts routes after nodes move. A routed edge keeps its
+graph edge and polyline together; an ELK edge without a route section starts with an empty path.
+
+Placement and routing share the pin's derived tip and outward direction. For example, a lane pass
+can align a receiving pin with a source and reroute the wire to the resulting tip. Adjustments check
+the surrounding geometry before replacing eligible bends. Pinless nodes attach to border anchors
+instead. Finally, the canvas grows as needed to contain routed wires.
+
+For verification of layout changes and generated diagrams, follow the
+[snapshot workflow](../../specs/tooling.md#snapshot-workflow).

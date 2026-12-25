@@ -20,8 +20,8 @@ colours) inlined wherever they were used.
   nothing visual is inline.
 - Shared render helpers (`render/nodes.ts`, `render/wires.ts`, `render/crossings.ts`,
   `render/arrows.ts`, `render/frame.ts`, `render/title.ts`) are kind-agnostic.
-- `build/activity.ts` and `build/ibd.ts` convert ASTs into graph models; `build/graph.ts` and
-  `build/pins.ts` hold shared graph construction and pin-assignment helpers.
+- `build/activity.ts` and `build/ibd.ts` convert ASTs into graph models; `build/graph.ts` provides
+  shared graph construction helpers. Flow ends identify their pins by name.
 
 ## Consequences
 

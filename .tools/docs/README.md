@@ -12,6 +12,8 @@ the repo root.
   responsibilities clear in code and documentation.
 - [architecture.md](architecture.md) — pipeline overview: SysML source → Langium parser → AST
   adapter → renderer → SVG, plus the supporting Make / pnpm / Vitest / VS Code-extension layers.
+- [layouting.md](layouting.md) — layout coordinates, boxes, anchors, pin geometry, and ELK
+  conversions.
 - [authoring-sysml.md](authoring-sysml.md) — principles for writing new `.sysml` source files: how
   to keep diagrams honest about the runtime, how to name operations, common pitfalls, and a
   pre-commit checklist. Read this before adding or substantially editing a SysML diagram. Pairs with
