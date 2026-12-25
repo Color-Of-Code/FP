@@ -1,5 +1,5 @@
 import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
-import { boxOf, resizeHeight } from "../lib/geometry.ts";
+import { boxOf, resizeHeight, union } from "../lib/geometry.ts";
 import { linearLayout, vstack } from "../lib/linear-layout.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
@@ -478,19 +478,24 @@ export function computeCanvasAndLanes(
   elkHeight: number,
 ): CanvasAndLanes {
   const { useLanes, lanes } = ctx;
-  const nix = new Map(nodes.map(n => [n.id, n]));
+  const nodeBounds = nodes.map(boxOf);
+  const [first, ...rest] = nodeBounds;
+  const content = first ? union([first, ...rest]) : undefined;
+  const boundsById = new Map(nodes.map((node, i) => [node.id, requireAt(nodeBounds, i)]));
 
   const totalW = useLanes
-    ? Math.max(200, ...nodes.map(n => boxOf(n).x1)) + 30
+    ? Math.max(200, content?.x1 ?? 200) + 30
     : elkWidth;
   const totalH = useLanes
-    ? Math.max(100, ...nodes.map(n => boxOf(n).y1)) + 12
+    ? Math.max(100, content?.y1 ?? 100) + 12
     : elkHeight;
 
   const laneBoxes = lanes.map(l => {
-    const memberNodes = l.members.map(m => nix.get(m)).filter((n): n is GNode => n != null);
-    const minY = memberNodes.length > 0 ? Math.min(...memberNodes.map(n => boxOf(n).y0)) : 0;
-    const maxY = memberNodes.length > 0 ? Math.max(...memberNodes.map(n => boxOf(n).y1)) : 0;
+    const [first, ...rest] = l.members.flatMap(id => {
+      const bounds = boundsById.get(id);
+      return bounds ? [bounds] : [];
+    });
+    const { y0: minY, y1: maxY } = first ? union([first, ...rest]) : { y0: 0, y1: 0 };
     return { id: l.id, label: l.label, minY, maxY, stacked: hasStackedColumns(l, ctx) };
   });
 

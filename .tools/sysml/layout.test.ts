@@ -296,6 +296,43 @@ describe("computeCanvasAndLanes", () => {
     expect(requireAt(laneGeoms, 0).label).toBe("Plain");
     expect(requireAt(laneGeoms, 1).label).toBe("Monad");
   });
+
+  it("uses enclosing member bounds while keeping empty lanes and declaration order", () => {
+    const nodes = [
+      makeNode({ id: "late", x: 20, y: 140, w: 20, h: 20 }),
+      makeNode({ id: "early", x: 300, y: 50, w: 20, h: 20 }),
+      makeNode({ id: "tall", x: 30, y: 80, w: 20, h: 40 }),
+    ];
+    const lanes: LaneSpec[] = [
+      { id: "late", members: ["late"] },
+      { id: "empty", members: ["missing"] },
+      { id: "early", members: ["early", "tall"] },
+    ];
+    const ctx = buildContext(nodes, [], "LR", lanes);
+    const result = computeCanvasAndLanes(nodes, ctx, 500, 500);
+
+    expect([result.totalW, result.totalH]).toEqual([340, 162]);
+    expect(result.laneGeoms.map(({ id, y, h }) => [id, y, h])).toEqual([
+      ["late", 115, 47], ["empty", 0, 20], ["early", 20, 95],
+    ]);
+  });
+
+  it("keeps the minimum canvas size and empty-lane bounds without nodes", () => {
+    const lanes: LaneSpec[] = [{ id: "empty", members: [] }];
+    const ctx = buildContext([], [], "LR", lanes);
+    const result = computeCanvasAndLanes([], ctx, 500, 500);
+
+    expect([result.totalW, result.totalH]).toEqual([230, 112]);
+    expect(result.laneGeoms.map(({ y, h }) => [y, h])).toEqual([[0, 12]]);
+  });
+
+  it("uses node bodies rather than protruding pins for canvas bounds", () => {
+    const node = makeNode({ id: "a", x: 195, y: 95, w: 10, h: 10, outPins: ["out"] });
+    const lanes: LaneSpec[] = [{ id: "lane", members: ["a"] }];
+    const result = computeCanvasAndLanes([node], buildContext([node], [], "LR", lanes), 500, 500);
+
+    expect([result.totalW, result.totalH]).toEqual([230, 112]);
+  });
 });
 
 describe("verticalLaneLayout", () => {
