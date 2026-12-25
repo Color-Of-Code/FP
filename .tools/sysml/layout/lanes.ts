@@ -74,23 +74,23 @@ function alignCrossLaneObjects(
   const { laneOf } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
-    const objectTargets = edges
+    const crossLaneFlows = edges
       .filter(isObjectFlow)
-      .reduce<ReadonlyMap<string, readonly string[]>>((acc, e) => {
+      .filter(e => {
         const src = nix.get(e.from);
         const tgt = nix.get(e.to);
-        if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return acc;
+        if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return false;
         const sLane = laneOf.get(e.from);
         const tLane = laneOf.get(e.to);
-        if (!sLane || !tLane || sLane === tLane) return acc;
-        return new Map([...acc, [e.from, [...(acc.get(e.from) ?? []), e.to]]]);
-      }, new Map());
+        return sLane !== undefined && tLane !== undefined && sLane !== tLane;
+      });
+    const objectTargets = Map.groupBy(crossLaneFlows, e => e.from);
 
     return new Map(
       [...objectTargets.entries()]
         .filter(([, targets]) => targets.length === 1)
         .flatMap(([objectId, targets]) => {
-          const target = nix.get(requireAt(targets, 0));
+          const target = nix.get(requireAt(targets, 0).to);
           return target ? [[objectId, { x: target.x }] as const] : [];
         }),
     );
@@ -115,11 +115,12 @@ function compactLowerLanes(
           O.map(({ source, target }) => ({ targetId: target.id, width: source.w })),
         );
       }),
-      hofFlows => hofFlows.reduce<ReadonlyMap<string, number>>(
-        (acc, { targetId, width }) =>
-          new Map([...acc, [targetId, Math.max(acc.get(targetId) ?? 0, width)]]),
-        new Map(),
-      ),
+      hofFlows => {
+        const widths = new Map<string, number>();
+        hofFlows.forEach(({ targetId, width }) =>
+          widths.set(targetId, Math.max(widths.get(targetId) ?? 0, width)));
+        return widths;
+      },
     );
 
     const patches = new Map<string, NodePatch>();
@@ -246,7 +247,9 @@ function alignLaneColumns(
       return [...xs, requireAt(xs, i - 1) + requireAt(widths, i - 1) / 2 + gap + width / 2];
     }, []);
     const centerOf = new Map(columns.map((column, i) => [column, requireAt(positions, i)]));
-    return new Map([...laneColumnOf].map(([id, column]) => [id, { x: centerOf.get(column)! }]));
+    const patches = new Map<string, NodePatch>();
+    laneColumnOf.forEach((column, id) => patches.set(id, { x: centerOf.get(column)! }));
+    return patches;
   };
 }
 
@@ -337,10 +340,11 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
   const bottom = (ns: readonly GNode[]): number => Math.max(...ns.map(n => n.y + n.h / 2));
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
-    const { patches } = lanes.reduce(
-      ({ patches: acc, floor }, lane) => {
+    const patches = new Map<string, NodePatch>();
+    lanes.reduce(
+      ({ floor }, lane) => {
         const laneNodes = lane.members.flatMap(id => nix.get(id) ?? []);
-        if (laneNodes.length === 0) return { patches: acc, floor };
+        if (laneNodes.length === 0) return { floor };
         const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
         if (hasStackedColumns(lane, ctx)) {
           const columns = [...Map.groupBy(
@@ -353,9 +357,12 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
             ? [fitStackedOutput(fitStackedInputs(requireAt(stack, 0), centered, edges), centered, edges)]
             : stack);
           const dy = Math.max(-TOP_LANE_NODE_SHIFT, floor) + stackedLaneInset(lane.label) - top(fitted);
+          fitted.forEach(n => patches.set(n.id, {
+            y: n.y + dy,
+            h: n.h,
+            pinBoxes: n.pinBoxes,
+          }));
           return {
-            patches: new Map([...acc, ...fitted.map(n =>
-              [n.id, { y: n.y + dy, h: n.h, pinBoxes: n.pinBoxes }] as const)]),
             floor: bottom(fitted) + dy + LANE_PAD_Y,
           };
         }
@@ -371,12 +378,12 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
         }, []);
         const drop = Math.max(0, floor + LANE_HEADER_H + ALIGNED_HEADER_GAP - top(stacked));
         const placed = stacked.map(n => ({ ...n, y: n.y + drop }));
+        placed.forEach(n => patches.set(n.id, { y: n.y }));
         return {
-          patches: new Map([...acc, ...placed.map(n => [n.id, { y: n.y }] as const)]),
           floor: bottom(placed) + LANE_BAND_GAP - LANE_HEADER_H - ALIGNED_HEADER_GAP,
         };
       },
-      { patches: emptyPatchMap, floor: -Infinity },
+      { floor: -Infinity },
     );
     return patches;
   };

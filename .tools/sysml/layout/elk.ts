@@ -102,13 +102,16 @@ export function parallelComponents(nodes: readonly GNode[], edges: readonly GEdg
   const links = edges.filter(e => e.from !== e.to && ids.has(e.from) && ids.has(e.to));
   const rounds = nodes.map((_, i) => i);
   const valueOf = (values: ReadonlyMap<string, number>, id: string) => values.get(id) ?? 0;
-  const component = rounds.reduce<ReadonlyMap<string, number>>(labels => links.reduce((acc, e) => {
-    const low = Math.min(valueOf(acc, e.from), valueOf(acc, e.to));
-    return new Map([...acc, [e.from, low], [e.to, low]]);
-  }, labels), new Map(nodes.map((n, i) => [n.id, i])));
-  const depth = rounds.reduce<ReadonlyMap<string, number>>(depths => links.reduce((acc, e) => new Map([...acc,
-    [e.to, Math.min(nodes.length, Math.max(valueOf(acc, e.to), valueOf(acc, e.from) + 1))]]), depths),
-  new Map(nodes.map(n => [n.id, 1])));
+  const component = new Map(nodes.map((n, i) => [n.id, i]));
+  rounds.forEach(() => links.forEach(e => {
+    const low = Math.min(valueOf(component, e.from), valueOf(component, e.to));
+    component.set(e.from, low);
+    component.set(e.to, low);
+  }));
+  const depth = new Map(nodes.map(n => [n.id, 1]));
+  rounds.forEach(() => links.forEach(e => {
+    depth.set(e.to, Math.min(nodes.length, Math.max(valueOf(depth, e.to), valueOf(depth, e.from) + 1)));
+  }));
   const groups = [...new Set(component.values())].map(key => nodes.filter(n => component.get(n.id) === key));
   const depths = groups.map(group => Math.max(...group.map(n => valueOf(depth, n.id))));
   return groups.length > 1 && groups.every(group => group.length > 1)
@@ -153,37 +156,46 @@ function buildElkGraph(
   };
 
   const crossLane: CrossLaneState = useLanes
-    ? edges.reduce<CrossLaneState>((acc, e, idx) => {
-        const outSide = facingOutSide(e);
-        if (outSide && isObjectFlow(e) && e.srcPin) {
-          const existing = acc.outPinSidePatches.get(e.from) ?? {};
-          return { ...acc, outPinSidePatches: new Map([...acc.outPinSidePatches, [e.from, { ...existing, [e.srcPin]: outSide }]]) };
-        }
-        if (!isObjectFlow(e) || !e.dstPin) return acc;
-        const src = nodeIndex.get(e.from);
-        const tgt = nodeIndex.get(e.to);
-        if (!src || !tgt || (src.kind !== "object" && src.kind !== "decision") || tgt.kind !== "action") return acc;
-        const sr = ctx.laneRankOf.get(src.id);
-        const tr = ctx.laneRankOf.get(tgt.id);
-        if (sr === undefined || tr === undefined || sr === tr) return acc;
-        const [actSide, objSide] = leafRankdir === "TB"
-          ? (sr < tr ? ["WEST", "EAST"] : ["EAST", "WEST"])
-          : (sr < tr ? ["NORTH", "SOUTH"] : ["SOUTH", "NORTH"]);
+    ? (() => {
+        const objectSrcPort = new Map<number, string>();
+        const objectPorts = new Map<string, readonly { side: string; portId: string }[]>();
+        const pinSidePatches = new Map<string, Readonly<PinSides>>();
+        const outPinSidePatches = new Map<string, Readonly<PinSides>>();
+        edges.forEach((e, idx) => {
+          const outSide = facingOutSide(e);
+          if (outSide && isObjectFlow(e) && e.srcPin) {
+            outPinSidePatches.set(e.from, {
+              ...outPinSidePatches.get(e.from),
+              [e.srcPin]: outSide,
+            });
+          }
+          if (!isObjectFlow(e) || !e.dstPin) return;
+          const src = nodeIndex.get(e.from);
+          const tgt = nodeIndex.get(e.to);
+          if (!src || !tgt || (src.kind !== "object" && src.kind !== "decision") || tgt.kind !== "action") return;
+          const sr = ctx.laneRankOf.get(src.id);
+          const tr = ctx.laneRankOf.get(tgt.id);
+          if (sr === undefined || tr === undefined || sr === tr) return;
+          const [actSide, objSide] = leafRankdir === "TB"
+            ? (sr < tr ? ["WEST", "EAST"] : ["EAST", "WEST"])
+            : (sr < tr ? ["NORTH", "SOUTH"] : ["SOUTH", "NORTH"]);
 
-        const compass = actSide[0] as Side;
-        const existingPatch = acc.pinSidePatches.get(tgt.id) ?? {};
-        const newPatches = new Map([...acc.pinSidePatches, [tgt.id, { ...existingPatch, [e.dstPin]: compass }]]);
-        if (src.kind === "decision") return { ...acc, pinSidePatches: newPatches };
+          const compass = actSide[0] as Side;
+          pinSidePatches.set(tgt.id, {
+            ...pinSidePatches.get(tgt.id),
+            [e.dstPin]: compass,
+          });
+          if (src.kind === "decision") return;
 
-        const portId = objectPortIdOf(src.id, objSide);
-        const list = acc.objectPorts.get(src.id) ?? [];
-        const newObjPorts = list.find(p => p.portId === portId)
-          ? acc.objectPorts
-          : new Map([...acc.objectPorts, [src.id, [...list, { side: objSide, portId }]]]);
-        const newSrcPort = new Map([...acc.objectSrcPort, [idx, portId]]);
-
-        return { ...acc, objectSrcPort: newSrcPort, objectPorts: newObjPorts, pinSidePatches: newPatches };
-      }, noCrossLane)
+          const portId = objectPortIdOf(src.id, objSide);
+          const list = objectPorts.get(src.id) ?? [];
+          if (!list.find(p => p.portId === portId)) {
+            objectPorts.set(src.id, [...list, { side: objSide, portId }]);
+          }
+          objectSrcPort.set(idx, portId);
+        });
+        return { objectSrcPort, objectPorts, pinSidePatches, outPinSidePatches };
+      })()
     : noCrossLane;
 
   const { objectSrcPort, objectPorts } = crossLane;
@@ -208,12 +220,10 @@ function buildElkGraph(
 
   // ── Build decision/merge port tables ───────────────────────────────────
   // Pre-compute edge→port assignments for decision/merge nodes.
-  interface PortAssignments {
-    readonly edgeSrcPort: ReadonlyMap<number, string>;
-    readonly edgeTgtPort: ReadonlyMap<number, string>;
-  }
   const decMergeNodes = patchedNodes.filter(isControlNode);
-  const portAssignments = decMergeNodes.reduce<PortAssignments>((acc, n) => {
+  const edgeSrcPort = new Map<number, string>();
+  const edgeTgtPort = new Map<number, string>();
+  decMergeNodes.forEach(n => {
     const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
     const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
 
@@ -231,12 +241,9 @@ function buildElkGraph(
       return [idx, decisionPortIdOf(n.id, role, i)] as const;
     });
 
-    return {
-      edgeSrcPort: new Map([...acc.edgeSrcPort, ...outSrc]),
-      edgeTgtPort: new Map([...acc.edgeTgtPort, ...inTgt]),
-    };
-  }, { edgeSrcPort: new Map(), edgeTgtPort: new Map() });
-  const { edgeSrcPort, edgeTgtPort } = portAssignments;
+    inTgt.forEach(([idx, port]) => edgeTgtPort.set(idx, port));
+    outSrc.forEach(([idx, port]) => edgeSrcPort.set(idx, port));
+  });
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map((n): ElkNode => {

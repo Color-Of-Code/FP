@@ -264,8 +264,8 @@ export async function optimizePlacement(
       ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first,
   };
   const columns = rankdir === "LR" && !useLanes ? columnWidths(first.positioned) : new Map<string, number>();
-  const widths = new Map([...parallelWidths, ...[...columns].map(([id, width]) =>
-    [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const)]);
+  const widths = new Map(parallelWidths);
+  columns.forEach((width, id) => widths.set(id, Math.max(width, widths.get(id) ?? 0)));
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
   const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
   const alignedCandidate = alignedProposal
