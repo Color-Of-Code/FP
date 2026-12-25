@@ -8,13 +8,16 @@ import { renderGNode } from "./nodes.ts";
 import { wireCrossings } from "./crossings.ts";
 import { renderGEdge } from "./wires.ts";
 import { laneBand, LANE_LABEL_H } from "./lane.ts";
-import type { GNode } from "../types.ts";
+import { isNoteAttachment, type GNode } from "../types.ts";
 import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
 import { adjacentPairs } from "../lib/fp.ts";
 import { segmentBox } from "../lib/geometry.ts";
 import { nodeGeometry } from "../layout/node-geometry.ts";
-import { prepareWire } from "./wire-geometry.ts";
+import { prepareWire, type PreparedWire } from "./wire-geometry.ts";
+
+const hasLabel = ({ edge, path }: PreparedWire): boolean =>
+  path.length >= 2 && !isNoteAttachment(edge) && Boolean(edge.label);
 
 /** Describe the core diagram elements. Coordinates must already be shifted. */
 export function diagramElements(
@@ -24,11 +27,10 @@ export function diagramElements(
   avoidBlocksForLabels = false,
 ): SvgChild {
   const geometries = shiftedNodes.map(nodeGeometry);
-  const nodeBounds = geometries.flatMap(geometry => geometry.visible);
   const wires = shiftedEdges.map(prepareWire);
   const crossings = wireCrossings(wires);
-  const labelled = wires.some(({ edge }) =>
-    (edge.kind === "objectFlow" || edge.kind === "controlFlow") && edge.label !== undefined);
+  const labelled = wires.some(hasLabel);
+  const nodeBounds = labelled ? geometries.flatMap(geometry => geometry.visible) : [];
   const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
       .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
@@ -43,13 +45,16 @@ export function diagramElements(
 
   return [
     shiftedLanes.map(laneBand),
-    wires.map((wire, i) => renderGEdge(wire, {
-      labelObstacles: avoidBlocksForLabels ? nodeBounds : [],
-      jumps: jumpsByEdge.get(i) ?? [],
-      underpasses: underpassesByEdge.get(i) ?? [],
-      labelBlockers,
-      labelWires: wireSegments.flatMap((segments, j) => j === i ? [] : segments),
-    })),
+    wires.map((wire, i) => {
+      const needsLabel = hasLabel(wire);
+      return renderGEdge(wire, {
+        labelObstacles: needsLabel && avoidBlocksForLabels ? nodeBounds : [],
+        jumps: jumpsByEdge.get(i) ?? [],
+        underpasses: underpassesByEdge.get(i) ?? [],
+        labelBlockers: needsLabel ? labelBlockers : [],
+        labelWires: needsLabel ? wireSegments.flatMap((segments, j) => j === i ? [] : segments) : [],
+      });
+    }),
     shiftedNodes.map((node, i) => renderGNode(node, geometries[i]!)),
   ];
 }
