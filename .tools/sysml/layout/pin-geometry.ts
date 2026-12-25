@@ -31,6 +31,22 @@ export function pinPlacementFromElk(
   return { side: pin.side, offset };
 }
 
+export function pinBoxFromPlacement(
+  placement: PinPlacement,
+  node: Pick<GNode, "w" | "h">,
+): PinBox {
+  const [x, y] = anchor(
+    { x: node.w / 2, y: node.h / 2, w: node.w, h: node.h },
+    placement.side,
+    placement.offset,
+  );
+  return {
+    side: placement.side,
+    x: x - PIN_SZ / 2,
+    y: y - PIN_SZ / 2,
+  };
+}
+
 export function requiredPinHeight(
   minHeight: number,
   center: number,

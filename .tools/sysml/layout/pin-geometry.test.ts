@@ -4,6 +4,7 @@ import {
   defaultPinSide,
   findPinAnchor,
   nodePinSlots,
+  pinBoxFromPlacement,
   pinLabelAttrs,
   pinPlacementFromElk,
   pinPosition,
@@ -90,6 +91,7 @@ describe("pinPlacementFromElk", () => {
     const placement = pinPlacementFromElk(pin, nodeSize);
     expect(placement).toEqual(expected);
     expect(anchor(centeredNode, placement.side, placement.offset)).toEqual(center);
+    expect(pinBoxFromPlacement(placement, nodeSize)).toEqual(pin);
   });
 });
 
