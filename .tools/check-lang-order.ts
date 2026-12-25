@@ -14,7 +14,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
-import { countBy, identity } from "./sysml/lib/fp.ts";
 
 // Languages in required order
 export const REQUIRED: readonly string[] = [
@@ -52,54 +51,26 @@ export function matchLang(line: string): string | null {
   return LANGUAGE_MATCHERS.find(({ pattern }) => pattern.test(normalised))?.language ?? null;
 }
 
-interface LanguageAnalysis {
-  found: string[];
-  counts: ReturnType<typeof countBy>;
-}
-
-function analyzeLanguages(content: string): LanguageAnalysis {
-  const lines = maskFencedCodeBlocks(content).split("\n");
-  const found = lines.map(matchLang).filter((l): l is string => l !== null);
-  return { found, counts: countBy(found, identity) };
-}
-
-function checkMissing(languages: LanguageAnalysis): string[] {
-  return REQUIRED
-    .filter(lang => languages.counts[lang] === undefined)
-    .map(lang => `missing "### ${lang}" section`);
-}
-
-function checkDuplicates(languages: LanguageAnalysis): string[] {
-  return REQUIRED
-    .filter(lang => (languages.counts[lang] ?? 0) > 1)
-    .map(lang =>
-      `"### ${lang}" appears ${languages.counts[lang]} times (expected 1)`,
-  );
-}
-
-function checkOrder(languages: LanguageAnalysis): string[] {
-  const missingOrDuplicate = REQUIRED.some(lang =>
-    languages.counts[lang] === undefined || (languages.counts[lang] ?? 0) > 1);
-  if (missingOrDuplicate || !isOutOfOrder(languages.found, REQUIRED)) return [];
-
-  return [
-    `wrong language order — got [${languages.found.join(", ")}]` +
-      `, want [${REQUIRED.join(", ")}]`,
-  ];
-}
-
-function isOutOfOrder(found: readonly string[], required: readonly string[]): boolean {
-  return found.some((language, index) => language !== required[index]);
-}
-
 /** Check a single file's content for language section errors. Returns error messages. */
 export function checkFile(content: string, relPath: string): string[] {
-  const languages = analyzeLanguages(content);
-  return [
-    ...checkMissing(languages),
-    ...checkDuplicates(languages),
-    ...checkOrder(languages),
-  ].map(error => `${relPath}: ${error}`);
+  const found = maskFencedCodeBlocks(content).split("\n")
+    .map(matchLang)
+    .filter((language): language is string => language !== null);
+  const counts = Map.groupBy(found, language => language);
+  const missing = REQUIRED
+    .filter(language => !counts.has(language))
+    .map(language => `missing "### ${language}" section`);
+  const duplicates = REQUIRED
+    .filter(language => (counts.get(language)?.length ?? 0) > 1)
+    .map(language =>
+      `"### ${language}" appears ${counts.get(language)!.length} times (expected 1)`);
+  const hasInvalidCount = missing.length > 0 || duplicates.length > 0;
+  const wrongOrder = hasInvalidCount
+    ? []
+    : found.some((language, index) => language !== REQUIRED[index])
+      ? [`wrong language order — got [${found.join(", ")}], want [${REQUIRED.join(", ")}]`]
+      : [];
+  return [...missing, ...duplicates, ...wrongOrder].map(error => `${relPath}: ${error}`);
 }
 
 /** Collect all .md files under the given directories (non-recursive). */
