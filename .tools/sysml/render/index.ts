@@ -2,27 +2,23 @@
  * Top-level orchestrator.
  *
  * The projection selects the one view, its rendering, and the exposed definition. Each diagram type
- * has one entry in the `renderers` registry; adding a type means writing a renderer module and
- * adding one entry here.
+ * has a direct switch branch.
  */
 
-import type { DiagramType, Model } from "../types.ts";
+import type { Model } from "../types.ts";
 import { requireProjection, type Projection } from "../model/project.ts";
 import { renderActivity } from "./activity.ts";
 import { renderIbd } from "./ibd.ts";
 import { createSvgDocument, type RenderPlan } from "./title.ts";
 
-type DiagramRenderer<T extends DiagramType> =
-  (model: Model, projection: Extract<Projection, { type: T }>) => Promise<RenderPlan>;
-
-const renderers: { [T in DiagramType]: DiagramRenderer<T> } = {
-  ibd: (_model, { definition, diagram }) => renderIbd(definition, diagram),
-  activity: (model, { definition, diagram }) => renderActivity(definition, diagram, model.packages),
+const plan = (model: Model, projection: Projection): Promise<RenderPlan> => {
+  switch (projection.type) {
+    case "ibd":
+      return renderIbd(projection.definition, projection.diagram);
+    case "activity":
+      return renderActivity(projection.definition, projection.diagram, model.packages);
+  }
 };
-
-/** The registry pairs each type with its renderer, so the looked-up renderer accepts this projection. */
-const plan = (model: Model, projection: Projection): Promise<RenderPlan> =>
-  (renderers[projection.type] as (model: Model, projection: Projection) => Promise<RenderPlan>)(model, projection);
 
 /**
  * Convert a parsed SysML v2 model to a standalone SVG string.
