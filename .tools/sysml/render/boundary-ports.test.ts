@@ -27,8 +27,7 @@ const port = (id: string, direction: "in" | "out"): PortUsage => ({
 describe("placeBoundaryPorts", () => {
   it("snaps connected input and output ports to frame edges", () => {
     const input = node(boundaryPortNodeId("input"), 20);
-    const output = node(boundaryPortNodeId("output"), 80);
-    output.boundaryPort = "out";
+    const output: GNode = { ...node(boundaryPortNodeId("output"), 80), boundaryPort: "out" };
     const placement = placeBoundaryPorts(
       [input, output],
       [
@@ -46,7 +45,6 @@ describe("placeBoundaryPorts", () => {
 
   it("uses node position before fallback spacing for unconnected ports", () => {
     const input = node(boundaryPortNodeId("input"), 35);
-    input.boundaryPort = "in";
     const placement = placeBoundaryPorts(
       [input],
       [],

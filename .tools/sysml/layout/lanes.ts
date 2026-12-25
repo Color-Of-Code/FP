@@ -90,12 +90,8 @@ function compactLowerLanes(
           O.map(({ source, target }) => ({ targetId: target.id, width: source.w })),
         );
       }),
-      hofFlows => {
-        const widths = new Map<string, number>();
-        hofFlows.forEach(({ targetId, width }) =>
-          widths.set(targetId, Math.max(widths.get(targetId) ?? 0, width)));
-        return widths;
-      },
+      hofFlows => new Map([...Map.groupBy(hofFlows, flow => flow.targetId)].map(([id, flows]) =>
+        [id, Math.max(0, ...flows.map(flow => flow.width))])),
     );
 
     const patches = new Map<string, NodePatch>();
@@ -247,9 +243,7 @@ function alignLaneColumns(
       return [...xs, requireAt(xs, i - 1) + requireAt(widths, i - 1) / 2 + gap + width / 2];
     }, []);
     const centerOf = new Map(columns.map((column, i) => [column, requireAt(positions, i)]));
-    const patches = new Map<string, NodePatch>();
-    laneColumnOf.forEach((column, id) => patches.set(id, { x: centerOf.get(column)! }));
-    return patches;
+    return new Map([...laneColumnOf].map(([id, column]) => [id, { x: centerOf.get(column)! }]));
   };
 }
 
@@ -332,6 +326,7 @@ function fitStackedOutput(
 }
 
 /** Stack overlapping members, then place each lane below the previous lane's content. */
+/* eslint-disable functional/immutable-data -- local patch accumulation avoids copying a map for each node */
 function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
   const { lanes, laneColumnOf } = ctx;
   const overlapping = (a: GNode, b: GNode): boolean =>
@@ -388,6 +383,7 @@ function stackLanes(ctx: LayoutContext, edges: readonly GEdge[]) {
     return patches;
   };
 }
+/* eslint-enable functional/immutable-data */
 
 /** Shift lane members vertically (top lane vs lower lanes). */
 function shiftLaneMembersVertically(ctx: LayoutContext) {

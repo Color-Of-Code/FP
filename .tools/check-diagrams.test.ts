@@ -84,7 +84,7 @@ describe("checkDiagrams", () => {
       diagnostic:
         "View 'Example::diagram' of type 'FpDiagram::FpIbdView' requires rendering 'FpDiagram::fpIbdDiagram', received 'FpDiagram::fpActivityDiagram'.",
     },
-  ])("reports unsupported view configurations from the shared projection", async ({ source, diagnostic }) => {
+  ])("reports unsupported view configurations from the shared projection", ({ source, diagnostic }) => {
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(
         checkDiagrams(repoRoot).some((error) => error.endsWith(diagnostic)),
@@ -92,7 +92,7 @@ describe("checkDiagrams", () => {
     });
   });
 
-  it("reports duplicate nodes, dangling flows and missing comment targets with the source path", async () => {
+  it("reports duplicate nodes, dangling flows and missing comment targets with the source path", () => {
     const source = sourceWithTitle("Expected title").replace(
       "item output { in value; }",
       'item input { out value; }\n        comment warning about absent /* Warning */',
@@ -123,7 +123,7 @@ describe("checkDiagrams", () => {
     });
   });
 
-  it("allows an unattached note", async () => {
+  it("allows an unattached note", () => {
     const source = sourceWithTitle("Expected title").replace(
       "flow from input.value to output.value;",
       'flow from input.value to output.value;\n        comment hint /* Unattached annotation */',

@@ -42,7 +42,7 @@ const snapshotDir = path.join(here, "__ast_snapshots__");
 const snapshotName = (file: string): string => `${path.basename(file, ".sysml")}.json`;
 
 const snapshotCollisions = (files: readonly string[]): string[] =>
-  [...Map.groupBy(files, file => snapshotName(file)).entries()]
+  [...Map.groupBy(files, snapshotName).entries()]
     .filter(([, sources]) => sources.length > 1)
     .map(([destination, sources]) =>
       [

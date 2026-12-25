@@ -11,18 +11,15 @@ export function classifyNamedFlows(body: ActionBody): NamedFlowClassification {
   const namedFlows = new Map(
     body.flows.flatMap(flow => flow.id === undefined ? [] : [[flow.id, flow] as const]),
   );
-  const controllers = new Map<string, SuccessionUsage>();
-  const ordinarySuccessions: SuccessionUsage[] = [];
-  const duplicateControllerIndexes = new Set<number>();
-
-  body.successions.forEach((succession, index) => {
-    if (!namedFlows.has(succession.to)) {
-      ordinarySuccessions.push(succession);
-      return;
-    }
-    if (controllers.has(succession.to)) duplicateControllerIndexes.add(index);
-    controllers.set(succession.to, succession);
-  });
+  const namedSuccessions = body.successions
+    .map((succession, index) => ({ succession, index }))
+    .filter(({ succession }) => namedFlows.has(succession.to));
+  const groups = Map.groupBy(namedSuccessions, ({ succession }) => succession.to);
+  const controllers = new Map([...groups].map(([id, entries]) => [id, entries.at(-1)!.succession]));
+  const ordinarySuccessions = body.successions.filter(succession => !namedFlows.has(succession.to));
+  const duplicateControllerIndexes = new Set(namedSuccessions
+    .filter(({ succession, index }) => groups.get(succession.to)![0]!.index !== index)
+    .map(({ index }) => index));
 
   return {
     namedFlows,

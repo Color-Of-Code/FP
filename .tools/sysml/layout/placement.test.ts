@@ -168,7 +168,7 @@ it.each([
   ["TB", "unconnected"],
   ["TB", "multiply connected"],
 ] as const)("orders input pins directly in %s layout (%s)", (rankdir, connectivity) => {
-  const { nodes, lower, upper, first } = inputFixture(rankdir);
+  const { lower, upper, first } = inputFixture(rankdir);
   const edges = connectivity === "unconnected" ? [lower] : [lower, upper, lower];
   expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine"))
     .toBeUndefined();
@@ -180,7 +180,7 @@ it.each([
   ["multiply fed", undefined],
   ["equal position", undefined],
 ] as const)("orders output pins directly (%s)", (connectivity, expected) => {
-  const { nodes, edges, first } = outputFixture(connectivity);
+  const { edges, first } = outputFixture(connectivity);
   expect(outputOrders(first.positioned, indexFlows(edges)).get("split")).toEqual(expected);
 });
 

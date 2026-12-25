@@ -5,7 +5,7 @@
  * so an arrowhead always points into the border it touches.
  */
 
-import { adjacentPairs, requireAt } from "../lib/fp.ts";
+import { adjacentPairs } from "../lib/fp.ts";
 import { grow, type Box, type Point, type Vec } from "../lib/geometry.ts";
 import { ARROW_APPROACH } from "../types.ts";
 

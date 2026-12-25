@@ -239,17 +239,14 @@ function adaptLanes(
 ): LaneBlock[] {
   // The adapters partition nodes by kind; implicit positions follow the original declarations.
   const byId = new Map(nodes.map(node => [node.id, node]));
-  const lanes = new Map<string, PresentedNode[]>();
-  for (const member of members) {
+  const orderedNodes = members.flatMap(member => {
     if (!("id" in member) || G.isPinDeclaration(member) || G.isFlowUsage(member) || G.isConnectionUsage(member)) {
-      continue;
+      return [];
     }
     const node = byId.get(G.isInlinePort(member) ? boundaryPortNodeId(member.id) : member.id);
-    if (!node?.laneId) continue;
-    const lane = lanes.get(node.laneId);
-    if (lane) lane.push(node);
-    else lanes.set(node.laneId, [node]);
-  }
+    return node?.laneId ? [node] : [];
+  });
+  const lanes = Map.groupBy(orderedNodes, node => node.laneId!);
   return Array.from(lanes, ([id, entries]) => {
     const label = entries.find(node => node.laneLabel !== undefined)?.laneLabel;
     if (!label) throw new Error(`Missing laneLabel for lane '${id}'.`);

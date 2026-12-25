@@ -176,5 +176,9 @@ describe("pinPosition", () => {
   });
 
   it("returns label attrs with correct text-anchor for each side", () => {
+    expect(pinLabelAttrs("UP", 0, 0)["text-anchor"]).toBe("start");
+    expect(pinLabelAttrs("DOWN", 0, 0)["text-anchor"]).toBe("start");
+    expect(pinLabelAttrs("LEFT", 0, 0)["text-anchor"]).toBe("start");
+    expect(pinLabelAttrs("RIGHT", 0, 0)["text-anchor"]).toBe("end");
   });
 });

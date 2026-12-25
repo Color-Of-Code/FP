@@ -4,9 +4,9 @@
  * coordinates.  One test per defect that used to show up in diagrams.
  */
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type ControlFlowEdge, type GEdge, type GNode,
+  ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode,
   type NoteAttachmentEdge, type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
@@ -73,17 +73,17 @@ describe("wires meet pins", () => {
       flow("act", "c", { srcPin: "r" }),
     ],
   });
-  let lr: LayoutResult;
-  beforeAll(async () => {
+  const lr = () => {
     const { nodes, edges } = graph();
-    lr = await layoutGraph(nodes, edges, "LR");
-  });
+    return layoutGraph(nodes, edges, "LR");
+  };
 
   // Wires used to stop 4 px short of every input pin because ELK's port and
   // the drawn pin were positioned independently.
   it("ends an input wire on the outer edge of the pin it targets (LR)", async () => {
-    const anchor = findPinAnchor(byId(lr.nodes, "act"), "in", "y", "LR")!;
-    const end = last(requireAt(lr.routedEdges, 0).path);
+    const layout = await lr();
+    const anchor = findPinAnchor(byId(layout.nodes, "act"), "in", "y", "LR")!;
+    const end = last(requireAt(layout.routedEdges, 0).path);
     close(end[0], anchor.x);
     close(end[1], anchor.y);
   });
@@ -102,26 +102,27 @@ describe("wires meet pins", () => {
   });
 
   it("starts an output wire on the outer edge of its pin (LR)", async () => {
-    const anchor = findPinAnchor(byId(lr.nodes, "act"), "out", "r", "LR")!;
-    const start = first(requireAt(lr.routedEdges, 1).path);
+    const layout = await lr();
+    const anchor = findPinAnchor(byId(layout.nodes, "act"), "out", "r", "LR")!;
+    const start = first(requireAt(layout.routedEdges, 1).path);
     close(start[0], anchor.x);
     close(start[1], anchor.y);
   });
 
-  it("records where layout placed every pin of an action", () => {
-    const act = byId(lr.nodes, "act");
+  it("records where layout placed every pin of an action", async () => {
+    const act = byId((await lr()).nodes, "act");
     expect(Object.keys(act.pinBoxes!.in)).toEqual(["x", "y"]);
     expect(Object.keys(act.pinBoxes!.out)).toEqual(["r"]);
   });
 
-  it("centres each pin square on the node border", () => {
-    const act = byId(lr.nodes, "act");
+  it("centres each pin square on the node border", async () => {
+    const act = byId((await lr()).nodes, "act");
     close(act.pinBoxes!.in.x!.x, -PIN_SZ / 2);
     close(act.pinBoxes!.out.r!.x, act.w - PIN_SZ / 2);
   });
 
-  it("keeps the first declared input pin above the second", () => {
-    const act = byId(lr.nodes, "act");
+  it("keeps the first declared input pin above the second", async () => {
+    const act = byId((await lr()).nodes, "act");
     expect(act.pinBoxes!.in.x!.y).toBeLessThan(act.pinBoxes!.in.y!.y);
   });
 

@@ -193,20 +193,22 @@ describe("activity action parameters", () => {
 
 describe("graph validation rules", () => {
   it("classifies named flows and duplicate controlling successions once", () => {
-    const def = activity([]);
-    def.body.flows = [{
-      kind: "flow",
-      id: "transfer",
-      from: "source.value",
-      to: "target.value",
-    }];
-    def.body.successions = [
-      { kind: "succession", from: "start", to: "transfer" },
-      { kind: "succession", from: "again", to: "transfer" },
-      { kind: "succession", from: "start", to: "ordinary" },
-    ];
+    const body = {
+      ...activity([]).body,
+      flows: [{
+        kind: "flow" as const,
+        id: "transfer",
+        from: "source.value",
+        to: "target.value",
+      }],
+      successions: [
+        { kind: "succession" as const, from: "start", to: "transfer" },
+        { kind: "succession" as const, from: "again", to: "transfer" },
+        { kind: "succession" as const, from: "start", to: "ordinary" },
+      ],
+    };
 
-    const classification = classifyNamedFlows(def.body);
+    const classification = classifyNamedFlows(body);
     expect([...classification.namedFlows.keys()]).toEqual(["transfer"]);
     expect(classification.controllers.get("transfer")?.from).toBe("again");
     expect(classification.ordinarySuccessions.map(succession => succession.to)).toEqual(["ordinary"]);
@@ -214,17 +216,19 @@ describe("graph validation rules", () => {
   });
 
   it("validates a Boolean output guard without graph execution", () => {
-    const def = activity([]);
-    def.body.decisions.push({
-      kind: "decision",
-      id: "choose",
-      features: [{
-        id: "ready",
-        direction: "out",
-        typeDefinition: { name: "Boolean", kind: "dataType", qualifiedName: "ScalarValues::Boolean" },
+    const body = {
+      ...activity([]).body,
+      decisions: [{
+        kind: "decision" as const,
+        id: "choose",
+        features: [{
+          id: "ready",
+          direction: "out" as const,
+          typeDefinition: { name: "Boolean", kind: "dataType" as const, qualifiedName: "ScalarValues::Boolean" },
+        }],
       }],
-    });
-    expect(validateGuard(def.body, "choose", { condition: "choose.ready", negated: false })).toBeUndefined();
+    };
+    expect(validateGuard(body, "choose", { condition: "choose.ready", negated: false })).toBeUndefined();
   });
 
   it("validates a connection endpoint with indexed local data", () => {

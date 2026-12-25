@@ -9,7 +9,7 @@ import { AstUtils, type AstNode } from "langium";
 import * as G from "../generated/ast.ts";
 import { E } from "../lib/fp.ts";
 import {
-  createResolver, STANDARD_LIBRARY, type Member, type MemberKind, type Namespace, type Resolved, type Resolver,
+  createResolver, STANDARD_LIBRARY, type Member, type MemberKind, type Namespace, type Resolved,
 } from "../model/namespace.ts";
 
 /** Resolved targets keyed by the referencing syntax node. */

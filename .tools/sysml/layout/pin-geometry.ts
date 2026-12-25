@@ -71,12 +71,14 @@ export function pinSlots(
   const totals = new Map<Side, number>();
   pins.forEach(pin => {
     const side = sideOf(pin);
+    // eslint-disable-next-line functional/immutable-data -- local counts keep slot assignment linear
     totals.set(side, (totals.get(side) ?? 0) + 1);
   });
   const indexes = new Map<Side, number>();
   return pins.map(pin => {
     const side = sideOf(pin);
     const index = indexes.get(side) ?? 0;
+    // eslint-disable-next-line functional/immutable-data -- local counts keep slot assignment linear
     indexes.set(side, index + 1);
     return { pin, side, index, total: totals.get(side)! };
   });

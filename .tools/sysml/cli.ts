@@ -54,9 +54,10 @@ export async function generateBatch(
   generateFile: typeof generate = generate,
 ): Promise<void> {
   const toolsMtime = Math.max(...tools.map(tool => fs.statSync(tool).mtimeMs));
-  for (const pair of pairs) {
-    await renderIfStale(pair, toolsMtime, generateFile);
-  }
+  await pairs.reduce<Promise<void>>(
+    (previous, pair) => previous.then(() => renderIfStale(pair, toolsMtime, generateFile)),
+    Promise.resolve(),
+  );
 }
 
 function needsRender(sourceMtime: number, outputMtime: number, toolsMtime: number): boolean {

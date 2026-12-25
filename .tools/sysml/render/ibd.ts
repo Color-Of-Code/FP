@@ -13,11 +13,9 @@ import {
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
 import { buildIbdGraph, structureLabel } from "../build/ibd.ts";
-import { boundaryPortNodeId } from "../model/names.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
-import { permits } from "../model/directions.ts";
 import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { placeBoundaryPorts } from "./boundary-ports.ts";
 import type { RenderPlan } from "./title.ts";

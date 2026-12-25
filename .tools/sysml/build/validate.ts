@@ -6,7 +6,7 @@ import { resolveEndpoint } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
 import { permits } from "../model/directions.ts";
-import { classifyNamedFlows, type NamedFlowClassification } from "./named-flows.ts";
+import { classifyNamedFlows } from "./named-flows.ts";
 
 type Side = "source" | "target";
 
@@ -140,7 +140,7 @@ export function validateConnectionEndpoint(
     if (!part) return `unknown node '${path}'`;
     return part.ports.length > 0 ? `part '${path}' requires an explicit port endpoint` : undefined;
   }
-  if (!part) return `unknown part '${id ?? ""}'`;
+  if (!part) return `unknown part '${id}'`;
   const match = part.ports.find(candidate => candidate.id === port);
   if (remainder.length > 0 || !match) return `unknown port '${path}'`;
   const required = side === "source" ? "out" : "in";

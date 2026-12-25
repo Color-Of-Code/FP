@@ -63,7 +63,7 @@ async function alignHigherOrderCall(baseline: PlacementAttempt, edges: readonly 
   if (ctx.rankdir !== "LR" || ctx.useLanes || positioned.length !== 4 || edges.length !== 3
     || !routedEdges.some(wire => wire.path.length > 2)) return baseline;
   const action = positioned.find(n => n.kind === "action");
-  if (!action || action.inPins.length !== 2 || action.outPins.length !== 1) return baseline;
+  if (action?.inPins.length !== 2 || action.outPins.length !== 1) return baseline;
   const byId = indexBy(positioned, n => n.id);
   const sources = action.inPins.flatMap(pin => {
     const edge = edges.find(e => isObjectFlow(e) && e.to === action.id && e.dstPin === pin);
@@ -264,8 +264,10 @@ export async function optimizePlacement(
       ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first,
   };
   const columns = rankdir === "LR" && !useLanes ? columnWidths(first.positioned) : new Map<string, number>();
-  const widths = new Map(parallelWidths);
-  columns.forEach((width, id) => widths.set(id, Math.max(width, widths.get(id) ?? 0)));
+  const widths = new Map([
+    ...parallelWidths,
+    ...[...columns].map(([id, width]) => [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const),
+  ]);
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
   const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
   const alignedCandidate = alignedProposal

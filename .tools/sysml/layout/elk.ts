@@ -1,7 +1,7 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
-import { directedPinSlots, defaultPinSide, nodePinSlots, pinPosition, type PinSlot } from "./pin-geometry.ts";
+import { directedPinSlots, defaultPinSide, pinPosition, type PinSlot } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
@@ -105,16 +105,22 @@ export function parallelComponents(nodes: readonly GNode[], edges: readonly GEdg
   const links = edges.filter(e => e.from !== e.to && ids.has(e.from) && ids.has(e.to));
   const rounds = nodes.map((_, i) => i);
   const valueOf = (values: ReadonlyMap<string, number>, id: string) => values.get(id) ?? 0;
+  /* eslint-disable functional/immutable-data -- local relaxation maps avoid copying on every graph edge */
   const component = new Map(nodes.map((n, i) => [n.id, i]));
-  rounds.forEach(() => links.forEach(e => {
-    const low = Math.min(valueOf(component, e.from), valueOf(component, e.to));
-    component.set(e.from, low);
-    component.set(e.to, low);
-  }));
+  rounds.forEach(() => {
+    links.forEach(e => {
+      const low = Math.min(valueOf(component, e.from), valueOf(component, e.to));
+      component.set(e.from, low);
+      component.set(e.to, low);
+    });
+  });
   const depth = new Map(nodes.map(n => [n.id, 1]));
-  rounds.forEach(() => links.forEach(e => {
-    depth.set(e.to, Math.min(nodes.length, Math.max(valueOf(depth, e.to), valueOf(depth, e.from) + 1)));
-  }));
+  rounds.forEach(() => {
+    links.forEach(e => {
+      depth.set(e.to, Math.min(nodes.length, Math.max(valueOf(depth, e.to), valueOf(depth, e.from) + 1)));
+    });
+  });
+  /* eslint-enable functional/immutable-data */
   const groups = [...new Set(component.values())].map(key => nodes.filter(n => component.get(n.id) === key));
   const depths = groups.map(group => Math.max(...group.map(n => valueOf(depth, n.id))));
   return groups.length > 1 && groups.every(group => group.length > 1)
@@ -145,9 +151,9 @@ export function controlNodePorts(
   const ports = [
     ...(node.kind === "merge" && incoming.length > 0
       ? [vertexPort(decisionPortIdOf(node.id, "in", 0), inSide)]
-      : incoming.map(({ index }, i) =>
+      : incoming.map((_, i) =>
         vertexPort(decisionPortIdOf(node.id, "in", i), inSide))),
-    ...outgoing.map(({ edge, index }, i) => {
+    ...outgoing.map(({ edge }, i) => {
       const toMerge = mergeIds.has(edge.to);
       const side = node.kind === "decision" && toMerge ? altSide : outSide;
       const role = side === outSide ? "outFwd" : "outAlt";
@@ -235,6 +241,7 @@ function buildElkGraph(
     return ctx.rankdir === "TB" ? (sr < tr ? "RIGHT" : "LEFT") : (sr < tr ? "DOWN" : "UP");
   };
 
+  /* eslint-disable functional/immutable-data -- local maps build cross-lane indexes in one pass */
   const crossLane: CrossLaneState = useLanes
     ? (() => {
         const objectSrcPort = new Map<number, string>();
@@ -277,6 +284,7 @@ function buildElkGraph(
         return { objectSrcPort, objectPorts, pinSidePatches, outPinSidePatches };
       })()
     : noCrossLane;
+  /* eslint-enable functional/immutable-data */
 
   const { objectSrcPort, objectPorts } = crossLane;
   // Resolve the side of every action pin (produces new nodes; inputs are not mutated).
@@ -301,15 +309,13 @@ function buildElkGraph(
   // ── Build decision/merge port tables ───────────────────────────────────
   // Pre-compute edge→port assignments for decision/merge nodes.
   const decMergeNodes = patchedNodes.filter(isControlNode);
-  const edgeSrcPort = new Map<number, string>();
-  const edgeTgtPort = new Map<number, string>();
-  decMergeNodes.forEach(n => {
+  const controlPorts = decMergeNodes.map(n => {
     const inEdges = ctx.incomingEdges.get(n.id) ?? [];
     const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-    const prepared = controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
-    prepared.targetPorts.forEach((port, index) => edgeTgtPort.set(index, port));
-    prepared.sourcePorts.forEach((port, index) => edgeSrcPort.set(index, port));
+    return controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
   });
+  const edgeSrcPort = new Map(controlPorts.flatMap(({ sourcePorts }) => [...sourcePorts]));
+  const edgeTgtPort = new Map(controlPorts.flatMap(({ targetPorts }) => [...targetPorts]));
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map((n): ElkNode => {

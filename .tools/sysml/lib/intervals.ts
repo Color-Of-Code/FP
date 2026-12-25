@@ -11,6 +11,8 @@ export function freeIntervals(
     .filter(([left, right]) => left < right)
     .toSorted((a, b) => a[0] - b[0]);
 
+  // Local accumulation keeps merging intervals linear after sorting.
+  /* eslint-disable functional/immutable-data, functional/no-let */
   const gaps: Interval[] = [];
   let cursor = start;
   sorted.forEach(([left, right]) => {
@@ -18,6 +20,7 @@ export function freeIntervals(
     cursor = Math.max(cursor, right);
   });
   if (cursor < end) gaps.push([cursor, end]);
+  /* eslint-enable functional/immutable-data, functional/no-let */
   return gaps;
 }
 
