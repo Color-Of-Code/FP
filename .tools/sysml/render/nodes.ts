@@ -15,7 +15,9 @@ import {
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL, theme,
 } from "../types.ts";
-import { pinLabelAttrs, pinRect, type PinDirection } from "../layout/pin-geometry.ts";
+import {
+  pinBox, pinLabelAttrs, pinPlacementForNode, type PinDirection,
+} from "../layout/pin-geometry.ts";
 import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
 import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT } from "../model/measurement.ts";
 
@@ -30,13 +32,16 @@ const centeredLabel = (fontSize: number, fill: string) => ({
 });
 
 function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boolean): SvgElement {
-  const rect = pinRect(n, direction, pin);
-  if (!rect) return svgGroup();
+  const placement = pinPlacementForNode(n, direction, pin);
+  if (!placement) return svgGroup();
+  const box = pinBox(n, placement);
+  const px = box.x - box.w / 2;
+  const py = box.y - box.h / 2;
   const label = pinLabel(n, direction, pin);
   return svgGroup({ class: `pin pin-${direction}` }, [
     svgElement("rect", {
-      x: rect.px,
-      y: rect.py,
+      x: px,
+      y: py,
       width: PIN_SZ,
       height: PIN_SZ,
       fill: COL.pinFill,
@@ -45,7 +50,7 @@ function pinGroup(n: GNode, pin: string, direction: PinDirection, showLabel: boo
     }),
     showLabel && label
       ? svgText(label, {
-          ...pinLabelAttrs(rect.side, rect.px, rect.py),
+          ...pinLabelAttrs(n, placement),
           "font-size": 8,
           "font-family": theme.fontFamily,
           fill: COL.pinLabel,

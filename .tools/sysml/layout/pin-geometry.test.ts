@@ -169,19 +169,16 @@ describe("nodePinSlots", () => {
 });
 
 describe("pinLabelAttrs", () => {
-  it("anchors the label to the pin it belongs to", () => {
-    expect(pinLabelAttrs("LEFT", 10, 20)).toMatchObject({ x: 10 + PIN_SZ + 2, y: 20 + PIN_SZ / 2, "text-anchor": "start" });
-    expect(pinLabelAttrs("RIGHT", 10, 20)).toMatchObject({ x: 10 - 2, "text-anchor": "end" });
+  const node = { x: 100, y: 200, w: 80, h: 60 };
+
+  it.each([
+    [{ side: "UP", offset: -20 }, { x: 88, y: 164, "text-anchor": "start", "dominant-baseline": "alphabetic" }],
+    [{ side: "DOWN", offset: 20 }, { x: 128, y: 236, "text-anchor": "start", "dominant-baseline": "hanging" }],
+    [{ side: "LEFT", offset: -20 }, { x: 66, y: 180, "text-anchor": "start", "dominant-baseline": "middle" }],
+    [{ side: "RIGHT", offset: 20 }, { x: 134, y: 220, "text-anchor": "end", "dominant-baseline": "middle" }],
+  ] as const)("preserves the %s label coordinates", (placement, expected) => {
+    expect(pinLabelAttrs(node, placement)).toEqual(expected);
   });
-
-  it.each(["UP", "DOWN"] as const)(
-    "keeps the %s caption to the side of a vertical wire approach", side => {
-      const { x, "text-anchor": anchor } = pinLabelAttrs(side, 10, 20);
-      expect(x).toBeGreaterThan(10 + PIN_SZ);
-      expect(anchor).toBe("start");
-    },
-  );
-
 });
 
 describe("pinRect", () => {
@@ -242,10 +239,4 @@ describe("pinPlacementForSlot", () => {
     expect(gapped.map(pin => pin.offset)).toEqual([-8, 8]);
   });
 
-  it("returns label attrs with correct text-anchor for each side", () => {
-    expect(pinLabelAttrs("UP", 0, 0)["text-anchor"]).toBe("start");
-    expect(pinLabelAttrs("DOWN", 0, 0)["text-anchor"]).toBe("start");
-    expect(pinLabelAttrs("LEFT", 0, 0)["text-anchor"]).toBe("start");
-    expect(pinLabelAttrs("RIGHT", 0, 0)["text-anchor"]).toBe("end");
-  });
 });

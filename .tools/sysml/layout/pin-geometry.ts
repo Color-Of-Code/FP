@@ -68,13 +68,16 @@ export function repositionPins(
     [id, { ...pin, offset: overrides?.get(id) ?? pin.offset + shift }]));
 }
 
-/** Label placement for a pin square whose top-left corner is (px, py). */
-export function pinLabelAttrs(side: Side, px: number, py: number): Record<string, string | number> {
-  switch (side) {
-    case "UP": return { x: px + PIN_SZ + 4, y: py - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
-    case "DOWN": return { x: px + PIN_SZ + 4, y: py + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
-    case "LEFT": return { x: px + PIN_SZ + 2, y: py + PIN_SZ / 2, "text-anchor": "start", "dominant-baseline": "middle" };
-    default:  return { x: px - 2, y: py + PIN_SZ / 2, "text-anchor": "end", "dominant-baseline": "middle" };
+/** Label placement derived from the same centered square used to draw the pin. */
+export function pinLabelAttrs(node: Box, placement: PinPlacement): Record<string, string | number> {
+  const box = pinBox(node, placement);
+  const left = box.x - box.w / 2;
+  const top = box.y - box.h / 2;
+  switch (placement.side) {
+    case "UP": return { x: left + PIN_SZ + 4, y: top - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
+    case "DOWN": return { x: left + PIN_SZ + 4, y: top + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
+    case "LEFT": return { x: left + PIN_SZ + 2, y: box.y, "text-anchor": "start", "dominant-baseline": "middle" };
+    default:  return { x: left - 2, y: box.y, "text-anchor": "end", "dominant-baseline": "middle" };
   }
 }
 
@@ -171,6 +174,20 @@ export interface PinRect {
   readonly py: number;
 }
 
+export function pinPlacementForNode(
+  node: GNode,
+  direction: PinDirection,
+  pin: string,
+  rankdir: "LR" | "TB" = "LR",
+): PinPlacement | undefined {
+  const placed = node.pinPlacements?.[direction][pin];
+  if (placed) return placed;
+  const slot = nodePinSlots(node, direction, rankdir).find(candidate => candidate.pin === pin);
+  return slot
+    ? pinPlacementForSlot(slot.side, slot.index, slot.total, node, node.pinGap)
+    : undefined;
+}
+
 /** The drawn pin square: as placed by layout when recorded, else the default slot. */
 export function pinRect(
   n: GNode,
@@ -178,16 +195,10 @@ export function pinRect(
   pin: string,
   rankdir: "LR" | "TB" = "LR",
 ): PinRect | undefined {
-  const placed = n.pinPlacements?.[direction][pin];
-  if (placed) {
-    const box = pinBox(n, placed);
-    return { side: placed.side, px: box.x - PIN_SZ / 2, py: box.y - PIN_SZ / 2 };
-  }
-  const slot = nodePinSlots(n, direction, rankdir).find(s => s.pin === pin);
-  if (!slot) return undefined;
-  const placement = pinPlacementForSlot(slot.side, slot.index, slot.total, n, n.pinGap);
+  const placement = pinPlacementForNode(n, direction, pin, rankdir);
+  if (!placement) return undefined;
   const box = pinBox(n, placement);
-  return { side: slot.side, px: box.x - PIN_SZ / 2, py: box.y - PIN_SZ / 2 };
+  return { side: placement.side, px: box.x - box.w / 2, py: box.y - box.h / 2 };
 }
 
 export interface PinAnchor {
