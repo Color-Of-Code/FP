@@ -169,6 +169,31 @@ export function controlNodePorts(
   return { ports, sourcePorts, targetPorts };
 }
 
+export function elkEndpointIds(
+  edge: GEdge,
+  index: number,
+  source: GNode,
+  target: GNode,
+  sourcePorts: ReadonlyMap<number, string>,
+  targetPorts: ReadonlyMap<number, string>,
+  objectSourcePorts: ReadonlyMap<number, string>,
+): readonly [string, string] {
+  const sourceId = sourcePorts.get(index)
+    ?? objectSourcePorts.get(index)
+    ?? (source.kind === "action" && isObjectFlow(edge) && edge.srcPin
+      ? portIdOf(source.id, "out", edge.srcPin)
+      : source.kind === "action" && isControlFlow(edge)
+        ? controlPortIdOf(source.id, index)
+        : source.id);
+  const targetId = targetPorts.get(index)
+    ?? (target.kind === "action" && isObjectFlow(edge) && edge.dstPin
+      ? portIdOf(target.id, "in", edge.dstPin)
+      : target.kind === "action" && isControlFlow(edge)
+        ? controlPortIdOf(target.id, index)
+        : target.id);
+  return [sourceId, targetId];
+}
+
 /**
  * Build the full ELK input graph from nodes, edges, and context.
  *
@@ -372,26 +397,16 @@ function buildElkGraph(
   });
 
   // ── Build ELK edges ────────────────────────────────────────────────────
-  const edgeEntries = edges
-    .map((e, i) => ({ e, i, src: nodeIndex.get(e.from), tgt: nodeIndex.get(e.to) }))
-    .filter(({ src, tgt }) => src != null && tgt != null);
+  const edgeEntries = edges.flatMap((e, i) => {
+    const src = nodeIndex.get(e.from);
+    const tgt = nodeIndex.get(e.to);
+    return src && tgt ? [{ e, i, src, tgt }] : [];
+  });
 
   const elkEdges: ElkExtendedEdge[] = edgeEntries.map(({ e, i, src, tgt }) => {
-    const sourceId =
-      edgeSrcPort.get(i) ??
-      objectSrcPort.get(i) ??
-      (src!.kind === "action" && isObjectFlow(e) && e.srcPin
-        ? portIdOf(src!.id, "out", e.srcPin)
-        : src!.kind === "action" && isControlFlow(e)
-          ? controlPortIdOf(src!.id, i)
-          : src!.id);
-    const targetId =
-      edgeTgtPort.get(i) ??
-      (tgt!.kind === "action" && isObjectFlow(e) && e.dstPin
-        ? portIdOf(tgt!.id, "in", e.dstPin)
-        : tgt!.kind === "action" && isControlFlow(e)
-          ? controlPortIdOf(tgt!.id, i)
-          : tgt!.id);
+    const [sourceId, targetId] = elkEndpointIds(
+      e, i, src, tgt, edgeSrcPort, edgeTgtPort, objectSrcPort,
+    );
 
     return {
       id: elkEdgeId(i), sources: [sourceId], targets: [targetId],
