@@ -53,15 +53,11 @@ package Example {
 function withRepo(source: string, markdown: string, run: (repoRoot: string) => void): void {
   const repoRoot = tempDirectory("fp-check-diagrams-");
   const diagramDirectory = path.join(repoRoot, "docs", "example");
-  try {
-    mkdirSync(diagramDirectory, { recursive: true });
-    writeFileSync(path.join(diagramDirectory, "diagram.sysml"), source);
-    writeFileSync(path.join(diagramDirectory, "diagram.svg"), "<svg />");
-    writeFileSync(path.join(repoRoot, "docs", "page.md"), markdown);
-    run(repoRoot);
-  } finally {
-    rmSync(repoRoot, { recursive: true, force: true });
-  }
+  mkdirSync(diagramDirectory, { recursive: true });
+  writeFileSync(path.join(diagramDirectory, "diagram.sysml"), source);
+  writeFileSync(path.join(diagramDirectory, "diagram.svg"), "<svg />");
+  writeFileSync(path.join(repoRoot, "docs", "page.md"), markdown);
+  run(repoRoot);
 }
 
 describe("checkDiagrams", () => {
@@ -334,33 +330,25 @@ package Example {
   it("finds nested sources when the SVG file category is empty", () => {
     const repoRoot = tempDirectory("fp-check-diagrams-");
     const diagramDirectory = path.join(repoRoot, "docs", "nested", "deep");
-    try {
-      mkdirSync(diagramDirectory, { recursive: true });
-      mkdirSync(path.join(repoRoot, "docs", "nested"), { recursive: true });
-      writeFileSync(path.join(diagramDirectory, "diagram.sysml"), sourceWithTitle("Expected title"));
-      writeFileSync(
-        path.join(repoRoot, "docs", "nested", "page.md"),
-        "![Expected title](./deep/diagram.svg)\n",
-      );
+    mkdirSync(diagramDirectory, { recursive: true });
+    mkdirSync(path.join(repoRoot, "docs", "nested"), { recursive: true });
+    writeFileSync(path.join(diagramDirectory, "diagram.sysml"), sourceWithTitle("Expected title"));
+    writeFileSync(
+      path.join(repoRoot, "docs", "nested", "page.md"),
+      "![Expected title](./deep/diagram.svg)\n",
+    );
 
-      expect(checkDiagrams(repoRoot)).toEqual([
-        "docs/nested/deep/diagram.sysml: missing sibling SVG",
-        "docs/nested/page.md:1: referenced SVG does not exist: ./deep/diagram.svg",
-      ]);
-    } finally {
-      rmSync(repoRoot, { recursive: true, force: true });
-    }
+    expect(checkDiagrams(repoRoot)).toEqual([
+      "docs/nested/deep/diagram.sysml: missing sibling SVG",
+      "docs/nested/page.md:1: referenced SVG does not exist: ./deep/diagram.svg",
+    ]);
   });
 
   it("accepts empty documentation directories", () => {
     const repoRoot = tempDirectory("fp-check-diagrams-");
-    try {
-      mkdirSync(path.join(repoRoot, "docs", "empty"), { recursive: true });
+    mkdirSync(path.join(repoRoot, "docs", "empty"), { recursive: true });
 
-      expect(checkDiagrams(repoRoot)).toEqual([]);
-    } finally {
-      rmSync(repoRoot, { recursive: true, force: true });
-    }
+    expect(checkDiagrams(repoRoot)).toEqual([]);
   });
 
   it("uses the same SVG file for plain, fragment, and query links", () => {

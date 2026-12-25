@@ -4,7 +4,6 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -53,12 +52,15 @@ function captureError(operation: () => void): Error {
 }
 
 describe("SysML CLI", () => {
-  it("preserves the existing SVG and removes the temp file on write failure", () => {
-    const directory = tempDirectory("fp-sysml-write-fail-");
+  it.each([
+    { operation: "write", method: "writeFileSync" as const, denied: "write denied" },
+    { operation: "rename", method: "renameSync" as const, denied: "rename denied" },
+  ])("preserves the existing SVG and removes the temp file on $operation failure", ({ method, denied }) => {
+    const directory = tempDirectory(`fp-sysml-${method}-fail-`);
     const output = path.join(directory, "diagram.svg");
-    const originalError = new Error("write denied");
+    const originalError = new Error(denied);
     writeFileSync(output, "previous SVG");
-    const write = vi.spyOn(fs, "writeFileSync").mockImplementation(() => {
+    const operation = vi.spyOn(fs, method).mockImplementation(() => {
       throw originalError;
     });
     try {
@@ -66,36 +68,12 @@ describe("SysML CLI", () => {
         writeSvgAtomically(output, "replacement SVG");
       });
 
-      expect(error.message).toBe(`Failed to write SVG '${output}': write denied`);
+      expect(error.message).toBe(`Failed to write SVG '${output}': ${denied}`);
       expect(error.cause).toBe(originalError);
       expect(readFileSync(output, "utf8")).toBe("previous SVG");
       expect(readdirSync(directory)).toEqual(["diagram.svg"]);
     } finally {
-      write.mockRestore();
-      rmSync(directory, { recursive: true, force: true });
-    }
-  });
-
-  it("preserves the existing SVG and removes the temp file on rename failure", () => {
-    const directory = tempDirectory("fp-sysml-rename-fail-");
-    const output = path.join(directory, "diagram.svg");
-    const originalError = new Error("rename denied");
-    writeFileSync(output, "previous SVG");
-    const rename = vi.spyOn(fs, "renameSync").mockImplementation(() => {
-      throw originalError;
-    });
-    try {
-      const error = captureError(() => {
-        writeSvgAtomically(output, "replacement SVG");
-      });
-
-      expect(error.message).toBe(`Failed to write SVG '${output}': rename denied`);
-      expect(error.cause).toBe(originalError);
-      expect(readFileSync(output, "utf8")).toBe("previous SVG");
-      expect(readdirSync(directory)).toEqual(["diagram.svg"]);
-    } finally {
-      rename.mockRestore();
-      rmSync(directory, { recursive: true, force: true });
+      operation.mockRestore();
     }
   });
 
@@ -103,24 +81,19 @@ describe("SysML CLI", () => {
     const directory = tempDirectory("fp-sysml-output-fail-");
     const input = path.join(directory, "input.sysml");
     const output = path.join(directory, "blocked.svg");
-    try {
-      writeFileSync(input, source);
-      mkdirSync(output);
+    writeFileSync(input, source);
+    mkdirSync(output);
 
-      const result = runCli(input, output);
+    const result = runCli(input, output);
 
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain(`Failed to write SVG '${output}'`);
-      expect(readdirSync(directory).toSorted()).toEqual(["blocked.svg", "input.sysml"]);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(`Failed to write SVG '${output}'`);
+    expect(readdirSync(directory).toSorted()).toEqual(["blocked.svg", "input.sysml"]);
   });
 
   it("renders only stale pairs in batch mode", () => {
     const directory = tempDirectory("fp-sysml-batch-");
-    try {
-      const tools = path.join(directory, "tool.ts");
+    const tools = path.join(directory, "tool.ts");
       const sourceA = path.join(directory, "a.sysml");
       const sourceB = path.join(directory, "b.sysml");
       const outputA = path.join(directory, "a.svg");
@@ -178,15 +151,11 @@ describe("SysML CLI", () => {
       );
       expect(noOp.status).toBe(0);
       expect(noOp.stdout).not.toContain("generated");
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 
   it("skips equal timestamps without entering the renderer", async () => {
     const directory = tempDirectory("fp-sysml-batch-current-");
-    try {
-      const tools = path.join(directory, "tool.ts");
+    const tools = path.join(directory, "tool.ts");
       const input = path.join(directory, "current.sysml");
       const output = path.join(directory, "current.svg");
       writeFileSync(tools, "");
@@ -200,15 +169,11 @@ describe("SysML CLI", () => {
       await generateBatch([[input, output]], [tools], generateFile);
 
       expect(generateFile).not.toHaveBeenCalled();
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 
   it("stops inspecting the batch after the second pair fails", async () => {
     const directory = tempDirectory("fp-sysml-batch-sequential-");
-    try {
-      const tools = path.join(directory, "tool.ts");
+    const tools = path.join(directory, "tool.ts");
       const pairs = [
         [path.join(directory, "a.sysml"), path.join(directory, "a.svg")],
         [path.join(directory, "b.sysml"), path.join(directory, "b.svg")],
@@ -238,15 +203,11 @@ describe("SysML CLI", () => {
       } finally {
         stat.mockRestore();
       }
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 
   it("names the source when a batch generation fails", () => {
     const directory = tempDirectory("fp-sysml-batch-fail-");
-    try {
-      const tools = path.join(directory, "tool.ts");
+    const tools = path.join(directory, "tool.ts");
       const input = path.join(directory, "broken.sysml");
       const output = path.join(directory, "broken.svg");
       writeFileSync(tools, "");
@@ -256,23 +217,16 @@ describe("SysML CLI", () => {
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain(`Failed to generate '${input}'`);
       expect(() => readFileSync(output)).toThrow();
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 
   it("keeps the single-file invocation", () => {
     const directory = tempDirectory("fp-sysml-single-");
-    try {
-      const input = path.join(directory, "single.sysml");
+    const input = path.join(directory, "single.sysml");
       const output = path.join(directory, "single.svg");
       writeFileSync(input, source);
 
       execFileSync(process.execPath, ["--experimental-strip-types", cliPath, input, output]);
       expect(readFileSync(output, "utf8")).toContain("<svg");
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 
   it.each([
@@ -287,8 +241,7 @@ describe("SysML CLI", () => {
     },
   ])("rejects unsupported view configurations with an actionable diagnostic", ({ source, diagnostic }) => {
     const directory = tempDirectory("fp-sysml-invalid-view-");
-    try {
-      const input = path.join(directory, "invalid.sysml");
+    const input = path.join(directory, "invalid.sysml");
       const output = path.join(directory, "invalid.svg");
       writeFileSync(input, source);
 
@@ -297,8 +250,5 @@ describe("SysML CLI", () => {
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain(diagnostic);
       expect(() => readFileSync(output)).toThrow();
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
   });
 });
