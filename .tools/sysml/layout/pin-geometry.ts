@@ -12,12 +12,6 @@ import {
 
 export type PinDirection = "in" | "out";
 
-export interface PinPos {
-  px: number;
-  py: number;
-  labelAttrs: Record<string, string | number>;
-}
-
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
 
 export function pinPlacementFromElk(
@@ -89,17 +83,19 @@ export function pinLabelAttrs(side: Side, px: number, py: number): Record<string
  * are spaced evenly, centred on the node's border.  Used when layout has not
  * recorded where it placed the pin.
  */
-export function pinPosition(side: Side, i: number, total: number, n: Box, gap?: number): PinPos {
-  const along = (size: number) => gap === undefined
-    ? (size / (total + 1)) * (i + 1)
-    : size / 2 + (i - (total - 1) / 2) * (PIN_SZ + gap);
-  const left = n.x - n.w / 2 - PIN_SZ / 2, top = n.y - n.h / 2 - PIN_SZ / 2;
-  const [px, py] =
-    side === "UP" ? [left + along(n.w), top]
-    : side === "DOWN" ? [left + along(n.w), top + n.h]
-    : side === "LEFT" ? [left, top + along(n.h)]
-    : [left + n.w, top + along(n.h)];
-  return { px, py, labelAttrs: pinLabelAttrs(side, px, py) };
+export function pinPlacementForSlot(
+  side: Side,
+  index: number,
+  total: number,
+  node: Pick<GNode, "w" | "h">,
+  gap?: number,
+): PinPlacement {
+  const [tx] = SIDE_TANGENT[side];
+  const length = tx === 1 ? node.w : node.h;
+  const along = gap === undefined
+    ? (length / (total + 1)) * (index + 1)
+    : length / 2 + (index - (total - 1) / 2) * (PIN_SZ + gap);
+  return { side, offset: along - length / 2 };
 }
 
 /** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
@@ -189,8 +185,9 @@ export function pinRect(
   }
   const slot = nodePinSlots(n, direction, rankdir).find(s => s.pin === pin);
   if (!slot) return undefined;
-  const { px, py } = pinPosition(slot.side, slot.index, slot.total, n, n.pinGap);
-  return { side: slot.side, px, py };
+  const placement = pinPlacementForSlot(slot.side, slot.index, slot.total, n, n.pinGap);
+  const box = pinBox(n, placement);
+  return { side: slot.side, px: box.x - PIN_SZ / 2, py: box.y - PIN_SZ / 2 };
 }
 
 export interface PinAnchor {

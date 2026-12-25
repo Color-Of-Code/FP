@@ -3,7 +3,8 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
 import { anchor } from "../lib/geometry.ts";
 import {
-  directedPinSlots, defaultPinSide, pinPlacementFromElk, pinPosition, type PinSlot,
+  directedPinSlots, defaultPinSide, pinBoxFromPlacement, pinPlacementForSlot,
+  pinPlacementFromElk, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -374,8 +375,11 @@ function buildElkGraph(
     const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
     const position = ({ side, index, total }: PinSlot) => {
       if (n.pinGap === undefined) return {};
-      const { px, py } = pinPosition(side, index, total, localBox, n.pinGap);
-      return { x: px, y: py };
+      const { x, y } = pinBoxFromPlacement(
+        pinPlacementForSlot(side, index, total, localBox, n.pinGap),
+        localBox,
+      );
+      return { x, y };
     };
     return {
       id: n.id,

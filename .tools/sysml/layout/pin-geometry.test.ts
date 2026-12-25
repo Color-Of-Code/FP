@@ -9,7 +9,7 @@ import {
   pinCenter,
   pinLabelAttrs,
   pinPlacementFromElk,
-  pinPosition,
+  pinPlacementForSlot,
   pinRect,
   pinSlots,
   pinTip,
@@ -182,10 +182,6 @@ describe("pinLabelAttrs", () => {
     },
   );
 
-  it("agrees with pinPosition", () => {
-    const { px, py, labelAttrs } = pinPosition("LEFT", 0, 2, { x: 100, y: 100, w: 80, h: 60 });
-    expect(labelAttrs).toEqual(pinLabelAttrs("LEFT", px, py));
-  });
 });
 
 describe("pinRect", () => {
@@ -202,6 +198,7 @@ describe("pinRect", () => {
     const a = pinRect(n, "in", "a")!, b = pinRect(n, "in", "b")!;
     expect(a.px).toBe(b.px);
     expect(a.py).toBeLessThan(b.py);
+    expect(a).toEqual({ side: "LEFT", px: 56, py: 86 });
   });
 
   it("is undefined for a pin the node does not have", () => {
@@ -226,35 +223,23 @@ describe("findPinAnchor", () => {
   });
 });
 
-describe("pinPosition", () => {
-  const box = { x: 100, y: 100, w: 80, h: 60 };
+describe("pinPlacementForSlot", () => {
+  const nodeSize = { w: 80, h: 60 };
 
-  it("places a W pin on the left edge", () => {
-    const { px, py } = pinPosition("LEFT", 0, 1, box);
-    expect(px).toBe(100 - 80 / 2 - 4);
-    expect(py).toBe(100 - 60 / 2 + (60 / 2) * 1 - 4);
+  it.each([
+    ["UP", { side: "UP", offset: 0 }],
+    ["DOWN", { side: "DOWN", offset: 0 }],
+    ["LEFT", { side: "LEFT", offset: 0 }],
+    ["RIGHT", { side: "RIGHT", offset: 0 }],
+  ] as const)("centres a lone %s pin", (side, expected) => {
+    expect(pinPlacementForSlot(side, 0, 1, nodeSize)).toEqual(expected);
   });
 
-  it("places an E pin on the right edge", () => {
-    const { px } = pinPosition("RIGHT", 0, 1, box);
-    expect(px).toBe(100 + 80 / 2 - 4);
-  });
-
-  it("places a N pin on the top edge", () => {
-    const { py } = pinPosition("UP", 0, 1, box);
-    expect(py).toBe(100 - 60 / 2 - 4);
-  });
-
-  it("places a S pin on the bottom edge", () => {
-    const { py } = pinPosition("DOWN", 0, 1, box);
-    expect(py).toBe(100 + 60 / 2 - 4);
-  });
-
-  it("distributes two W pins evenly", () => {
-    const p0 = pinPosition("LEFT", 0, 2, box);
-    const p1 = pinPosition("LEFT", 1, 2, box);
-    expect(p0.py).toBeLessThan(p1.py);
-    expect(p0.px).toBe(p1.px);
+  it("distributes pins evenly and applies the configured gap", () => {
+    const even = [0, 1].map(index => pinPlacementForSlot("LEFT", index, 2, nodeSize));
+    const gapped = [0, 1].map(index => pinPlacementForSlot("LEFT", index, 2, nodeSize, 8));
+    expect(even.map(pin => pin.offset)).toEqual([-10, 10]);
+    expect(gapped.map(pin => pin.offset)).toEqual([-8, 8]);
   });
 
   it("returns label attrs with correct text-anchor for each side", () => {

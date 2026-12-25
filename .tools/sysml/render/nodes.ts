@@ -19,7 +19,7 @@ import { pinLabelAttrs, pinRect, type PinDirection } from "../layout/pin-geometr
 import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
 import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT } from "../model/measurement.ts";
 
-export { pinPosition } from "../layout/pin-geometry.ts";
+export { pinPlacementForSlot } from "../layout/pin-geometry.ts";
 
 const centeredLabel = (fontSize: number, fill: string) => ({
   "text-anchor": "middle",
