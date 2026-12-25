@@ -15,15 +15,15 @@ import type {
 import type { Links } from "./link.ts";
 import { boundaryPortNodeId } from "../model/names.ts";
 
-/** The linked qualified name, or the written reference when adapting unlinked syntax in tests. */
-const linked = (links: Links, node: AstNode, written: string): string =>
-  links.get(node)?.qualifiedName ?? written;
+const requiredLink = (links: Links, node: AstNode, role: string): string => {
+  const definition = links.get(node);
+  if (!definition) throw new Error(`Missing linked ${role} for '${node.$type}'.`);
+  return definition.qualifiedName;
+};
 
 function presentationName(links: Links, metadata: G.MetadataUsage): string {
   const definition = links.get(metadata);
-  if (!definition) {
-    throw new Error(`Missing linked definition for presentation metadata '${metadata.name}'.`);
-  }
+  if (!definition) throw new Error(`Missing linked definition for presentation metadata '${metadata.name}'.`);
   return definition.name;
 }
 
@@ -76,8 +76,10 @@ function nodePresentation(links: Links, metadata: readonly G.MetadataUsage[] = [
 }
 
 function featureType(links: Links, node: AstNode & { type?: string }) {
+  if (node.type === undefined) return { type: undefined };
   const typeDefinition = links.get(node);
-  return { type: node.type, ...(typeDefinition && { typeDefinition }) };
+  if (!typeDefinition) throw new Error(`Missing linked type for '${node.type}'.`);
+  return { type: node.type, typeDefinition };
 }
 
 const adaptFeature = (links: Links) => (g: G.PinDeclaration): DirectedFeature => ({
@@ -156,7 +158,7 @@ const adaptActionUsage = (links: Links) => (g: G.ActionUsage): ActionUsage => ({
   kind: "action",
   id: g.id,
   type: g.type,
-  ...(g.type === undefined ? {} : { definition: linked(links, g, g.type) }),
+  ...(g.type === undefined ? {} : { definition: requiredLink(links, g, "action type") }),
   ...nodePresentation(links, g.metadata),
 });
 
@@ -342,9 +344,10 @@ function adaptViewUsage(g: G.ViewUsage, packageName: string, links: Links): View
   return {
     id: g.id,
     packageName,
-    viewType: linked(links, g, g.viewType),
-    exposes: g.members.filter(G.isExpose).map(expose => linked(links, expose, expose.target)),
-    ...(rendering ? { rendering: linked(links, rendering, rendering.rendering) } : {}),
+    viewType: requiredLink(links, g, "view type"),
+    exposes: g.members.filter(G.isExpose).map(expose =>
+      requiredLink(links, expose, "exposed element")),
+    ...(rendering ? { rendering: requiredLink(links, rendering, "rendering reference") } : {}),
     title: docMatch?.[1] ?? doc?.text,
     name: option("name"),
     direction,
