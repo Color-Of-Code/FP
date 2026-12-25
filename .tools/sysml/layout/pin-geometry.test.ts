@@ -5,6 +5,7 @@ import {
   findPinAnchor,
   nodePinSlots,
   pinBoxFromPlacement,
+  pinCenter,
   pinLabelAttrs,
   pinPlacementFromElk,
   pinPosition,
@@ -92,6 +93,19 @@ describe("pinPlacementFromElk", () => {
     expect(placement).toEqual(expected);
     expect(anchor(centeredNode, placement.side, placement.offset)).toEqual(center);
     expect(pinBoxFromPlacement(placement, nodeSize)).toEqual(pin);
+  });
+});
+
+describe("pinCenter", () => {
+  const node = { x: 100, y: 200, w: 80, h: 60 };
+
+  it.each([
+    [{ side: "UP", offset: -20 }, [80, 170]],
+    [{ side: "DOWN", offset: 20 }, [120, 230]],
+    [{ side: "LEFT", offset: -20 }, [60, 180]],
+    [{ side: "RIGHT", offset: 20 }, [140, 220]],
+  ] as const)("places a %s pin center", (placement, expected) => {
+    expect(pinCenter(node, placement)).toEqual(expected);
   });
 });
 

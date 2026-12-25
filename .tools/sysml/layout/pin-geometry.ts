@@ -7,7 +7,7 @@
 import { PIN_SZ, type GNode, type PinBox, type PinPlacement, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import {
-  anchor, SIDE_OUTWARD, SIDE_TANGENT, square, type Vec,
+  anchor, SIDE_OUTWARD, SIDE_TANGENT, square, type Point, type Vec,
 } from "../lib/geometry.ts";
 
 export type PinDirection = "in" | "out";
@@ -46,6 +46,9 @@ export function pinBoxFromPlacement(
     y: y - PIN_SZ / 2,
   };
 }
+
+export const pinCenter = (node: Box, placement: PinPlacement): Point =>
+  anchor(node, placement.side, placement.offset);
 
 export function requiredPinHeight(
   minHeight: number,
