@@ -10,26 +10,20 @@ import {
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
+import { action, controlFlow, objectFlow } from "./test-utils/graph-fixtures.ts";
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function makeNode(overrides: Partial<GNode> & { id: string }): GNode {
-  return {
-    label: overrides.id,
-    kind: "action",
-    isHof: false,
-    x: 0, y: 0, w: 60, h: 30,
-    inPins: [], outPins: [],
-    ...overrides,
-  };
+  return action(overrides.id, overrides);
 }
 
 function makeEdge(overrides: Partial<ControlFlowEdge> & { from: string; to: string }): ControlFlowEdge {
-  return { kind: "controlFlow", ...overrides };
+  return controlFlow(overrides.from, overrides.to, overrides);
 }
 
 function makeObjectEdge(overrides: Partial<ObjectFlowEdge> & { from: string; to: string }): ObjectFlowEdge {
-  return { kind: "objectFlow", isHof: false, ...overrides };
+  return objectFlow(overrides.from, overrides.to, overrides);
 }
 
 function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {

@@ -16,18 +16,12 @@ import { layoutGraph } from "./layout/index.ts";
 import { adjustLanePositions } from "./layout/lanes.ts";
 import { requireAt } from "./lib/fp.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
+import { action, controlFlow, nodeFixture, objectFlow } from "./test-utils/graph-fixtures.ts";
 
-const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode => ({
-  id, label: id, kind, isHof: false,
-  x: 0, y: 0, w: 0, h: 0, inPins: [], outPins: [],
-  ...extra,
-});
-const flow = (from: string, to: string, extra: Partial<ObjectFlowEdge> = {}): ObjectFlowEdge => ({
-  kind: "objectFlow", from, to, isHof: false, ...extra,
-});
-const control = (from: string, to: string, extra: Partial<ControlFlowEdge> = {}): ControlFlowEdge => ({
-  kind: "controlFlow", from, to, ...extra,
-});
+const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode =>
+  kind === "action" ? action(id, extra) : nodeFixture(id, { kind, w: 0, h: 0, ...extra });
+const flow = objectFlow;
+const control = controlFlow;
 const noteAttachment = (from: string, to: string): NoteAttachmentEdge => ({
   kind: "noteAttachment", from, to,
 });

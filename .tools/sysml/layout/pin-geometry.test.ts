@@ -9,13 +9,10 @@ import {
   pinRect,
   pinSlots,
 } from "./pin-geometry.ts";
+import { action } from "../test-utils/graph-fixtures.ts";
 
-const node = (extra: Partial<GNode> = {}): GNode => ({
-  id: "n", label: "n", kind: "action", isHof: false,
-  x: 100, y: 100, w: 80, h: 60,
-  inPins: [], outPins: [],
-  ...extra,
-});
+const node = (extra: Partial<GNode> = {}): GNode =>
+  action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
 
 describe("defaultPinSide", () => {
   it("puts in pins west and out pins east in LR layouts", () => {

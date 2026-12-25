@@ -14,6 +14,7 @@ import {
   withinWidthAllowance,
 } from "./placement.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
+import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
 
 vi.mock("./elk.ts", () => ({ runElk: vi.fn() }));
 const layout = vi.mocked(runElk);
@@ -35,10 +36,9 @@ it("accepts placement decisions without running ELK", () => {
 });
 
 function node(id: string, overrides: Partial<GNode>): GNode {
-  return {
-    id, label: id, kind: "object", isHof: false, x: 0, y: 0, w: 40, h: 30,
-    inPins: [], outPins: [], ...overrides,
-  };
+  return overrides.kind === "action"
+    ? action(id, overrides)
+    : nodeFixture(id, overrides);
 }
 
 it.each([
