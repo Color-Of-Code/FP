@@ -33,6 +33,12 @@ export interface PinBox {
   y: number;
 }
 
+/** A pin's side and center-relative offset along it. */
+export interface PinPlacement {
+  readonly side: Side;
+  readonly offset: number;
+}
+
 // ── Graph node ─────────────────────────────────────────────────────────────
 
 export interface GNode {
