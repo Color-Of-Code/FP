@@ -477,4 +477,24 @@ describe("adjustLanePositions", () => {
 
     expect(adjustLanePositions(nodes, edges, ctx).find(n => n.id === "sink")!.x).toBe(expectedX);
   });
+
+  it("does not align a terminal sink with a HOF when they would overlap", () => {
+    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 200, y: 40, w: 60, h: 30 });
+    const sink = makeNode({ id: "sink", kind: "object", x: 200, y: 150, w: 60, h: 30 });
+    const producer = makeNode({ id: "producer", x: 200, y: 250 });
+    const nodes = [hof, sink, producer];
+    const edges = [
+      makeObjectEdge({ from: "hof", to: "producer", isHof: true }),
+      makeObjectEdge({ from: "producer", to: "sink" }),
+    ];
+    const ctx = buildContext(nodes, edges, "LR", [
+      { id: "top", members: ["sink", "hof"] },
+      { id: "bottom", members: ["producer"] },
+    ]);
+
+    const result = adjustLanePositions(nodes, edges, ctx);
+
+    expect(result.find(n => n.id === "hof")!.y).toBe(48);
+    expect(result.find(n => n.id === "sink")!.y).toBe(158);
+  });
 });

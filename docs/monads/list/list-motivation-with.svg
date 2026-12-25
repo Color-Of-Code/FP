@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 630" width="704" height="630" role="img" aria-labelledby="diagram-title diagram-description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 609 676" width="609" height="676" role="img" aria-labelledby="diagram-title diagram-description">
   <title id="diagram-title">With pure + bind: nested binds = nested loops; one bind per Cartesian axis</title>
   <desc id="diagram-description">Functional programming diagram: With pure + bind: nested binds = nested loops; one bind per Cartesian axis</desc>
   <style>:root {
@@ -85,110 +85,118 @@
       <path d="M0,1.5 L10,5 L0,8.5 L2.5,5 Z" fill="var(--fp-hof-edge)"/>
     </marker>
   </defs>
-  <text x="352" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">With pure + bind: nested binds = nested loops; one bind per Cartesian axis</text>
+  <text x="304.5" y="18" text-anchor="middle" font-size="14" font-weight="bold" font-family="sans-serif" fill="var(--fp-label-fill)">With pure + bind: nested binds = nested loops; one bind per Cartesian axis</text>
   <g transform="translate(0,28) scale(1)">
-    <rect x="0" y="0" width="704" height="602" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
+    <rect x="0" y="0" width="609" height="648" fill="var(--fp-frame-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1.5"/>
     <g class="diagram-frame-tab tab-activity">
       <path d="M0,0 L140,0 L140,12 L130,22 L0,22 Z" fill="var(--fp-frame-tab-fill)" stroke="var(--fp-frame-stroke)" stroke-width="1"/>
       <text x="70" y="12" text-anchor="middle" font-size="10" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">«activity» cartesian</text>
     </g>
     <g class="swimlane lane-plain">
-      <rect x="6" y="28" width="692" height="277" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
-      <rect x="6" y="28" width="692" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="28" width="597" height="317" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="28" width="597" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
       <text x="16" y="38" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">Plain values &amp; functions</text>
     </g>
     <g class="swimlane lane-monad">
-      <rect x="6" y="305" width="692" height="291" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
-      <rect x="6" y="305" width="692" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
-      <text x="16" y="315" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">List monad</text>
+      <rect x="6" y="345" width="597" height="297" fill="var(--fp-lane-fill)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <rect x="6" y="345" width="597" height="18" fill="var(--fp-lane-header)" stroke="var(--fp-lane-stroke)" stroke-width="1" rx="4" ry="4"/>
+      <text x="16" y="355" text-anchor="start" font-size="10" font-weight="bold" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">List monad</text>
     </g>
     <g class="edge">
-      <path d="M481.0,211.0 L493.0,211.0 Q499.0,211.0 499.0,217.0 L499.0,512.0 Q499.0,518.0 493.0,518.0 L418.0,518.0 Q415.0,518.0 415.0,521.0 L415.0,524.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="503" y="364.5" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[A]</text>
+      <path d="M386.0,251.0 L390.5,251.0 A3.5,3.5 0 0,1 397.5,251.0 L398.0,251.0 Q404.0,251.0 404.0,257.0 L404.0,558.0 Q404.0,564.0 398.0,564.0 L323.0,564.0 Q320.0,564.0 320.0,567.0 L320.0,570.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)" class="wire-jump"/>
+      <text x="408" y="407.5" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[A]</text>
     </g>
     <g class="edge hof-edge">
-      <path d="M426.0,282.0 L426.0,314.0 Q426.0,320.0 432.0,320.0 L488.0,320.0 Q494.0,320.0 494.0,326.0 L494.0,512.0 Q494.0,518.0 488.0,518.0 L436.0,518.0 Q433.0,518.0 433.0,521.0 L433.0,524.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <mask id="wire-underpass-1" maskUnits="userSpaceOnUse" x="313" y="304" width="104" height="296">
+        <rect x="313" y="304" width="104" height="296" fill="white"/>
+        <rect x="328.5" y="340" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M331.0,322.0 L331.0,354.0 Q331.0,360.0 337.0,360.0 L393.0,360.0 Q399.0,360.0 399.0,366.0 L399.0,558.0 Q399.0,564.0 393.0,564.0 L341.0,564.0 Q338.0,564.0 338.0,567.0 L338.0,570.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)" mask="url(#wire-underpass-1)"/>
     </g>
     <g class="edge">
-      <path d="M490.0,564.0 L607.0,564.0 Q613.0,564.0 613.0,558.0 L613.0,242.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="617" y="397" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[(A, B)]</text>
+      <path d="M395.0,610.0 L512.0,610.0 Q518.0,610.0 518.0,604.0 L518.0,282.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="522" y="572.5" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[(A, B)]</text>
     </g>
     <g class="edge">
-      <path d="M477.0,73.0 L489.0,73.0 Q495.0,73.0 495.0,79.0 L495.0,300.0 Q495.0,306.0 489.0,306.0 L414.0,306.0 Q411.0,306.0 411.0,309.0 L411.0,312.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="499" y="189.5" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[B]</text>
+      <path d="M313.0,144.0 L313.0,218.0 Q313.0,224.0 307.0,224.0 L274.0,224.0 Q268.0,224.0 268.0,230.0 L268.0,340.0 Q268.0,346.0 274.0,346.0 L299.0,346.0 Q302.0,346.0 302.0,349.0 L302.0,352.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="272" y="333.5" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">[B]</text>
     </g>
     <g class="edge hof-edge">
-      <path d="M422.0,144.0 L422.0,178.0 Q422.0,184.0 416.0,184.0 L369.0,184.0 Q363.0,184.0 363.0,190.0 L363.0,284.0 Q363.0,290.0 369.0,290.0 L423.0,290.0 Q429.0,290.0 429.0,296.0 L429.0,312.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <mask id="wire-underpass-4" maskUnits="userSpaceOnUse" x="302" y="55" width="110" height="327">
+        <rect x="302" y="55" width="110" height="327" fill="white"/>
+        <rect x="391.5" y="245" width="5" height="5" fill="black"/>
+      </mask>
+      <path d="M368.0,73.0 L388.0,73.0 Q394.0,73.0 394.0,79.0 L394.0,340.0 Q394.0,346.0 388.0,346.0 L334.5,346.0 A3.5,3.5 0 0,0 327.5,346.0 L323.0,346.0 Q320.0,346.0 320.0,349.0 L320.0,352.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)" class="wire-jump" mask="url(#wire-underpass-4)"/>
     </g>
     <g class="edge">
-      <path d="M490.0,488.0 L607.0,488.0 Q613.0,488.0 613.0,482.0 L613.0,242.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
-      <text x="617" y="359" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">(via inner bind)</text>
+      <path d="M395.0,534.0 L512.0,534.0 Q518.0,534.0 518.0,528.0 L518.0,282.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
+      <text x="522" y="402" text-anchor="start" dominant-baseline="middle" font-size="9" font-family="sans-serif" fill="var(--fp-label-fill)">(via inner bind)</text>
     </g>
     <g class="action-node">
       <title>&gt;&gt;= : applies outerFn to every element of xs and concatenates the results.</title>
-      <rect x="366" y="540" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="426" y="562" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">bindOuter</text>
+      <rect x="271" y="586" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="331" y="608" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">bindOuter</text>
       <g class="pin pin-in">
-        <rect x="411" y="536" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="316" y="582" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
       <g class="pin pin-in">
-        <rect x="429" y="536" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="334" y="582" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
       <g class="pin pin-out">
-        <rect x="482" y="560" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="387" y="606" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
       <title>&gt;&gt;= : the inner bind that lives inside outerFn — applies innerFn to every element of ys.</title>
-      <rect x="362" y="328" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="422" y="350" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">bindInner</text>
+      <rect x="253" y="368" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="313" y="390" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">bindInner</text>
       <g class="pin pin-in">
-        <rect x="407" y="324" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="298" y="364" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
       <g class="pin pin-in">
-        <rect x="425" y="324" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="316" y="364" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
       <g class="pin pin-out">
-        <rect x="478" y="348" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="369" y="388" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="action-node">
       <title>pure : (A, B) → [(A, B)]. Lifts the single pair (x, y) into a singleton list.</title>
-      <rect x="366" y="466" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
-      <text class="action-label" x="426" y="488" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">purePair</text>
+      <rect x="271" y="512" width="120" height="44" rx="12" fill="var(--fp-action-fill)" stroke="var(--fp-action-stroke)" stroke-width="1.5"/>
+      <text class="action-label" x="331" y="534" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">purePair</text>
       <g class="pin pin-in">
-        <rect x="362" y="484" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="267" y="530" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
       <g class="pin pin-out">
-        <rect x="482" y="484" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
+        <rect x="387" y="530" width="8" height="8" fill="var(--fp-pin-fill)" stroke="var(--fp-pin-stroke)" stroke-width="1"/>
       </g>
     </g>
     <g class="object-node">
       <title>[A] — first list. Outer iteration.</title>
-      <rect x="371" y="192" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="426" y="211" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[A]</text>
+      <rect x="276" y="232" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="331" y="251" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[A]</text>
     </g>
     <g class="object-node">
       <title>[B] — second list. Inner iteration (under each x).</title>
-      <rect x="367" y="54" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="422" y="73" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[B]</text>
+      <rect x="258" y="106" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="313" y="125" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[B]</text>
     </g>
     <g class="object-node hof">
       <title>λx. ys &gt;&gt;= λy. pure (x, y). HOF argument to the outer bind — its input is A, not [A].</title>
-      <rect x="371" y="244" width="110" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
-      <text x="426" y="256" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
-      <text x="426" y="270" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">A ⟶ [(A, B)]</text>
+      <rect x="276" y="284" width="110" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="331" y="296" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="331" y="310" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">A ⟶ [(A, B)]</text>
     </g>
     <g class="object-node hof">
       <title>λy. pure (x, y). HOF argument to the inner bind — captures x from outerFn's scope.</title>
-      <rect x="367" y="106" width="110" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
-      <text x="422" y="118" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
-      <text x="422" y="132" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">B ⟶ [(A, B)]</text>
+      <rect x="258" y="54" width="110" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="313" y="66" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="313" y="80" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">B ⟶ [(A, B)]</text>
     </g>
     <g class="object-node">
       <title>[(A, B)] — the Cartesian product as a flat list. One more axis = one more bind line.</title>
-      <rect x="558" y="192" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
-      <text x="613" y="211" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[(A, B)]</text>
+      <rect x="463" y="232" width="110" height="38" fill="var(--fp-obj-fill)" stroke="var(--fp-obj-stroke)" stroke-width="1.5"/>
+      <text x="518" y="251" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">[(A, B)]</text>
     </g>
   </g>
 </svg>

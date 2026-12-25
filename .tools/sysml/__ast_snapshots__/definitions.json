@@ -29,9 +29,8 @@
                 ],
                 "label": "x = 0",
                 "role": "value",
-                "laneId": "input0",
-                "laneLabel": "Input 0",
-                "laneSlot": 1
+                "laneId": "doubleInputs",
+                "laneLabel": "Input x"
               },
               {
                 "kind": "item",
@@ -44,24 +43,16 @@
                 ],
                 "label": "0",
                 "role": "value",
-                "laneId": "input0",
-                "laneLabel": "Input 0",
-                "laneSlot": 0
+                "laneId": "doubleResults",
+                "laneLabel": "double x (total)"
               },
               {
                 "kind": "item",
-                "id": "missing",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "in"
-                  }
-                ],
-                "label": "undefined",
+                "id": "divisorZero",
+                "label": "x = 0",
                 "role": "value",
-                "laneId": "input0",
-                "laneLabel": "Input 0",
-                "laneSlot": 2
+                "laneId": "divisors",
+                "laneLabel": "Input x"
               },
               {
                 "kind": "item",
@@ -74,9 +65,7 @@
                 ],
                 "label": "x = 1",
                 "role": "value",
-                "laneId": "input1",
-                "laneLabel": "Input 1",
-                "laneSlot": 1
+                "laneId": "doubleInputs"
               },
               {
                 "kind": "item",
@@ -89,9 +78,20 @@
                 ],
                 "label": "2",
                 "role": "value",
-                "laneId": "input1",
-                "laneLabel": "Input 1",
-                "laneSlot": 0
+                "laneId": "doubleResults"
+              },
+              {
+                "kind": "item",
+                "id": "divisorOne",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = 1",
+                "role": "value",
+                "laneId": "divisors"
               },
               {
                 "kind": "item",
@@ -104,9 +104,9 @@
                 ],
                 "label": "2",
                 "role": "value",
-                "laneId": "input1",
-                "laneLabel": "Input 1",
-                "laneSlot": 2
+                "laneId": "quotients",
+                "laneLabel": "2 div x (partial)",
+                "laneSlot": 1
               },
               {
                 "kind": "item",
@@ -119,9 +119,7 @@
                 ],
                 "label": "x = 2",
                 "role": "value",
-                "laneId": "input2",
-                "laneLabel": "Input 2",
-                "laneSlot": 1
+                "laneId": "doubleInputs"
               },
               {
                 "kind": "item",
@@ -134,9 +132,20 @@
                 ],
                 "label": "4",
                 "role": "value",
-                "laneId": "input2",
-                "laneLabel": "Input 2",
-                "laneSlot": 0
+                "laneId": "doubleResults"
+              },
+              {
+                "kind": "item",
+                "id": "divisorTwo",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "x = 2",
+                "role": "value",
+                "laneId": "divisors"
               },
               {
                 "kind": "item",
@@ -149,8 +158,7 @@
                 ],
                 "label": "1",
                 "role": "value",
-                "laneId": "input2",
-                "laneLabel": "Input 2",
+                "laneId": "quotients",
                 "laneSlot": 2
               }
             ],
@@ -160,38 +168,27 @@
               {
                 "kind": "flow",
                 "from": "zero.value",
-                "to": "twiceZero.value",
-                "label": "double x"
-              },
-              {
-                "kind": "flow",
-                "from": "zero.value",
-                "to": "missing.value",
-                "label": "2 div x"
+                "to": "twiceZero.value"
               },
               {
                 "kind": "flow",
                 "from": "one.value",
-                "to": "twiceOne.value",
-                "label": "double x"
-              },
-              {
-                "kind": "flow",
-                "from": "one.value",
-                "to": "divideByOne.value",
-                "label": "2 div x"
+                "to": "twiceOne.value"
               },
               {
                 "kind": "flow",
                 "from": "two.value",
-                "to": "twiceTwo.value",
-                "label": "double x"
+                "to": "twiceTwo.value"
               },
               {
                 "kind": "flow",
-                "from": "two.value",
-                "to": "divideByTwo.value",
-                "label": "2 div x"
+                "from": "divisorOne.value",
+                "to": "divideByOne.value"
+              },
+              {
+                "kind": "flow",
+                "from": "divisorTwo.value",
+                "to": "divideByTwo.value"
               }
             ],
             "successions": [],
@@ -199,44 +196,59 @@
             "lanes": [
               {
                 "kind": "lane",
-                "id": "input0",
-                "label": "Input 0",
+                "id": "doubleInputs",
+                "label": "Input x",
+                "members": [
+                  "zero",
+                  "one",
+                  "two"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "doubleResults",
+                "label": "double x (total)",
                 "members": [
                   "twiceZero",
-                  "zero",
-                  "missing"
-                ]
-              },
-              {
-                "kind": "lane",
-                "id": "input1",
-                "label": "Input 1",
-                "members": [
                   "twiceOne",
-                  "one",
-                  "divideByOne"
+                  "twiceTwo"
                 ]
               },
               {
                 "kind": "lane",
-                "id": "input2",
-                "label": "Input 2",
+                "id": "divisors",
+                "label": "Input x",
                 "members": [
-                  "twiceTwo",
-                  "two",
+                  "divisorZero",
+                  "divisorOne",
+                  "divisorTwo"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "quotients",
+                "label": "2 div x (partial)",
+                "members": [
+                  "divideByOne",
                   "divideByTwo"
+                ],
+                "memberSlots": [
+                  1,
+                  2
                 ]
               }
             ],
             "shows": {
               "zero": "value",
               "twiceZero": "value",
-              "missing": "value",
+              "divisorZero": "value",
               "one": "value",
               "twiceOne": "value",
+              "divisorOne": "value",
               "divideByOne": "value",
               "two": "value",
               "twiceTwo": "value",
+              "divisorTwo": "value",
               "divideByTwo": "value"
             },
             "tooltips": {}
@@ -253,6 +265,7 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": " On inputs 0, 1 and 2, double is total but 2 div x is undefined at 0 ",
+          "direction": "TB",
           "alignLaneColumns": true
         }
       ]

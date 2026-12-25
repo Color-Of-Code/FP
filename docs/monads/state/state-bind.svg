@@ -107,7 +107,7 @@
       <path d="M322.0,89.0 L340.0,89.0 Q346.0,89.0 346.0,95.0 L346.0,133.0 Q346.0,139.0 352.0,139.0 L528.6,139.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge hof-edge">
-      <path d="M483.6,112.0 L501.6,112.0 Q507.6,112.0 507.6,106.0 L507.6,99.0 Q507.6,93.0 513.6,93.0 L519.6,93.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
+      <path d="M483.6,93.0 L519.6,93.0" fill="none" stroke="var(--fp-hof-edge)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowHof)"/>
     </g>
     <g class="edge">
       <path d="M659.6,84.0 L792.6,84.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
@@ -194,9 +194,9 @@
     </g>
     <g class="object-node hof">
       <title>(a ⟶ State s b) — the continuation; given result a, builds the next state computation</title>
-      <rect x="370" y="93" width="113.60000000000001" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
-      <text x="426.8" y="105" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
-      <text x="426.8" y="119" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">a ⟶ State s b</text>
+      <rect x="370" y="74" width="113.60000000000001" height="38" fill="var(--fp-hof-fill)" stroke="var(--fp-hof-stroke)" stroke-width="1.5"/>
+      <text x="426.8" y="86" text-anchor="middle" font-size="9" font-style="italic" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-hof-stroke)">«function»</text>
+      <text x="426.8" y="100" text-anchor="middle" font-size="11" font-family="sans-serif" dominant-baseline="middle" fill="var(--fp-label-fill)">a ⟶ State s b</text>
     </g>
     <g class="object-node">
       <title>s — the initial state entering the bind. Flows into run_sa.</title>

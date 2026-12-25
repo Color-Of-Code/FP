@@ -182,6 +182,31 @@ function pullTerminalSinks(
   };
 }
 
+/** Align a terminal result with the HOF supplying its producer when space permits. */
+function alignTerminalSinks(edges: readonly GEdge[], ctx: LayoutContext) {
+  return (nodes: readonly GNode[]): PatchMap => {
+    const nix = indexNodes(nodes);
+    const patches = edges.flatMap(edge => {
+      if (!isObjectFlow(edge) || ctx.hasOutgoing.has(edge.to)) return [];
+      const source = nix.get(edge.from);
+      const sink = nix.get(edge.to);
+      const lane = ctx.laneRankOf.get(edge.to);
+      if (source?.kind !== "action" || sink?.kind !== "object"
+        || lane === undefined || lane >= (ctx.laneRankOf.get(source.id) ?? -1)) return [];
+      const hofs = edges.filter(isHofFlow).filter(e =>
+        e.to === source.id && ctx.laneRankOf.get(e.from) === lane)
+        .flatMap(e => nix.get(e.from) ?? []);
+      if (hofs.length !== 1) return [];
+      const y = requireAt(hofs, 0).y;
+      const overlaps = nodes.some(n => n.id !== sink.id && ctx.laneRankOf.get(n.id) === lane
+        && Math.abs(n.x - sink.x) < (n.w + sink.w) / 2 + NODE_NODE
+        && Math.abs(n.y - y) < (n.h + sink.h) / 2 + NODE_NODE);
+      return overlaps ? [] : [[sink.id, { y }] as const];
+    });
+    return new Map(patches);
+  };
+}
+
 const edgeLabelWidth = (label: string): number =>
   Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12;
 
@@ -388,7 +413,7 @@ export function adjustLanePositions(
 ): GNode[] {
   const horizontalPasses = ctx.laneColumnOf.size > 0
     ? [alignLaneColumns(edges, ctx), realignHofs(edges, ctx)]
-    : [realignHofs(edges, ctx), pullTerminalSinks(edges, ctx)];
+    : [realignHofs(edges, ctx), pullTerminalSinks(edges, ctx), alignTerminalSinks(edges, ctx)];
   return runPasses(nodes, [
     alignCrossLaneObjects(edges, ctx),
     compactLowerLanes(edges, ctx),

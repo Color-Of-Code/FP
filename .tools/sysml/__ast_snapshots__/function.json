@@ -29,9 +29,8 @@
                 ],
                 "label": "0",
                 "role": "value",
-                "laneId": "target0",
-                "laneLabel": "codomain 0",
-                "laneSlot": 0
+                "laneId": "domain",
+                "laneLabel": "Domain (inputs)"
               },
               {
                 "kind": "item",
@@ -44,18 +43,15 @@
                 ],
                 "label": "0",
                 "role": "value",
-                "laneId": "target0",
-                "laneLabel": "codomain 0",
-                "laneSlot": 1
+                "laneId": "codomain",
+                "laneLabel": "Codomain (allowed outputs)"
               },
               {
                 "kind": "item",
                 "id": "unusedOne",
                 "label": "1",
                 "role": "value",
-                "laneId": "target1",
-                "laneLabel": "codomain 1",
-                "laneSlot": 1
+                "laneId": "codomain"
               },
               {
                 "kind": "item",
@@ -68,9 +64,8 @@
                 ],
                 "label": "1",
                 "role": "value",
-                "laneId": "target2",
-                "laneLabel": "codomain 2",
-                "laneSlot": 0
+                "laneId": "domain",
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -83,18 +78,14 @@
                 ],
                 "label": "2",
                 "role": "value",
-                "laneId": "target2",
-                "laneLabel": "codomain 2",
-                "laneSlot": 1
+                "laneId": "codomain"
               },
               {
                 "kind": "item",
                 "id": "unusedThree",
                 "label": "3",
                 "role": "value",
-                "laneId": "target3",
-                "laneLabel": "codomain 3",
-                "laneSlot": 1
+                "laneId": "codomain"
               },
               {
                 "kind": "item",
@@ -107,9 +98,8 @@
                 ],
                 "label": "2",
                 "role": "value",
-                "laneId": "target4",
-                "laneLabel": "codomain 4",
-                "laneSlot": 0
+                "laneId": "domain",
+                "laneSlot": 4
               },
               {
                 "kind": "item",
@@ -122,9 +112,7 @@
                 ],
                 "label": "4",
                 "role": "value",
-                "laneId": "target4",
-                "laneLabel": "codomain 4",
-                "laneSlot": 1
+                "laneId": "codomain"
               }
             ],
             "decisions": [],
@@ -154,50 +142,28 @@
             "lanes": [
               {
                 "kind": "lane",
-                "id": "target0",
-                "label": "codomain 0",
+                "id": "domain",
+                "label": "Domain (inputs)",
                 "members": [
                   "zero",
-                  "twiceZero"
-                ]
-              },
-              {
-                "kind": "lane",
-                "id": "target1",
-                "label": "codomain 1",
-                "members": [
-                  "unusedOne"
-                ],
-                "memberSlots": [
-                  1
-                ]
-              },
-              {
-                "kind": "lane",
-                "id": "target2",
-                "label": "codomain 2",
-                "members": [
                   "one",
-                  "twiceOne"
-                ]
-              },
-              {
-                "kind": "lane",
-                "id": "target3",
-                "label": "codomain 3",
-                "members": [
-                  "unusedThree"
+                  "two"
                 ],
                 "memberSlots": [
-                  1
+                  0,
+                  2,
+                  4
                 ]
               },
               {
                 "kind": "lane",
-                "id": "target4",
-                "label": "codomain 4",
+                "id": "codomain",
+                "label": "Codomain (allowed outputs)",
                 "members": [
-                  "two",
+                  "twiceZero",
+                  "unusedOne",
+                  "twiceOne",
+                  "unusedThree",
                   "twiceTwo"
                 ]
               }
@@ -226,6 +192,7 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": " double: image versus codomain ",
+          "direction": "TB",
           "alignLaneColumns": true
         }
       ]
