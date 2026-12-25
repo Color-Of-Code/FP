@@ -4,8 +4,8 @@ import type { RoutedEdge } from "../layout/types.ts";
 import { isNoteAttachment, PIN_SZ } from "../types.ts";
 import { permits } from "../model/directions.ts";
 import { boundaryPortNodeId } from "../model/names.ts";
-import { anchor, SIDE_OUTWARD, square } from "../lib/geometry.ts";
-import { routeBetween } from "../layout/routing.ts";
+import { anchor, square } from "../lib/geometry.ts";
+import { portOn, routeBetween } from "../layout/routing.ts";
 
 export interface BoundaryPortPlacement {
   readonly snappedEdges: readonly RoutedEdge[];
@@ -68,8 +68,8 @@ export function placeBoundaryPorts(
       return {
         edge,
         path: routeBetween(
-          { point: anchor(note, noteSide), outward: SIDE_OUTWARD[noteSide] },
-          { point: anchor(square([to.x, to.position.y], PIN_SZ), to.side), outward: SIDE_OUTWARD[to.side] },
+          portOn(note, noteSide),
+          portOn(square([to.x, to.position.y], PIN_SZ), to.side),
           0,
         ),
       };

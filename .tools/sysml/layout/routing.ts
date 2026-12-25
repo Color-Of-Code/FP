@@ -6,8 +6,8 @@
  */
 
 import { adjacentPairs } from "../lib/fp.ts";
-import { clearanceBounds, type Box, type Point, type Vec } from "../lib/geometry.ts";
-import { ARROW_APPROACH } from "../types.ts";
+import { anchor, clearanceBounds, SIDE_OUTWARD, type Box, type CenteredBox, type Point, type Vec } from "../lib/geometry.ts";
+import { ARROW_APPROACH, type Side } from "../types.ts";
 
 export type { Box, Point, Vec } from "../lib/geometry.ts";
 
@@ -16,6 +16,11 @@ export interface Port {
   readonly point: Point;
   readonly outward: Vec;
 }
+
+export const portOn = (box: CenteredBox, side: Side, offset = 0): Port => ({
+  point: anchor(box, side, offset),
+  outward: SIDE_OUTWARD[side],
+});
 
 const horizontal = (v: Vec): boolean => v[1] === 0;
 const add = (p: Point, v: Vec, k: number): Point => [p[0] + v[0] * k, p[1] + v[1] * k];

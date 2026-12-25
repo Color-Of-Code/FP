@@ -103,7 +103,8 @@ anchor(node, "RIGHT", -10); // [130, 70]
 anchor(node, "UP", 10); // [110, 60]
 ```
 
-The same anchor convention is used for pinless border attachments and decision or merge vertices.
+`portOn` pairs an anchor with its outward vector for routing. The same anchor convention is used for
+pinless border attachments and decision or merge vertices.
 
 ## Pin placement
 

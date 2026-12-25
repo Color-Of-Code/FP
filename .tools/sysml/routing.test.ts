@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH } from "./types.ts";
 import { clearanceBounds } from "./lib/geometry.ts";
-import { findClearRoute, pathClearsBoxes, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
+import { findClearRoute, pathClearsBoxes, portOn, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
 
 const east = (x: number, y: number): Port => ({ point: [x, y], outward: [1, 0] });
 const west = (x: number, y: number): Port => ({ point: [x, y], outward: [-1, 0] });
@@ -15,6 +15,19 @@ const finalRun = (pts: readonly Point[]): number => {
 };
 const orthogonal = (pts: readonly Point[]): boolean =>
   pts.slice(1).every((q, i) => q[0] === pts[i]![0] || q[1] === pts[i]![1]);
+
+describe("portOn", () => {
+  const box = { x: 100, y: 80, w: 60, h: 40 };
+  it.each([
+    ["UP", [100, 60], [110, 60], [0, -1]],
+    ["DOWN", [100, 100], [110, 100], [0, 1]],
+    ["LEFT", [70, 80], [70, 90], [-1, 0]],
+    ["RIGHT", [130, 80], [130, 90], [1, 0]],
+  ] as const)("uses the %s anchor and outward direction", (side, midpoint, offset, outward) => {
+    expect(portOn(box, side)).toEqual({ point: midpoint, outward });
+    expect(portOn(box, side, 10)).toEqual({ point: offset, outward });
+  });
+});
 
 describe("simplify", () => {
   it("drops repeated points and the middle of straight runs", () => {

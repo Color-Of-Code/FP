@@ -1,10 +1,10 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import {
-  anchor, clearanceBounds, oppositeSide, overlapsAny, resizeHeight, segmentBox, SIDE_OUTWARD,
+  clearanceBounds, oppositeSide, overlapsAny, resizeHeight, segmentBox,
 } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { geometryChanges, nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
-import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
+import { findClearRoute, pathClearsBoxes, portOn, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
   type GNode, type PinPlacement, type Side,
@@ -170,10 +170,6 @@ export function attachNotes(
     const apart = Math.abs(note.y - target.y) > target.h / 2
       || pinSides.has(oppositeSide(sideward));
     const toward: Side = apart ? (target.y > note.y ? "DOWN" : "UP") : sideward;
-    const portOn = (n: GNode, side: Side): Port => ({
-      point: anchor(n, side),
-      outward: SIDE_OUTWARD[side],
-    });
     const from = portOn(note, toward);
     const to = portOn(target, oppositeSide(toward));
     return { ...wire, path: routeBetween(from, to, 0) };
@@ -204,10 +200,7 @@ function attachPorts(
     ? ty >= n.y ? "DOWN" : "UP"
     : tx >= n.x ? "RIGHT" : "LEFT";
   const rest = SIDES.filter(side => side !== facing);
-  return [facing, ...rest].map(side => ({
-    point: anchor(n, side),
-    outward: SIDE_OUTWARD[side],
-  }));
+  return [facing, ...rest].map(side => portOn(n, side));
 }
 
 /**
