@@ -231,21 +231,21 @@ function buildElkGraph(
   const edgeSrcPort = new Map<number, string>();
   const edgeTgtPort = new Map<number, string>();
   decMergeNodes.forEach(n => {
-    const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
-    const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
+    const inEdges = ctx.incomingEdges.get(n.id) ?? [];
+    const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
 
     const inTgt = (n.kind === "merge" && inEdges.length > 0)
       ? (() => {
           const pid = decisionPortIdOf(n.id, "in", 0);
-          return inEdges.map(({ idx }) => [idx, pid] as const);
+          return inEdges.map(({ index }) => [index, pid] as const);
         })()
-      : inEdges.map(({ idx }, i) => [idx, decisionPortIdOf(n.id, "in", i)] as const);
+      : inEdges.map(({ index }, i) => [index, decisionPortIdOf(n.id, "in", i)] as const);
 
-    const outSrc = outEdges.map(({ edge, idx }, i) => {
+    const outSrc = outEdges.map(({ edge, index }, i) => {
       const toMerge = mergeIds.has(edge.to);
       const side = (n.kind === "decision" && toMerge) ? altSide : outSide;
       const role = side === outSide ? "outFwd" : "outAlt";
-      return [idx, decisionPortIdOf(n.id, role, i)] as const;
+      return [index, decisionPortIdOf(n.id, role, i)] as const;
     });
 
     inTgt.forEach(([idx, port]) => edgeTgtPort.set(idx, port));
@@ -255,8 +255,8 @@ function buildElkGraph(
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map((n): ElkNode => {
     if (isControlNode(n)) {
-      const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
-      const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
+      const inEdges = ctx.incomingEdges.get(n.id) ?? [];
+      const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
 
       // Ports have zero size and sit on the diamond's vertices, so every wire
       // touches a vertex even when several share one side.

@@ -16,6 +16,8 @@ export interface LayoutContext {
   readonly laneRankOf: ReadonlyMap<string, number>;
   /** nodeId → shared column in an aligned view. */
   readonly laneColumnOf: ReadonlyMap<string, number>;
+  readonly incomingEdges: ReadonlyMap<string, readonly { edge: GEdge; index: number }[]>;
+  readonly outgoingEdges: ReadonlyMap<string, readonly { edge: GEdge; index: number }[]>;
 }
 
 export interface CrossLaneEndpoints {
@@ -64,10 +66,14 @@ export function buildContext(
         ? [[id, column] as const] : [];
     })) : [],
   );
+  const indexedEdges = edges.map((edge, index) => ({ edge, index }));
+  const incomingEdges = Map.groupBy(indexedEdges, entry => entry.edge.to);
+  const outgoingEdges = Map.groupBy(indexedEdges, entry => entry.edge.from);
 
   return {
     nodeIndex, hasOutgoing, hasIncoming,
     useLanes, lanes, rankdir, direction,
     laneRankOf, laneColumnOf,
+    incomingEdges, outgoingEdges,
   };
 }
