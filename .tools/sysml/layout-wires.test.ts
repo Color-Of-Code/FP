@@ -115,10 +115,16 @@ describe("wires meet pins", () => {
     expect(Object.keys(act.pinBoxes!.out)).toEqual(["r"]);
   });
 
-  it("centres each pin square on the node border", async () => {
-    const act = byId((await lr()).nodes, "act");
-    close(act.pinBoxes!.in.x!.x, -PIN_SZ / 2);
-    close(act.pinBoxes!.out.r!.x, act.w - PIN_SZ / 2);
+  it("centres each pin square on the node border on all four sides", async () => {
+    const lrAct = byId((await lr()).nodes, "act");
+    close(lrAct.pinBoxes!.in.x!.x + PIN_SZ / 2, 0);
+    close(lrAct.pinBoxes!.out.r!.x + PIN_SZ / 2, lrAct.w);
+
+    const { nodes, edges } = graph();
+    const tb = await layoutGraph(nodes, edges, "TB");
+    const tbAct = byId(tb.nodes, "act");
+    close(tbAct.pinBoxes!.in.x!.y + PIN_SZ / 2, 0);
+    close(tbAct.pinBoxes!.out.r!.y + PIN_SZ / 2, tbAct.h);
   });
 
   it("keeps the first declared input pin above the second", async () => {
