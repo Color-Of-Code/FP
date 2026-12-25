@@ -168,19 +168,17 @@ function gridRoute(
 /* eslint-enable functional/immutable-data, functional/no-loop-statements, functional/no-let */
 
 /**
- * Route from `from` to `to` like `routeBetween`, but keep every wire run at
- * least `clearance` away from `boxes` (all nodes except the two endpoints).
+ * Route from `from` to `to` like `routeBetween`, avoiding `keepOut` bounds
+ * that already include clearance and exclude the two endpoint nodes.
  * Uses the default route when it is clear, otherwise the cheapest route
  * through the gaps between the boxes.  Undefined when no clear route exists.
  */
 export function findClearRoute(
   from: Port,
   to: Port,
-  boxes: readonly Box[],
-  clearance: number,
+  keepOut: readonly Box[],
   approach: number = ARROW_APPROACH,
 ): Point[] | undefined {
-  const keepOut = clearanceBounds(boxes, clearance);
   const base = routeBetween(from, to, approach);
   return clear(base, keepOut) ? base : gridRoute(from, to, keepOut, approach);
 }

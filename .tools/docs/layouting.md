@@ -186,8 +186,9 @@ For these bounds, `pathClearsBoxes(path, parts, clearance)` gives:
 
 `clearanceBounds` grows each rectangle independently. Lane rerouting, pinless-block alignment, and
 edge-label placement use visible bounds with their own clearance rules; other placement passes can
-still use body dimensions. Lane rerouting excludes the source and target from obstacles so the wire
-can reach them. It falls back to the default route if it cannot find a clear one.
+still use body dimensions. Lane rerouting prepares clearance-expanded bounds for the positioned
+nodes, then excludes each wire's source and target so it can reach them. It falls back to the
+default route if it cannot find a clear one.
 
 Caption bounds use estimated character widths, not measured glyphs, so they cannot guarantee text
 clearance. Hidden and empty pin captions contribute no bounds.

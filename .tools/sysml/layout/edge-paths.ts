@@ -1,7 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { anchor, boxOf, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
+import { anchor, boxOf, clearanceBounds, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
-import { nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
+import { nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
@@ -218,9 +218,10 @@ export function straightenLaneEdges(
   ctx: LayoutContext,
 ): RoutedEdge[] {
   const { rankdir, nodeIndex } = ctx;
-  const geometryOf = nodeGeometryCache();
   const placed = (n: GNode): boolean => isBlock(n) || isControlNode(n);
-  const obstacles = [...nodeIndex.values()].filter(n => rankdir === "TB" || placed(n));
+  const obstacles = [...nodeIndex.values()]
+    .filter(n => rankdir === "TB" || placed(n))
+    .map(n => ({ id: n.id, bounds: clearanceBounds(nodeGeometry(n).visible, LANE_WIRE_CLEARANCE) }));
 
   return wires.map(wire => {
     const { edge, path } = wire;
@@ -232,12 +233,12 @@ export function straightenLaneEdges(
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
     const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id)
-      .flatMap(n => geometryOf(n).visible);
+      .flatMap(n => n.bounds);
     const targets = attachPorts(tgt, "in", isObjectFlow(edge) ? edge.dstPin : undefined, [src.x, src.y], rankdir);
     const sources = attachPorts(src, "out", isObjectFlow(edge) ? edge.srcPin : undefined, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));
     const clearRoute = options.reduce<Point[] | undefined>(
-      (found, [s, t]) => found ?? findClearRoute(s, t, others, LANE_WIRE_CLEARANCE),
+      (found, [s, t]) => found ?? findClearRoute(s, t, others),
       undefined,
     );
     return { ...wire, path: clearRoute ?? routeBetween(sources[0]!, targets[0]!) };

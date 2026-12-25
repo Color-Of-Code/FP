@@ -388,6 +388,28 @@ describe("straightenLaneEdges", () => {
     expect(insideBlocker).toBe(false);
   });
 
+  it("excludes endpoints per wire and recomputes obstacles for moved nodes", () => {
+    const a = makeNode({ id: "a", kind: "object", x: 50, y: 50, w: 40, h: 20 });
+    const b = makeNode({ id: "b", kind: "object", x: 150, y: 50, w: 40, h: 20 });
+    const c = makeNode({ id: "c", kind: "object", x: 250, y: 50, w: 40, h: 20 });
+    const edges = [
+      makeObjectEdge({ from: "a", to: "c" }),
+      makeObjectEdge({ from: "a", to: "b" }),
+      makeObjectEdge({ from: "b", to: "c" }),
+    ];
+    const wires = edges.map(edge => ({ edge, path: [[0, 0], [1, 1]] as EdgePolyline }));
+    const lanes = lanesOf(["a", "b", "c"]);
+    const paths = straightenLaneEdges(wires, buildContext([a, b, c], edges, "LR", lanes)).map(w => w.path);
+
+    expect(pathClearsBoxes(requireAt(paths, 0), nodeGeometry(b).visible, 8)).toBe(true);
+    expect(paths[1]).toEqual([[70, 50], [130, 50]]);
+    expect(paths[2]).toEqual([[170, 50], [230, 50]]);
+
+    const moved = { ...b, y: 150 };
+    const next = straightenLaneEdges(wires, buildContext([a, moved, c], edges, "LR", lanes));
+    expect(next[0]!.path).toEqual([[70, 50], [230, 50]]);
+  });
+
   it("keeps lane wires clear of a neighbouring pin without blocking the rest of its side", () => {
     const source = makeNode({ id: "source", kind: "object", x: 150, y: 20, w: 10, h: 10 });
     const target = makeNode({ id: "target", kind: "object", x: 150, y: 180, w: 10, h: 10 });

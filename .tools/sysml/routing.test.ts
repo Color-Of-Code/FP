@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH } from "./types.ts";
-import { findClearRoute, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
+import { clearanceBounds } from "./lib/geometry.ts";
+import { findClearRoute, pathClearsBoxes, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
 
 const east = (x: number, y: number): Port => ({ point: [x, y], outward: [1, 0] });
 const west = (x: number, y: number): Port => ({ point: [x, y], outward: [-1, 0] });
@@ -58,11 +59,11 @@ describe("findClearRoute", () => {
   const block: Box = { x0: 40, y0: 20, x1: 80, y1: 80 };
 
   it("keeps the default route when nothing is in the way", () => {
-    expect(findClearRoute(east(0, 50), west(100, 50), [], 8)).toEqual([[0, 50], [100, 50]]);
+    expect(findClearRoute(east(0, 50), west(100, 50), [])).toEqual([[0, 50], [100, 50]]);
   });
 
   it("goes around a box that blocks the direct route", () => {
-    const route = findClearRoute(east(0, 50), west(120, 50), [block], 8)!;
+    const route = findClearRoute(east(0, 50), west(120, 50), clearanceBounds([block], 8))!;
     expect(route).toBeDefined();
     expect(orthogonal(route)).toBe(true);
     const crosses = route.slice(1).some((q, i) => {
@@ -71,11 +72,12 @@ describe("findClearRoute", () => {
              Math.max(p[1], q[1]) > block.y0 && Math.min(p[1], q[1]) < block.y1;
     });
     expect(crosses).toBe(false);
+    expect(pathClearsBoxes(route, [block], 8)).toBe(true);
     expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
   });
 
   it("is undefined when the source cannot leave in its direction", () => {
     const wall: Box = { x0: 2, y0: -1000, x1: 1000, y1: 1000 };
-    expect(findClearRoute(east(0, 50), west(2000, 50), [wall], 8)).toBeUndefined();
+    expect(findClearRoute(east(0, 50), west(2000, 50), clearanceBounds([wall], 8))).toBeUndefined();
   });
 });
