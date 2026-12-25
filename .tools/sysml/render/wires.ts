@@ -75,6 +75,14 @@ interface WireStyle {
   dashArray?: string;
 }
 
+export interface WireRenderDecorations {
+  readonly labelObstacles?: readonly GNode[];
+  readonly jumps?: readonly WireCrossing[];
+  readonly underpasses?: readonly WireCrossing[];
+  readonly labelBlockers?: readonly LabelBlocker[];
+  readonly labelWires?: readonly LabelBlocker[];
+}
+
 const objectFlow: WireStyle = {
   groupClass: "edge",
   stroke: COL.edgeStroke,
@@ -136,14 +144,15 @@ function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]):
  */
 export function renderGEdge(
   { edge: e, path: pts }: RoutedEdge,
-  labelObstacles: readonly GNode[] = [],
-  jumps: readonly WireCrossing[] = [],
-  underpasses: readonly WireCrossing[] = [],
-  labelBlockers: readonly LabelBlocker[] = [],
-  labelWires: readonly LabelBlocker[] = [],
+  decorations: WireRenderDecorations = {},
 ): SvgChild {
   if (pts.length < 2) return null;
 
+  const labelObstacles = decorations.labelObstacles ?? [];
+  const jumps = decorations.jumps ?? [];
+  const underpasses = decorations.underpasses ?? [];
+  const labelBlockers = decorations.labelBlockers ?? [];
+  const labelWires = decorations.labelWires ?? [];
   const style = wireStyle(e);
   const prepared = prepareWire({ edge: e, path: pts });
   // Note attachments have no arrowhead, so they keep their original endpoints.

@@ -29,17 +29,22 @@ export function diagramElements(
   ];
   const wireSegments = shiftedEdges.map(({ path }) =>
     adjacentPairs(path).map(([a, b]) => segmentBox(a, b, 1)));
+  const jumpsByEdge = new Map<number, typeof crossings>();
+  const underpassesByEdge = new Map<number, typeof crossings>();
+  crossings.forEach(crossing => {
+    jumpsByEdge.set(crossing.over, [...(jumpsByEdge.get(crossing.over) ?? []), crossing]);
+    underpassesByEdge.set(crossing.under, [...(underpassesByEdge.get(crossing.under) ?? []), crossing]);
+  });
 
   return [
     shiftedLanes.map(laneBand),
-    shiftedEdges.map((wire, i) => renderGEdge(
-      wire,
-      avoidBlocksForLabels ? shiftedNodes : [],
-      crossings.filter(crossing => crossing.over === i),
-      crossings.filter(crossing => crossing.under === i),
+    shiftedEdges.map((wire, i) => renderGEdge(wire, {
+      labelObstacles: avoidBlocksForLabels ? shiftedNodes : [],
+      jumps: jumpsByEdge.get(i) ?? [],
+      underpasses: underpassesByEdge.get(i) ?? [],
       labelBlockers,
-      wireSegments.flatMap((segments, j) => j === i ? [] : segments),
-    )),
+      labelWires: wireSegments.flatMap((segments, j) => j === i ? [] : segments),
+    })),
     shiftedNodes.map(renderGNode),
   ];
 }
