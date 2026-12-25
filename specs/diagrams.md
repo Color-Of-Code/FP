@@ -242,6 +242,11 @@ In monad motivation diagrams, declare lanes in flow order and align member slots
 function inputs sit above their combinators. Lanes are decorative: the flows, not the lanes, express
 direction and semantics.
 
+With `alignLaneColumns`, give a value that crosses lanes the `laneSlot` of its producer or consumer.
+The wire then leaves or enters the action through the facing pin and runs straight across the lane
+boundary. For example, in [`pure`](../docs/19-monad/monad-pure.sysml), `Ma` shares the slot of
+`lift`, so its wire drops from the bottom pin of `lift`.
+
 In a vertical activity grid, assign every node to a lane and give each member a distinct slot within
 that lane. Order lanes from left to right and members from top to bottom. For example, the
 [List Cartesian product](../docs/monads/list/list-motivation-with.sysml) gives each definition

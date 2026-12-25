@@ -47,23 +47,12 @@
                 "type": "ListBindOp",
                 "definition": "ListMonadExample::ListBindOp",
                 "role": "function",
-                "tooltip": ">>= (concatMap): apply f to every element, flatten all resulting lists"
+                "tooltip": ">>= (concatMap): apply f to every element, flatten all resulting lists",
+                "laneId": "monad",
+                "laneSlot": 1
               }
             ],
             "items": [
-              {
-                "kind": "item",
-                "id": "La",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "List a",
-                "role": "type",
-                "tooltip": "List a — each element processed by f (∀ a)"
-              },
               {
                 "kind": "item",
                 "id": "f",
@@ -75,7 +64,26 @@
                 ],
                 "label": "a ⟶ List b",
                 "role": "hof",
-                "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element"
+                "tooltip": "(a ⟶ List b) — applied to every element, producing a list per element",
+                "laneId": "functions",
+                "laneLabel": "Function",
+                "laneSlot": 1
+              },
+              {
+                "kind": "item",
+                "id": "La",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "List a",
+                "role": "type",
+                "tooltip": "List a — each element processed by f (∀ a)",
+                "laneId": "monad",
+                "laneLabel": "List",
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -88,7 +96,9 @@
                 ],
                 "label": "List b",
                 "role": "type",
-                "tooltip": "List b — the concatenation of all result lists [0..*]"
+                "tooltip": "List b — the concatenation of all result lists [0..*]",
+                "laneId": "monad",
+                "laneSlot": 2
               }
             ],
             "decisions": [],
@@ -114,17 +124,39 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "functions",
+                "label": "Function",
+                "members": [
+                  "f"
+                ],
+                "memberSlots": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "monad",
+                "label": "List",
+                "members": [
+                  "La",
+                  "bind",
+                  "Lb"
+                ]
+              }
+            ],
             "shows": {
               "bind": "function",
-              "La": "type",
               "f": "hof",
+              "La": "type",
               "Lb": "type"
             },
             "tooltips": {
               "bind": ">>= (concatMap): apply f to every element, flatten all resulting lists",
-              "La": "List a — each element processed by f (∀ a)",
               "f": "(a ⟶ List b) — applied to every element, producing a list per element",
+              "La": "List a — each element processed by f (∀ a)",
               "Lb": "List b — the concatenation of all result lists [0..*]"
             }
           }
@@ -140,7 +172,8 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": "List Monad: bind :: List a ⟶ (a ⟶ List b) ⟶ List b",
-          "name": "bind"
+          "name": "bind",
+          "alignLaneColumns": true
         }
       ]
     }

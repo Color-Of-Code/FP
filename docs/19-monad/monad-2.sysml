@@ -38,23 +38,31 @@ package MonadPureBind {
     }
 
     action def BindProcess {
-        item Ma   : Ma {            // monadic value to unwrap
-            out value : Ma;
-            @FpNodePresentation {
-                :>> role = "type";
-                :>> tooltip = "Ma — the monadic value to unwrap";
-            }
-        }
         item f {  // effectful function, HOF input
             out value;
             @FpNodePresentation {
+                :>> laneId = "functions";
+                :>> laneLabel = "Function";
+                :>> laneSlot = "1";
                 :>> label = "a ⟶ Mb";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Mb) — effectful function, passed as a data token (HOF)";
             }
         }
+        item Ma   : Ma {            // monadic value to unwrap
+            out value : Ma;
+            @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneLabel = "Monad M";
+                :>> laneSlot = "0";
+                :>> role = "type";
+                :>> tooltip = "Ma — the monadic value to unwrap";
+            }
+        }
         action 'bind' : BindStep {
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "1";
                 :>> role = "function";
                 :>> tooltip = "bind: unwraps a from Ma, applies f, returns Mb. Per-language aliases: flatMap, andThen / and_then, SelectMany, .then, >>=.";
             }
@@ -62,6 +70,8 @@ package MonadPureBind {
         item Mb   : Mb {            // result
             in value : Mb;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "2";
                 :>> role = "type";
                 :>> tooltip = "Mb — the result of applying the effectful function";
             }
@@ -73,6 +83,7 @@ package MonadPureBind {
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> alignLaneColumns = "true";
             :>> name = "bind";
         }
         doc /*pure :: a ⟶ Ma  |  bind :: Ma ⟶ (a ⟶ Mb) ⟶ Mb*/

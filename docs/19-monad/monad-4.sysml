@@ -23,24 +23,32 @@ package ListMonadExample {
     }
 
     action def ListBindProcess {
-        item La {         // input list — [0..*] elements of type a
-            out value;
-            @FpNodePresentation {
-                :>> label = "List a";
-                :>> role = "type";
-                :>> tooltip = "List a — each element processed by f (∀ a)";
-            }
-        }
         item f {  // effectful fn applied to every element
             out value;
             @FpNodePresentation {
+                :>> laneId = "functions";
+                :>> laneLabel = "Function";
+                :>> laneSlot = "1";
                 :>> label = "a ⟶ List b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ List b) — applied to every element, producing a list per element";
             }
         }
+        item La {         // input list — [0..*] elements of type a
+            out value;
+            @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneLabel = "List";
+                :>> laneSlot = "0";
+                :>> label = "List a";
+                :>> role = "type";
+                :>> tooltip = "List a — each element processed by f (∀ a)";
+            }
+        }
         action 'bind' : ListBindOp {
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "1";
                 :>> role = "function";
                 :>> tooltip = ">>= (concatMap): apply f to every element, flatten all resulting lists";
             }
@@ -48,6 +56,8 @@ package ListMonadExample {
         item Lb {         // flat result — all sublists concatenated
             in value;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "2";
                 :>> label = "List b";
                 :>> role = "type";
                 :>> tooltip = "List b — the concatenation of all result lists [0..*]";
@@ -60,6 +70,7 @@ package ListMonadExample {
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> alignLaneColumns = "true";
             :>> name = "bind";
         }
         doc /*List Monad: bind :: List a ⟶ (a ⟶ List b) ⟶ List b*/

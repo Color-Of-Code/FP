@@ -17,23 +17,31 @@ package MaybeMonadExample {
     }
 
     action def MaybeBindProcess {
-        item Ma   : MaybeA {           // Maybe a — Just a or Nothing
-            out value : MaybeA;
-            @FpNodePresentation {
-                :>> role = "type";
-                :>> tooltip = "Maybe<a> — Nothing propagates automatically (short-circuit)";
-            }
-        }
         item f {  // effectful fn, HOF input
             out value;
             @FpNodePresentation {
+                :>> laneId = "functions";
+                :>> laneLabel = "Function";
+                :>> laneSlot = "1";
                 :>> label = "a ⟶ Maybe b";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just";
             }
         }
+        item Ma   : MaybeA {           // Maybe a — Just a or Nothing
+            out value : MaybeA;
+            @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneLabel = "Maybe";
+                :>> laneSlot = "0";
+                :>> role = "type";
+                :>> tooltip = "Maybe<a> — Nothing propagates automatically (short-circuit)";
+            }
+        }
         action 'bind' : MaybeBindOp {
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "1";
                 :>> role = "function";
                 :>> tooltip = ">>= : Nothing → Nothing ; Just a → f a";
             }
@@ -41,6 +49,8 @@ package MaybeMonadExample {
         item Mb   : MaybeB {           // Maybe b — result
             in value : MaybeB;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "2";
                 :>> role = "type";
                 :>> tooltip = "Maybe<b> — Nothing or Just (result of f a)";
             }
@@ -52,6 +62,7 @@ package MaybeMonadExample {
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> alignLaneColumns = "true";
             :>> name = "bind";
         }
         doc /*Maybe Monad: bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b*/

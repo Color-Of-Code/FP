@@ -171,10 +171,28 @@
                 "type": "BindStep",
                 "definition": "MonadPureBind::BindStep",
                 "role": "function",
-                "tooltip": "bind: unwraps a from Ma, applies f, returns Mb. Per-language aliases: flatMap, andThen / and_then, SelectMany, .then, >>=."
+                "tooltip": "bind: unwraps a from Ma, applies f, returns Mb. Per-language aliases: flatMap, andThen / and_then, SelectMany, .then, >>=.",
+                "laneId": "monad",
+                "laneSlot": 1
               }
             ],
             "items": [
+              {
+                "kind": "item",
+                "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "a ⟶ Mb",
+                "role": "hof",
+                "tooltip": "(a ⟶ Mb) — effectful function, passed as a data token (HOF)",
+                "laneId": "functions",
+                "laneLabel": "Function",
+                "laneSlot": 1
+              },
               {
                 "kind": "item",
                 "id": "Ma",
@@ -197,20 +215,10 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Ma — the monadic value to unwrap"
-              },
-              {
-                "kind": "item",
-                "id": "f",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "a ⟶ Mb",
-                "role": "hof",
-                "tooltip": "(a ⟶ Mb) — effectful function, passed as a data token (HOF)"
+                "tooltip": "Ma — the monadic value to unwrap",
+                "laneId": "monad",
+                "laneLabel": "Monad M",
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -234,7 +242,9 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Mb — the result of applying the effectful function"
+                "tooltip": "Mb — the result of applying the effectful function",
+                "laneId": "monad",
+                "laneSlot": 2
               }
             ],
             "decisions": [],
@@ -258,17 +268,39 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "functions",
+                "label": "Function",
+                "members": [
+                  "f"
+                ],
+                "memberSlots": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "monad",
+                "label": "Monad M",
+                "members": [
+                  "Ma",
+                  "bind",
+                  "Mb"
+                ]
+              }
+            ],
             "shows": {
               "bind": "function",
-              "Ma": "type",
               "f": "hof",
+              "Ma": "type",
               "Mb": "type"
             },
             "tooltips": {
               "bind": "bind: unwraps a from Ma, applies f, returns Mb. Per-language aliases: flatMap, andThen / and_then, SelectMany, .then, >>=.",
-              "Ma": "Ma — the monadic value to unwrap",
               "f": "(a ⟶ Mb) — effectful function, passed as a data token (HOF)",
+              "Ma": "Ma — the monadic value to unwrap",
               "Mb": "Mb — the result of applying the effectful function"
             }
           }
@@ -284,7 +316,8 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": "pure :: a ⟶ Ma  |  bind :: Ma ⟶ (a ⟶ Mb) ⟶ Mb",
-          "name": "bind"
+          "name": "bind",
+          "alignLaneColumns": true
         }
       ]
     }

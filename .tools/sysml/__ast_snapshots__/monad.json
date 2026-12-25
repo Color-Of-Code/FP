@@ -57,7 +57,9 @@
                 "type": "BindOp",
                 "definition": "MonadActivity::BindOp",
                 "role": "function",
-                "tooltip": ">>= : unwraps Ma, applies f, produces Mb"
+                "tooltip": ">>= : unwraps Ma, applies f, produces Mb",
+                "laneId": "monad",
+                "laneSlot": 1
               },
               {
                 "kind": "action",
@@ -65,10 +67,43 @@
                 "type": "BindOp",
                 "definition": "MonadActivity::BindOp",
                 "role": "function",
-                "tooltip": ">>= : unwraps Mb, applies g, produces Mc"
+                "tooltip": ">>= : unwraps Mb, applies g, produces Mc",
+                "laneId": "monad",
+                "laneSlot": 3
               }
             ],
             "items": [
+              {
+                "kind": "item",
+                "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "a ⟶ Mb",
+                "role": "hof",
+                "tooltip": "(a ⟶ Mb) — effectful function, received as a data token (HOF)",
+                "laneId": "functions",
+                "laneLabel": "Functions",
+                "laneSlot": 1
+              },
+              {
+                "kind": "item",
+                "id": "g",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "b ⟶ Mc",
+                "role": "hof",
+                "tooltip": "(b ⟶ Mc) — second step function, also a HOF input",
+                "laneId": "functions",
+                "laneSlot": 3
+              },
               {
                 "kind": "item",
                 "id": "Ma",
@@ -91,33 +126,10 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Ma — the initial wrapped value"
-              },
-              {
-                "kind": "item",
-                "id": "f",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "a ⟶ Mb",
-                "role": "hof",
-                "tooltip": "(a ⟶ Mb) — effectful function, received as a data token (HOF)"
-              },
-              {
-                "kind": "item",
-                "id": "g",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "b ⟶ Mc",
-                "role": "hof",
-                "tooltip": "(b ⟶ Mc) — second step function, also a HOF input"
+                "tooltip": "Ma — the initial wrapped value",
+                "laneId": "monad",
+                "laneLabel": "Monad M",
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -140,7 +152,9 @@
                     "direction": "inout"
                   }
                 ],
-                "role": "type"
+                "role": "type",
+                "laneId": "monad",
+                "laneSlot": 2
               },
               {
                 "kind": "item",
@@ -164,7 +178,9 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Mc — final result, effects from all steps collected"
+                "tooltip": "Mc — final result, effects from all steps collected",
+                "laneId": "monad",
+                "laneSlot": 4
               }
             ],
             "decisions": [],
@@ -201,30 +217,50 @@
                 "to": "Mc.value"
               }
             ],
-            "successions": [
+            "successions": [],
+            "notes": [],
+            "lanes": [
               {
-                "kind": "succession",
-                "from": "bind1",
-                "to": "bind2"
+                "kind": "lane",
+                "id": "functions",
+                "label": "Functions",
+                "members": [
+                  "f",
+                  "g"
+                ],
+                "memberSlots": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "monad",
+                "label": "Monad M",
+                "members": [
+                  "Ma",
+                  "bind1",
+                  "Mb",
+                  "bind2",
+                  "Mc"
+                ]
               }
             ],
-            "notes": [],
-            "lanes": [],
             "shows": {
               "bind1": "function",
               "bind2": "function",
-              "Ma": "type",
               "f": "hof",
               "g": "hof",
+              "Ma": "type",
               "Mb": "type",
               "Mc": "type"
             },
             "tooltips": {
               "bind1": ">>= : unwraps Ma, applies f, produces Mb",
               "bind2": ">>= : unwraps Mb, applies g, produces Mc",
-              "Ma": "Ma — the initial wrapped value",
               "f": "(a ⟶ Mb) — effectful function, received as a data token (HOF)",
               "g": "(b ⟶ Mc) — second step function, also a HOF input",
+              "Ma": "Ma — the initial wrapped value",
               "Mc": "Mc — final result, effects from all steps collected"
             }
           }
@@ -240,7 +276,8 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Monad: Ma >>= (a ⟶ Mb) >>= (b ⟶ Mc)",
-          "name": ">>="
+          "name": ">>=",
+          "alignLaneColumns": true
         }
       ]
     }

@@ -321,6 +321,22 @@ describe("lanes", () => {
     expect(bind.pinBoxes!.in.f!.side).toBe("N");
   });
 
+  it("drops an aligned cross-lane action output straight down from a bottom pin", async () => {
+    const r = await layoutGraph(
+      [node("a", "object"), node("lift", "action", { inPins: ["a"], outPins: ["Ma"] }), node("Ma", "object")],
+      [flow("a", "lift", { dstPin: "a" }), flow("lift", "Ma", { srcPin: "Ma" })],
+      "LR",
+      [
+        { id: "value", label: "Value", members: ["a", "lift"], memberSlots: [0, 1] },
+        { id: "monad", label: "Monad", members: ["Ma"], memberSlots: [1] },
+      ],
+    );
+    expect(byId(r.nodes, "lift").pinBoxes!.out.Ma!.side).toBe("S");
+    const drop = r.routedEdges.find(({ edge }) => edge.to === "Ma")!.path;
+    expect(drop).toHaveLength(2);
+    close(drop[0]![0], drop[1]![0]);
+  });
+
   // The lane rewrite used the node centre for the pin, so wires ended between
   // two pins or came in horizontally.
   it("ends each cross-lane wire on its own pin, arriving from above", async () => {

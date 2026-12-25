@@ -57,10 +57,28 @@
                 "type": "MaybeBindOp",
                 "definition": "MaybeMonadExample::MaybeBindOp",
                 "role": "function",
-                "tooltip": ">>= : Nothing → Nothing ; Just a → f a"
+                "tooltip": ">>= : Nothing → Nothing ; Just a → f a",
+                "laneId": "monad",
+                "laneSlot": 1
               }
             ],
             "items": [
+              {
+                "kind": "item",
+                "id": "f",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "out"
+                  }
+                ],
+                "label": "a ⟶ Maybe b",
+                "role": "hof",
+                "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just",
+                "laneId": "functions",
+                "laneLabel": "Function",
+                "laneSlot": 1
+              },
               {
                 "kind": "item",
                 "id": "Ma",
@@ -83,20 +101,10 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)"
-              },
-              {
-                "kind": "item",
-                "id": "f",
-                "features": [
-                  {
-                    "id": "value",
-                    "direction": "out"
-                  }
-                ],
-                "label": "a ⟶ Maybe b",
-                "role": "hof",
-                "tooltip": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just"
+                "tooltip": "Maybe<a> — Nothing propagates automatically (short-circuit)",
+                "laneId": "monad",
+                "laneLabel": "Maybe",
+                "laneSlot": 0
               },
               {
                 "kind": "item",
@@ -120,7 +128,9 @@
                   }
                 ],
                 "role": "type",
-                "tooltip": "Maybe<b> — Nothing or Just (result of f a)"
+                "tooltip": "Maybe<b> — Nothing or Just (result of f a)",
+                "laneId": "monad",
+                "laneSlot": 2
               }
             ],
             "decisions": [],
@@ -144,17 +154,39 @@
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "functions",
+                "label": "Function",
+                "members": [
+                  "f"
+                ],
+                "memberSlots": [
+                  1
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "monad",
+                "label": "Maybe",
+                "members": [
+                  "Ma",
+                  "bind",
+                  "Mb"
+                ]
+              }
+            ],
             "shows": {
               "bind": "function",
-              "Ma": "type",
               "f": "hof",
+              "Ma": "type",
               "Mb": "type"
             },
             "tooltips": {
               "bind": ">>= : Nothing → Nothing ; Just a → f a",
-              "Ma": "Maybe<a> — Nothing propagates automatically (short-circuit)",
               "f": "(a ⟶ Maybe<b>) — effectful function, applied only if Ma is Just",
+              "Ma": "Maybe<a> — Nothing propagates automatically (short-circuit)",
               "Mb": "Maybe<b> — Nothing or Just (result of f a)"
             }
           }
@@ -170,7 +202,8 @@
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
           "title": "Maybe Monad: bind :: Maybe a ⟶ (a ⟶ Maybe b) ⟶ Maybe b",
-          "name": "bind"
+          "name": "bind",
+          "alignLaneColumns": true
         }
       ]
     }

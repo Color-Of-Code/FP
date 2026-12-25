@@ -134,10 +134,31 @@ function buildElkGraph(
     readonly objectSrcPort:   ReadonlyMap<number, string>;
     readonly objectPorts:     ReadonlyMap<string, readonly { side: string; portId: string }[]>;
     readonly pinSidePatches:  ReadonlyMap<string, Readonly<PinSides>>;
+    readonly outPinSidePatches: ReadonlyMap<string, Readonly<PinSides>>;
   }
+  const noCrossLane: CrossLaneState = {
+    objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map(), outPinSidePatches: new Map(),
+  };
+  // An action output feeding a value directly across a lane boundary leaves through the facing side.
+  const facingOutSide = (e: GEdge): Side | undefined => {
+    if (!isObjectFlow(e) || !e.srcPin) return undefined;
+    const src = nodeIndex.get(e.from);
+    const tgt = nodeIndex.get(e.to);
+    const column = ctx.laneColumnOf.get(e.from);
+    const sr = ctx.laneRankOf.get(e.from);
+    const tr = ctx.laneRankOf.get(e.to);
+    if (src?.kind !== "action" || tgt?.kind !== "object" || column === undefined
+      || column !== ctx.laneColumnOf.get(e.to) || sr === undefined || tr === undefined || sr === tr) return undefined;
+    return leafRankdir === "TB" ? (sr < tr ? "E" : "W") : (sr < tr ? "S" : "N");
+  };
 
   const crossLane: CrossLaneState = useLanes
     ? edges.reduce<CrossLaneState>((acc, e, idx) => {
+        const outSide = facingOutSide(e);
+        if (outSide && isObjectFlow(e) && e.srcPin) {
+          const existing = acc.outPinSidePatches.get(e.from) ?? {};
+          return { ...acc, outPinSidePatches: new Map([...acc.outPinSidePatches, [e.from, { ...existing, [e.srcPin]: outSide }]]) };
+        }
         if (!isObjectFlow(e) || !e.dstPin) return acc;
         const src = nodeIndex.get(e.from);
         const tgt = nodeIndex.get(e.to);
@@ -161,9 +182,9 @@ function buildElkGraph(
           : new Map([...acc.objectPorts, [src.id, [...list, { side: objSide, portId }]]]);
         const newSrcPort = new Map([...acc.objectSrcPort, [idx, portId]]);
 
-        return { objectSrcPort: newSrcPort, objectPorts: newObjPorts, pinSidePatches: newPatches };
-      }, { objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() })
-    : { objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map() };
+        return { ...acc, objectSrcPort: newSrcPort, objectPorts: newObjPorts, pinSidePatches: newPatches };
+      }, noCrossLane)
+    : noCrossLane;
 
   const { objectSrcPort, objectPorts } = crossLane;
   // Resolve the side of every action pin (produces new nodes; inputs are not mutated).
@@ -179,7 +200,7 @@ function buildElkGraph(
     const resolved = {
       ...n,
       inPinSides: sidesOf(n.inPins, n.inPinSides, crossLane.pinSidePatches.get(n.id), "in"),
-      outPinSides: sidesOf(n.outPins, n.outPinSides, undefined, "out"),
+      outPinSides: sidesOf(n.outPins, n.outPinSides, crossLane.outPinSidePatches.get(n.id), "out"),
     };
     const [w, h] = nodeDims(resolved);
     return { ...resolved, w: Math.max(w, minWidths.get(n.id) ?? 0), h };

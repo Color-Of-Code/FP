@@ -21,12 +21,17 @@ package MonadPureGeneric {
         item a0  : a {     // any plain value
             out value : a;
             @FpNodePresentation {
+                :>> laneId = "plain";
+                :>> laneLabel = "Value and function";
+                :>> laneSlot = "0";
                 :>> role = "value";
                 :>> tooltip = "a0 — any plain value to be lifted into the monadic context.";
             }
         }
         action lift : Lift {
             @FpNodePresentation {
+                :>> laneId = "plain";
+                :>> laneSlot = "1";
                 :>> role = "function";
                 :>> tooltip = "Embed a0 in the monad with no additional effect.  Per-monad realisation: Just a0 (Maybe), Right a0 (Either), [a0] (List), return a0 (IO), \\s -> (a0, s) (State), …";
             }
@@ -34,6 +39,9 @@ package MonadPureGeneric {
         item Ma  : Ma {    // value embedded in the monad
             in value : Ma;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneLabel = "Monad M";
+                :>> laneSlot = "1";
                 :>> role = "type";
                 :>> tooltip = "Ma — the same value wrapped in the minimal monadic context.  pure must satisfy the left/right identity laws with bind.";
             }
@@ -44,6 +52,7 @@ package MonadPureGeneric {
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> alignLaneColumns = "true";
             :>> name = "pure";
         }
         doc /*pure :: a ⟶ Ma   (lift a plain value into the monad — also called: return, of, unit, point)*/

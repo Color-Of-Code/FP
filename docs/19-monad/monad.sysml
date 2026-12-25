@@ -21,16 +21,12 @@ package MonadActivity {
 
     action def MonadChain {
         // input values
-        item Ma  : Ma {           // initial wrapped value
-            out value : Ma;
-            @FpNodePresentation {
-                :>> role = "type";
-                :>> tooltip = "Ma — the initial wrapped value";
-            }
-        }
         item f {  // HOF: first step function
             out value;
             @FpNodePresentation {
+                :>> laneId = "functions";
+                :>> laneLabel = "Functions";
+                :>> laneSlot = "1";
                 :>> label = "a ⟶ Mb";
                 :>> role = "hof";
                 :>> tooltip = "(a ⟶ Mb) — effectful function, received as a data token (HOF)";
@@ -39,21 +35,37 @@ package MonadActivity {
         item g {  // HOF: second step function
             out value;
             @FpNodePresentation {
+                :>> laneId = "functions";
+                :>> laneSlot = "3";
                 :>> label = "b ⟶ Mc";
                 :>> role = "hof";
                 :>> tooltip = "(b ⟶ Mc) — second step function, also a HOF input";
+            }
+        }
+        item Ma  : Ma {           // initial wrapped value
+            out value : Ma;
+            @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneLabel = "Monad M";
+                :>> laneSlot = "0";
+                :>> role = "type";
+                :>> tooltip = "Ma — the initial wrapped value";
             }
         }
 
         // bind actions
         action bind1 : BindOp {
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "1";
                 :>> role = "function";
                 :>> tooltip = ">>= : unwraps Ma, applies f, produces Mb";
             }
         }
         action bind2 : BindOp {
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "3";
                 :>> role = "function";
                 :>> tooltip = ">>= : unwraps Mb, applies g, produces Mc";
             }
@@ -63,12 +75,16 @@ package MonadActivity {
         item Mb  : Mb {           // result of first bind
             inout value : Mb;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "2";
                 :>> role = "type";
             }
         }
         item Mc  : Mc {           // result of second bind (final)
             in value : Mc;
             @FpNodePresentation {
+                :>> laneId = "monad";
+                :>> laneSlot = "4";
                 :>> role = "type";
                 :>> tooltip = "Mc — final result, effects from all steps collected";
             }
@@ -83,11 +99,10 @@ package MonadActivity {
         flow from g.value to bind2.f;
         flow from bind2.mb to Mc.value;
 
-        // control flow — bind1 completes before bind2 begins
-        first bind1 then bind2;
     }
     view diagram : FpActivityView {
         @FpViewPresentation {
+            :>> alignLaneColumns = "true";
             :>> name = ">>=";
         }
         doc /*Monad: Ma >>= (a ⟶ Mb) >>= (b ⟶ Mc)*/
