@@ -227,6 +227,15 @@ it("does not call ELK again when neither retry has a proposal", async () => {
   expect(layout).toHaveBeenCalledTimes(1);
 });
 
+it.each(["LR", "TB"] as const)("runs ELK once for %s lane layouts", async rankdir => {
+  const { nodes, edges, first } = inputFixture(rankdir);
+  const ctx = buildContext(nodes, edges, rankdir, [{ id: "lane", members: nodes.map(n => n.id) }]);
+  layout.mockResolvedValue(first);
+
+  expect(await optimizePlacement(nodes, edges, ctx)).toEqual({ ...first, parallelActions: new Set() });
+  expect(layout).toHaveBeenCalledExactlyOnceWith(nodes, edges, ctx);
+});
+
 it("builds a width-only parallel-branch proposal", () => {
   const { nodes, edges } = parallelBranchFixture();
   expect(parallelActionLayout(nodes, edges, indexFlows(edges)))

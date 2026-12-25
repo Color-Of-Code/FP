@@ -242,14 +242,16 @@ export async function optimizePlacement(
   edges: readonly GEdge[],
   ctx: LayoutContext,
 ) {
-  const { rankdir, useLanes } = ctx;
-  const flows = indexFlows(edges);
   const first = await runElk(sizedNodes, edges, ctx);
-  const parallel = rankdir === "LR" && !useLanes
+  if (ctx.useLanes) return { ...first, parallelActions: new Set<string>() };
+
+  const { rankdir } = ctx;
+  const flows = indexFlows(edges);
+  const parallel = rankdir === "LR"
     ? parallelActionLayout(first.positioned, edges, flows)
     : [];
   const byId = indexBy(parallel, branch => branch.id);
-  const canOrderIbdPins = rankdir === "LR" && !useLanes && sizedNodes.some(n => n.boundaryPort);
+  const canOrderIbdPins = rankdir === "LR" && sizedNodes.some(n => n.boundaryPort);
   const outputs = canOrderIbdPins
     ? outputOrders(first.positioned, flows)
     : new Map<string, string[]>();
@@ -263,7 +265,7 @@ export async function optimizePlacement(
     result: outputs.size > 0 || parallel.some(branch => branch.changed)
       ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first,
   };
-  const columns = rankdir === "LR" && !useLanes ? columnWidths(first.positioned) : new Map<string, number>();
+  const columns = rankdir === "LR" ? columnWidths(first.positioned) : new Map<string, number>();
   const widths = new Map([
     ...parallelWidths,
     ...[...columns].map(([id, width]) => [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const),
@@ -277,7 +279,7 @@ export async function optimizePlacement(
     }
     : undefined;
   const baseline = keepBaselineUnlessAccepted(unaligned, alignedCandidate, withinWidthAllowance);
-  const inputs = canOrderIbdPins || (rankdir === "TB" && !useLanes)
+  const inputs = canOrderIbdPins || rankdir === "TB"
     ? inputOrders(baseline.result.positioned, flows, rankdir)
     : new Map<string, string[]>();
   const reorderedProposal = inputs.size > 0
