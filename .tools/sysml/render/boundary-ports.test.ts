@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GNode } from "../types.ts";
 import type { PortUsage } from "../model/ast.ts";
 import { placeBoundaryPorts } from "./boundary-ports.ts";
-import { boundaryPortNodeId } from "../build/ibd.ts";
+import { boundaryPortNodeId } from "../model/names.ts";
 
 const node = (id: string, y: number): GNode => ({
   id,

@@ -3,7 +3,7 @@ import type { PortUsage } from "../model/ast.ts";
 import type { RoutedEdge } from "../layout/types.ts";
 import { PIN_SZ } from "../types.ts";
 import { permits } from "../model/directions.ts";
-import { boundaryPortNodeId } from "../build/ibd.ts";
+import { boundaryPortNodeId } from "../model/names.ts";
 
 export interface BoundaryPortPlacement {
   readonly snappedEdges: readonly RoutedEdge[];

@@ -13,10 +13,8 @@ import type { LaneSpec } from "../layout/types.ts";
 import { buildLaneSpecs, buildNotes, withNodeDimensions } from "./graph.ts";
 import { permits, pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
-import { displayName, resolveEndpoint } from "../model/names.ts";
-
-const BOUNDARY_PREFIX = "port:";
-export const boundaryPortNodeId = (id: string): string => BOUNDARY_PREFIX + id;
+import { boundaryPortNodeId, displayName, resolveEndpoint } from "../model/names.ts";
+export { boundaryPortNodeId } from "../model/names.ts";
 
 export function structureLabel(node: PartUsage | PortUsage): string {
   const name = displayName(node.id);

@@ -13,6 +13,7 @@ import type {
   SuccessionUsage, ViewUsage,
 } from "../types.ts";
 import type { Links } from "./link.ts";
+import { boundaryPortNodeId } from "../model/names.ts";
 
 /** The linked qualified name, or the written reference when adapting unlinked syntax in tests. */
 const linked = (links: Links, node: AstNode, written: string): string =>
@@ -229,7 +230,7 @@ function adaptLanes(
     if (!("id" in member) || G.isPinDeclaration(member) || G.isFlowUsage(member) || G.isConnectionUsage(member)) {
       continue;
     }
-    const node = byId.get(G.isInlinePort(member) ? `port:${member.id}` : member.id);
+    const node = byId.get(G.isInlinePort(member) ? boundaryPortNodeId(member.id) : member.id);
     if (!node?.laneId) continue;
     const lane = lanes.get(node.laneId);
     if (lane) lane.push(node);
@@ -262,7 +263,11 @@ const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
   const connections = g.members.filter(G.isConnectionUsage).map(adaptConnection(links));
   const notes = g.members.filter(G.isCommentUsage).map(noteAdapter(links, g.members));
   const maps = presentationMaps([...parts, ...notes]);
-  const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))], g.members);
+  const lanes = adaptLanes([
+    ...parts,
+    ...notes,
+    ...ports.map(port => ({ ...port, id: boundaryPortNodeId(port.id) })),
+  ], g.members);
   return {
     kind: "partDef", name: g.name, parts, ports, connections, notes,
     ...(lanes.length > 0 ? { lanes } : {}),

@@ -12,6 +12,8 @@ export const qualifiedSegments = (reference: string): string[] =>
 export const featureChain = (reference: string): string[] =>
   reference.match(/(?:'(?:[^'\\]|\\.)*'|[^'.])+/gs) ?? [];
 
+export const boundaryPortNodeId = (id: string): string => `port:${id}`;
+
 export interface Endpoint {
   readonly node: string;
   readonly feature?: string;

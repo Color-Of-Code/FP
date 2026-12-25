@@ -12,7 +12,8 @@ import {
 } from "../types.ts";
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
 import { shiftCoordinates } from "../layout/coordinates.ts";
-import { boundaryPortNodeId, buildIbdGraph, structureLabel } from "../build/ibd.ts";
+import { buildIbdGraph, structureLabel } from "../build/ibd.ts";
+import { boundaryPortNodeId } from "../model/names.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
