@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GNode } from "../types.ts";
+import { nodeGeometry } from "../layout/node-geometry.ts";
 import {
   measureAction,
   measureNote,
@@ -31,5 +32,45 @@ describe("node measurement", () => {
     expect(measureNote(node({ kind: "note", label: "tip", noteLines: ["tip", "more"] })))
       .toEqual([80, 40]);
     expect(measureObject(node({ kind: "object", label: "value" }))).toEqual([110, 38]);
+  });
+
+  it("measures the visible directional caption used by rendering and collision bounds", () => {
+    const caption = "abcdefghijabcdefghijabcdefghij";
+    const action = node({
+      kind: "action", label: "f", w: 120, h: 44,
+      inPins: ["same"], outPins: ["same"],
+      inPinSides: { same: "RIGHT" }, outPinSides: { same: "LEFT" },
+      hideInPinLabels: true,
+      pinLabels: { in: new Map([["same", caption + caption]]), out: new Map([["same", caption]]) },
+    });
+    const geometry = nodeGeometry(action);
+
+    expect(measureAction(action)[0]).toBe(294);
+    expect(geometry.pins.map(pin => pin.caption?.text)).toEqual([undefined, caption]);
+    expect(geometry.captions[0]!.x1 - geometry.captions[0]!.x0).toBe(132);
+  });
+
+  it("does not reserve width or bounds for hidden or empty captions", () => {
+    const action = node({
+      kind: "action", label: "f", w: 120, h: 44,
+      inPins: ["longInputCaption".repeat(4)], outPins: ["out"],
+      hideInPinLabels: true,
+      pinLabels: { in: new Map(), out: new Map([["out", ""]]) },
+    });
+
+    expect(measureAction(action)[0]).toBe(120);
+    expect(nodeGeometry(action).captions).toEqual([]);
+  });
+
+  it("measures the displayed fallback name when no caption is provided", () => {
+    const action = node({
+      kind: "action", label: "f", w: 120, h: 44,
+      outPins: ["'abcdefghijklmnopqrstuvwx'"],
+    });
+    const caption = nodeGeometry(action).pins[0]!.caption!;
+
+    expect(caption.text).toBe("abcdefghijklmnopqrstuvwx");
+    expect(caption.bounds.x1 - caption.bounds.x0).toBe(106);
+    expect(measureAction(action)[0]).toBe(242);
   });
 });

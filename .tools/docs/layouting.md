@@ -190,8 +190,9 @@ still use body dimensions. Lane rerouting prepares clearance-expanded bounds for
 nodes, then excludes each wire's source and target so it can reach them. It falls back to the
 default route if it cannot find a clear one.
 
-Caption bounds use estimated character widths, not measured glyphs, so they cannot guarantee text
-clearance. Hidden and empty pin captions contribute no bounds.
+Action sizing and caption bounds share an estimated character width, not measured glyphs, so they
+cannot guarantee text clearance. Hidden input captions and empty captions contribute no width or
+bounds.
 
 ## ELK and SVG boundaries
 

@@ -10,13 +10,15 @@ import {
   PIN_PIN,
   PIN_SZ,
 } from "../theme/theme.ts";
-import type { GNode, Side } from "./graph.ts";
-import { displayName } from "./names.ts";
+import { pinsAndSides, visiblePinCaption, type GNode, type Side } from "./graph.ts";
 
 export const ACTION_LINE_HEIGHT = 13;
 export const NOTE_LINE_HEIGHT = 14;
 export const PIN_LABEL_FONT_SIZE = 8;
 export const PIN_LABEL_CHAR_WIDTH = 4.4;
+
+export const pinCaptionWidth = (text: string): number =>
+  Math.ceil(text.length * PIN_LABEL_CHAR_WIDTH);
 
 export function measureTextBlock(
   lines: readonly string[],
@@ -37,15 +39,10 @@ export function measureAction(n: GNode): [number, number] {
   const longest = maxBy(lines, line => line.length)?.length ?? 0;
   const centreLabel = Math.ceil(longest * 6);
   const baseWidth = Math.max(ACTION_W, centreLabel + 36);
-  const captionWidth = (pins: readonly string[], direction: "in" | "out", visible: boolean): number =>
-    visible
-      ? Math.max(0, ...pins.map(pin =>
-        Math.ceil((n.pinLabels?.[direction].get(pin) ?? displayName(pin)).length * PIN_LABEL_CHAR_WIDTH)))
-      : 0;
+  const captionWidth = (pins: readonly string[], direction: "in" | "out"): number =>
+    Math.max(0, ...pins.map(pin => pinCaptionWidth(visiblePinCaption(n, direction, pin) ?? "")));
   const pinsOn = (side: Side, direction: "in" | "out"): readonly string[] => {
-    const selection = direction === "in"
-      ? { pins: n.inPins, sides: n.inPinSides }
-      : { pins: n.outPins, sides: n.outPinSides };
+    const selection = pinsAndSides(n, direction);
     return selection.pins.filter(pin =>
       (selection.sides?.[pin] ?? (direction === "in" ? "LEFT" : "RIGHT")) === side);
   };
@@ -57,8 +54,8 @@ export function measureAction(n: GNode): [number, number] {
     baseWidth,
     ...sides.map(({ inputs, outputs }) =>
       centreLabel + 2 * (Math.max(
-        captionWidth(inputs, "in", !n.hideInPinLabels),
-        captionWidth(outputs, "out", true),
+        captionWidth(inputs, "in"),
+        captionWidth(outputs, "out"),
       ) + 12)),
   );
   const pinRows = Math.max(...sides.map(({ inputs, outputs }) => inputs.length + outputs.length));

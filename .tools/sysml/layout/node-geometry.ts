@@ -1,6 +1,6 @@
 import { boxOf, type Bounds, type CenteredBox } from "../lib/geometry.ts";
-import { PIN_LABEL_CHAR_WIDTH, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
-import { pinLabel, type GNode } from "../types.ts";
+import { pinCaptionWidth, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
+import { visiblePinCaption, type GNode } from "../types.ts";
 import { pinBox, pinLabelAttrs, pinPlacementForNode, type PinDirection } from "./pin-geometry.ts";
 
 interface CaptionGeometry {
@@ -31,10 +31,10 @@ export function pinGeometry(node: GNode): readonly PinGeometry[] {
       const placement = pinPlacementForNode(node, direction, name);
       if (!placement) throw new Error(`Missing ${direction} pin '${name}' on '${node.id}'`);
       const box = pinBox(node, placement);
-      const text = pinLabel(node, direction, name);
-      if (!text || (direction === "in" && node.hideInPinLabels)) return { direction, name, box };
+      const text = visiblePinCaption(node, direction, name);
+      if (text === undefined) return { direction, name, box };
       const attrs = pinLabelAttrs(box, placement.side);
-      const width = Math.ceil(text.length * PIN_LABEL_CHAR_WIDTH);
+      const width = pinCaptionWidth(text);
       const x0 = attrs["text-anchor"] === "end" ? attrs.x - width : attrs.x;
       const y0 = attrs["dominant-baseline"] === "alphabetic" ? attrs.y - PIN_LABEL_FONT_SIZE
         : attrs["dominant-baseline"] === "middle" ? attrs.y - PIN_LABEL_FONT_SIZE / 2 : attrs.y;

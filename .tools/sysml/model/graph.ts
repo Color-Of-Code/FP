@@ -128,3 +128,6 @@ export const isHofFlow = (edge: GEdge): boolean =>
 
 export const pinLabel = (node: GNode, direction: "in" | "out", pin: string): string =>
   node.pinLabels?.[direction].get(pin) ?? displayName(pin);
+
+export const visiblePinCaption = (node: GNode, direction: "in" | "out", pin: string): string | undefined =>
+  direction === "in" && node.hideInPinLabels ? undefined : pinLabel(node, direction, pin) || undefined;
