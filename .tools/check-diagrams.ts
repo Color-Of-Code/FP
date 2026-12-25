@@ -4,13 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
-import { graphErrors } from "./sysml/build/validate.ts";
 import { E, groupBy, lookup, pipe } from "./sysml/lib/fp.ts";
+import { diagnosticErrors, errorMessage, NODE_BUDGET } from "./sysml/build/diagnostics.ts";
 import type { Model } from "./sysml/model/ast.ts";
-import { projectDiagram, type Projection } from "./sysml/model/project.ts";
 import { parse } from "./sysml/parser.ts";
-
-const NODE_BUDGET = 20;
 
 interface MarkdownImage {
   alt: string;
@@ -35,12 +32,6 @@ function parseImages(markdown: string): MarkdownImage[] {
       }];
     })
     .filter((image) => image.fileHref.toLowerCase().endsWith(".svg"));
-}
-
-function nodeCount(projection: Projection): number {
-  if (projection.type === "ibd") return projection.definition.parts.length + projection.definition.notes.length;
-  const { body } = projection.definition;
-  return body.actions.length + body.items.length + body.decisions.length + body.merges.length + body.notes.length;
 }
 
 interface SourceLoadFailure {
@@ -77,10 +68,6 @@ function findDiagramFiles(docsRoot: string): DiagramFiles {
   };
 }
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 function readSource(source: string): E.Either<SourceLoadFailure, string> {
   return E.tryCatch(
     () => fs.readFileSync(source, "utf8"),
@@ -95,33 +82,10 @@ const parseModel = (parseSource: typeof parse) =>
       (cause) => ({ stage: "parse", cause }),
     );
 
-function checkTitle(title: string | undefined): string[] {
-  return title ? [] : ["view documentation must provide a title"];
-}
-
-function checkNodeBudget(projection: Projection): string[] {
-  const count = nodeCount(projection);
-  return count > NODE_BUDGET
-    ? [`${count} rendered nodes exceeds the budget of ${NODE_BUDGET}`]
-    : [];
-}
-
 function analyzeParsedModel(relativeSource: string, model: Model): SourceDiagnostics {
   const views = model.packages.flatMap((pkg) => pkg.views);
   const title = views.length === 1 ? views[0]?.title?.trim() : undefined;
-  const errors = [
-    ...(views.length === 1 ? checkTitle(title) : []),
-    ...pipe(
-      projectDiagram(model),
-      E.match(
-        error => [error],
-        projection => [
-          ...checkNodeBudget(projection),
-          ...graphErrors(projection.definition, model.packages),
-        ],
-      ),
-    ),
-  ].map((error) => `${relativeSource}: ${error}`);
+  const errors = diagnosticErrors(relativeSource, model);
   return {
     errors,
     sourceStatus: { kind: "parsed", title },

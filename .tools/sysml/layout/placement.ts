@@ -14,13 +14,13 @@ import type { LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { PlacementCandidate } from "./types.ts";
 
-interface PlacementAttempt {
+export interface PlacementAttempt {
   nodes: readonly GNode[];
   widths: ReadonlyMap<string, number>;
   result: PlacementCandidate;
 }
 
-function keepBaselineUnlessAccepted(
+export function keepBaselineUnlessAccepted(
   baseline: PlacementAttempt,
   candidate: PlacementAttempt | undefined,
   accepts: (baseline: PlacementAttempt, candidate: PlacementAttempt) => boolean,
@@ -28,11 +28,11 @@ function keepBaselineUnlessAccepted(
   return candidate && accepts(baseline, candidate) ? candidate : baseline;
 }
 
-function withinWidthAllowance(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
+export function withinWidthAllowance(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
   return (candidate.result.width ?? 0) <= (baseline.result.width ?? 0) + 0.5;
 }
 
-function reducesRouteCrossings(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
+export function reducesRouteCrossings(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
   return countRouteCrossings(candidate.result.routedEdges) <
     countRouteCrossings(baseline.result.routedEdges);
 }

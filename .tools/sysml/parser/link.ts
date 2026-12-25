@@ -7,6 +7,7 @@
 
 import { AstUtils, type AstNode } from "langium";
 import * as G from "../generated/ast.ts";
+import { E } from "../lib/fp.ts";
 import {
   createResolver, STANDARD_LIBRARY, type Member, type MemberKind, type Namespace, type Resolved, type Resolver,
 } from "../model/namespace.ts";
@@ -101,11 +102,12 @@ export function linkModel(packages: readonly G.Package[], library: G.Package): L
   const errors = [
     ...multipleRenderErrors(sources),
     ...resolver.importErrors(),
-    ...results.flatMap(({ result }) => result._tag === "Left" ? [result.left] : []),
+    ...results.flatMap(({ result }) => E.isLeft(result) ? [result.left] : []),
   ];
   if (errors.length > 0) throw new Error([...new Set(errors)].join(" "));
   return {
     resolver,
-    links: new Map(results.flatMap(({ node, result }) => result._tag === "Right" ? [[node, result.right]] : [])),
+    links: new Map(results.flatMap(({ node, result }) =>
+      E.isRight(result) ? [[node, result.right] as const] : [])),
   };
 }

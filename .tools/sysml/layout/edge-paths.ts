@@ -14,6 +14,33 @@ const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
   Object.values(pins.in).every(pin => pin.side === "W")
   && Object.values(pins.out).every(pin => pin.side === "E");
 
+export function horizontalInputMoveFits(
+  layout: LayoutResult,
+  target: GNode,
+  moved: GNode,
+  changedRun: EdgePolyline,
+  edgeIndex: number,
+): boolean {
+  const edge = requireAt(layout.routedEdges, edgeIndex).edge;
+  const boxes = layout.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
+  if (!pathClearsBoxes(changedRun, boxes, 2)) return false;
+  const otherWireBoxes = layout.routedEdges.flatMap(({ path }, i) =>
+    i === edgeIndex ? [] : adjacentPairs(path).map(([a, b]) => segmentBox(a, b)));
+  if (!pathClearsBoxes(changedRun, otherWireBoxes, 2)) return false;
+
+  const box = boxOf(moved);
+  const oldBox = boxOf(target);
+  const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
+  return !growsVertically || (box.y0 >= 0 && box.y1 <= layout.height
+    && !layout.nodes.some(n => {
+      if (n.id === target.id) return false;
+      const other = boxOf(n);
+      return box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1 && other.y0 < box.y1;
+    })
+    && layout.routedEdges.every(({ edge: other, path }) =>
+      other.from === target.id || other.to === target.id || pathClearsBoxes(path, [box], 2)));
+}
+
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
 export function straightenHorizontalInputs(
   layout: LayoutResult, parallelActions?: ReadonlySet<string>,
@@ -72,23 +99,7 @@ function straightenHorizontalInputsOnce(
 
     const straight: EdgePolyline = [...path.slice(0, start + 1), [tx, sy]];
     const changedRun: EdgePolyline = [[parallelActions ? nextX : sx, sy], [tx, sy]];
-    const boxes = result.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
-    if (!pathClearsBoxes(changedRun, boxes, 2)) return result;
-    const otherWireBoxes = result.routedEdges.flatMap(({ path: otherPath }, j) =>
-      j === i ? [] : adjacentPairs(otherPath).map(([a, b]) => segmentBox(a, b)));
-    if (!pathClearsBoxes(changedRun, otherWireBoxes, 2)) return result;
-
-    const box = boxOf(moved);
-    const oldBox = boxOf(target);
-    const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
-    if (growsVertically && (box.y0 < 0 || box.y1 > result.height
-      || result.nodes.some(n => {
-        if (n.id === target.id) return false;
-        const other = boxOf(n);
-        return box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1 && other.y0 < box.y1;
-      })
-      || result.routedEdges.some(({ edge: other, path: otherPath }) =>
-        other.from !== target.id && other.to !== target.id && !pathClearsBoxes(otherPath, [box], 2)))) return result;
+    if (!horizontalInputMoveFits(result, target, moved, changedRun, i)) return result;
 
     return {
       ...result,

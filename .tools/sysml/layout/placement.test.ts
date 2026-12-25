@@ -2,12 +2,27 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { GNode, ObjectFlowEdge } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
-import { optimizePlacement } from "./placement.ts";
+import { keepBaselineUnlessAccepted, optimizePlacement, reducesRouteCrossings, withinWidthAllowance } from "./placement.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
 vi.mock("./elk.ts", () => ({ runElk: vi.fn() }));
 const layout = vi.mocked(runElk);
 beforeEach(() => layout.mockReset());
+
+it("accepts placement decisions without running ELK", () => {
+  const baseline = {
+    nodes: [] as GNode[],
+    widths: new Map<string, number>(),
+    result: { width: 100, positioned: [] as GNode[], routedEdges: [] as RoutedEdge[] },
+  };
+  const candidate = {
+    ...baseline,
+    result: { ...baseline.result, width: 100.25 },
+  };
+  expect(withinWidthAllowance(baseline, candidate)).toBe(true);
+  expect(reducesRouteCrossings(baseline, candidate)).toBe(false);
+  expect(keepBaselineUnlessAccepted(baseline, candidate, withinWidthAllowance)).toBe(candidate);
+});
 
 function node(id: string, overrides: Partial<GNode>): GNode {
   return {
