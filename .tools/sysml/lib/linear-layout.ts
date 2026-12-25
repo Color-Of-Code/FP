@@ -53,3 +53,6 @@ function stack(sizes: readonly Size[], gap: number, axis: LayoutAxis): BoxStack 
 
 export const hstack = (sizes: readonly Size[], gap: number): BoxStack =>
   stack(sizes, gap, "horizontal");
+
+export const vstack = (sizes: readonly Size[], gap: number): BoxStack =>
+  stack(sizes, gap, "vertical");
