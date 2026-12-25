@@ -1,21 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisPoint, axisSize, hstack, linearLayout, vstack } from "./linear-layout.ts";
-
-it("projects sizes and points consistently when axes are exchanged", () => {
-  expect(axisSize({ w: 30, h: 10 }, "horizontal")).toBe(
-    axisSize({ w: 10, h: 30 }, "vertical"),
-  );
-  expect(axisPoint(30, 10, "horizontal")).toEqual([30, 10]);
-  expect(axisPoint(30, 10, "vertical")).toEqual([10, 30]);
-});
-
-it("stacks unequal boxes horizontally with a fixed gap", () => {
-  expect(hstack([{ w: 10, h: 4 }, { w: 20, h: 8 }], 5)).toEqual({
-    box: { x: 17.5, y: 0, w: 35, h: 8 },
-    children: [{ x: 5, y: 0, w: 10, h: 4 }, { x: 25, y: 0, w: 20, h: 8 }],
-  });
-  expect(hstack([], 5)).toEqual({ box: { x: 0, y: 0, w: 0, h: 0 }, children: [] });
-});
+import { linearLayout, vstack } from "./linear-layout.ts";
 
 it("stacks unequal boxes vertically with the same spacing rule", () => {
   expect(vstack([{ w: 4, h: 10 }, { w: 8, h: 20 }], 5)).toEqual({
@@ -23,6 +7,17 @@ it("stacks unequal boxes vertically with the same spacing rule", () => {
     children: [{ x: 0, y: 5, w: 4, h: 10 }, { x: 0, y: 25, w: 8, h: 20 }],
   });
   expect(vstack([], 5)).toEqual({ box: { x: 0, y: 0, w: 0, h: 0 }, children: [] });
+});
+
+it("preserves node data while replacing positions in a vertical stack", () => {
+  const nodes = [{ id: "a", x: 10, y: 20, w: 4, h: 10 }, { id: "b", x: 30, y: 40, w: 8, h: 20 }];
+  const { children } = vstack(nodes, 5);
+
+  expect(children).toEqual([
+    { id: "a", x: 0, y: 5, w: 4, h: 10 },
+    { id: "b", x: 0, y: 25, w: 8, h: 20 },
+  ]);
+  expect(nodes.map(({ x, y }) => [x, y])).toEqual([[10, 20], [30, 40]]);
 });
 
 describe("linearLayout", () => {

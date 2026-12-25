@@ -23,14 +23,13 @@ vectors are `[x, y]` tuples.
 `CenteredBox` is useful when moving, aligning, or resizing around a center. `Bounds` is useful for
 containment and intersection checks. They describe the same rectangle differently; do not treat a
 center as a top-left corner. In [geometry.ts](../sysml/lib/geometry.ts), `Box` is an alias for
-`Bounds`, while `SizedPoint` is an alias for `CenteredBox`.
+`Bounds`.
 
 For example:
 
 ```ts
 const node = { x: 100, y: 80, w: 60, h: 40 };
 boxOf(node); // { x0: 70, y0: 60, x1: 130, y1: 100 }
-translate(node, [20, -10]); // { x: 120, y: 70, w: 60, h: 40 }
 resizeHeight(node, 80); // { x: 100, y: 80, w: 60, h: 80 }
 square([100, 80], 8); // { x: 100, y: 80, w: 8, h: 8 }
 pad(node, 5); // { x: 100, y: 80, w: 70, h: 50 }
@@ -55,12 +54,10 @@ linearLayout([10, 20, 30], 5, 10);
 ```
 
 The gap appears only between items. An empty layout has no positions and an extent of zero.
-`axisSize` selects width for a horizontal axis and height for a vertical axis; `axisPoint` maps
-along-axis and cross-axis coordinates back to `[x, y]`.
 
-`hstack` and `vstack` apply the same spacing rule to boxes. Each takes sizes and a gap, and returns
-a `box` enclosing the stack and positioned `children` in input order. The stack starts at zero along
-its main axis, and all children share cross-axis center zero:
+`vstack` applies the same spacing rule vertically. It takes sizes and a gap, and returns a `box`
+enclosing the stack and positioned `children` in input order. The stack starts at y zero, and all
+children share x center zero:
 
 ```ts
 vstack(
@@ -105,10 +102,7 @@ anchor(node, "RIGHT", -10); // [130, 70]
 anchor(node, "UP", 10); // [110, 60]
 ```
 
-`alignAt(box, side, target, offset)` translates the box so that its chosen anchor meets `target`; it
-does not change the box's dimensions. For example, aligning the right anchor above to `[200, 70]`
-moves the node center to `(170, 80)`. The same anchor convention is used for pinless border
-attachments and decision or merge vertices.
+The same anchor convention is used for pinless border attachments and decision or merge vertices.
 
 ## Pin placement
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  alignAt, anchor, boxOf, grow, oppositeSide, overlap, pad, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
-  square, translate, union,
+  anchor, boxOf, grow, oppositeSide, overlap, pad, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
+  square, union,
 } from "./geometry.ts";
 
 describe("geometry primitives", () => {
@@ -13,18 +13,6 @@ describe("geometry primitives", () => {
   ] as const)("returns the side opposite %s", (side, opposite) => {
     expect(oppositeSide(side)).toBe(opposite);
   });
-
-  it.each(["UP", "DOWN", "LEFT", "RIGHT"] as const)(
-    "aligns the %s anchor at the requested point",
-    side => {
-      const box = { x: 10, y: 20, w: 80, h: 40 };
-      const target = [200, 100] as const;
-      const aligned = alignAt(box, side, target, 12);
-
-      expect(anchor(aligned, side, 12)).toEqual(target);
-      expect(aligned).toMatchObject({ w: box.w, h: box.h });
-    },
-  );
 
   it.each([
     ["UP", [100, 180], [110, 180]],
@@ -84,15 +72,6 @@ describe("geometry primitives", () => {
     expect(pad(box, { top: 1, right: 3, bottom: 5, left: 7 }))
       .toEqual({ x: 8, y: 22, w: 18, h: 12 });
     expect(box).toEqual({ x: 10, y: 20, w: 8, h: 6 });
-  });
-
-  it("translates centered boxes without changing their dimensions", () => {
-    const box = { x: 1.5, y: -2, w: 8, h: 4 };
-
-    expect(translate(box, [3.25, -1.5])).toEqual({
-      x: 4.75, y: -3.5, w: 8, h: 4,
-    });
-    expect(translate(box, [0, 0])).toEqual(box);
   });
 
   it("creates padded segment boxes", () => {

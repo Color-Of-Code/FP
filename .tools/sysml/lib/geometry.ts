@@ -53,8 +53,6 @@ export interface Insets {
   readonly left: number;
 }
 
-export type SizedPoint = CenteredBox;
-
 export const pad = (box: CenteredBox, padding: number | Insets): CenteredBox => {
   const { top, right, bottom, left } = typeof padding === "number"
     ? { top: padding, right: padding, bottom: padding, left: padding }
@@ -74,13 +72,6 @@ export const square = (center: Point, size: number): CenteredBox => ({
   h: size,
 });
 
-export const translate = (box: CenteredBox, delta: Vec): CenteredBox => ({
-  x: box.x + delta[0],
-  y: box.y + delta[1],
-  w: box.w,
-  h: box.h,
-});
-
 export const resizeHeight = <T extends CenteredBox>(box: T, height: number): T => ({
   ...box,
   h: height,
@@ -93,16 +84,6 @@ export const anchor = (box: CenteredBox, side: Side, offset = 0): Point => {
     box.x + nx * box.w / 2 + tx * offset,
     box.y + ny * box.h / 2 + ty * offset,
   ];
-};
-
-export const alignAt = (
-  box: CenteredBox,
-  side: Side,
-  target: Point,
-  offset = 0,
-): CenteredBox => {
-  const current = anchor(box, side, offset);
-  return translate(box, [target[0] - current[0], target[1] - current[1]]);
 };
 
 export const boxOf = (node: CenteredBox): Bounds => ({
