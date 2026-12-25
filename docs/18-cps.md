@@ -84,8 +84,8 @@ CPS is a **program transformation**, not a type class, so its laws are preservat
   direct-style original when applied to the identity continuation `id`.
 - **Tail-call property**: every call in a CPS program is a tail call; no frame is left on the call
   stack after the call — enabling **tail-call optimisation (TCO)**.
-- **Monad laws**: `Cont` satisfies the standard monad laws (`return`/`>>=` associativity and
-  identity).
+- **Monad laws**: `Cont` satisfies the [monad laws](./19-monad.md#laws) (left and right identity,
+  associativity).
 
 ## Code examples
 

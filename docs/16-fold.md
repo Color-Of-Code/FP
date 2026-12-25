@@ -26,6 +26,20 @@ fold.
 | map g     | `(acc, x) ⟶ acc ++ [g(x)]`                    | `[]` |
 | filter p  | `(acc, x) ⟶ if p(x) then acc ++ [x] else acc` | `[]` |
 
+## Laws
+
+These hold for every combining function `f`, initial value `z`, and lists `xs`, `ys`:
+
+| Law        | Expression                                                  | Meaning                                                       |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------- |
+| Split      | `fold f z (xs ++ ys) = fold f (fold f z xs) ys`             | Folding in two pieces, carrying the accumulator, is the same. |
+| Map fusion | `fold f z (map g xs) = fold ((acc, x) ⟶ f(acc, g(x))) z xs` | Mapping first can be merged into the combining function.      |
+
+For example, the sum of `[1, 2, 3, 4]` splits as `fold (+) (fold (+) 0 [1, 2]) [3, 4]`, which is
+`fold (+) 3 [3, 4] = 10`. The split law resumes from the accumulator, so it holds even when `f` is
+not associative; folding the pieces independently and merging them needs a
+[monoid](./11-semigroup-monoid.md).
+
 ## Motivation
 
 Without fold, every aggregation over a list is a separate recursive function that duplicates the

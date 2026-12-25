@@ -44,6 +44,45 @@ inside the block.
 Chaining multiple binds produces a pipeline of effectful steps where each step can see the result of
 the previous one.
 
+## Laws
+
+Every monad instance must satisfy three laws relating `pure` and `bind`. Here `m :: Ma`,
+`f :: a ⟶ Mb` and `g :: b ⟶ Mc`, and `=` means both sides give the same `M` value for every input.
+`\x -> f x >>= g` is a function that runs `f` on `x`, then binds its result to `g`.
+
+| Law            | Expression                                  | Meaning                                           |
+| -------------- | ------------------------------------------- | ------------------------------------------------- |
+| Left identity  | `pure a >>= f = f a`                        | Wrapping a value and binding it adds no effect.   |
+| Right identity | `m >>= pure = m`                            | Rewrapping each result changes nothing.           |
+| Associativity  | `(m >>= f) >>= g = m >>= (\x -> f x >>= g)` | Only the order of steps matters, not the nesting. |
+
+Take `Maybe` with `half n = if even n then Just (n / 2) else Nothing`:
+
+```text
+pure 8 >>= half                     = half 8          = Just 4   -- left identity
+Just 8 >>= pure                     = Just 8                     -- right identity
+(Just 8 >>= half) >>= half          = Just 4 >>= half = Just 2   -- associativity, left side
+Just 8 >>= (\x -> half x >>= half)  = half 8 >>= half = Just 2   -- associativity, right side
+```
+
+Start from `Just 6` instead: both sides of associativity give `Nothing`, because `half 3` fails
+whichever way the chain is grouped. Examples like these illustrate the laws; they do not prove them.
+The compiler does not check the laws either, so test each instance with
+[property-based tests](./12-property-based-testing.md).
+
+The laws are what make refactoring a chain safe: associativity lets you extract or inline any run of
+steps (including nested `do` blocks), and the identity laws let you drop a `pure` that only rewraps.
+
+Written with Kleisli composition, `(f >=> g) x = f x >>= g`, and `h :: c ⟶ Md`, the laws become the
+identity and associativity laws of [function composition](./04-composition.md#composition-laws),
+with `pure` in place of `id`:
+
+| Law            | Kleisli form                        |
+| -------------- | ----------------------------------- |
+| Left identity  | `pure >=> f = f`                    |
+| Right identity | `f >=> pure = f`                    |
+| Associativity  | `(f >=> g) >=> h = f >=> (g >=> h)` |
+
 ## Common monads
 
 Each monad below has its own detailed page with diagram and code examples.
@@ -71,23 +110,25 @@ produces a wrapped value (`f :: a ⟶ Mb`), `fmap` yields a doubly-nested `M(Mb)
 without manual unwrapping at every step.
 
 ```text
+half n = if even n then Just (n / 2) else Nothing   -- half :: Int ⟶ Maybe Int
+
 -- Without monad: fmap produces M(Mb), requiring manual case analysis at every step
-result1 = fmap safeDivide (Just 10)
--- yields: Just (Just 5)   ← nested wrapper, not chainable
+result1 = fmap half (Just 20)
+-- yields: Just (Just 10)   ← nested wrapper, not chainable
 
 result2 = case result1 of
     Nothing        -> Nothing
     Just Nothing   -> Nothing
-    Just (Just x)  -> fmap safeDivide (Just x)  -- and so on...
+    Just (Just x)  -> fmap half (Just x)  -- and so on...
 -- Each step requires the same unwrap/re-wrap ceremony.
 ```
 
 ```text
 -- With monad: bind = fmap + flatten, chains cleanly
-result = Just 10
-    >>= safeDivide   -- Just 5
-    >>= safeDivide   -- Just 2
-    >>= safeDivide   -- Just 0
+result = Just 20
+    >>= half   -- Just 10
+    >>= half   -- Just 5
+    >>= half   -- Nothing (5 is odd)
 -- Flat result at every step; Nothing short-circuits the rest.
 ```
 

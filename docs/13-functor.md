@@ -21,8 +21,10 @@ handles the "opening and closing" of the wrapper.
 
 A lawful functor must satisfy:
 
-- **Identity**: `fmap id = id`
-- **Composition**: `fmap (g∘f) = fmap g ∘ fmap f`
+| Law         | Expression                       | Meaning                                              |
+| ----------- | -------------------------------- | ---------------------------------------------------- |
+| Identity    | `fmap id = id`                   | Mapping the identity leaves the structure unchanged. |
+| Composition | `fmap (g ∘ f) = fmap g ∘ fmap f` | Mapping a composition equals composing two maps.     |
 
 ## Common functors
 

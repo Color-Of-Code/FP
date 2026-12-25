@@ -33,10 +33,10 @@ expects — and `g` runs _after_ it on the covariant side. `h` itself is never t
 
 ## Laws
 
-```text
-dimap id id      = id                          -- identity
-dimap (f . g) (h . i) = dimap g h . dimap f i -- composition
-```
+| Law         | Expression                                      | Meaning                                                      |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| Identity    | `dimap id id = id`                              | Adapting neither side changes nothing.                       |
+| Composition | `dimap (f . g) (h . i) = dimap g h . dimap f i` | Two adaptations combine into one; input adapters swap order. |
 
 ## Why profunctors matter for optics
 

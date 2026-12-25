@@ -39,13 +39,13 @@ property "associativity" {
 
 ## Laws worth testing as properties
 
-| Abstraction | Law                                                  |
-| ----------- | ---------------------------------------------------- |
-| Semigroup   | `(a <> b) <> c == a <> (b <> c)` (associativity)     |
-| Monoid      | `mempty <> a == a` and `a <> mempty == a` (identity) |
-| Functor     | `fmap id == id`, `fmap (g∘f) == fmap g ∘ fmap f`     |
-| Monad       | left/right identity and associativity of `>>=`       |
-| Lens        | get/set round-trips                                  |
+| Abstraction | Law                                                                  |
+| ----------- | -------------------------------------------------------------------- |
+| Semigroup   | `(a <> b) <> c == a <> (b <> c)` (associativity)                     |
+| Monoid      | `mempty <> a == a` and `a <> mempty == a` (identity)                 |
+| Functor     | `fmap id == id`, `fmap (g∘f) == fmap g ∘ fmap f`                     |
+| Monad       | [left/right identity and associativity](./19-monad.md#laws) of `>>=` |
+| Lens        | [get-set, set-get and set-set](./optics/lens.md#laws) round-trips    |
 
 ## Examples
 

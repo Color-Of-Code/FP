@@ -31,17 +31,21 @@ own wire. The two meet again in the output pair, so the arrow never sees `d`.
 
 ## Laws
 
-```text
-arr id >>> f                = f                          -- left identity
-f >>> arr id                = f                          -- right identity
-(f >>> g) >>> h             = f >>> (g >>> h)            -- associativity
-arr (g . f)                 = arr f >>> arr g            -- arr distributes over .
-first (arr f)               = arr (first f)              -- first/arr coherence
-first (f >>> g)             = first f >>> first g        -- first distributes
-first f >>> arr fst         = arr fst >>> f              -- fst coherence
-first f >>> arr (id *** g)  = arr (id *** g) >>> first f -- independence
-first (first f) >>> arr assoc = arr assoc >>> first f   -- associativity of first
-```
+The first three laws make arrows a category; the next two make `arr` respect function composition
+and `first`; the last four say `first` only touches the first component. Here `f *** g` runs `f` and
+`g` on the two halves of a pair, and `assoc ((a, b), c) = (a, (b, c))`.
+
+| Law                 | Expression                                                | Meaning                                                    |
+| ------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| Left identity       | `arr id >>> f = f`                                        | A pure identity step adds nothing.                         |
+| Right identity      | `f >>> arr id = f`                                        | A pure identity step adds nothing.                         |
+| Associativity       | `(f >>> g) >>> h = f >>> (g >>> h)`                       | Only the order of steps matters, not the grouping.         |
+| `arr` composition   | `arr (g . f) = arr f >>> arr g`                           | Lifting a composition equals composing the lifts.          |
+| `first`/`arr`       | `first (arr f) = arr (first f)`                           | `first` on a lifted function lifts the function's `first`. |
+| `first` composition | `first (f >>> g) = first f >>> first g`                   | `first` distributes over composition.                      |
+| Projection          | `first f >>> arr fst = arr fst >>> f`                     | The second component does not affect the first.            |
+| Independence        | `first f >>> arr (id *** g) = arr (id *** g) >>> first f` | `f` and a change to the second component commute.          |
+| `first` association | `first (first f) >>> arr assoc = arr assoc >>> first f`   | Regrouping the pair does not change what `f` sees.         |
 
 ## Arrow vs Monad vs Profunctor
 

@@ -24,11 +24,11 @@ The three operations are interdefinable: `extend f = fmap f . duplicate`.
 
 ## Laws
 
-```text
-extend extract       = id               -- left identity
-extract . extend f   = f                -- right identity
-extend f . extend g  = extend (f . extend g)  -- associativity
-```
+| Law            | Expression                                    | Meaning                                                 |
+| -------------- | --------------------------------------------- | ------------------------------------------------------- |
+| Left identity  | `extend extract = id`                         | Extracting at every focus rebuilds the same structure.  |
+| Right identity | `extract . extend f = f`                      | The focus of an extended structure is `f` at the focus. |
+| Associativity  | `extend f . extend g = extend (f . extend g)` | Extending twice equals extending once with the chain.   |
 
 ## Motivation: context-dependent computation
 

@@ -84,6 +84,21 @@ getState = lift get
 `liftIO` is a typeclass shortcut — it lifts any `IO` action to the top of the stack regardless of
 how many transformer layers sit above it.
 
+## Laws
+
+`lift` must not add an effect of its own: it should embed the lower layer's `pure` and `>>=` into
+`T M` unchanged. Here `m :: M a` and `f :: a ⟶ M b`.
+
+| Law      | Expression                               | Meaning                                                     |
+| -------- | ---------------------------------------- | ----------------------------------------------------------- |
+| Identity | `lift . pure = pure`                     | Lifting a pure value gives the pure value of the new layer. |
+| Bind     | `lift (m >>= f) = lift m >>= (lift . f)` | Lifting a chain equals chaining the lifted steps.           |
+
+Together with the [monad laws](./19-monad.md#laws) for `T M`, these let you move a `lift` across a
+chain freely. In `StateT s M`, `lift m` runs `m` and returns its result with the state unchanged; a
+`lift` that also incremented a counter in the state would break both: one `lift` would count once,
+two would count twice.
+
 ## Stack semantics and layer order
 
 The order of layers in a transformer stack determines semantics when effects interact:
