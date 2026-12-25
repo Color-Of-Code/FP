@@ -1,5 +1,5 @@
 import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
-import { resizeHeight } from "../lib/geometry.ts";
+import { boxOf, resizeHeight } from "../lib/geometry.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
   isObjectFlow, NODE_NODE, PIN_SZ,
@@ -332,8 +332,8 @@ function stackLanes(ctx: LayoutContext) {
   const { lanes, laneColumnOf } = ctx;
   const overlapping = (a: GNode, b: GNode): boolean =>
     Math.abs(a.x - b.x) < (a.w + b.w) / 2 + NODE_NODE && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + NODE_NODE;
-  const top = (ns: readonly GNode[]): number => Math.min(...ns.map(n => n.y - n.h / 2));
-  const bottom = (ns: readonly GNode[]): number => Math.max(...ns.map(n => n.y + n.h / 2));
+  const top = (ns: readonly GNode[]): number => Math.min(...ns.map(n => boxOf(n).y0));
+  const bottom = (ns: readonly GNode[]): number => Math.max(...ns.map(n => boxOf(n).y1));
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     const patches = new Map<string, NodePatch>();
@@ -481,16 +481,16 @@ export function computeCanvasAndLanes(
   const nix = new Map(nodes.map(n => [n.id, n]));
 
   const totalW = useLanes
-    ? Math.max(200, ...nodes.map(n => n.x + n.w / 2)) + 30
+    ? Math.max(200, ...nodes.map(n => boxOf(n).x1)) + 30
     : elkWidth;
   const totalH = useLanes
-    ? Math.max(100, ...nodes.map(n => n.y + n.h / 2)) + 12
+    ? Math.max(100, ...nodes.map(n => boxOf(n).y1)) + 12
     : elkHeight;
 
   const laneBoxes = lanes.map(l => {
     const memberNodes = l.members.map(m => nix.get(m)).filter((n): n is GNode => n != null);
-    const minY = memberNodes.length > 0 ? Math.min(...memberNodes.map(n => n.y - n.h / 2)) : 0;
-    const maxY = memberNodes.length > 0 ? Math.max(...memberNodes.map(n => n.y + n.h / 2)) : 0;
+    const minY = memberNodes.length > 0 ? Math.min(...memberNodes.map(n => boxOf(n).y0)) : 0;
+    const maxY = memberNodes.length > 0 ? Math.max(...memberNodes.map(n => boxOf(n).y1)) : 0;
     return { id: l.id, label: l.label, minY, maxY, stacked: hasStackedColumns(l, ctx) };
   });
 
