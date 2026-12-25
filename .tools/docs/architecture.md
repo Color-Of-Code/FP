@@ -87,6 +87,22 @@ choices, see [decisions/](decisions/README.md).
 See also [decisions/0001-build-orchestration.md](decisions/0001-build-orchestration.md) for why we
 picked this exact split.
 
+## Coordinate conventions
+
+| Data                | Coordinate convention                                                       |
+| ------------------- | --------------------------------------------------------------------------- |
+| `GNode`             | `x` and `y` are the center; `w` and `h` are dimensions.                     |
+| `PinBox`            | `x` and `y` are the pin square's top-left, relative to the node's top-left. |
+| ELK nodes and ports | `x` and `y` are top-left positions in their parent coordinate space.        |
+| Routed ELK points   | Absolute diagram coordinates.                                               |
+| `LaneGeom`          | `x` and `y` are the absolute top-left; `w` and `h` are dimensions.          |
+| SVG rectangles      | `x` and `y` are top-left positions in the diagram coordinate space.         |
+
+`boxOf` converts center-based node geometry to corner-based bounds. At the ELK boundary,
+`applyElkPositions` converts node positions back to centers and retains port top-left offsets as
+`PinBox` values. `pinRect` converts those local offsets to absolute diagram coordinates for both
+wire attachment and SVG drawing. Lane geometry is already corner-based and is emitted directly.
+
 ## Build orchestration
 
 Everything goes through `make -C .tools`. The Makefile targets fall into four groups:
