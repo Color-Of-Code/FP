@@ -99,17 +99,17 @@ describe("buildContext", () => {
   it("sets direction/sides for LR layout", () => {
     const ctx = buildContext([], [], "LR", []);
     expect(ctx.direction).toBe("RIGHT");
-    expect(ctx.inSide).toBe("WEST");
-    expect(ctx.outSide).toBe("EAST");
-    expect(ctx.altSide).toBe("SOUTH");
+    expect(ctx.inSide).toBe("LEFT");
+    expect(ctx.outSide).toBe("RIGHT");
+    expect(ctx.altSide).toBe("DOWN");
   });
 
   it("sets direction/sides for TB layout", () => {
     const ctx = buildContext([], [], "TB", []);
     expect(ctx.direction).toBe("DOWN");
-    expect(ctx.inSide).toBe("NORTH");
-    expect(ctx.outSide).toBe("SOUTH");
-    expect(ctx.altSide).toBe("EAST");
+    expect(ctx.inSide).toBe("UP");
+    expect(ctx.outSide).toBe("DOWN");
+    expect(ctx.altSide).toBe("RIGHT");
   });
 
   it("builds lane lookups", () => {
@@ -350,7 +350,7 @@ describe("straightenLaneEdges", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const act = makeNode({
       id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30, inPins: ["a", "b"],
-      pinBoxes: { in: { a: { side: "N", x: 14, y: -4 }, b: { side: "N", x: 38, y: -4 } }, out: {} },
+      pinBoxes: { in: { a: { side: "UP", x: 14, y: -4 }, b: { side: "UP", x: 38, y: -4 } }, out: {} },
     });
     const edge = makeObjectEdge({ from: "obj", to: "act", dstPin: "b" });
     const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));

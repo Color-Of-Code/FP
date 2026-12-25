@@ -20,9 +20,9 @@ type Box = Pick<GNode, "x" | "y" | "w" | "h">;
 /** Label placement for a pin square whose top-left corner is (px, py). */
 export function pinLabelAttrs(side: Side, px: number, py: number): Record<string, string | number> {
   switch (side) {
-    case "N": return { x: px + PIN_SZ + 4, y: py - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
-    case "S": return { x: px + PIN_SZ + 4, y: py + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
-    case "W": return { x: px + PIN_SZ + 2, y: py + PIN_SZ / 2, "text-anchor": "start", "dominant-baseline": "middle" };
+    case "UP": return { x: px + PIN_SZ + 4, y: py - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
+    case "DOWN": return { x: px + PIN_SZ + 4, y: py + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
+    case "LEFT": return { x: px + PIN_SZ + 2, y: py + PIN_SZ / 2, "text-anchor": "start", "dominant-baseline": "middle" };
     default:  return { x: px - 2, y: py + PIN_SZ / 2, "text-anchor": "end", "dominant-baseline": "middle" };
   }
 }
@@ -38,17 +38,17 @@ export function pinPosition(side: Side, i: number, total: number, n: Box, gap?: 
     : size / 2 + (i - (total - 1) / 2) * (PIN_SZ + gap);
   const left = n.x - n.w / 2 - PIN_SZ / 2, top = n.y - n.h / 2 - PIN_SZ / 2;
   const [px, py] =
-    side === "N" ? [left + along(n.w), top]
-    : side === "S" ? [left + along(n.w), top + n.h]
-    : side === "W" ? [left, top + along(n.h)]
+    side === "UP" ? [left + along(n.w), top]
+    : side === "DOWN" ? [left + along(n.w), top + n.h]
+    : side === "LEFT" ? [left, top + along(n.h)]
     : [left + n.w, top + along(n.h)];
   return { px, py, labelAttrs: pinLabelAttrs(side, px, py) };
 }
 
 /** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
 export function defaultPinSide(direction: PinDirection, rankdir: "LR" | "TB"): Side {
-  if (rankdir === "TB") return direction === "in" ? "N" : "S";
-  return direction === "in" ? "W" : "E";
+  if (rankdir === "TB") return direction === "in" ? "UP" : "DOWN";
+  return direction === "in" ? "LEFT" : "RIGHT";
 }
 
 export interface PinSlot {
@@ -150,9 +150,9 @@ export function findPinAnchor(
   if (!r) return undefined;
   const half = PIN_SZ / 2;
   switch (r.side) {
-    case "N": return { x: r.px + half, y: r.py, outward: [0, -1] };
-    case "S": return { x: r.px + half, y: r.py + PIN_SZ, outward: [0, 1] };
-    case "W": return { x: r.px, y: r.py + half, outward: [-1, 0] };
+    case "UP": return { x: r.px + half, y: r.py, outward: [0, -1] };
+    case "DOWN": return { x: r.px + half, y: r.py + PIN_SZ, outward: [0, 1] };
+    case "LEFT": return { x: r.px, y: r.py + half, outward: [-1, 0] };
     default:  return { x: r.px + PIN_SZ, y: r.py + half, outward: [1, 0] };
   }
 }

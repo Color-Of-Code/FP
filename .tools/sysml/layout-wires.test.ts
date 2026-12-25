@@ -50,7 +50,7 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
       node("blocker", "object", { x: 100, y: 65, w: 20, h: 12 }),
       node("target", "action", {
         x: 250, y: 50, w: 120, h: 44, inPins: ["in"],
-        pinBoxes: { in: { in: { x: -4, y: 18, side: "W" } }, out: {} },
+        pinBoxes: { in: { in: { x: -4, y: 18, side: "LEFT" } }, out: {} },
       }),
     ],
     routedEdges: [{
@@ -138,8 +138,8 @@ describe("wires meet pins", () => {
     const { nodes, edges } = graph();
     const r = await layoutGraph(nodes, edges, "TB");
     const act = byId(r.nodes, "act");
-    expect(act.pinBoxes!.in.y!.side).toBe("N");
-    expect(act.pinBoxes!.out.r!.side).toBe("S");
+    expect(act.pinBoxes!.in.y!.side).toBe("UP");
+    expect(act.pinBoxes!.out.r!.side).toBe("DOWN");
     const anchor = findPinAnchor(act, "in", "y", "TB")!;
     const { path } = requireAt(r.routedEdges, 0);
     close(last(path)[0], anchor.x);
@@ -151,8 +151,8 @@ describe("wires meet pins", () => {
     const nodes = [node("a", "object"), node("act", "action", { inPins: ["_"], outPins: ["_"] }), node("c", "object")];
     const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "_" }), flow("act", "c", { srcPin: "_" })], "LR");
     const act = byId(r.nodes, "act");
-    expect(act.pinBoxes!.in._!.side).toBe("W");
-    expect(act.pinBoxes!.out._!.side).toBe("E");
+    expect(act.pinBoxes!.in._!.side).toBe("LEFT");
+    expect(act.pinBoxes!.out._!.side).toBe("RIGHT");
   });
 });
 
@@ -289,7 +289,7 @@ describe("note attachments", () => {
   it("avoids the side that carries the target's pins", () => {
     const { target, run } = setup(40, 100, {
       inPins: ["a"],
-      pinBoxes: { in: { a: { side: "W", x: -4, y: 18 } }, out: {} },
+      pinBoxes: { in: { a: { side: "LEFT", x: -4, y: 18 } }, out: {} },
     });
     const end = last(run());
     expect(end[0]).not.toBeCloseTo(target.x - target.w / 2);
@@ -310,8 +310,8 @@ describe("lanes", () => {
 
   it("records that cross-lane inputs sit on the top of the action", async () => {
     const bind = byId((await layoutGraph(nodes, edges, "LR", lanes)).nodes, "bind");
-    expect(bind.pinBoxes!.in.m!.side).toBe("N");
-    expect(bind.pinBoxes!.in.f!.side).toBe("N");
+    expect(bind.pinBoxes!.in.m!.side).toBe("UP");
+    expect(bind.pinBoxes!.in.f!.side).toBe("UP");
   });
 
   it("drops an aligned cross-lane action output straight down from a bottom pin", async () => {
@@ -324,7 +324,7 @@ describe("lanes", () => {
         { id: "monad", label: "Monad", members: ["Ma"], memberSlots: [1] },
       ],
     );
-    expect(byId(r.nodes, "lift").pinBoxes!.out.Ma!.side).toBe("S");
+    expect(byId(r.nodes, "lift").pinBoxes!.out.Ma!.side).toBe("DOWN");
     const drop = r.routedEdges.find(({ edge }) => edge.to === "Ma")!.path;
     expect(drop).toHaveLength(2);
     close(drop[0]![0], drop[1]![0]);

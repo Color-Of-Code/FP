@@ -45,9 +45,9 @@ export function measureAction(n: GNode): [number, number] {
       ? { pins: n.inPins, sides: n.inPinSides }
       : { pins: n.outPins, sides: n.outPinSides };
     return selection.pins.filter(pin =>
-      (selection.sides?.[pin] ?? (direction === "in" ? "W" : "E")) === side);
+      (selection.sides?.[pin] ?? (direction === "in" ? "LEFT" : "RIGHT")) === side);
   };
-  const sides = (["W", "E"] as const).map(side => ({
+  const sides = (["LEFT", "RIGHT"] as const).map(side => ({
     inputs: pinsOn(side, "in"),
     outputs: pinsOn(side, "out"),
   }));

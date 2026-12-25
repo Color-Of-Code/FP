@@ -11,7 +11,9 @@ import { nodeDimensions } from "../model/measurement.ts";
 import type { LayoutContext } from "./context.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
-const ELK_SIDE: Readonly<Record<Side, string>> = { N: "NORTH", S: "SOUTH", E: "EAST", W: "WEST" };
+const ELK_SIDE: Readonly<Record<Side, string>> = {
+  UP: "NORTH", DOWN: "SOUTH", LEFT: "WEST", RIGHT: "EAST",
+};
 const EDGE_LABEL_H = 14;
 const LANE_TOP = 14;
 const LANE_ROW = 74;
@@ -22,9 +24,9 @@ const LANE_ROW = 74;
  * bottom→top. The first pin declared on a side is the top / leftmost one.
  */
 const clockwiseRank = ({ side, index, total }: PinSlot): number =>
-  side === "N" ? index
-  : side === "E" ? 1000 + index
-  : side === "S" ? 2000 + (total - 1 - index)
+  side === "UP" ? index
+  : side === "RIGHT" ? 1000 + index
+  : side === "DOWN" ? 2000 + (total - 1 - index)
   : 3000 + (total - 1 - index);
 
 const portIdOf = (nodeId: string, side: "in" | "out", pin: string): string =>
@@ -153,7 +155,7 @@ function buildElkGraph(
     const tr = ctx.laneRankOf.get(e.to);
     if (src?.kind !== "action" || tgt?.kind !== "object" || column === undefined
       || column !== ctx.laneColumnOf.get(e.to) || sr === undefined || tr === undefined || sr === tr) return undefined;
-    return leafRankdir === "TB" ? (sr < tr ? "E" : "W") : (sr < tr ? "S" : "N");
+    return leafRankdir === "TB" ? (sr < tr ? "RIGHT" : "LEFT") : (sr < tr ? "DOWN" : "UP");
   };
 
   const crossLane: CrossLaneState = useLanes
@@ -178,17 +180,17 @@ function buildElkGraph(
           const tr = ctx.laneRankOf.get(tgt.id);
           if (sr === undefined || tr === undefined || sr === tr) return;
           const [actSide, objSide] = leafRankdir === "TB"
-            ? (sr < tr ? ["WEST", "EAST"] : ["EAST", "WEST"])
-            : (sr < tr ? ["NORTH", "SOUTH"] : ["SOUTH", "NORTH"]);
+            ? (sr < tr ? ["LEFT", "RIGHT"] : ["RIGHT", "LEFT"])
+            : (sr < tr ? ["UP", "DOWN"] : ["DOWN", "UP"]);
 
-          const compass = actSide[0] as Side;
           pinSidePatches.set(tgt.id, {
             ...pinSidePatches.get(tgt.id),
-            [e.dstPin]: compass,
+            [e.dstPin]: actSide as Side,
           });
           if (src.kind === "decision") return;
 
-          const portId = objectPortIdOf(src.id, objSide);
+          const elkObjSide = ELK_SIDE[objSide as Side];
+          const portId = objectPortIdOf(src.id, elkObjSide);
           const list = objectPorts.get(src.id) ?? [];
           if (!list.find(p => p.portId === portId)) {
             objectPorts.set(src.id, [...list, { side: objSide, portId }]);
@@ -252,14 +254,12 @@ function buildElkGraph(
       const inEdges  = edges.flatMap((e, idx) => e.to   === n.id ? [{ edge: e, idx }] : []);
       const outEdges = edges.flatMap((e, idx) => e.from === n.id ? [{ edge: e, idx }] : []);
 
-      const sideOfElk = (elkSide: string): Side =>
-        (Object.entries(ELK_SIDE).find(([, v]) => v === elkSide)?.[0] ?? "W") as Side;
       // Ports have zero size and sit on the diamond's vertices, so every wire
       // touches a vertex even when several share one side.
-      const vertexPort = (id: string, elkSide: string): ElkPort => {
-        const side = sideOfElk(elkSide);
-        const x = side === "E" ? n.w : side === "W" ? 0 : n.w / 2;
-        const y = side === "S" ? n.h : side === "N" ? 0 : n.h / 2;
+      const vertexPort = (id: string, side: Side): ElkPort => {
+        const elkSide = ELK_SIDE[side];
+        const x = side === "RIGHT" ? n.w : side === "LEFT" ? 0 : n.w / 2;
+        const y = side === "DOWN" ? n.h : side === "UP" ? 0 : n.h / 2;
         return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
       };
 
@@ -310,12 +310,12 @@ function buildElkGraph(
     // in TB layouts) after any pins there, so they never land on a pin. When
     // no object flow uses the node's flow-facing side, a pure sequence keeps
     // that side instead, so `first a then b` chains read straight.
-    const crossSide: Side = ctx.rankdir === "TB" ? "E" : "N";
+    const crossSide: Side = ctx.rankdir === "TB" ? "RIGHT" : "UP";
     const dataOut = edges.some(e => isObjectFlow(e) && e.from === n.id);
     const dataIn = edges.some(e => isObjectFlow(e) && e.to === n.id);
     const controlSide = (e: GEdge): Side => e.from === n.id
-      ? (dataOut ? crossSide : ctx.rankdir === "TB" ? "S" : "E")
-      : (dataIn ? crossSide : ctx.rankdir === "TB" ? "N" : "W");
+      ? (dataOut ? crossSide : ctx.rankdir === "TB" ? "DOWN" : "RIGHT")
+      : (dataIn ? crossSide : ctx.rankdir === "TB" ? "UP" : "LEFT");
     const controlPorts = edges.flatMap((e, i) =>
       isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
@@ -433,7 +433,7 @@ export function applyElkPositions(
         // baseline even if ELK offsets them to leave room for a perpendicular pin.
         const vertical = ctx.useLanes && ctx.rankdir === "TB";
         const centred = solitary(side) && (vertical || ctx.laneColumnOf.has(n.id));
-        const sidePin = side === "W" || side === "E";
+        const sidePin = side === "LEFT" || side === "RIGHT";
         const x = centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
         const y = centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
         return [[pin, { side, x, y }]];

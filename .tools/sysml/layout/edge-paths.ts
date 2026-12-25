@@ -11,8 +11,8 @@ import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
 
 const LANE_WIRE_CLEARANCE = 8;
 const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
-  Object.values(pins.in).every(pin => pin.side === "W")
-  && Object.values(pins.out).every(pin => pin.side === "E");
+  Object.values(pins.in).every(pin => pin.side === "LEFT")
+  && Object.values(pins.out).every(pin => pin.side === "RIGHT");
 
 export function horizontalInputMoveFits(
   layout: LayoutResult,
@@ -61,7 +61,7 @@ function straightenHorizontalInputsOnce(
       || !target || !pins || !pinsFaceLeftToRight(pins)) return result;
     const input = edge.dstPin;
     const inputPin = input === undefined ? undefined : pins.in[input];
-    if (inputPin?.side !== "W") return result;
+    if (inputPin?.side !== "LEFT") return result;
 
     // Keep an existing fan-out intact and remove only the final dogleg.
     const start = parallelActions && path.length >= 4 ? path.length - 4 : 0;
@@ -150,7 +150,7 @@ export function attachNotes(
       ...Object.values(target.pinBoxes?.out ?? {}),
     ].map(b => b.side));
     const sideward: Vec = [target.x > note.x ? 1 : -1, 0];
-    const horizontalSide: Side = sideward[0] > 0 ? "W" : "E"; // side of the target facing the note
+    const horizontalSide: Side = sideward[0] > 0 ? "LEFT" : "RIGHT"; // side of the target facing the note
     const apart = Math.abs(note.y - target.y) > target.h / 2 || pinSides.has(horizontalSide);
     const toward: Vec = apart ? [0, target.y > note.y ? 1 : -1] : sideward;
     const portOn = (n: GNode, outward: Vec): Port => ({

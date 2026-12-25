@@ -107,7 +107,7 @@ export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GE
             if (
               source.kind !== "object" ||
               targets.has(source.id) ||
-              node.pinBoxes?.in[pin]?.side !== "W"
+              node.pinBoxes?.in[pin]?.side !== "LEFT"
             ) return O.none;
             return O.some({ pin, source });
           }),
@@ -171,14 +171,14 @@ export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): Reado
     if (node.outPins.length < 2) return [];
     const outgoing = flows.objectOutgoing.get(node.id) ?? [];
     const positionOf = (pin: string): O.Option<number> => {
-      if (node.pinBoxes?.out[pin]?.side !== "E") return O.none;
+      if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return O.none;
       return pipe(
         uniqueFeed(outgoing.filter(edge => edge.srcPin === pin)),
         O.chain(feed => {
           const target = byId.get(feed.to);
           if (!target || target.x <= node.x || feed.dstPin === undefined) return O.none;
           const input = target.pinBoxes?.in[feed.dstPin];
-          return input?.side === "W"
+          return input?.side === "LEFT"
             ? O.some(target.y - target.h / 2 + input.y + PIN_SZ / 2)
             : O.none;
         }),

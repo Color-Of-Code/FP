@@ -1,6 +1,7 @@
 import { indexBy } from "../lib/fp.ts";
 import { isNoteAttachment, type GEdge, type GNode } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
+import type { Side } from "../types.ts";
 
 /** Pre-computed lookup tables shared across layout phases. */
 export interface LayoutContext {
@@ -13,9 +14,9 @@ export interface LayoutContext {
   readonly rankdir:    "LR" | "TB";
   readonly direction:  string;
   readonly leafRankdir: "LR" | "TB";
-  readonly inSide:     string;
-  readonly outSide:    string;
-  readonly altSide:    string;
+  readonly inSide:     Side;
+  readonly outSide:    Side;
+  readonly altSide:    Side;
   /** nodeId → laneId (empty when no lanes). */
   readonly laneOf:     Map<string, string>;
   /** nodeId → lane index (empty when no lanes). */
@@ -38,9 +39,9 @@ export function buildContext(
   const useLanes = lanes.length > 0;
   const direction = rankdir === "TB" ? "DOWN" : "RIGHT";
   const leafRankdir = rankdir;
-  const inSide  = leafRankdir === "TB" ? "NORTH" : "WEST";
-  const outSide = leafRankdir === "TB" ? "SOUTH" : "EAST";
-  const altSide = leafRankdir === "TB" ? "EAST"  : "SOUTH";
+  const inSide  = leafRankdir === "TB" ? "UP" : "LEFT";
+  const outSide = leafRankdir === "TB" ? "DOWN" : "RIGHT";
+  const altSide = leafRankdir === "TB" ? "RIGHT" : "DOWN";
 
   const laneOf = new Map<string, string>(
     lanes.flatMap(l => l.members.map(m => [m, l.id] as const)),

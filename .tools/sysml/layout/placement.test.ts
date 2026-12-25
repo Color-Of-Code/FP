@@ -67,7 +67,7 @@ function inputFixture(rankdir: "LR" | "TB" = "LR") {
   });
   const output = node("output", horizontal ? { x: 200, boundaryPort: "out" } : { y: 200 });
   const nodes = [narrow, wide, action, output];
-  const inputSide = horizontal ? ("W" as const) : ("N" as const);
+  const inputSide = horizontal ? ("LEFT" as const) : ("UP" as const);
   const positioned = nodes.map(n => n === action ? {
     ...n,
     pinBoxes: {
@@ -101,8 +101,8 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     pinBoxes: {
       in: {},
       out: {
-        lower: { side: "E", x: 0, y: 0 },
-        upper: { side: "E", x: 0, y: 10 },
+        lower: { side: "RIGHT", x: 0, y: 0 },
+        upper: { side: "RIGHT", x: 0, y: 10 },
       },
     },
   });
@@ -111,13 +111,13 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     y: 40,
     boundaryPort: "in",
     inPins: ["input"],
-    pinBoxes: { in: { input: { side: "W", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { input: { side: "LEFT", x: 0, y: 0 } }, out: {} },
   });
   const upper = node("upper-target", {
     x: 220,
     y: connectivity === "equal position" ? 40 : 0,
     inPins: ["input"],
-    pinBoxes: { in: { input: { side: "W", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { input: { side: "LEFT", x: 0, y: 0 } }, out: {} },
   });
   const lowerEdge: ObjectFlowEdge = {
     kind: "objectFlow", isHof: false, from: action.id, to: lower.id, srcPin: "lower", dstPin: "input",
@@ -142,7 +142,7 @@ function parallelBranchFixture(extraIncoming = false) {
     x: 100,
     w: 40,
     inPins: ["value"],
-    pinBoxes: { in: { value: { side: "W", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { value: { side: "LEFT", x: 0, y: 0 } }, out: {} },
   });
   const wide = node("wide", {
     kind: "action",
@@ -150,7 +150,7 @@ function parallelBranchFixture(extraIncoming = false) {
     y: 40,
     w: 80,
     inPins: ["value"],
-    pinBoxes: { in: { value: { side: "W", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { value: { side: "LEFT", x: 0, y: 0 } }, out: {} },
   });
   const edges = [
     { kind: "objectFlow" as const, isHof: false, from: source.id, to: narrow.id, dstPin: "value" },

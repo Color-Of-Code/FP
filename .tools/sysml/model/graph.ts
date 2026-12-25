@@ -6,8 +6,8 @@ import { displayName } from "./names.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────
 
-/** Compass side of a node's border. */
-export type Side = "N" | "S" | "E" | "W";
+/** Side of a node's border. */
+export type Side = "UP" | "DOWN" | "LEFT" | "RIGHT";
 
 /** The side each pin of one direction sits on, keyed by pin name. */
 export type PinSides = Record<string, Side>;
@@ -55,7 +55,7 @@ export interface GNode {
    * (action nodes only).  Layout fills these for every pin so the drawn pin
    * and the routed wire agree; absent entries fall back to the layout
    * direction's default (LR: in west, out east; TB: in north, out south).
-   * Values are compass-style sides: "N", "S", "E", "W".
+   * Values are: "UP", "DOWN", "LEFT", "RIGHT".
    */
   inPinSides?:  PinSides;
   outPinSides?: PinSides;

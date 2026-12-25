@@ -7,7 +7,6 @@ import {
 import type { LayoutContext } from "./context.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
-import { linearLayout } from "../lib/linear-layout.ts";
 
 const LANE_PAD_Y = 12;
 const LANE_HEADER_H = 18;
@@ -263,10 +262,9 @@ const stackedLaneInset = (label: string | undefined): number =>
   LANE_PAD_Y + (label ? LANE_HEADER_H : 0);
 
 function stackColumn(column: readonly GNode[]): GNode[] {
-  const layout = linearLayout(column.map(node => node.h), NODE_NODE);
-  const height = layout.extent - NODE_NODE;
-  return column.map((node, i) =>
-    ({ ...node, y: requireAt(layout.starts, i) + (node.h - height) / 2 }));
+  const tops = pipe(column, RA.scanLeft(0, (y, node) => y + node.h + NODE_NODE));
+  const height = requireAt(tops, column.length) - NODE_NODE;
+  return column.map((node, i) => ({ ...node, y: requireAt(tops, i) + (node.h - height) / 2 }));
 }
 
 /** Match named west pins to a stack of inputs without moving the action off the lane centre. */
@@ -276,13 +274,13 @@ function fitStackedInputs(
   edges: readonly GEdge[],
 ): GNode {
   const pins = node.pinBoxes;
-  if (!pins || node.inPins.length < 2 || Object.values(pins.out).some(pin => pin.side !== "E")) return node;
+  if (!pins || node.inPins.length < 2 || Object.values(pins.out).some(pin => pin.side !== "RIGHT")) return node;
   const incoming = edges.filter(isObjectFlow).filter(e => e.to === node.id);
   const feeds = incoming.flatMap(edge => {
     const source = members.get(edge.from);
     const input = edge.dstPin;
     const box = input === undefined ? undefined : pins.in[input];
-    if (!source || source.x >= node.x || input === undefined || box?.side !== "W") return [];
+    if (!source || source.x >= node.x || input === undefined || box?.side !== "LEFT") return [];
     if (source.kind === "object" && !source.boundaryPort) return [{ input, box, source, y: source.y }];
     const anchor = edge.srcPin === undefined ? undefined : findPinAnchor(source, "out", edge.srcPin);
     return source.kind === "action" && anchor?.outward[0] === 1 ? [{ input, box, source, y: anchor.y }] : [];
@@ -318,7 +316,7 @@ function fitStackedOutput(
   const outgoing = edges.filter(isObjectFlow).filter(e => e.from === node.id);
   const targets = outgoing.flatMap(e => members.get(e.to) ?? []);
   const target = targets[0];
-  if (box.side !== "E" || outgoing.length !== 1 || !target || target.x <= node.x
+  if (box.side !== "RIGHT" || outgoing.length !== 1 || !target || target.x <= node.x
     || target.kind !== "object" || target.boundaryPort || target.y === node.y) return node;
 
   const clearance = ACTION_RX + PIN_SZ / 2;
@@ -451,14 +449,14 @@ export function verticalLaneLayout(
   const cells = columns.flatMap(column => column.members);
   const rows = [...new Set(cells.map(cell => cell.row))].sort((a, b) => a - b);
   const heights = rows.map(row => Math.max(...cells.filter(c => c.row === row).map(c => c.node.h)));
-  const rowLayout = linearLayout(heights, LANE_COLUMN_GAP, LANE_HEADER_H + ALIGNED_HEADER_GAP);
-  const rowY = new Map(rows.map((row, i) => [row, requireAt(rowLayout.centers, i)]));
-  const totalH = rowLayout.extent - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
-  const columnLayout = linearLayout(columns.map(column => column.width), 0);
-  const totalW = columnLayout.extent;
+  const tops = pipe(heights, RA.scanLeft(LANE_HEADER_H + ALIGNED_HEADER_GAP, (y, h) => y + h + LANE_COLUMN_GAP));
+  const rowY = new Map(rows.map((row, i) => [row, requireAt(tops, i) + requireAt(heights, i) / 2]));
+  const totalH = requireAt(tops, rows.length) - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
+  const lefts = pipe(columns, RA.scanLeft(0, (x, column) => x + column.width));
+  const totalW = requireAt(lefts, columns.length);
   const laneGeoms = columns.map(({ lane, width }, i) => ({
     id: lane.id, label: lane.label, w: width, h: totalH, y: 0,
-    x: requireAt(columnLayout.starts, i),
+    x: requireAt(lefts, i),
   }));
   const positions = new Map(columns.flatMap(({ lane, members, width }, i) => {
     if (new Set(members.map(m => m.row)).size !== members.length) {

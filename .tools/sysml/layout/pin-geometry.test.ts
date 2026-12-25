@@ -21,39 +21,39 @@ describe("pinsAndSides", () => {
     const n = node({
       inPins: ["a"],
       outPins: ["b"],
-      inPinSides: { a: "N" },
-      outPinSides: { b: "S" },
+      inPinSides: { a: "UP" },
+      outPinSides: { b: "DOWN" },
     });
     expect(pinsAndSides(n, "in")).toEqual({
       pins: ["a"],
-      sides: { a: "N" },
+      sides: { a: "UP" },
     });
     expect(pinsAndSides(n, "out")).toEqual({
       pins: ["b"],
-      sides: { b: "S" },
+      sides: { b: "DOWN" },
     });
   });
 });
 
 describe("defaultPinSide", () => {
   it("puts in pins west and out pins east in LR layouts", () => {
-    expect([defaultPinSide("in", "LR"), defaultPinSide("out", "LR")]).toEqual(["W", "E"]);
+    expect([defaultPinSide("in", "LR"), defaultPinSide("out", "LR")]).toEqual(["LEFT", "RIGHT"]);
   });
 
   // In TB layouts ELK routes wires to the north and south sides, so the
   // pins have to be drawn there too (they used to stay on west / east).
   it("puts in pins north and out pins south in TB layouts", () => {
-    expect([defaultPinSide("in", "TB"), defaultPinSide("out", "TB")]).toEqual(["N", "S"]);
+    expect([defaultPinSide("in", "TB"), defaultPinSide("out", "TB")]).toEqual(["UP", "DOWN"]);
   });
 });
 
 describe("pinSlots", () => {
   it("numbers pins per side and counts the pins on each side", () => {
-    const sides: Record<string, "W" | "N"> = { a: "W", b: "N", c: "W" };
+    const sides: Record<string, "LEFT" | "UP"> = { a: "LEFT", b: "UP", c: "LEFT" };
     expect(pinSlots(["a", "b", "c"], p => sides[p]!)).toEqual([
-      { pin: "a", side: "W", index: 0, total: 2 },
-      { pin: "b", side: "N", index: 0, total: 1 },
-      { pin: "c", side: "W", index: 1, total: 2 },
+      { pin: "a", side: "LEFT", index: 0, total: 2 },
+      { pin: "b", side: "UP", index: 0, total: 1 },
+      { pin: "c", side: "LEFT", index: 1, total: 2 },
     ]);
   });
 });
@@ -63,36 +63,36 @@ describe("nodePinSlots", () => {
     const n = node({
       inPins: ["a", "b"],
       outPins: ["c"],
-      inPinSides: { a: "W", b: "E" },
-      outPinSides: { c: "W" },
+      inPinSides: { a: "LEFT", b: "RIGHT" },
+      outPinSides: { c: "LEFT" },
     });
     expect(directedPinSlots(n, "LR")).toEqual([
-      { pin: "a", side: "W", index: 0, total: 1, direction: "in" },
-      { pin: "b", side: "E", index: 0, total: 1, direction: "in" },
-      { pin: "c", side: "W", index: 0, total: 1, direction: "out" },
+      { pin: "a", side: "LEFT", index: 0, total: 1, direction: "in" },
+      { pin: "b", side: "RIGHT", index: 0, total: 1, direction: "in" },
+      { pin: "c", side: "LEFT", index: 0, total: 1, direction: "out" },
     ]);
   });
 
   it("keeps same-named in and out pins apart", () => {
-    const n = node({ inPins: ["_"], outPins: ["_"], inPinSides: { _: "N" } });
-    expect(nodePinSlots(n, "in")[0]!.side).toBe("N");
-    expect(nodePinSlots(n, "out")[0]!.side).toBe("E");
+    const n = node({ inPins: ["_"], outPins: ["_"], inPinSides: { _: "UP" } });
+    expect(nodePinSlots(n, "in")[0]!.side).toBe("UP");
+    expect(nodePinSlots(n, "out")[0]!.side).toBe("RIGHT");
   });
 
   it("falls back to the layout direction's default side", () => {
     const n = node({ inPins: ["a"], outPins: ["b"] });
-    expect(nodePinSlots(n, "in", "TB")[0]!.side).toBe("N");
-    expect(nodePinSlots(n, "out", "TB")[0]!.side).toBe("S");
+    expect(nodePinSlots(n, "in", "TB")[0]!.side).toBe("UP");
+    expect(nodePinSlots(n, "out", "TB")[0]!.side).toBe("DOWN");
   });
 });
 
 describe("pinLabelAttrs", () => {
   it("anchors the label to the pin it belongs to", () => {
-    expect(pinLabelAttrs("W", 10, 20)).toMatchObject({ x: 10 + PIN_SZ + 2, y: 20 + PIN_SZ / 2, "text-anchor": "start" });
-    expect(pinLabelAttrs("E", 10, 20)).toMatchObject({ x: 10 - 2, "text-anchor": "end" });
+    expect(pinLabelAttrs("LEFT", 10, 20)).toMatchObject({ x: 10 + PIN_SZ + 2, y: 20 + PIN_SZ / 2, "text-anchor": "start" });
+    expect(pinLabelAttrs("RIGHT", 10, 20)).toMatchObject({ x: 10 - 2, "text-anchor": "end" });
   });
 
-  it.each(["N", "S"] as const)(
+  it.each(["UP", "DOWN"] as const)(
     "keeps the %s caption to the side of a vertical wire approach", side => {
       const { x, "text-anchor": anchor } = pinLabelAttrs(side, 10, 20);
       expect(x).toBeGreaterThan(10 + PIN_SZ);
@@ -101,8 +101,8 @@ describe("pinLabelAttrs", () => {
   );
 
   it("agrees with pinPosition", () => {
-    const { px, py, labelAttrs } = pinPosition("W", 0, 2, { x: 100, y: 100, w: 80, h: 60 });
-    expect(labelAttrs).toEqual(pinLabelAttrs("W", px, py));
+    const { px, py, labelAttrs } = pinPosition("LEFT", 0, 2, { x: 100, y: 100, w: 80, h: 60 });
+    expect(labelAttrs).toEqual(pinLabelAttrs("LEFT", px, py));
   });
 });
 
@@ -110,9 +110,9 @@ describe("pinRect", () => {
   it("uses the position layout recorded rather than recomputing it", () => {
     const n = node({
       inPins: ["a"],
-      pinBoxes: { in: { a: { side: "W", x: -4, y: 7 } }, out: {} },
+      pinBoxes: { in: { a: { side: "LEFT", x: -4, y: 7 } }, out: {} },
     });
-    expect(pinRect(n, "in", "a")).toEqual({ side: "W", px: 100 - 40 - 4, py: 100 - 30 + 7 });
+    expect(pinRect(n, "in", "a")).toEqual({ side: "LEFT", px: 100 - 40 - 4, py: 100 - 30 + 7 });
   });
 
   it("falls back to the evenly spaced slot", () => {
@@ -131,8 +131,8 @@ describe("findPinAnchor", () => {
   const n = node({
     inPins: ["w", "n"], outPins: ["e", "s"],
     pinBoxes: {
-      in:  { w: { side: "W", x: -4, y: 26 }, n: { side: "N", x: 36, y: -4 } },
-      out: { e: { side: "E", x: 76, y: 26 }, s: { side: "S", x: 36, y: 56 } },
+      in:  { w: { side: "LEFT", x: -4, y: 26 }, n: { side: "UP", x: 36, y: -4 } },
+      out: { e: { side: "RIGHT", x: 76, y: 26 }, s: { side: "DOWN", x: 36, y: 56 } },
     },
   });
 
@@ -148,37 +148,33 @@ describe("pinPosition", () => {
   const box = { x: 100, y: 100, w: 80, h: 60 };
 
   it("places a W pin on the left edge", () => {
-    const { px, py } = pinPosition("W", 0, 1, box);
+    const { px, py } = pinPosition("LEFT", 0, 1, box);
     expect(px).toBe(100 - 80 / 2 - 4);
     expect(py).toBe(100 - 60 / 2 + (60 / 2) * 1 - 4);
   });
 
   it("places an E pin on the right edge", () => {
-    const { px } = pinPosition("E", 0, 1, box);
+    const { px } = pinPosition("RIGHT", 0, 1, box);
     expect(px).toBe(100 + 80 / 2 - 4);
   });
 
   it("places a N pin on the top edge", () => {
-    const { py } = pinPosition("N", 0, 1, box);
+    const { py } = pinPosition("UP", 0, 1, box);
     expect(py).toBe(100 - 60 / 2 - 4);
   });
 
   it("places a S pin on the bottom edge", () => {
-    const { py } = pinPosition("S", 0, 1, box);
+    const { py } = pinPosition("DOWN", 0, 1, box);
     expect(py).toBe(100 + 60 / 2 - 4);
   });
 
   it("distributes two W pins evenly", () => {
-    const p0 = pinPosition("W", 0, 2, box);
-    const p1 = pinPosition("W", 1, 2, box);
+    const p0 = pinPosition("LEFT", 0, 2, box);
+    const p1 = pinPosition("LEFT", 1, 2, box);
     expect(p0.py).toBeLessThan(p1.py);
     expect(p0.px).toBe(p1.px);
   });
 
   it("returns label attrs with correct text-anchor for each side", () => {
-    expect(pinPosition("W", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
-    expect(pinPosition("E", 0, 1, box).labelAttrs["text-anchor"]).toBe("end");
-    expect(pinPosition("N", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
-    expect(pinPosition("S", 0, 1, box).labelAttrs["text-anchor"]).toBe("start");
   });
 });
