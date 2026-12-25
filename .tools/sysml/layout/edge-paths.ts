@@ -1,6 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
+import { boxOf, segmentBox } from "../lib/geometry.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
-import { findClearRoute, pathClearsBoxes, routeBetween, type Box, type Point, type Port, type Vec } from "./routing.ts";
+import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port, type Vec } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
   type GNode, type Side,
@@ -9,7 +10,6 @@ import type { LayoutContext } from "./context.ts";
 import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
 
 const LANE_WIRE_CLEARANCE = 8;
-const boxOf = (n: GNode): Box => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 });
 const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
   Object.values(pins.in).every(pin => pin.side === "W")
   && Object.values(pins.out).every(pin => pin.side === "E");
@@ -75,9 +75,7 @@ function straightenHorizontalInputsOnce(
     const boxes = result.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
     if (!pathClearsBoxes(changedRun, boxes, 2)) return result;
     const otherWireBoxes = result.routedEdges.flatMap(({ path: otherPath }, j) =>
-      j === i ? [] : adjacentPairs(otherPath).map(([[px, py], [x, y]]) => {
-        return { x0: Math.min(x, px), x1: Math.max(x, px), y0: Math.min(y, py), y1: Math.max(y, py) };
-      }));
+      j === i ? [] : adjacentPairs(otherPath).map(([a, b]) => segmentBox(a, b)));
     if (!pathClearsBoxes(changedRun, otherWireBoxes, 2)) return result;
 
     const box = boxOf(moved);

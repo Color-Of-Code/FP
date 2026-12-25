@@ -11,7 +11,8 @@ import { laneBand, LANE_LABEL_H } from "./lane.ts";
 import type { GNode } from "../types.ts";
 import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
-import { adjacentPairs, requireAt } from "../lib/fp.ts";
+import { adjacentPairs } from "../lib/fp.ts";
+import { boxOf, segmentBox } from "../lib/geometry.ts";
 
 /** Describe the core diagram elements. Coordinates must already be shifted. */
 export function diagramElements(
@@ -24,21 +25,10 @@ export function diagramElements(
   const labelBlockers = [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
       .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
-    ...shiftedNodes.map(n => ({
-      x0: n.x - n.w / 2,
-      x1: n.x + n.w / 2,
-      y0: n.y - n.h / 2,
-      y1: n.y + n.h / 2,
-    })),
+    ...shiftedNodes.map(boxOf),
   ];
-  const wireSegments = shiftedEdges.map(({ path }) => adjacentPairs(path).map(([a, b]) => {
-    return {
-      x0: Math.min(a[0], b[0]) - 1,
-      x1: Math.max(a[0], b[0]) + 1,
-      y0: Math.min(a[1], b[1]) - 1,
-      y1: Math.max(a[1], b[1]) + 1,
-    };
-  }));
+  const wireSegments = shiftedEdges.map(({ path }) =>
+    adjacentPairs(path).map(([a, b]) => segmentBox(a, b, 1)));
 
   return [
     shiftedLanes.map(laneBand),

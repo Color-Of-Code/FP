@@ -6,22 +6,15 @@
  */
 
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
+import { grow, type Box, type Point, type Vec } from "../lib/geometry.ts";
 import { ARROW_APPROACH } from "../types.ts";
 
-export type Point = readonly [number, number];
-export type Vec = readonly [number, number];
+export type { Box, Point, Vec } from "../lib/geometry.ts";
 
 /** A point on a node border together with the direction pointing away from that node. */
 export interface Port {
   readonly point: Point;
   readonly outward: Vec;
-}
-
-export interface Box {
-  readonly x0: number;
-  readonly y0: number;
-  readonly x1: number;
-  readonly y1: number;
 }
 
 const horizontal = (v: Vec): boolean => v[1] === 0;
@@ -89,13 +82,11 @@ const overlaps = (a: Point, b: Point, box: Box): boolean =>
   Math.max(a[0], b[0]) > box.x0 && Math.min(a[0], b[0]) < box.x1 &&
   Math.max(a[1], b[1]) > box.y0 && Math.min(a[1], b[1]) < box.y1;
 
-const inflate = (b: Box, by: number): Box => ({ x0: b.x0 - by, y0: b.y0 - by, x1: b.x1 + by, y1: b.y1 + by });
-
 const clear = (pts: readonly Point[], boxes: readonly Box[]): boolean =>
   pts.slice(1).every((q, i) => boxes.every(b => !overlaps(pts[i]!, q, b)));
 
 export function pathClearsBoxes(path: readonly Point[], boxes: readonly Box[], clearance = 0): boolean {
-  return clear(path, boxes.map(box => inflate(box, clearance)));
+  return clear(path, boxes.map(box => grow(box, clearance)));
 }
 
 const BEND_PENALTY = 24;
@@ -189,7 +180,7 @@ export function findClearRoute(
   clearance: number,
   approach: number = ARROW_APPROACH,
 ): Point[] | undefined {
-  const keepOut = boxes.map(b => inflate(b, clearance));
+  const keepOut = boxes.map(b => grow(b, clearance));
   const base = routeBetween(from, to, approach);
   return clear(base, keepOut) ? base : gridRoute(from, to, keepOut, approach);
 }

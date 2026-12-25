@@ -1,20 +1,13 @@
 import { isBlock, isObjectFlow, ARROW_APPROACH, NODE_NODE, type GNode } from "../types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
-import { countRouteCrossings, pathClearsBoxes, type Box, type Point } from "./routing.ts";
+import { countRouteCrossings, pathClearsBoxes, type Point } from "./routing.ts";
+import { boxOf, centreOf, grow, inside, overlap, withAxis } from "../lib/geometry.ts";
 import type { LayoutResult } from "./types.ts";
 
 /** Room a moved block keeps from the border of its lane or the canvas. */
 const LANE_MARGIN = 8;
 
-const boxOf = (n: GNode): Box => ({ x0: n.x - n.w / 2, y0: n.y - n.h / 2, x1: n.x + n.w / 2, y1: n.y + n.h / 2 });
-const inside = (b: Box, area: Box): boolean =>
-  b.x0 >= area.x0 && b.x1 <= area.x1 && b.y0 >= area.y0 && b.y1 <= area.y1;
-const overlap = (a: Box, b: Box): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 type Axis = 0 | 1;
-const centreOf = (n: GNode): Point => [n.x, n.y];
-/** `p` with the coordinate on `axis` replaced. */
-const withAxis = (p: Point, axis: Axis, v: number): Point => axis === 0 ? [v, p[1]] : [p[0], v];
-const grow = (b: Box, by: number): Box => ({ x0: b.x0 - by, y0: b.y0 - by, x1: b.x1 + by, y1: b.y1 + by });
 
 /**
  * Slide a pinless block across the flow so its only wire runs straight from or
