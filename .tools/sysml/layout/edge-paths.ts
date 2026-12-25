@@ -1,7 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { boxOf, segmentBox } from "../lib/geometry.ts";
+import { anchor, boxOf, oppositeSide, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
 import { findPinAnchor, repositionPins, requiredPinHeight } from "./pin-geometry.ts";
-import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port, type Vec } from "./routing.ts";
+import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
   type GNode, type Side,
@@ -147,21 +147,21 @@ export function attachNotes(
       ...Object.values(target.pinBoxes?.in ?? {}),
       ...Object.values(target.pinBoxes?.out ?? {}),
     ].map(b => b.side));
-    const sideward: Vec = [target.x > note.x ? 1 : -1, 0];
-    const horizontalSide: Side = sideward[0] > 0 ? "LEFT" : "RIGHT"; // side of the target facing the note
-    const apart = Math.abs(note.y - target.y) > target.h / 2 || pinSides.has(horizontalSide);
-    const toward: Vec = apart ? [0, target.y > note.y ? 1 : -1] : sideward;
-    const portOn = (n: GNode, outward: Vec): Port => ({
-      point: [n.x + outward[0] * n.w / 2, n.y + outward[1] * n.h / 2],
-      outward,
+    const sideward: Side = target.x > note.x ? "RIGHT" : "LEFT";
+    const apart = Math.abs(note.y - target.y) > target.h / 2
+      || pinSides.has(oppositeSide(sideward));
+    const toward: Side = apart ? (target.y > note.y ? "DOWN" : "UP") : sideward;
+    const portOn = (n: GNode, side: Side): Port => ({
+      point: anchor(n, side),
+      outward: SIDE_OUTWARD[side],
     });
     const from = portOn(note, toward);
-    const to = portOn(target, [-toward[0], -toward[1]]);
+    const to = portOn(target, oppositeSide(toward));
     return { ...wire, path: routeBetween(from, to, 0) };
   });
 }
 
-const SIDES: readonly Vec[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIDES: readonly Side[] = ["RIGHT", "DOWN", "LEFT", "UP"];
 
 /**
  * Where a node can attach a wire, best first: its pin when it has one, else
@@ -174,18 +174,20 @@ function attachPorts(
   toward: Port | Point,
   rankdir: "LR" | "TB",
 ): Port[] {
-  const anchor = pin === undefined ? undefined : findPinAnchor(n, direction, pin, rankdir);
-  if (anchor) return [{ point: [anchor.x, anchor.y], outward: anchor.outward }];
+  const pinAnchor = pin === undefined ? undefined : findPinAnchor(n, direction, pin, rankdir);
+  if (pinAnchor) return [{ point: [pinAnchor.x, pinAnchor.y], outward: pinAnchor.outward }];
   const [tx, ty] = "point" in toward ? toward.point : toward;
   // Prefer the axis the other port enters on, if it has one.
   const vertical = "outward" in toward
     ? toward.outward[0] === 0
     : Math.abs(ty - n.y) > Math.abs(tx - n.x);
-  const facing: Vec = vertical ? [0, ty >= n.y ? 1 : -1] : [tx >= n.x ? 1 : -1, 0];
-  const rest = SIDES.filter(v => v[0] !== facing[0] || v[1] !== facing[1]);
-  return [facing, ...rest].map(outward => ({
-    point: [n.x + outward[0] * n.w / 2, n.y + outward[1] * n.h / 2] as Point,
-    outward,
+  const facing: Side = vertical
+    ? ty >= n.y ? "DOWN" : "UP"
+    : tx >= n.x ? "RIGHT" : "LEFT";
+  const rest = SIDES.filter(side => side !== facing);
+  return [facing, ...rest].map(side => ({
+    point: anchor(n, side),
+    outward: SIDE_OUTWARD[side],
   }));
 }
 

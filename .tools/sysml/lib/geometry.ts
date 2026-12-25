@@ -18,6 +18,15 @@ export const SIDE_TANGENT: Readonly<Record<Side, Vec>> = {
   RIGHT: [0, 1],
 };
 
+const OPPOSITE_SIDE: Readonly<Record<Side, Side>> = {
+  UP: "DOWN",
+  DOWN: "UP",
+  LEFT: "RIGHT",
+  RIGHT: "LEFT",
+};
+
+export const oppositeSide = (side: Side): Side => OPPOSITE_SIDE[side];
+
 export interface Bounds {
   readonly x0: number;
   readonly y0: number;

@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  alignAt, anchor, boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square,
-  translate, union,
+  alignAt, anchor, boxOf, grow, oppositeSide, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
+  square, translate, union,
 } from "./geometry.ts";
 
 describe("geometry primitives", () => {
+  it.each([
+    ["UP", "DOWN"],
+    ["DOWN", "UP"],
+    ["LEFT", "RIGHT"],
+    ["RIGHT", "LEFT"],
+  ] as const)("returns the side opposite %s", (side, opposite) => {
+    expect(oppositeSide(side)).toBe(opposite);
+  });
+
   it.each(["UP", "DOWN", "LEFT", "RIGHT"] as const)(
     "aligns the %s anchor at the requested point",
     side => {

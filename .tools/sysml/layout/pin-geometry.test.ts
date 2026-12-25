@@ -154,10 +154,10 @@ describe("findPinAnchor", () => {
   });
 
   it("returns the midpoint of the pin's outer edge and the direction away from the node", () => {
-    expect(findPinAnchor(n, "in", "w")).toEqual({ x: 56, y: 100, outward: [-1, 0] });
-    expect(findPinAnchor(n, "in", "n")).toEqual({ x: 100, y: 66, outward: [0, -1] });
-    expect(findPinAnchor(n, "out", "e")).toEqual({ x: 144, y: 100, outward: [1, 0] });
-    expect(findPinAnchor(n, "out", "s")).toEqual({ x: 100, y: 134, outward: [0, 1] });
+    expect(findPinAnchor(n, "in", "w")).toEqual({ x: 56, y: 100, side: "LEFT", outward: [-1, 0] });
+    expect(findPinAnchor(n, "in", "n")).toEqual({ x: 100, y: 66, side: "UP", outward: [0, -1] });
+    expect(findPinAnchor(n, "out", "e")).toEqual({ x: 144, y: 100, side: "RIGHT", outward: [1, 0] });
+    expect(findPinAnchor(n, "out", "s")).toEqual({ x: 100, y: 134, side: "DOWN", outward: [0, 1] });
   });
 });
 

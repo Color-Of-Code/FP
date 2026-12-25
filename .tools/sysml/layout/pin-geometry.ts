@@ -155,6 +155,7 @@ export interface PinAnchor {
   /** Midpoint of the pin square's outer edge, where an attached wire's tip must land. */
   readonly x: number;
   readonly y: number;
+  readonly side: Side;
   /** Unit vector pointing away from the node. */
   readonly outward: readonly [number, number];
 }
@@ -170,9 +171,9 @@ export function findPinAnchor(
   if (!r) return undefined;
   const half = PIN_SZ / 2;
   switch (r.side) {
-    case "UP": return { x: r.px + half, y: r.py, outward: [0, -1] };
-    case "DOWN": return { x: r.px + half, y: r.py + PIN_SZ, outward: [0, 1] };
-    case "LEFT": return { x: r.px, y: r.py + half, outward: [-1, 0] };
-    default:  return { x: r.px + PIN_SZ, y: r.py + half, outward: [1, 0] };
+    case "UP": return { x: r.px + half, y: r.py, side: r.side, outward: [0, -1] };
+    case "DOWN": return { x: r.px + half, y: r.py + PIN_SZ, side: r.side, outward: [0, 1] };
+    case "LEFT": return { x: r.px, y: r.py + half, side: r.side, outward: [-1, 0] };
+    default:  return { x: r.px + PIN_SZ, y: r.py + half, side: r.side, outward: [1, 0] };
   }
 }

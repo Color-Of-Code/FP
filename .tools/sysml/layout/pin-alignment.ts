@@ -1,7 +1,9 @@
 import { isBlock, isObjectFlow, ARROW_APPROACH, NODE_NODE, type GNode } from "../types.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import { countRouteCrossings, pathClearsBoxes, type Point } from "./routing.ts";
-import { boxOf, centreOf, grow, inside, overlap, withAxis } from "../lib/geometry.ts";
+import {
+  anchor, boxOf, centreOf, grow, inside, oppositeSide, overlap, withAxis,
+} from "../lib/geometry.ts";
 import type { LayoutResult } from "./types.ts";
 
 /** Room a moved block keeps from the border of its lane or the canvas. */
@@ -32,14 +34,14 @@ export function alignBlocksWithPins(layout: LayoutResult): LayoutResult {
     if (!isBlock(mover) || mover.inPins.length + mover.outPins.length > 0 || wiresAt(mover.id) !== 1) {
       return result;
     }
-    const anchor = findPinAnchor(partner, direction, pin);
-    if (!anchor) return result;
+    const pinAnchor = findPinAnchor(partner, direction, pin);
+    if (!pinAnchor) return result;
 
     // Main axis: the pin's outward direction. Cross axis: the one the block slides along.
-    const main: Axis = anchor.outward[0] === 0 ? 1 : 0;
+    const main: Axis = pinAnchor.outward[0] === 0 ? 1 : 0;
     const cross: Axis = main === 0 ? 1 : 0;
-    const sign = anchor.outward[main];
-    const tip: Point = [anchor.x, anchor.y];
+    const sign = pinAnchor.outward[main];
+    const tip: Point = [pinAnchor.x, pinAnchor.y];
     const halfSize = (main === 0 ? mover.w : mover.h) / 2;
     if ((centreOf(mover)[main] - tip[main]) * sign - halfSize < ARROW_APPROACH) return result;
 
@@ -55,7 +57,7 @@ export function alignBlocksWithPins(layout: LayoutResult): LayoutResult {
     const others = result.nodes.filter(n => n.id !== mover.id);
     if (others.some(n => overlap(box, grow(boxOf(n), NODE_NODE)))) return result;
 
-    const border = withAxis(tip, main, centreOf(moved)[main] - sign * halfSize);
+    const border = anchor(moved, oppositeSide(pinAnchor.side));
     const straight: Point[] = direction === "in" ? [border, tip] : [tip, border];
     const otherWires = result.routedEdges.filter((_, j) => j !== i);
     if (!pathClearsBoxes(straight, others.filter(n => n.id !== partner.id).map(boxOf), 2)) return result;
