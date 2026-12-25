@@ -165,12 +165,25 @@ function changedPinOrder(
   );
 }
 
+function collectPinOrders(
+  nodes: readonly GNode[],
+  pinsOf: (node: GNode) => readonly string[],
+  positionOf: (node: GNode) => ((pin: string) => O.Option<number>) | undefined,
+): ReadonlyMap<string, string[]> {
+  return new Map(nodes.flatMap(node => {
+    const pins = pinsOf(node);
+    const position = pins.length >= 2 ? positionOf(node) : undefined;
+    return position
+      ? pipe(changedPinOrder(pins, position), O.map(order => [node.id, order] as const), RA.fromOption)
+      : [];
+  }));
+}
+
 export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
-  return new Map(nodes.flatMap(node => {
-    if (node.outPins.length < 2) return [];
+  return collectPinOrders(nodes, node => node.outPins, node => {
     const outgoing = flows.objectOutgoing.get(node.id) ?? [];
-    const positionOf = (pin: string): O.Option<number> => {
+    return (pin: string): O.Option<number> => {
       if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return O.none;
       return pipe(
         uniqueFeed(outgoing.filter(edge => edge.srcPin === pin)),
@@ -184,14 +197,7 @@ export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): Reado
         }),
       );
     };
-    return pipe(
-      changedPinOrder(node.outPins, positionOf),
-      O.match(
-        (): readonly (readonly [string, string[]])[] => [],
-        ordered => [[node.id, ordered] as const],
-      ),
-    );
-  }));
+  });
 }
 
 export function inputOrders(
@@ -206,11 +212,10 @@ export function inputOrders(
   const size = horizontal ? "h" : "w";
   const inputSide = defaultPinSide("in", rankdir);
   const outputSide = defaultPinSide("out", rankdir);
-  return new Map(nodes.flatMap(node => {
-    if (node.inPins.length < 2) return [];
+  return collectPinOrders(nodes, node => node.inPins, node => {
     const incoming = flows.objectIncoming.get(node.id) ?? [];
-    if (incoming.length !== node.inPins.length) return [];
-    const positionOf = (pin: string): O.Option<number> => {
+    if (incoming.length !== node.inPins.length) return undefined;
+    return (pin: string): O.Option<number> => {
       if (node.pinBoxes?.in[pin]?.side !== inputSide) return O.none;
       return pipe(
         uniqueFeed(incoming.filter(edge => edge.dstPin === pin)),
@@ -226,14 +231,7 @@ export function inputOrders(
         }),
       );
     };
-    return pipe(
-      changedPinOrder(node.inPins, positionOf),
-      O.match(
-        (): readonly (readonly [string, string[]])[] => [],
-        ordered => [[node.id, ordered] as const],
-      ),
-    );
-  }));
+  });
 }
 
 /** Try pin orders and column widths based on the first ELK placement. */
