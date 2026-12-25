@@ -23,4 +23,13 @@ describe("createSvgDocument", () => {
     expect(svg).toContain("@media (prefers-color-scheme: dark)");
     expect(svg).not.toContain('fill="white"');
   });
+
+  it("keeps multiline titles and their content separated", () => {
+    const svg = createSvgDocument("Primary — Secondary — Third", 300, 50).serialize();
+
+    expect(svg).toMatch(/<text x="150" y="18"[^>]*>Primary<\/text>/);
+    expect(svg).toMatch(/<text x="150" y="35"[^>]*>Secondary<\/text>/);
+    expect(svg).toMatch(/<text x="150" y="51"[^>]*>Third<\/text>/);
+    expect(svg).toContain('transform="translate(0,60) scale(1)"');
+  });
 });

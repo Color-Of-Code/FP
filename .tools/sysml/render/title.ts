@@ -3,7 +3,8 @@
 import { createSvgRoot, renderSvgTree, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
 import { arrowDefs } from "./arrows.ts";
 import { COL, theme, themeCss } from "../types.ts";
-import { linearLayout } from "../lib/linear-layout.ts";
+import { pad } from "../lib/geometry.ts";
+import { vstack } from "../lib/linear-layout.ts";
 import { requireAt } from "../lib/fp.ts";
 
 // Title typography
@@ -50,18 +51,12 @@ function splitTitle(title: string): TitleLine[] {
 
 function lineWidth(line: TitleLine): number {
   const charW = line.primary ? CHAR_W_PRIMARY : CHAR_W_SECONDARY;
-  return Math.ceil(line.text.length * charW) + TITLE_SIDE_PAD * 2;
+  return Math.ceil(line.text.length * charW);
 }
 
 function lineHeight(line: TitleLine): number {
   // Approximate visual height of a single line of text including descenders.
   return Math.round((line.primary ? TITLE_PRIMARY_PT : TITLE_SECONDARY_PT) * 1.25);
-}
-
-function totalTitleHeight(lines: TitleLine[]): number {
-  const bodyH = lines.reduce((acc, line, i) =>
-    acc + lineHeight(line) + (i < lines.length - 1 ? TITLE_LINE_GAP : 0), 0);
-  return TITLE_PAD_TOP + bodyH + TITLE_PAD_BOTTOM;
 }
 
 /** Create a standalone SVG document shell and translated diagram content group. */
@@ -71,10 +66,13 @@ export function createSvgDocument(
   H: number,
   content: SvgChild = [],
 ): SvgDocument {
-  const lines     = splitTitle(title);
-  const titleH    = totalTitleHeight(lines);
-  const titleNeed = Math.max(0, ...lines.map(lineWidth));
-  const canvasW   = Math.max(W, titleNeed);
+  const lines = splitTitle(title);
+  const titleLayout = vstack(lines.map(line => ({ w: lineWidth(line), h: lineHeight(line) })), TITLE_LINE_GAP);
+  const titleBox = pad(titleLayout.box, {
+    top: TITLE_PAD_TOP, right: TITLE_SIDE_PAD, bottom: TITLE_PAD_BOTTOM, left: TITLE_SIDE_PAD,
+  });
+  const titleH = titleBox.h;
+  const canvasW = Math.max(W, titleBox.w);
   const contentScale = W > 0 ? canvasW / W : 1;
   const totalH    = Math.ceil(H * contentScale) + titleH;
 
@@ -84,13 +82,8 @@ export function createSvgDocument(
   });
 
   const titleElements = lines.map((line, i) => {
-    const y = requireAt(linearLayout(
-      lines.map(lineHeight),
-      TITLE_LINE_GAP,
-      TITLE_PAD_TOP,
-    ).starts, i);
-    const lh = lineHeight(line);
-    const baselineY = y + Math.round(lh * 0.78);
+    const box = requireAt(titleLayout.children, i);
+    const baselineY = TITLE_PAD_TOP + box.y - box.h / 2 + Math.round(box.h * 0.78);
     return svgText(line.text, {
       x: canvasW / 2,
       y: baselineY,
