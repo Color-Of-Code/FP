@@ -444,10 +444,10 @@ export function verticalLaneLayout(
     return { lane, members, width };
   });
   const cells = columns.flatMap(column => column.members);
-  const rows = [...new Set(cells.map(cell => cell.row))].sort((a, b) => a - b);
-  const heights = rows.map(row => Math.max(...cells.filter(c => c.row === row).map(c => c.node.h)));
+  const rows = [...Map.groupBy(cells, cell => cell.row)].toSorted(([a], [b]) => a - b);
+  const heights = rows.map(([, members]) => Math.max(...members.map(({ node }) => node.h)));
   const rowLayout = linearLayout(heights, LANE_COLUMN_GAP, LANE_HEADER_H + ALIGNED_HEADER_GAP);
-  const rowY = new Map(rows.map((row, i) => [row, requireAt(rowLayout.centers, i)]));
+  const rowY = new Map(rows.map(([row], i) => [row, requireAt(rowLayout.centers, i)]));
   const totalH = LANE_HEADER_H + ALIGNED_HEADER_GAP + rowLayout.extent + LANE_PAD_Y;
   const columnLayout = linearLayout(columns.map(column => column.width), 0);
   const totalW = columnLayout.extent;

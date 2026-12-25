@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type {
   ControlFlowEdge, GNode, GEdge, NoteAttachmentEdge, ObjectFlowEdge,
 } from "./types.ts";
+import { ARROW_APPROACH } from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
@@ -321,6 +322,39 @@ describe("verticalLaneLayout", () => {
     expect(a!.y).toBeLessThan(b!.y);
     expect(b!.y).toBe(c!.y);
     expect(result.totalW).toBe(second!.x + second!.w);
+  });
+
+  it("orders sparse slots and sizes each shared row to its tallest member", () => {
+    const nodes = [
+      makeNode({ id: "a", h: 20 }),
+      makeNode({ id: "b", h: 10 }),
+      makeNode({ id: "c", h: 60 }),
+      makeNode({ id: "d", h: 30 }),
+    ];
+    const lanes: LaneSpec[] = [
+      { id: "first", members: ["a", "b"], memberSlots: [9, 2] },
+      { id: "second", members: ["c", "d"], memberSlots: [9, 5] },
+    ];
+    const result = verticalLaneLayout(nodes, buildContext(nodes, [], "TB", lanes));
+    const [a, b, c, d] = result.nodes;
+    const gap = 2 * ARROW_APPROACH;
+
+    expect(a!.y).toBe(c!.y);
+    expect(d!.y - b!.y).toBe(10 / 2 + gap + 30 / 2);
+    expect(a!.y - d!.y).toBe(30 / 2 + gap + 60 / 2);
+  });
+
+  it("preserves empty layouts and rejects duplicate slots within a lane", () => {
+    const empty: LaneSpec[] = [{ id: "empty", members: [] }];
+    const result = verticalLaneLayout([], buildContext([], [], "TB", empty));
+    expect(result.nodes).toEqual([]);
+    expect(result.laneGeoms).toHaveLength(1);
+    expect(Number.isFinite(result.totalH)).toBe(true);
+
+    const nodes = [makeNode({ id: "a" }), makeNode({ id: "b" })];
+    const duplicate: LaneSpec[] = [{ id: "same", members: ["a", "b"], memberSlots: [3, 3] }];
+    expect(() => verticalLaneLayout(nodes, buildContext(nodes, [], "TB", duplicate)))
+      .toThrow("Vertical lane 'same' needs distinct member slots");
   });
 });
 
