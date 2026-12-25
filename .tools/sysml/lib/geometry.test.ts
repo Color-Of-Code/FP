@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, grow, overlap, segmentBox, square, translate, union } from "./geometry.ts";
+import {
+  boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, square, translate, union,
+} from "./geometry.ts";
 
 describe("geometry primitives", () => {
+  it.each([
+    ["UP", [0, -1]],
+    ["DOWN", [0, 1]],
+    ["LEFT", [-1, 0]],
+    ["RIGHT", [1, 0]],
+  ] as const)("defines the %s outward unit vector", (side, vector) => {
+    expect(SIDE_OUTWARD[side]).toEqual(vector);
+    expect(Math.hypot(...SIDE_OUTWARD[side])).toBe(1);
+  });
+
   it("creates a node box from centre and size", () => {
     expect(boxOf({ x: 10, y: 20, w: 8, h: 6 })).toEqual({
       x0: 6, y0: 17, x1: 14, y1: 23,

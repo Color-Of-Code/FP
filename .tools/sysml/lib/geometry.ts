@@ -1,5 +1,14 @@
+import type { Side } from "../model/graph.ts";
+
 export type Point = readonly [number, number];
 export type Vec = readonly [number, number];
+
+export const SIDE_OUTWARD: Readonly<Record<Side, Vec>> = {
+  UP: [0, -1],
+  DOWN: [0, 1],
+  LEFT: [-1, 0],
+  RIGHT: [1, 0],
+};
 
 export interface Bounds {
   readonly x0: number;
