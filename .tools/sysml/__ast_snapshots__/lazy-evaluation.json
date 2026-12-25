@@ -13,102 +13,53 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "EvaluateNow",
+          "name": "Compute",
           "parameters": [
             {
               "kind": "parameter",
-              "id": "arguments",
-              "direction": "in",
-              "typeLabel": "1 + 1, 2 * 3"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
+              "id": "result",
               "direction": "out",
-              "label": "",
-              "typeLabel": "2, 6"
+              "label": ""
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "CallWithValues",
+          "name": "Pick",
           "parameters": [
             {
               "kind": "parameter",
-              "id": "arguments",
-              "direction": "in",
-              "typeLabel": "2, 6"
+              "id": "x",
+              "direction": "in"
             },
             {
               "kind": "parameter",
-              "id": "_",
+              "id": "y",
+              "direction": "in"
+            },
+            {
+              "kind": "parameter",
+              "id": "result",
               "direction": "out",
-              "label": "",
-              "typeLabel": "f(2, 6)"
+              "label": ""
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "Defer",
+          "name": "Force",
           "parameters": [
             {
               "kind": "parameter",
-              "id": "arguments",
+              "id": "thunk",
               "direction": "in",
-              "typeLabel": "1 + 1, 2 * 3"
+              "label": ""
             },
             {
               "kind": "parameter",
-              "id": "_",
+              "id": "result",
               "direction": "out",
-              "label": "",
-              "typeLabel": "thunks"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Demand",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "thunks",
-              "direction": "in",
-              "typeLabel": "thunks"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "only the demanded argument is forced"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "Take",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "stream",
-              "direction": "in",
-              "typeLabel": "0 : 1 : 2 : …"
-            },
-            {
-              "kind": "parameter",
-              "id": "count",
-              "direction": "in",
-              "typeLabel": "5"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "[0, 1, 2, 3, 4]"
+              "label": ""
             }
           ]
         },
@@ -120,68 +71,106 @@
             "actions": [
               {
                 "kind": "action",
-                "id": "eager",
-                "type": "EvaluateNow",
-                "definition": "LazyEvaluation::EvaluateNow"
+                "id": "addNow",
+                "type": "Compute",
+                "definition": "LazyEvaluation::Compute",
+                "label": "1 + 1",
+                "laneId": "eager",
+                "laneLabel": "Eager: evaluate arguments, then call",
+                "laneMemberOrder": 0
               },
               {
                 "kind": "action",
-                "id": "call",
-                "type": "CallWithValues",
-                "definition": "LazyEvaluation::CallWithValues"
+                "id": "multiplyNow",
+                "type": "Compute",
+                "definition": "LazyEvaluation::Compute",
+                "label": "2 * 3",
+                "laneId": "eager",
+                "laneMemberOrder": 0
               },
               {
                 "kind": "action",
-                "id": "defer",
-                "type": "Defer",
-                "definition": "LazyEvaluation::Defer"
+                "id": "pickEager",
+                "type": "Pick",
+                "definition": "LazyEvaluation::Pick",
+                "label": "pick",
+                "laneId": "eager",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
-                "id": "demand",
-                "type": "Demand",
-                "definition": "LazyEvaluation::Demand"
+                "id": "pickLazy",
+                "type": "Pick",
+                "definition": "LazyEvaluation::Pick",
+                "label": "pick",
+                "laneId": "lazy",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
-                "id": "takeFive",
-                "type": "Take",
-                "definition": "LazyEvaluation::Take"
+                "id": "force",
+                "type": "Force",
+                "definition": "LazyEvaluation::Force",
+                "label": "force: 1 + 1",
+                "laneId": "lazy",
+                "laneMemberOrder": 2
               }
             ],
             "items": [
               {
                 "kind": "item",
-                "id": "expressions",
+                "id": "eagerResult",
                 "features": [
                   {
                     "id": "value",
-                    "direction": "out"
+                    "direction": "in"
                   }
                 ],
-                "label": "f(1 + 1, 2 * 3)"
+                "label": "2",
+                "role": "value",
+                "laneId": "eager",
+                "laneMemberOrder": 3
               },
               {
                 "kind": "item",
-                "id": "naturals",
+                "id": "addThunk",
                 "features": [
                   {
                     "id": "value",
                     "direction": "out"
                   }
                 ],
-                "label": "nats = 0 : 1 : 2 : …"
+                "label": "thunk: 1 + 1",
+                "laneId": "lazy",
+                "laneLabel": "Lazy: call, then evaluate what is used",
+                "laneMemberOrder": 0
               },
               {
                 "kind": "item",
-                "id": "count",
+                "id": "multiplyThunk",
                 "features": [
                   {
                     "id": "value",
                     "direction": "out"
                   }
                 ],
-                "label": "5"
+                "label": "thunk: 2 * 3",
+                "laneId": "lazy",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "lazyResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "2",
+                "role": "value",
+                "laneId": "lazy",
+                "laneMemberOrder": 3
               }
             ],
             "decisions": [],
@@ -189,39 +178,89 @@
             "flows": [
               {
                 "kind": "flow",
-                "from": "expressions.value",
-                "to": "eager.arguments"
+                "from": "addNow.result",
+                "to": "pickEager.x",
+                "label": "x = 2"
               },
               {
                 "kind": "flow",
-                "from": "eager._",
-                "to": "call.arguments"
+                "from": "multiplyNow.result",
+                "to": "pickEager.y",
+                "label": "y = 6"
               },
               {
                 "kind": "flow",
-                "from": "expressions.value",
-                "to": "defer.arguments"
+                "from": "pickEager.result",
+                "to": "eagerResult.value"
               },
               {
                 "kind": "flow",
-                "from": "defer._",
-                "to": "demand.thunks"
+                "from": "addThunk.value",
+                "to": "pickLazy.x",
+                "label": "x"
               },
               {
                 "kind": "flow",
-                "from": "naturals.value",
-                "to": "takeFive.stream"
+                "from": "multiplyThunk.value",
+                "to": "pickLazy.y",
+                "label": "y"
               },
               {
                 "kind": "flow",
-                "from": "count.value",
-                "to": "takeFive.count"
+                "from": "pickLazy.result",
+                "to": "force.thunk",
+                "label": "thunk: 1 + 1"
+              },
+              {
+                "kind": "flow",
+                "from": "force.result",
+                "to": "lazyResult.value"
               }
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
-            "shows": {},
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "eager",
+                "label": "Eager: evaluate arguments, then call",
+                "members": [
+                  "addNow",
+                  "multiplyNow",
+                  "pickEager",
+                  "eagerResult"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  3
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "lazy",
+                "label": "Lazy: call, then evaluate what is used",
+                "members": [
+                  "addThunk",
+                  "multiplyThunk",
+                  "pickLazy",
+                  "force",
+                  "lazyResult"
+                ],
+                "memberOrders": [
+                  0,
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              }
+            ],
+            "shows": {
+              "eagerResult": "value",
+              "lazyResult": "value"
+            },
             "tooltips": {}
           }
         }
@@ -235,7 +274,8 @@
             "LazyEvaluation::EvaluationStrategies"
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
-          "title": " Eager and lazy evaluation defer work differently "
+          "title": " Lazy evaluation runs only the argument that is used ",
+          "alignLaneColumns": true
         }
       ]
     }

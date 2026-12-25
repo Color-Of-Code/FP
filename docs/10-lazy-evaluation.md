@@ -1,14 +1,39 @@
 # 10. Lazy Evaluation
 
-**Lazy evaluation** (also called _non-strict_ or _call-by-need_) delays computing a value until the
-result is actually needed. The unevaluated expression is stored in a **thunk**; the first time its
-value is demanded the thunk is forced, the result is cached, and subsequent accesses return the
-cached value for free. The opposite strategy — computing every argument as soon as it is bound — is
-called **eager** (or _strict_) evaluation. Understanding the difference is essential before
-exploring [11. Semigroup & Monoid](./11-semigroup-monoid.md) and [16. Fold](./16-fold.md), where
-evaluation order determines whether folds terminate.
+**Lazy evaluation** (also called _non-strict_ evaluation) delays computing a value until the result
+is actually needed. The opposite strategy, **eager** (or _strict_) evaluation, computes every
+argument before the function body runs. Understanding the difference is essential before exploring
+[11. Semigroup & Monoid](./11-semigroup-monoid.md) and [16. Fold](./16-fold.md), where evaluation
+order determines whether folds terminate.
 
-![Eager and lazy evaluation defer work differently](10-lazy-evaluation/lazy-evaluation.svg)
+Take `pick x y = x`, which returns its first argument, and call `pick (1 + 1) (2 * 3)`. Where does
+the arithmetic happen?
+
+![Lazy evaluation runs only the argument that is used](10-lazy-evaluation/lazy-evaluation.svg)
+
+Eager evaluation computes `2` and `6` before the call, so `2 * 3` runs even though `pick` discards
+it. Lazy evaluation passes both expressions in unevaluated. `pick` returns the first one, and
+`1 + 1` runs only when its result is used. `2 * 3` never runs.
+
+## Thunks
+
+A **thunk** is an unevaluated expression stored as a value: the code to run plus the variables it
+refers to, with no parameters. **Forcing** a thunk runs that code. Under _call-by-need_, the thunk
+then stores its result, so later uses read the cached value. Under _call-by-name_, every use runs
+the code again.
+
+Thunks are not specific to Haskell. The term dates from 1961, when it described how to compile ALGOL
+60's call-by-name parameters. Languages differ in who creates them:
+
+| Created by                       | Examples                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Compiler, for any expression     | Haskell: GHC creates thunks for unevaluated expressions; its strictness analysis avoids many of them                                                                                 |
+| Compiler, for marked parameters  | Scala by-name parameters (`x: => Int`), Swift `@autoclosure`                                                                                                                         |
+| Programmer, as an explicit value | A zero-argument function (`() => 2 * 3`, `lambda: 2 * 3`) recomputes on each call; `Lazy<T>` (C#), `lazy` (F#), and `LazyLock`/`OnceLock` (Rust) also cache the result after one run |
+
+In an eager language, you create and force thunks yourself, usually as zero-argument closures. (C++
+compilers and linkers also use “thunk” for small adapter functions, such as adjusting `this` for a
+virtual call; that meaning is unrelated.)
 
 ## Comparison
 
@@ -57,30 +82,28 @@ and False _ = False  -- second argument never forced
 
 ## Motivation
 
-```text
--- without laziness: must materialise all elements before filtering
---
--- prime candidates up to 1 000 000:
-candidates = [2..1000000]          -- allocate 1M elements
-primes     = filter isPrime candidates  -- allocate up to 1M elements
-first5     = take 5 primes         -- discard all but 5
---
--- Space: O(N).  All three lists exist simultaneously.
-```
+Find the first three primes. Eager evaluation must finish each step before the next one starts:
 
 ```text
--- with laziness: elements generated on demand, one at a time
---
--- prime candidates — infinite; nothing allocated yet
-candidates = [2..]
-primes     = filter isPrime candidates  -- no allocation yet
-first5     = take 5 primes  -- forces exactly enough elements to find 5 primes
---
--- Space: O(1) working set (current element + thunk chain).
--- Works even if the source is infinite.
+-- eager: each step builds a whole list
+candidates = [2..1000]                 -- 999 numbers
+primes     = filter isPrime candidates -- tests all 999; stores 168 primes
+first3     = take 3 primes             -- [2, 3, 5]; the other 165 are discarded
 ```
 
-![Lazy pipelines stop when enough results are demanded](10-lazy-evaluation/lazy-evaluation-motivation.svg)
+Lazy evaluation lets `take` ask for values one at a time, so the source can even be infinite:
+
+```text
+-- lazy: take pulls only what it needs
+candidates = [2..]                     -- infinite; nothing computed yet
+primes     = filter isPrime candidates -- nothing tested yet
+first3     = take 3 primes             -- tests 2, 3, 4, 5, then stops: [2, 3, 5]
+```
+
+![Lazy evaluation stops pulling after three primes](10-lazy-evaluation/lazy-evaluation-motivation.svg)
+
+The eager version stores a list of 168 primes; the lazy version passes each prime straight to
+`take`. Eager work grows with the bound `1000`; lazy work grows with how many results are requested.
 
 ## Examples
 
@@ -238,7 +261,7 @@ result = False and (1 / 0)   # no ZeroDivisionError
 ### Haskell
 
 ```hs
--- Haskell is lazy by default — every value is a thunk until forced.
+-- Haskell is lazy by default — an expression stays a thunk until its value is needed.
 
 -- Infinite list of natural numbers — defined in terms of itself
 nats :: [Int]

@@ -204,6 +204,29 @@ function pullTerminalSinks(
   };
 }
 
+const edgeLabelWidth = (label: string): number =>
+  Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12;
+
+/**
+ * Horizontal gap between two adjacent aligned columns. Labeled wires need
+ * their label width; wires fanning into one node also need room to bend.
+ */
+function columnGap(
+  edges: readonly GEdge[],
+  laneColumnOf: LayoutContext["laneColumnOf"],
+  previous: number,
+  column: number,
+): number {
+  const crossing = edges.filter(edge => {
+    if (isNoteAttachment(edge)) return false;
+    const a = laneColumnOf.get(edge.from), b = laneColumnOf.get(edge.to);
+    return (a === previous && b === column) || (b === previous && a === column);
+  });
+  const fansIn = (edge: GEdge): boolean => crossing.filter(other => other.to === edge.to).length > 1;
+  return Math.max(LANE_COLUMN_GAP, ...crossing.flatMap(edge =>
+    edge.label ? [edgeLabelWidth(edge.label) + (fansIn(edge) ? LANE_COLUMN_GAP : 0)] : []));
+}
+
 /** Align members with the same declared order into shared columns. */
 function alignLaneColumns(
   edges: readonly GEdge[],
@@ -218,14 +241,7 @@ function alignLaneColumns(
     const positions = columns.reduce<number[]>((xs, column, i) => {
       const width = requireAt(widths, i);
       if (i === 0) return [30 + width / 2];
-      const previous = requireAt(columns, i - 1);
-      const gap = Math.max(LANE_COLUMN_GAP, ...edges.flatMap(edge => {
-        if (isNoteAttachment(edge)) return [];
-        const { from, to, label } = edge;
-        const a = laneColumnOf.get(from), b = laneColumnOf.get(to);
-        const crossesGap = (a === previous && b === column) || (b === previous && a === column);
-        return crossesGap && label ? [Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12] : [];
-      }));
+      const gap = columnGap(edges, laneColumnOf, requireAt(columns, i - 1), column);
       return [...xs, requireAt(xs, i - 1) + requireAt(widths, i - 1) / 2 + gap + width / 2];
     }, []);
     const centerOf = new Map(columns.map((column, i) => [column, requireAt(positions, i)]));

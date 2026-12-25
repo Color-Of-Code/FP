@@ -13,159 +13,63 @@
       "actionDefs": [
         {
           "kind": "actionDef",
-          "name": "MaterializeFilter",
+          "name": "Step",
           "parameters": [
             {
               "kind": "parameter",
               "id": "values",
               "direction": "in",
-              "typeLabel": "N records"
+              "label": ""
             },
             {
               "kind": "parameter",
-              "id": "_",
+              "id": "result",
               "direction": "out",
-              "label": "",
-              "typeLabel": "materialized filtered list"
+              "label": ""
             }
           ]
         },
         {
           "kind": "actionDef",
-          "name": "MaterializeMap",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "values",
-              "direction": "in",
-              "typeLabel": "filtered list"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "materialized mapped list"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "EagerTake",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "values",
-              "direction": "in",
-              "typeLabel": "mapped list"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "first 10 (after processing all N)"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "LazyFilter",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "values",
-              "direction": "in",
-              "typeLabel": "source"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "filtered values on demand"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "LazyMap",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "values",
-              "direction": "in",
-              "typeLabel": "filtered values"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "mapped values on demand"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "LazyTake",
-          "parameters": [
-            {
-              "kind": "parameter",
-              "id": "values",
-              "direction": "in",
-              "typeLabel": "mapped values"
-            },
-            {
-              "kind": "parameter",
-              "id": "_",
-              "direction": "out",
-              "label": "",
-              "typeLabel": "10 results; stop pulling"
-            }
-          ]
-        },
-        {
-          "kind": "actionDef",
-          "name": "SequenceProcessing",
+          "name": "FirstThreePrimes",
           "parameters": [],
           "body": {
             "actions": [
               {
                 "kind": "action",
                 "id": "eagerFilter",
-                "type": "MaterializeFilter",
-                "definition": "LazyEvaluationMotivation::MaterializeFilter"
-              },
-              {
-                "kind": "action",
-                "id": "eagerMap",
-                "type": "MaterializeMap",
-                "definition": "LazyEvaluationMotivation::MaterializeMap"
+                "type": "Step",
+                "definition": "LazyEvaluationMotivation::Step",
+                "label": "filter isPrime",
+                "laneId": "eager",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
                 "id": "eagerTake",
-                "type": "EagerTake",
-                "definition": "LazyEvaluationMotivation::EagerTake"
+                "type": "Step",
+                "definition": "LazyEvaluationMotivation::Step",
+                "label": "take 3",
+                "laneId": "eager",
+                "laneMemberOrder": 3
               },
               {
                 "kind": "action",
-                "id": "filter",
-                "type": "LazyFilter",
-                "definition": "LazyEvaluationMotivation::LazyFilter"
+                "id": "lazyFilter",
+                "type": "Step",
+                "definition": "LazyEvaluationMotivation::Step",
+                "label": "filter isPrime",
+                "laneId": "lazy",
+                "laneMemberOrder": 1
               },
               {
                 "kind": "action",
-                "id": "map",
-                "type": "LazyMap",
-                "definition": "LazyEvaluationMotivation::LazyMap"
-              },
-              {
-                "kind": "action",
-                "id": "take",
-                "type": "LazyTake",
-                "definition": "LazyEvaluationMotivation::LazyTake"
+                "id": "lazyTake",
+                "type": "Step",
+                "definition": "LazyEvaluationMotivation::Step",
+                "label": "take 3",
+                "laneId": "lazy",
+                "laneMemberOrder": 3
               }
             ],
             "items": [
@@ -178,7 +82,37 @@
                     "direction": "out"
                   }
                 ],
-                "label": "load N records"
+                "label": "[2..1000]",
+                "laneId": "eager",
+                "laneLabel": "Eager: each step finishes a whole list",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "storedPrimes",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "inout"
+                  }
+                ],
+                "label": "168 primes",
+                "laneId": "eager",
+                "laneMemberOrder": 2
+              },
+              {
+                "kind": "item",
+                "id": "eagerResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[2, 3, 5]",
+                "role": "value",
+                "laneId": "eager",
+                "laneMemberOrder": 4
               },
               {
                 "kind": "item",
@@ -189,7 +123,24 @@
                     "direction": "out"
                   }
                 ],
-                "label": "source (possibly infinite)"
+                "label": "[2..]",
+                "laneId": "lazy",
+                "laneLabel": "Lazy: take pulls one value at a time",
+                "laneMemberOrder": 0
+              },
+              {
+                "kind": "item",
+                "id": "lazyResult",
+                "features": [
+                  {
+                    "id": "value",
+                    "direction": "in"
+                  }
+                ],
+                "label": "[2, 3, 5]",
+                "role": "value",
+                "laneId": "lazy",
+                "laneMemberOrder": 4
               }
             ],
             "decisions": [],
@@ -198,38 +149,79 @@
               {
                 "kind": "flow",
                 "from": "eagerSource.value",
-                "to": "eagerFilter.values"
+                "to": "eagerFilter.values",
+                "label": "999 numbers"
               },
               {
                 "kind": "flow",
-                "from": "eagerFilter._",
-                "to": "eagerMap.values"
+                "from": "eagerFilter.result",
+                "to": "storedPrimes.value"
               },
               {
                 "kind": "flow",
-                "from": "eagerMap._",
+                "from": "storedPrimes.value",
                 "to": "eagerTake.values"
               },
               {
                 "kind": "flow",
+                "from": "eagerTake.result",
+                "to": "eagerResult.value"
+              },
+              {
+                "kind": "flow",
                 "from": "lazySource.value",
-                "to": "filter.values"
+                "to": "lazyFilter.values",
+                "label": "2, 3, 4, 5"
               },
               {
                 "kind": "flow",
-                "from": "filter._",
-                "to": "map.values"
+                "from": "lazyFilter.result",
+                "to": "lazyTake.values",
+                "label": "2, 3, 5"
               },
               {
                 "kind": "flow",
-                "from": "map._",
-                "to": "take.values"
+                "from": "lazyTake.result",
+                "to": "lazyResult.value"
               }
             ],
             "successions": [],
             "notes": [],
-            "lanes": [],
-            "shows": {},
+            "lanes": [
+              {
+                "kind": "lane",
+                "id": "eager",
+                "label": "Eager: each step finishes a whole list",
+                "members": [
+                  "eagerSource",
+                  "eagerFilter",
+                  "storedPrimes",
+                  "eagerTake",
+                  "eagerResult"
+                ]
+              },
+              {
+                "kind": "lane",
+                "id": "lazy",
+                "label": "Lazy: take pulls one value at a time",
+                "members": [
+                  "lazySource",
+                  "lazyFilter",
+                  "lazyTake",
+                  "lazyResult"
+                ],
+                "memberOrders": [
+                  0,
+                  1,
+                  3,
+                  4
+                ]
+              }
+            ],
+            "shows": {
+              "eagerResult": "value",
+              "lazyResult": "value"
+            },
             "tooltips": {}
           }
         }
@@ -240,10 +232,11 @@
           "packageName": "LazyEvaluationMotivation",
           "viewType": "FpDiagram::FpActivityView",
           "exposes": [
-            "LazyEvaluationMotivation::SequenceProcessing"
+            "LazyEvaluationMotivation::FirstThreePrimes"
           ],
           "rendering": "FpDiagram::fpActivityDiagram",
-          "title": " Lazy pipelines stop when enough results are demanded "
+          "title": " Lazy evaluation stops pulling after three primes ",
+          "alignLaneColumns": true
         }
       ]
     }

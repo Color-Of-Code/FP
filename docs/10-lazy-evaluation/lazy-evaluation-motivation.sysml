@@ -1,116 +1,103 @@
 package LazyEvaluationMotivation {
     private import FpDiagram::*;
 
-    action def MaterializeFilter {
+    action def Step {
         in values {
-            @FpNodePresentation {
-                :>> typeLabel = "N records";
-            }
+            @FpNodePresentation { :>> label = ""; }
         }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "materialized filtered list";
-                :>> label = "";
-            }
-        }
-    }
-    action def MaterializeMap {
-        in values {
-            @FpNodePresentation {
-                :>> typeLabel = "filtered list";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "materialized mapped list";
-                :>> label = "";
-            }
-        }
-    }
-    action def EagerTake {
-        in values {
-            @FpNodePresentation {
-                :>> typeLabel = "mapped list";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "first 10 (after processing all N)";
-                :>> label = "";
-            }
-        }
-    }
-    action def LazyFilter {
-        in values {
-            @FpNodePresentation {
-                :>> typeLabel = "source";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "filtered values on demand";
-                :>> label = "";
-            }
-        }
-    }
-    action def LazyMap {
-        in values {
-            @FpNodePresentation {
-                :>> typeLabel = "filtered values";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "mapped values on demand";
-                :>> label = "";
-            }
-        }
-    }
-    action def LazyTake {
-        in values {
-            @FpNodePresentation {
-                :>> typeLabel = "mapped values";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "10 results; stop pulling";
-                :>> label = "";
-            }
+        out result {
+            @FpNodePresentation { :>> label = ""; }
         }
     }
 
-    action def SequenceProcessing {
+    action def FirstThreePrimes {
         item eagerSource {
             out value;
             @FpNodePresentation {
-                :>> label = "load N records";
+                :>> label = "[2..1000]";
+                :>> laneId = "eager";
+                :>> laneLabel = "Eager: each step finishes a whole list";
+                :>> laneMemberOrder = "0";
             }
         }
-        action eagerFilter : MaterializeFilter;
-        action eagerMap : MaterializeMap;
-        action eagerTake : EagerTake;
+        action eagerFilter : Step {
+            @FpNodePresentation {
+                :>> label = "filter isPrime";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        item storedPrimes {
+            inout value;
+            @FpNodePresentation {
+                :>> label = "168 primes";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        action eagerTake : Step {
+            @FpNodePresentation {
+                :>> label = "take 3";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        item eagerResult {
+            in value;
+            @FpNodePresentation {
+                :>> label = "[2, 3, 5]";
+                :>> role = "value";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "4";
+            }
+        }
+
         item lazySource {
             out value;
             @FpNodePresentation {
-                :>> label = "source (possibly infinite)";
+                :>> label = "[2..]";
+                :>> laneId = "lazy";
+                :>> laneLabel = "Lazy: take pulls one value at a time";
+                :>> laneMemberOrder = "0";
             }
         }
-        action 'filter' : LazyFilter;
-        action map : LazyMap;
-        action take : LazyTake;
+        action lazyFilter : Step {
+            @FpNodePresentation {
+                :>> label = "filter isPrime";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action lazyTake : Step {
+            @FpNodePresentation {
+                :>> label = "take 3";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "3";
+            }
+        }
+        item lazyResult {
+            in value;
+            @FpNodePresentation {
+                :>> label = "[2, 3, 5]";
+                :>> role = "value";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "4";
+            }
+        }
 
-        flow from eagerSource.value to eagerFilter.values;
-        flow from eagerFilter._ to eagerMap.values;
-        flow from eagerMap._ to eagerTake.values;
-        flow from lazySource.value to 'filter'.values;
-        flow from 'filter'._ to map.values;
-        flow from map._ to take.values;
+        flow from eagerSource.value to eagerFilter.values { @FpEdgePresentation { :>> label = "999 numbers"; } }
+        flow from eagerFilter.result to storedPrimes.value;
+        flow from storedPrimes.value to eagerTake.values;
+        flow from eagerTake.result to eagerResult.value;
+        flow from lazySource.value to lazyFilter.values { @FpEdgePresentation { :>> label = "2, 3, 4, 5"; } }
+        flow from lazyFilter.result to lazyTake.values { @FpEdgePresentation { :>> label = "2, 3, 5"; } }
+        flow from lazyTake.result to lazyResult.value;
     }
 
     view diagram : FpActivityView {
-        doc /* Lazy pipelines stop when enough results are demanded */
-        expose SequenceProcessing;
+        @FpViewPresentation { :>> alignLaneColumns = "true"; }
+        doc /* Lazy evaluation stops pulling after three primes */
+        expose FirstThreePrimes;
         render fpActivityDiagram;
     }
 }

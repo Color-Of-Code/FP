@@ -1,112 +1,113 @@
 package LazyEvaluation {
     private import FpDiagram::*;
 
-    action def EvaluateNow {
-        in arguments {
-            @FpNodePresentation {
-                :>> typeLabel = "1 + 1, 2 * 3";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "2, 6";
-                :>> label = "";
-            }
+    action def Compute {
+        out result {
+            @FpNodePresentation { :>> label = ""; }
         }
     }
-    action def CallWithValues {
-        in arguments {
-            @FpNodePresentation {
-                :>> typeLabel = "2, 6";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "f(2, 6)";
-                :>> label = "";
-            }
+    action def Pick {
+        in x;
+        in y;
+        out result {
+            @FpNodePresentation { :>> label = ""; }
         }
     }
-    action def Defer {
-        in arguments {
-            @FpNodePresentation {
-                :>> typeLabel = "1 + 1, 2 * 3";
-            }
+    action def Force {
+        in thunk {
+            @FpNodePresentation { :>> label = ""; }
         }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "thunks";
-                :>> label = "";
-            }
-        }
-    }
-    action def Demand {
-        in thunks {
-            @FpNodePresentation {
-                :>> typeLabel = "thunks";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "only the demanded argument is forced";
-                :>> label = "";
-            }
-        }
-    }
-    action def Take {
-        in stream {
-            @FpNodePresentation {
-                :>> typeLabel = "0 : 1 : 2 : …";
-            }
-        }
-        in count {
-            @FpNodePresentation {
-                :>> typeLabel = "5";
-            }
-        }
-        out _ {
-            @FpNodePresentation {
-                :>> typeLabel = "[0, 1, 2, 3, 4]";
-                :>> label = "";
-            }
+        out result {
+            @FpNodePresentation { :>> label = ""; }
         }
     }
 
     action def EvaluationStrategies {
-        item expressions {
-            out value;
+        action addNow : Compute {
             @FpNodePresentation {
-                :>> label = "f(1 + 1, 2 * 3)";
+                :>> label = "1 + 1";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "0";
+                :>> laneLabel = "Eager: evaluate arguments, then call";
             }
         }
-        action eager : EvaluateNow;
-        action call : CallWithValues;
-        action defer : Defer;
-        action demand : Demand;
-        item naturals {
-            out value;
+        action multiplyNow : Compute {
             @FpNodePresentation {
-                :>> label = "nats = 0 : 1 : 2 : …";
+                :>> label = "2 * 3";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "0";
             }
         }
-        item count {
-            out value;
+        action pickEager : Pick {
             @FpNodePresentation {
-                :>> label = "5";
+                :>> label = "pick";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "1";
             }
         }
-        action takeFive : Take;
+        item eagerResult {
+            in value;
+            @FpNodePresentation {
+                :>> label = "2";
+                :>> role = "value";
+                :>> laneId = "eager";
+                :>> laneMemberOrder = "3";
+            }
+        }
 
-        flow from expressions.value to eager.arguments;
-        flow from eager._ to call.arguments;
-        flow from expressions.value to defer.arguments;
-        flow from defer._ to demand.thunks;
-        flow from naturals.value to takeFive.stream;
-        flow from count.value to takeFive.count;
+        item addThunk {
+            out value;
+            @FpNodePresentation {
+                :>> label = "thunk: 1 + 1";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "0";
+                :>> laneLabel = "Lazy: call, then evaluate what is used";
+            }
+        }
+        item multiplyThunk {
+            out value;
+            @FpNodePresentation {
+                :>> label = "thunk: 2 * 3";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "0";
+            }
+        }
+        action pickLazy : Pick {
+            @FpNodePresentation {
+                :>> label = "pick";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "1";
+            }
+        }
+        action force : Force {
+            @FpNodePresentation {
+                :>> label = "force: 1 + 1";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "2";
+            }
+        }
+        item lazyResult {
+            in value;
+            @FpNodePresentation {
+                :>> label = "2";
+                :>> role = "value";
+                :>> laneId = "lazy";
+                :>> laneMemberOrder = "3";
+            }
+        }
+
+        flow from addNow.result to pickEager.x { @FpEdgePresentation { :>> label = "x = 2"; } }
+        flow from multiplyNow.result to pickEager.y { @FpEdgePresentation { :>> label = "y = 6"; } }
+        flow from pickEager.result to eagerResult.value;
+        flow from addThunk.value to pickLazy.x { @FpEdgePresentation { :>> label = "x"; } }
+        flow from multiplyThunk.value to pickLazy.y { @FpEdgePresentation { :>> label = "y"; } }
+        flow from pickLazy.result to force.thunk { @FpEdgePresentation { :>> label = "thunk: 1 + 1"; } }
+        flow from force.result to lazyResult.value;
     }
 
     view diagram : FpActivityView {
-        doc /* Eager and lazy evaluation defer work differently */
+        @FpViewPresentation { :>> alignLaneColumns = "true"; }
+        doc /* Lazy evaluation runs only the argument that is used */
         expose EvaluationStrategies;
         render fpActivityDiagram;
     }

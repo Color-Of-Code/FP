@@ -167,15 +167,16 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   input order and draw nothing.
 - [placement.ts](../sysml/layout/placement.ts) accepts equal column widths when they add at most 0.5
   units of width. It uses the selected placement's input nodes and width overrides for the pin-order
-  retry, and keeps that retry only if it strictly reduces crossings.
-  For a standalone left-to-right call with a function input and a value input, it can space the
-  pins to match the input rows and grow the action. It keeps the retry only when all three wires
-  are straight and the result is centred.
-  [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas bounds.
-  Top-down activity views place lanes side by side and size each row to its tallest member. In
-  left-to-right views, lower-lane compaction measures each gap from the adjusted predecessor,
-  accounting for edge labels and incoming higher-order function widths without moving members to the
-  right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after placement.
+  retry, and keeps that retry only if it strictly reduces crossings. For a standalone left-to-right
+  call with a function input and a value input, it can space the pins to match the input rows and
+  grow the action. It keeps the retry only when all three wires are straight and the result is
+  centred. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes lane and canvas
+  bounds. Aligned columns are spaced to fit wire labels, plus bend room where labeled wires fan into
+  one node. Top-down activity views place lanes side by side and size each row to its tallest
+  member. In left-to-right views, lower-lane compaction measures each gap from the adjusted
+  predecessor, accounting for edge labels and incoming higher-order function widths without moving
+  members to the right. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after
+  placement.
 - **Lane routing.** Anchored lane rows use ELK's `INTERACTIVE` placement with `mergeEdges = false`;
   merging edges sends horizontal links through the inter-row routing channel. After placement,
   eligible level same-lane links are straightened. ELK's `layerChoiceConstraint` conflicted with

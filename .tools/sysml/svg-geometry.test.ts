@@ -90,6 +90,18 @@ it("moves a vertical wire label off lane headers and blocks", async () => {
     .toEqual([]);
 });
 
+it("leaves room for labeled wires that fan into one node across aligned lane columns", async () => {
+  const file = path.join(repoRoot, "docs/10-lazy-evaluation/lazy-evaluation.sysml");
+  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "lazy-evaluation");
+
+  ["x = 2", "y = 6"].forEach(label => {
+    const d = new RegExp(`<path d="([^"]+)"[^>]+/>\\s*<text[^>]+>${label}</text>`).exec(svg)?.[1] ?? "";
+    const xs = [...d.matchAll(/([\d.]+),[\d.]+/g)].map(([, x]) => Number(x));
+    expect(xs.length, label).toBeGreaterThan(1);
+    expect(xs.every((x, i) => i === 0 || x >= xs[i - 1]!), `${label} doubles back: ${d}`).toBe(true);
+  });
+});
+
 it("straightens writer's log bypass once the result wire frees its pin slot", async () => {
   const file = path.join(repoRoot, "docs/monads/writer/writer-ibd.sysml");
   const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "writer-ibd");
