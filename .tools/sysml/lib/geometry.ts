@@ -22,6 +22,13 @@ export interface CenteredBox extends Size {
 
 export type SizedPoint = CenteredBox;
 
+export const square = (center: Point, size: number): CenteredBox => ({
+  x: center[0],
+  y: center[1],
+  w: size,
+  h: size,
+});
+
 export const boxOf = (node: CenteredBox): Bounds => ({
   x0: node.x - node.w / 2,
   y0: node.y - node.h / 2,

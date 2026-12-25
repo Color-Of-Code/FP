@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, grow, overlap, segmentBox } from "./geometry.ts";
+import { boxOf, grow, overlap, segmentBox, square } from "./geometry.ts";
 
 describe("geometry primitives", () => {
   it("creates a node box from centre and size", () => {
     expect(boxOf({ x: 10, y: 20, w: 8, h: 6 })).toEqual({
       x0: 6, y0: 17, x1: 14, y1: 23,
     });
+  });
+
+  it("creates centered squares at positive, negative, and fractional coordinates", () => {
+    expect(square([10, 20], 8)).toEqual({ x: 10, y: 20, w: 8, h: 8 });
+    expect(square([-10, -20], 8)).toEqual({ x: -10, y: -20, w: 8, h: 8 });
+    expect(square([1.5, -2.25], 3.5)).toEqual({ x: 1.5, y: -2.25, w: 3.5, h: 3.5 });
   });
 
   it("creates padded segment boxes", () => {
