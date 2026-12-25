@@ -126,9 +126,7 @@ function edgeLabel(links: Links, metadata: readonly G.MetadataUsage[]): string |
 const adaptConnection = (links: Links) => (g: G.ConnectionUsage): ConnectionUsage => ({
   kind: "connection",
   id: g.id,
-  from: g.from,
-  to: g.to,
-  label: edgeLabel(links, g.metadata),
+  ...adaptEndpoints(links, g),
 });
 
 function skipWhitespace(node: CstNode | undefined): CstNode | undefined {
@@ -162,6 +160,15 @@ const adaptActionUsage = (links: Links) => (g: G.ActionUsage): ActionUsage => ({
   ...nodePresentation(links, g.metadata),
 });
 
+const adaptPresentedFeatures = (
+  links: Links,
+  g: { id: string; features: readonly G.PinDeclaration[]; metadata: readonly G.MetadataUsage[] },
+) => ({
+  id: g.id,
+  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
+  ...nodePresentation(links, g.metadata),
+});
+
 const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsage | AttributeUsage => {
   const common = {
     id: g.id,
@@ -176,28 +183,33 @@ const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsa
 
 const adaptDecisionNode = (links: Links) => (g: G.DecisionNode): DecisionNode => ({
   kind: "decision",
-  id: g.id,
-  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
-  ...nodePresentation(links, g.metadata),
+  ...adaptPresentedFeatures(links, g),
 });
 
 const adaptMergeNode = (links: Links) => (g: G.MergeNode): MergeNode => ({
   kind: "merge",
-  id: g.id,
-  ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
-  ...nodePresentation(links, g.metadata),
+  ...adaptPresentedFeatures(links, g),
 });
 
-const adaptFlowUsage = (links: Links) => (g: G.FlowUsage): FlowUsage => ({
-  kind: "flow",
-  id: g.id,
+const adaptEndpoints = (
+  links: Links,
+  g: { from: string; to: string; metadata: readonly G.MetadataUsage[] },
+) => ({
   from: g.from,
   to: g.to,
   label: edgeLabel(links, g.metadata),
 });
 
+const adaptFlowUsage = (links: Links) => (g: G.FlowUsage): FlowUsage => ({
+  kind: "flow",
+  id: g.id,
+  ...adaptEndpoints(links, g),
+});
+
 const adaptSuccession = (links: Links) => (g: G.SuccessionUsage): SuccessionUsage => ({
-  kind: "succession", from: g.from, to: g.to,
+  kind: "succession",
+  from: g.from,
+  to: g.to,
   guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
   label: edgeLabel(links, g.metadata),
 });
