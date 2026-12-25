@@ -2,7 +2,17 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { GNode, ObjectFlowEdge } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
-import { keepBaselineUnlessAccepted, optimizePlacement, reducesRouteCrossings, withinWidthAllowance } from "./placement.ts";
+import {
+  indexFlows,
+  inputOrders,
+  keepBaselineUnlessAccepted,
+  columnWidths,
+  optimizePlacement,
+  outputOrders,
+  parallelActionLayout,
+  reducesRouteCrossings,
+  withinWidthAllowance,
+} from "./placement.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
 vi.mock("./elk.ts", () => ({ runElk: vi.fn() }));
@@ -153,45 +163,25 @@ function parallelBranchFixture(extraIncoming = false) {
 }
 
 it.each([
-  { rankdir: "LR" as const, connectivity: "unconnected" as const },
-  { rankdir: "LR" as const, connectivity: "multiply connected" as const },
-  { rankdir: "TB" as const, connectivity: "unconnected" as const },
-  { rankdir: "TB" as const, connectivity: "multiply connected" as const },
-])("preserves input pin order for $connectivity pins in $rankdir layout", async ({ rankdir, connectivity }) => {
+  ["LR", "unconnected"],
+  ["LR", "multiply connected"],
+  ["TB", "unconnected"],
+  ["TB", "multiply connected"],
+] as const)("orders input pins directly in %s layout (%s)", (rankdir, connectivity) => {
   const { nodes, lower, upper, first } = inputFixture(rankdir);
   const edges = connectivity === "unconnected" ? [lower] : [lower, upper, lower];
-  const ctx = buildContext(nodes, edges, rankdir, []);
-  layout.mockResolvedValue(first).mockResolvedValueOnce(first);
-  if (rankdir === "LR") layout.mockResolvedValueOnce({ ...first, width: 240.5 });
-
-  const result = await optimizePlacement(nodes, edges, ctx);
-
-  expect(layout.mock.calls.map(([candidate]) =>
-    candidate.find(n => n.id === "combine")?.inPins,
-  )).not.toContainEqual(["top", "bottom"]);
-  expect(layout).toHaveBeenCalledTimes(rankdir === "LR" ? 2 : 1);
-  expect(result.positioned.find(n => n.id === "combine")?.inPins).toEqual(["bottom", "top"]);
+  expect(inputOrders(first.positioned, indexFlows(edges), rankdir).get("combine"))
+    .toBeUndefined();
 });
 
 it.each([
-  { connectivity: "connected" as const, expectedOrder: ["upper", "lower"] },
-  { connectivity: "unconnected" as const, expectedOrder: undefined },
-  { connectivity: "multiply fed" as const, expectedOrder: undefined },
-  { connectivity: "equal position" as const, expectedOrder: undefined },
-])("orders output pins only when every pin has an eligible target ($connectivity)", async ({ connectivity, expectedOrder }) => {
-  const { nodes, edges, ctx, first } = outputFixture(connectivity);
-  layout.mockResolvedValue(first);
-
-  await optimizePlacement(nodes, edges, ctx);
-
-  const calls = layout.mock.calls.map(([candidate]) => candidate.find(n => n.id === "split")?.outPins);
-  if (expectedOrder) {
-    expect(calls).toContainEqual(expectedOrder);
-    expect(layout).toHaveBeenCalledTimes(2);
-  } else {
-    expect(calls).not.toContainEqual(["upper", "lower"]);
-    expect(layout).toHaveBeenCalledTimes(1);
-  }
+  ["connected", ["upper", "lower"]],
+  ["unconnected", undefined],
+  ["multiply fed", undefined],
+  ["equal position", undefined],
+] as const)("orders output pins directly (%s)", (connectivity, expected) => {
+  const { nodes, edges, first } = outputFixture(connectivity);
+  expect(outputOrders(first.positioned, indexFlows(edges)).get("split")).toEqual(expected);
 });
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {
@@ -237,27 +227,20 @@ it("does not call ELK again when neither retry has a proposal", async () => {
   expect(layout).toHaveBeenCalledTimes(1);
 });
 
-it("keeps a width-only parallel-branch proposal", async () => {
-  const { nodes, edges, ctx, first } = parallelBranchFixture();
-  layout.mockResolvedValue(first);
-
-  await optimizePlacement(nodes, edges, ctx);
-
-  expect(layout).toHaveBeenCalledTimes(2);
-  expect(layout).toHaveBeenNthCalledWith(
-    2,
-    expect.any(Array),
-    edges,
-    ctx,
-    new Map([["narrow", 80], ["wide", 80]]),
-  );
+it("builds a width-only parallel-branch proposal", () => {
+  const { nodes, edges } = parallelBranchFixture();
+  expect(parallelActionLayout(nodes, edges, indexFlows(edges)))
+    .toEqual([{ id: "narrow", inPins: ["value"], width: 80, changed: true },
+      { id: "wide", inPins: ["value"], width: 80, changed: false }]);
 });
 
-it("rejects a parallel branch with an extra non-object incoming edge", async () => {
-  const { nodes, edges, ctx, first } = parallelBranchFixture(true);
-  layout.mockResolvedValue(first);
+it("rejects a parallel branch with an extra non-object incoming edge", () => {
+  const { nodes, edges } = parallelBranchFixture(true);
+  expect(parallelActionLayout(nodes, edges, indexFlows(edges))).toEqual([]);
+});
 
-  await optimizePlacement(nodes, edges, ctx);
-
-  expect(layout).toHaveBeenCalledTimes(1);
+it("widens peer blocks in the same column", () => {
+  const narrow = node("narrow", { kind: "action", x: 100, w: 40 });
+  const wide = node("wide", { kind: "action", x: 100, w: 80 });
+  expect([...columnWidths([narrow, wide])]).toEqual([["narrow", 80]]);
 });

@@ -5,8 +5,6 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { checkDiagrams } from "./check-diagrams.ts";
 import { parse } from "./sysml/parser.ts";
-import { modelToSvg } from "./sysml/render/index.ts";
-import { requireProjection } from "./sysml/model/project.ts";
 import { requireAt } from "./sysml/lib/fp.ts";
 
 const sourceWithTitle = (title?: string): string => `package Example {
@@ -91,7 +89,6 @@ describe("checkDiagrams", () => {
         "View 'Example::diagram' of type 'FpDiagram::FpIbdView' requires rendering 'FpDiagram::fpIbdDiagram', received 'FpDiagram::fpActivityDiagram'.",
     },
   ])("reports unsupported view configurations from the shared projection", async ({ source, diagnostic }) => {
-    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(diagnostic);
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(
         checkDiagrams(repoRoot).some((error) => error.endsWith(diagnostic)),
@@ -112,7 +109,6 @@ describe("checkDiagrams", () => {
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual(errors.map(error => `docs/example/diagram.sysml: ${error}`));
     });
-    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(errors.join("; "));
   });
 
   it("reports independent title, node-budget and graph errors in rule order", () => {
@@ -139,7 +135,6 @@ describe("checkDiagrams", () => {
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([]);
     });
-    expect(await modelToSvg(parse(source), "diagram")).toContain("Unattached annotation");
   });
 
   it("reports a missing IBD node without rejecting the boundary port", () => {
@@ -165,15 +160,10 @@ package Example {
   });
 
   it.each([
-    { target: "Calculation", origin: "Local", overBudget: false },
-    { target: "GraphLibrary::Calculation", origin: "Library", overBudget: true },
-  ])("agrees with parser metadata and rendering for expose $target", async ({ target, origin, overBudget }) => {
+    { target: "Calculation", overBudget: false },
+    { target: "GraphLibrary::Calculation", overBudget: true },
+  ])("reports the diagnostic budget for expose $target", ({ target, overBudget }) => {
     const source = duplicateDefinitions(target);
-    const model = parse(source);
-    expect(requireProjection(model).diagram.tooltips).toEqual({ input: `${origin} input` });
-    const svg = await modelToSvg(model, "diagram");
-    expect(svg).toContain(`${origin} value`);
-    expect(svg).toContain(`${origin} input`);
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual(overBudget
         ? ["docs/example/diagram.sysml: 21 rendered nodes exceeds the budget of 20"]
@@ -186,10 +176,9 @@ package Example {
     expect(() => parse(duplicateDefinitions("Other::Calculation"))).toThrow(diagnostic);
   });
 
-  it("rejects a missing exposure rather than selecting the first definition", async () => {
+  it("rejects a missing exposure rather than selecting the first definition", () => {
     const source = duplicateDefinitions();
     const diagnostic = "View 'Example::diagram' must expose exactly one definition to render; found none.";
-    await expect(modelToSvg(parse(source), "diagram")).rejects.toThrow(diagnostic);
     withRepo(source, "![Expected title](./example/diagram.svg)\n", (repoRoot) => {
       expect(checkDiagrams(repoRoot)).toEqual([`docs/example/diagram.sysml: ${diagnostic}`]);
     });

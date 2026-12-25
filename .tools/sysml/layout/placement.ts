@@ -43,7 +43,7 @@ interface FlowLookups {
   objectOutgoing: ReadonlyMap<string, readonly ObjectFlowEdge[]>;
 }
 
-function indexFlows(edges: readonly GEdge[]): FlowLookups {
+export function indexFlows(edges: readonly GEdge[]): FlowLookups {
   const objectFlows = edges.filter(isObjectFlow);
   return {
     allIncoming: Map.groupBy(edges, edge => edge.to),
@@ -90,7 +90,7 @@ async function alignHigherOrderCall(baseline: PlacementAttempt, edges: readonly 
     ? { ...baseline, nodes, result } : baseline;
 }
 
-function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
+export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
   const byId = indexBy(nodes, n => n.id);
   const targets = new Set(edges.map(e => e.to));
   const branches = nodes.flatMap(node => {
@@ -137,7 +137,7 @@ function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], 
 }
 
 /** Give blocks of the same class that share a column the column's widest width. */
-function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
+export function columnWidths(nodes: readonly GNode[]): ReadonlyMap<string, number> {
   const blocks = nodes.filter(n => isBlock(n) && !n.boundaryPort);
   const classOf = (n: GNode) => `${n.kind}:${n.isHof}`;
   return new Map(blocks.flatMap(node => {
@@ -165,7 +165,7 @@ function changedPinOrder(
   );
 }
 
-function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
+export function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   return new Map(nodes.flatMap(node => {
     if (node.outPins.length < 2) return [];
@@ -194,7 +194,7 @@ function outputOrders(nodes: readonly GNode[], flows: FlowLookups): ReadonlyMap<
   }));
 }
 
-function inputOrders(
+export function inputOrders(
   nodes: readonly GNode[],
   flows: FlowLookups,
   rankdir: "LR" | "TB",
