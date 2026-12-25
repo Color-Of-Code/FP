@@ -6,7 +6,7 @@
  */
 
 import { adjacentPairs } from "../lib/fp.ts";
-import { grow, type Box, type Point, type Vec } from "../lib/geometry.ts";
+import { clearanceBounds, type Box, type Point, type Vec } from "../lib/geometry.ts";
 import { ARROW_APPROACH } from "../types.ts";
 
 export type { Box, Point, Vec } from "../lib/geometry.ts";
@@ -86,7 +86,7 @@ const clear = (pts: readonly Point[], boxes: readonly Box[]): boolean =>
   pts.slice(1).every((q, i) => boxes.every(b => !overlaps(pts[i]!, q, b)));
 
 export function pathClearsBoxes(path: readonly Point[], boxes: readonly Box[], clearance = 0): boolean {
-  return clear(path, boxes.map(box => grow(box, clearance)));
+  return clear(path, clearanceBounds(boxes, clearance));
 }
 
 const BEND_PENALTY = 24;
@@ -180,7 +180,7 @@ export function findClearRoute(
   clearance: number,
   approach: number = ARROW_APPROACH,
 ): Point[] | undefined {
-  const keepOut = boxes.map(b => grow(b, clearance));
+  const keepOut = clearanceBounds(boxes, clearance);
   const base = routeBetween(from, to, approach);
   return clear(base, keepOut) ? base : gridRoute(from, to, keepOut, approach);
 }

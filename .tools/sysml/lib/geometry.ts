@@ -126,6 +126,9 @@ export const grow = (box: Bounds, by: number): Bounds => ({
   y1: box.y1 + by,
 });
 
+export const clearanceBounds = (boxes: readonly Bounds[], clearance: number): Bounds[] =>
+  boxes.map(box => grow(box, clearance));
+
 export const inside = (box: Bounds, area: Bounds): boolean =>
   box.x0 >= area.x0 && box.x1 <= area.x1 && box.y0 >= area.y0 && box.y1 <= area.y1;
 
