@@ -203,8 +203,8 @@ offset so that their squares straddle the node border.
 
 The renderer converts centered boxes to SVG rectangle corners when drawing. Lane rectangles are
 already stored by top-left corner. When the diagram is shifted into its frame,
-[coordinates.ts](../sysml/layout/coordinates.ts) translates nodes, routes, and lanes together;
-node-relative pin offsets do not change.
+[coordinates.ts](../sysml/layout/coordinates.ts) translates nodes, routes, and lanes together
+without resizing the canvas; node-relative pin offsets do not change.
 
 ## Placement and routing
 

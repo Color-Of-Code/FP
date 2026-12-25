@@ -11,7 +11,7 @@ import {
   type PartDef, type DiagramMeta, type PortUsage, PIN_SZ, COL, theme, FRAME_TAB_H,
 } from "../types.ts";
 import { layoutGraph, straightenHorizontalInputs } from "../layout/index.ts";
-import { shiftCoordinates } from "../layout/coordinates.ts";
+import { translateLayout } from "../layout/coordinates.ts";
 import { buildIbdGraph, structureLabel } from "../build/ibd.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
@@ -85,21 +85,19 @@ export async function renderIbd(
   const { nodes, edges, lanes: laneSpecs, inPorts, outPorts } = buildIbdGraph(partDef, diagram);
 
   // ── Layout ─────────────────────────────────────────────────────────────
-  const layout = await layoutGraph(nodes, edges, "LR", laneSpecs);
-  const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes } =
-    laneSpecs.length === 0 ? straightenHorizontalInputs(layout) : layout;
-  const marginTop = lanes.length > 0 ? FRAME_TAB_H + LANE_TAB_GAP : MARGIN_Y;
-  const { shiftedNodes, shiftedEdges, shiftedLanes } =
-    shiftCoordinates(positioned, routedEdges, lanes, MARGIN_X, marginTop);
+  const initial = await layoutGraph(nodes, edges, "LR", laneSpecs);
+  const aligned = laneSpecs.length === 0 ? straightenHorizontalInputs(initial) : initial;
+  const marginTop = aligned.lanes.length > 0 ? FRAME_TAB_H + LANE_TAB_GAP : MARGIN_Y;
+  const layout = translateLayout(aligned, [MARGIN_X, marginTop]);
 
-  const frameW = innerW + 2 * MARGIN_X;
-  const frameH = innerH + marginTop + MARGIN_Y;
+  const frameW = layout.width + 2 * MARGIN_X;
+  const frameH = layout.height + marginTop + MARGIN_Y;
   const leftRoom  = labelRoom(inPorts);
   const rightRoom = labelRoom(outPorts);
 
   const placement = placeBoundaryPorts(
-    shiftedNodes,
-    shiftedEdges,
+    layout.nodes,
+    layout.routedEdges,
     frameW,
     frameH,
     inPorts,
@@ -114,9 +112,9 @@ export async function renderIbd(
       const block = [
         diagramFrame("block", displayName(partDef.name), frameW, frameH),
         diagramElements(
-          shiftedNodes.filter(n => !n.boundaryPort),
+          layout.nodes.filter(n => !n.boundaryPort),
           snappedEdges,
-          shiftedLanes,
+          layout.lanes,
           true,
         ),
         placement.input.map(({ port, y }) => portSquare(port, "left", 0, y)),

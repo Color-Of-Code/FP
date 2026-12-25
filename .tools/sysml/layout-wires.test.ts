@@ -123,6 +123,24 @@ describe("canvas containment", () => {
     expect(result.routedEdges[0]!.path).toEqual(layout.routedEdges[0]!.path);
   });
 
+  it("preserves the lane edge tolerance when translating and expanding", () => {
+    const layout: LayoutResult = {
+      width: 100, height: 80, nodes: [],
+      lanes: [
+        { id: "touching", x: 0.25, y: 0.25, w: 99.5, h: 79.5 },
+        { id: "inner", x: 5, y: 5, w: 94.5, h: 74.5 },
+      ],
+      routedEdges: [{ edge: control("a", "b"), path: [[-10, -5], [130, 90]] }],
+    };
+    const result = containLayout(layout);
+    expect([result.width, result.height]).toEqual([152, 107]);
+    expect(result.lanes).toEqual([
+      { id: "touching", x: 10.25, y: 5.25, w: 141.75, h: 101.75 },
+      { id: "inner", x: 15, y: 10, w: 94.5, h: 74.5 },
+    ]);
+    expect(containLayout(result)).toBe(result);
+  });
+
   it("translates negative captions and preserves pin anchors", () => {
     const target = node("target", "action", {
       x: 30, y: 8, w: 40, h: 16, outPins: ["top", "right"],

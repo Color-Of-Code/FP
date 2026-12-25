@@ -14,7 +14,7 @@ import {
   FRAME_TAB_H,
 } from "../types.ts";
 import { buildActivityGraph } from "../build/activity.ts";
-import { shiftCoordinates } from "../layout/coordinates.ts";
+import { translateLayout } from "../layout/coordinates.ts";
 import { layoutGraph } from "../layout/index.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
@@ -28,23 +28,19 @@ export async function renderActivity(
   packages: readonly PackageDecl[],
 ): Promise<RenderPlan> {
   const { nodes, edges, lanes } = buildActivityGraph(actDef, diagram, packages);
-  const { width: innerW, height: innerH, nodes: positioned, routedEdges, lanes: laneGeoms } =
-    await layoutGraph(nodes, edges, diagram.direction ?? "LR", lanes);
-
-  const dx = FRAME_PAD;
-  const dy = FRAME_PAD + FRAME_TAB_H;
-  const { shiftedNodes, shiftedEdges, shiftedLanes } =
-    shiftCoordinates(positioned, routedEdges, laneGeoms, dx, dy);
-
-  const width = innerW + 2 * FRAME_PAD;
-  const height = innerH + 2 * FRAME_PAD + FRAME_TAB_H;
+  const layout = translateLayout(
+    await layoutGraph(nodes, edges, diagram.direction ?? "LR", lanes),
+    [FRAME_PAD, FRAME_PAD + FRAME_TAB_H],
+  );
+  const width = layout.width + 2 * FRAME_PAD;
+  const height = layout.height + 2 * FRAME_PAD + FRAME_TAB_H;
 
   return {
     width,
     height,
     draw: () => [
       diagramFrame("activity", diagram.name ?? displayName(actDef.name), width, height),
-      diagramElements(shiftedNodes, shiftedEdges, shiftedLanes),
+      diagramElements(layout.nodes, layout.routedEdges, layout.lanes),
     ],
   };
 }

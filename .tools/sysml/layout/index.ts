@@ -9,7 +9,7 @@ import {
 } from "./edge-paths.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./lanes.ts";
 import { alignBlocksWithPins } from "./pin-alignment.ts";
-import { shiftCoordinates } from "./coordinates.ts";
+import { translateLayout } from "./coordinates.ts";
 import { nodeGeometry } from "./node-geometry.ts";
 import { optimizePlacement } from "./placement.ts";
 import type { LaneSpec, LayoutResult, RoutedEdge } from "./types.ts";
@@ -62,22 +62,18 @@ export function containLayout(layout: LayoutResult): LayoutResult {
   const dx = -bounds.x0, dy = -bounds.y0;
   const width = bounds.x1 + dx, height = bounds.y1 + dy;
   if (dx === 0 && dy === 0 && width === layout.width && height === layout.height) return layout;
-  const { shiftedNodes, shiftedEdges, shiftedLanes } = dx === 0 && dy === 0
-    ? { shiftedNodes: layout.nodes, shiftedEdges: layout.routedEdges, shiftedLanes: layout.lanes }
-    : shiftCoordinates(layout.nodes, layout.routedEdges, layout.lanes, dx, dy);
   const touches = (edge: number, limit: number) => Math.abs(edge - limit) < 0.5;
-  return {
+  const resized = {
     ...layout,
     width,
     height,
-    nodes: shiftedNodes,
-    routedEdges: shiftedEdges,
-    lanes: shiftedLanes.map((lane, i) => ({
+    lanes: layout.lanes.map(lane => ({
       ...lane,
-      w: touches(layout.lanes[i]!.x + lane.w, layout.width) ? width - lane.x : lane.w,
-      h: touches(layout.lanes[i]!.y + lane.h, layout.height) ? height - lane.y : lane.h,
+      w: touches(lane.x + lane.w, layout.width) ? width - (lane.x + dx) : lane.w,
+      h: touches(lane.y + lane.h, layout.height) ? height - (lane.y + dy) : lane.h,
     })),
   };
+  return translateLayout(resized, [dx, dy]);
 }
 
 /** Run ELK layered placement and orthogonal routing without mutating the inputs. */
