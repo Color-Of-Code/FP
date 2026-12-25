@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { GNode, ObjectFlowEdge } from "../types.ts";
+import type { GNode, Side } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import {
@@ -14,7 +14,7 @@ import {
   withinWidthAllowance,
 } from "./placement.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
-import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
+import { action, controlFlow, nodeFixture, objectFlow } from "../test-utils/graph-fixtures.ts";
 
 vi.mock("./elk.ts", () => ({ runElk: vi.fn() }));
 const layout = vi.mocked(runElk);
@@ -40,6 +40,8 @@ function node(id: string, overrides: Partial<GNode>): GNode {
     ? action(id, overrides)
     : nodeFixture(id, overrides);
 }
+
+const pin = (side: Side, y = 0) => ({ side, x: 0, y });
 
 it.each([
   { alignedWidth: 100.5, expected: 100.5 },
@@ -72,14 +74,14 @@ function inputFixture(rankdir: "LR" | "TB" = "LR") {
     ...n,
     pinBoxes: {
       in: {
-        bottom: { side: inputSide, x: 0, y: 0 },
-        top: { side: inputSide, x: 0, y: 10 },
+        bottom: pin(inputSide),
+        top: pin(inputSide, 10),
       },
       out: {},
     },
   } : n);
-  const lower: ObjectFlowEdge = { kind: "objectFlow", isHof: false, from: narrow.id, to: action.id, dstPin: "bottom" };
-  const upper: ObjectFlowEdge = { kind: "objectFlow", isHof: false, from: wide.id, to: action.id, dstPin: "top" };
+  const lower = objectFlow(narrow.id, action.id, { dstPin: "bottom" });
+  const upper = objectFlow(wide.id, action.id, { dstPin: "top" });
   const edges = [lower, upper];
   const crossing: RoutedEdge[] = [
     { edge: lower, path: [[0, 40], [60, 40], [60, 10], [120, 10]] },
@@ -101,8 +103,8 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     pinBoxes: {
       in: {},
       out: {
-        lower: { side: "RIGHT", x: 0, y: 0 },
-        upper: { side: "RIGHT", x: 0, y: 10 },
+        lower: pin("RIGHT"),
+        upper: pin("RIGHT", 10),
       },
     },
   });
@@ -111,28 +113,23 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     y: 40,
     boundaryPort: "in",
     inPins: ["input"],
-    pinBoxes: { in: { input: { side: "LEFT", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { input: pin("LEFT") }, out: {} },
   });
   const upper = node("upper-target", {
     x: 220,
     y: connectivity === "equal position" ? 40 : 0,
     inPins: ["input"],
-    pinBoxes: { in: { input: { side: "LEFT", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { input: pin("LEFT") }, out: {} },
   });
-  const lowerEdge: ObjectFlowEdge = {
-    kind: "objectFlow", isHof: false, from: action.id, to: lower.id, srcPin: "lower", dstPin: "input",
-  };
-  const upperEdge: ObjectFlowEdge = {
-    kind: "objectFlow", isHof: false, from: action.id, to: upper.id, srcPin: "upper", dstPin: "input",
-  };
+  const lowerEdge = objectFlow(action.id, lower.id, { srcPin: "lower", dstPin: "input" });
+  const upperEdge = objectFlow(action.id, upper.id, { srcPin: "upper", dstPin: "input" });
   const edges = connectivity === "unconnected"
     ? [lowerEdge]
     : connectivity === "multiply fed"
       ? [lowerEdge, { ...lowerEdge, to: upper.id }]
       : [lowerEdge, upperEdge];
   const nodes = [action, lower, upper];
-  const first: PlacementCandidate = { width: 240, positioned: nodes, routedEdges: [] };
-  return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first };
+  return { nodes, edges };
 }
 
 function parallelBranchFixture(extraIncoming = false) {
@@ -142,7 +139,7 @@ function parallelBranchFixture(extraIncoming = false) {
     x: 100,
     w: 40,
     inPins: ["value"],
-    pinBoxes: { in: { value: { side: "LEFT", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { value: pin("LEFT") }, out: {} },
   });
   const wide = node("wide", {
     kind: "action",
@@ -150,16 +147,15 @@ function parallelBranchFixture(extraIncoming = false) {
     y: 40,
     w: 80,
     inPins: ["value"],
-    pinBoxes: { in: { value: { side: "LEFT", x: 0, y: 0 } }, out: {} },
+    pinBoxes: { in: { value: pin("LEFT") }, out: {} },
   });
   const edges = [
-    { kind: "objectFlow" as const, isHof: false, from: source.id, to: narrow.id, dstPin: "value" },
-    ...(extraIncoming ? [{ kind: "controlFlow" as const, from: source.id, to: narrow.id }] : []),
-    { kind: "objectFlow" as const, isHof: false, from: source.id, to: wide.id, dstPin: "value" },
+    objectFlow(source.id, narrow.id, { dstPin: "value" }),
+    ...(extraIncoming ? [controlFlow(source.id, narrow.id)] : []),
+    objectFlow(source.id, wide.id, { dstPin: "value" }),
   ];
   const nodes = [source, narrow, wide];
-  const first: PlacementCandidate = { width: 240, positioned: nodes, routedEdges: [] };
-  return { nodes, edges, ctx: buildContext(nodes, edges, "LR", []), first };
+  return { nodes, edges };
 }
 
 it.each([
@@ -180,8 +176,8 @@ it.each([
   ["multiply fed", undefined],
   ["equal position", undefined],
 ] as const)("orders output pins directly (%s)", (connectivity, expected) => {
-  const { edges, first } = outputFixture(connectivity);
-  expect(outputOrders(first.positioned, indexFlows(edges)).get("split")).toEqual(expected);
+  const { nodes, edges } = outputFixture(connectivity);
+  expect(outputOrders(nodes, indexFlows(edges)).get("split")).toEqual(expected);
 });
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {
