@@ -449,17 +449,17 @@ export function verticalLaneLayout(
   const rowLayout = linearLayout(heights, LANE_COLUMN_GAP, LANE_HEADER_H + ALIGNED_HEADER_GAP);
   const rowY = new Map(rows.map((row, i) => [row, requireAt(rowLayout.centers, i)]));
   const totalH = LANE_HEADER_H + ALIGNED_HEADER_GAP + rowLayout.extent + LANE_PAD_Y;
-  const lefts = pipe(columns, RA.scanLeft(0, (x, column) => x + column.width));
-  const totalW = requireAt(lefts, columns.length);
+  const columnLayout = linearLayout(columns.map(column => column.width), 0);
+  const totalW = columnLayout.extent;
   const laneGeoms = columns.map(({ lane, width }, i) => ({
     id: lane.id, label: lane.label, w: width, h: totalH, y: 0,
-    x: requireAt(lefts, i),
+    x: requireAt(columnLayout.starts, i),
   }));
-  const positions = new Map(columns.flatMap(({ lane, members, width }, i) => {
+  const positions = new Map(columns.flatMap(({ lane, members }, i) => {
     if (new Set(members.map(m => m.row)).size !== members.length) {
       throw new Error(`Vertical lane '${lane.id}' needs distinct member slots`);
     }
-    const x = requireAt(laneGeoms, i).x + width / 2;
+    const x = requireAt(columnLayout.centers, i);
     return members.map(({ node, row }) => [node.id, { x, y: rowY.get(row)! }] as const);
   }));
   const placed = nodes.map(node => {

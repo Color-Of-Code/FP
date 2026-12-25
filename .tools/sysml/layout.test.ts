@@ -8,7 +8,7 @@ import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths
 import {
   applyElkPositions, buildRootLayoutOptions, extractRoutedEdges, parallelComponents,
 } from "./layout/elk.ts";
-import { adjustLanePositions, computeCanvasAndLanes } from "./layout/lanes.ts";
+import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
 import { action, controlFlow, objectFlow } from "./test-utils/graph-fixtures.ts";
 
@@ -292,6 +292,33 @@ describe("computeCanvasAndLanes", () => {
     expect(Math.abs(topBottom - botTop)).toBeLessThan(1);
     expect(requireAt(laneGeoms, 0).label).toBe("Plain");
     expect(requireAt(laneGeoms, 1).label).toBe("Monad");
+  });
+});
+
+describe("verticalLaneLayout", () => {
+  it("preserves empty lanes and aligns explicitly numbered rows", () => {
+    const nodes = [
+      makeNode({ id: "a", w: 40, h: 20 }),
+      makeNode({ id: "b", w: 60, h: 30 }),
+      makeNode({ id: "c", w: 30, h: 10 }),
+    ];
+    const lanes: LaneSpec[] = [
+      { id: "empty", label: "Empty", members: [] },
+      { id: "first", members: ["a", "b"], memberSlots: [1, 4] },
+      { id: "second", members: ["c"], memberSlots: [4] },
+    ];
+    const result = verticalLaneLayout(nodes, buildContext(nodes, [], "TB", lanes));
+    const [empty, first, second] = result.laneGeoms;
+    const [a, b, c] = result.nodes;
+
+    expect(empty!.w).toBeGreaterThan(0);
+    expect(first!.x).toBe(empty!.x + empty!.w);
+    expect(second!.x).toBe(first!.x + first!.w);
+    expect(a!.x).toBe(first!.x + first!.w / 2);
+    expect(c!.x).toBe(second!.x + second!.w / 2);
+    expect(a!.y).toBeLessThan(b!.y);
+    expect(b!.y).toBe(c!.y);
+    expect(result.totalW).toBe(second!.x + second!.w);
   });
 });
 
