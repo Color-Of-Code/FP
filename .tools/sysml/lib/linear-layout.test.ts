@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisPoint, axisSize, linearLayout } from "./linear-layout.ts";
+import { axisPoint, axisSize, hstack, linearLayout } from "./linear-layout.ts";
 
 it("projects sizes and points consistently when axes are exchanged", () => {
   expect(axisSize({ w: 30, h: 10 }, "horizontal")).toBe(
@@ -7,6 +7,14 @@ it("projects sizes and points consistently when axes are exchanged", () => {
   );
   expect(axisPoint(30, 10, "horizontal")).toEqual([30, 10]);
   expect(axisPoint(30, 10, "vertical")).toEqual([10, 30]);
+});
+
+it("stacks unequal boxes horizontally with a fixed gap", () => {
+  expect(hstack([{ w: 10, h: 4 }, { w: 20, h: 8 }], 5)).toEqual({
+    box: { x: 17.5, y: 0, w: 35, h: 8 },
+    children: [{ x: 5, y: 0, w: 10, h: 4 }, { x: 25, y: 0, w: 20, h: 8 }],
+  });
+  expect(hstack([], 5)).toEqual({ box: { x: 0, y: 0, w: 0, h: 0 }, children: [] });
 });
 
 describe("linearLayout", () => {

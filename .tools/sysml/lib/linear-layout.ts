@@ -1,4 +1,4 @@
-import type { Point, Size } from "./geometry.ts";
+import type { CenteredBox, Point, Size } from "./geometry.ts";
 
 export type LayoutAxis = "horizontal" | "vertical";
 
@@ -32,3 +32,24 @@ export function linearLayout(
     : starts[sizes.length - 1]! + sizes[sizes.length - 1]! - origin;
   return { starts, centers, extent };
 }
+
+export interface BoxStack {
+  readonly box: CenteredBox;
+  readonly children: readonly CenteredBox[];
+}
+
+function stack(sizes: readonly Size[], gap: number, axis: LayoutAxis): BoxStack {
+  const layout = linearLayout(sizes.map(size => axisSize(size, axis)), gap);
+  const acrossAxis = axis === "horizontal" ? "vertical" : "horizontal";
+  const across = Math.max(0, ...sizes.map(size => axisSize(size, acrossAxis)));
+  const [x, y] = axisPoint(layout.extent / 2, 0, axis);
+  const [w, h] = axisPoint(layout.extent, across, axis);
+  const children = sizes.map((size, i) => {
+    const [x, y] = axisPoint(layout.centers[i]!, 0, axis);
+    return { ...size, x, y };
+  });
+  return { box: { x, y, w, h }, children };
+}
+
+export const hstack = (sizes: readonly Size[], gap: number): BoxStack =>
+  stack(sizes, gap, "horizontal");
