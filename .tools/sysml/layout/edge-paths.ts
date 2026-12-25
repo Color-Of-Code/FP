@@ -54,17 +54,21 @@ export function horizontalInputMoveFits(
 }
 
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */
+/* eslint-disable functional/no-let, functional/no-loop-statements --
+   Every accepted rewrite shortens one route without changing others, so iteration terminates. */
 export function straightenHorizontalInputs(
   layout: LayoutResult, parallelActions?: ReadonlySet<string>,
 ): LayoutResult {
   const geometryOf = nodeGeometryCache();
-  // Straightening one feed can free the pin slot another feed needs, so repeat until stable.
-  const stabilize = (current: LayoutResult): LayoutResult => {
-    const next = straightenHorizontalInputsOnce(current, parallelActions, geometryOf);
-    return next === current ? current : stabilize(next);
-  };
-  return stabilize(layout);
+  let current = layout;
+  let next = straightenHorizontalInputsOnce(current, parallelActions, geometryOf);
+  while (next !== current) {
+    current = next;
+    next = straightenHorizontalInputsOnce(current, parallelActions, geometryOf);
+  }
+  return current;
 }
+/* eslint-enable functional/no-let, functional/no-loop-statements */
 
 function straightenHorizontalInputsOnce(
   layout: LayoutResult, parallelActions: ReadonlySet<string> | undefined,

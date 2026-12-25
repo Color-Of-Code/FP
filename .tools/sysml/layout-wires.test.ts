@@ -366,6 +366,69 @@ it("preserves other pin positions when straightening recenters and resizes an ac
   expect(result.routedEdges[0]!.path).toEqual([[40, 70], [186, 70]]);
 });
 
+it("stabilizes a chain of inputs that free each other's pin slots", () => {
+  const target = node("target", "action", {
+    x: 200, y: 100, w: 80, h: 160, inPins: ["top", "a", "b", "c", "bottom"],
+    hideInPinLabels: true,
+    pinPlacements: {
+      in: {
+        top: { side: "LEFT", offset: -60 }, a: { side: "LEFT", offset: -10 },
+        b: { side: "LEFT", offset: 10 }, c: { side: "LEFT", offset: 30 },
+        bottom: { side: "LEFT", offset: 60 },
+      },
+      out: {},
+    },
+  });
+  const layout: LayoutResult = {
+    width: 400, height: 220, lanes: [],
+    nodes: [
+      node("source-a", "object", { x: 20, y: 70, w: 40, h: 10 }),
+      node("source-b", "object", { x: 20, y: 90, w: 40, h: 10 }),
+      node("source-c", "object", { x: 20, y: 110, w: 40, h: 10 }),
+      target,
+    ],
+    routedEdges: [
+      { edge: flow("source-c", "target", { dstPin: "c" }), path: [[40, 110], [120, 110], [120, 130], [156, 130]] },
+      { edge: flow("source-b", "target", { dstPin: "b" }), path: [[40, 90], [100, 90], [100, 110], [156, 110]] },
+      { edge: flow("source-a", "target", { dstPin: "a" }), path: [[40, 70], [80, 70], [80, 90], [156, 90]] },
+    ],
+  };
+  const blocked = { ...layout, routedEdges: layout.routedEdges.slice(0, 2) };
+  expect(straightenHorizontalInputs(blocked)).toBe(blocked);
+
+  const result = straightenHorizontalInputs(layout);
+  expect(result.routedEdges.map(wire => wire.path)).toEqual([
+    [[40, 110], [156, 110]],
+    [[40, 90], [156, 90]],
+    [[40, 70], [156, 70]],
+  ]);
+  expect(straightenHorizontalInputs(result)).toBe(result);
+  expect(layout.routedEdges.every(wire => wire.path.length === 4)).toBe(true);
+});
+
+it("removes dependent fan-out doglegs without disturbing a shared branch", () => {
+  const target = node("target", "action", {
+    x: 200, y: 100, w: 80, h: 40, inPins: ["in"], hideInPinLabels: true,
+    pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
+  });
+  const layout: LayoutResult = {
+    width: 400, height: 220, lanes: [],
+    nodes: [node("source", "object", { x: 20, y: 70, w: 40, h: 10 }), target],
+    routedEdges: [
+      {
+        edge: flow("source", "target", { dstPin: "in" }),
+        path: [[40, 70], [70, 70], [70, 80], [100, 80], [100, 90], [130, 90], [130, 100], [156, 100]],
+      },
+      { edge: control("source", "other"), path: [[40, 70], [70, 70], [70, 40], [100, 40]] },
+    ],
+  };
+  const parallelActions = new Set(["target"]);
+  const result = straightenHorizontalInputs(layout, parallelActions);
+  expect(result.routedEdges[0]!.path).toEqual([[40, 70], [70, 70], [70, 80], [156, 80]]);
+  expect(result.routedEdges[1]!.path).toEqual(layout.routedEdges[1]!.path);
+  expect(straightenHorizontalInputs(result, parallelActions)).toBe(result);
+});
+
 describe("wires meet pins", () => {
   const graph = () => ({
     nodes: [
