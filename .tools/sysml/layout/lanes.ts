@@ -1,6 +1,6 @@
 import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import { boxOf, resizeHeight } from "../lib/geometry.ts";
-import { vstack } from "../lib/linear-layout.ts";
+import { linearLayout, vstack } from "../lib/linear-layout.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
   isObjectFlow, NODE_NODE, PIN_SZ,
@@ -446,9 +446,9 @@ export function verticalLaneLayout(
   const cells = columns.flatMap(column => column.members);
   const rows = [...new Set(cells.map(cell => cell.row))].sort((a, b) => a - b);
   const heights = rows.map(row => Math.max(...cells.filter(c => c.row === row).map(c => c.node.h)));
-  const tops = pipe(heights, RA.scanLeft(LANE_HEADER_H + ALIGNED_HEADER_GAP, (y, h) => y + h + LANE_COLUMN_GAP));
-  const rowY = new Map(rows.map((row, i) => [row, requireAt(tops, i) + requireAt(heights, i) / 2]));
-  const totalH = requireAt(tops, rows.length) - (rows.length ? LANE_COLUMN_GAP : 0) + LANE_PAD_Y;
+  const rowLayout = linearLayout(heights, LANE_COLUMN_GAP, LANE_HEADER_H + ALIGNED_HEADER_GAP);
+  const rowY = new Map(rows.map((row, i) => [row, requireAt(rowLayout.centers, i)]));
+  const totalH = LANE_HEADER_H + ALIGNED_HEADER_GAP + rowLayout.extent + LANE_PAD_Y;
   const lefts = pipe(columns, RA.scanLeft(0, (x, column) => x + column.width));
   const totalW = requireAt(lefts, columns.length);
   const laneGeoms = columns.map(({ lane, width }, i) => ({
