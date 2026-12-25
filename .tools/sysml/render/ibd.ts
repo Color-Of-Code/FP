@@ -16,7 +16,8 @@ import { buildIbdGraph, structureLabel } from "../build/ibd.ts";
 import { diagramFrame } from "./frame.ts";
 import { diagramElements } from "./diagram.ts";
 import { displayName } from "../model/names.ts";
-import { svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
+import { rectAttrs, svgElement, svgGroup, svgText, type SvgChild } from "../lib/svg.ts";
+import { square } from "../lib/geometry.ts";
 import { placeBoundaryPorts } from "./boundary-ports.ts";
 import type { RenderPlan } from "./title.ts";
 
@@ -43,10 +44,7 @@ function portSquare(
   return svgGroup({ class: `port port-${side}` }, [
     p.tooltip ? svgText(p.tooltip, {}, "title") : null,
     svgElement("rect", {
-      x: cx - PIN_SZ / 2,
-      y: cy - PIN_SZ / 2,
-      width: PIN_SZ,
-      height: PIN_SZ,
+      ...rectAttrs(square([cx, cy], PIN_SZ)),
       fill: COL.pinFill,
       stroke: COL.pinStroke,
       "stroke-width": 1.5,

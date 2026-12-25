@@ -9,6 +9,7 @@ import { JSDOM } from "jsdom";
 import { select, type BaseType, type Selection } from "d3";
 import { create } from "xmlbuilder2";
 import { isNil } from "lodash-es";
+import type { CenteredBox } from "./geometry.ts";
 
 export type SvgParent = Selection<BaseType, unknown, BaseType, unknown>;
 export type SvgAttrValue = string | number | boolean | null | undefined;
@@ -27,6 +28,13 @@ export interface SvgRoot {
   svg: SvgParent;
   serialize(): string;
 }
+
+export const rectAttrs = (box: CenteredBox) => ({
+  x: box.x - box.w / 2,
+  y: box.y - box.h / 2,
+  width: box.w,
+  height: box.h,
+});
 
 function isSvgElement(child: SvgChild): child is SvgElement {
   return typeof child === "object" && child !== null && !Array.isArray(child);

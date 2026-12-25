@@ -1,8 +1,13 @@
 import { expect, it, vi } from "vitest";
-import { createSvgRoot, renderSvgTree } from "../lib/svg.ts";
+import { createSvgRoot, rectAttrs, renderSvgTree } from "../lib/svg.ts";
 import { action, objectFlow } from "../test-utils/graph-fixtures.ts";
 import * as nodeGeometry from "../layout/node-geometry.ts";
 import { diagramElements } from "./diagram.ts";
+
+it("converts a centered box to SVG rectangle attributes", () => {
+  expect(rectAttrs({ x: -3, y: 12, w: 5, h: 8 }))
+    .toEqual({ x: -5.5, y: 8, width: 5, height: 8 });
+});
 
 it("computes each node's geometry once for rendering and edge labels", () => {
   const nodes = [action("a", { inPins: ["in"] }), action("b", { x: 200, outPins: ["out"] })];

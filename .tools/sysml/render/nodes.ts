@@ -11,12 +11,12 @@
 
 import {
   type GNode,
-  ACTION_RX, PIN_SZ,
+  ACTION_RX,
   INIT_R, FINAL_R, FINAL_R_INNER,
   COL, theme,
 } from "../types.ts";
 import type { NodeGeometry, PinGeometry } from "../layout/node-geometry.ts";
-import { svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
+import { rectAttrs, svgElement, svgGroup, svgText, type SvgElement } from "../lib/svg.ts";
 import { ACTION_LINE_HEIGHT, NOTE_LINE_HEIGHT, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 
 export { pinPlacementForSlot } from "../layout/pin-geometry.ts";
@@ -30,14 +30,9 @@ const centeredLabel = (fontSize: number, fill: string) => ({
 });
 
 function pinGroup({ direction, box, caption }: PinGeometry): SvgElement {
-  const px = box.x - box.w / 2;
-  const py = box.y - box.h / 2;
   return svgGroup({ class: `pin pin-${direction}` }, [
     svgElement("rect", {
-      x: px,
-      y: py,
-      width: PIN_SZ,
-      height: PIN_SZ,
+      ...rectAttrs(box),
       fill: COL.pinFill,
       stroke: COL.pinStroke,
       "stroke-width": 1,
@@ -58,10 +53,7 @@ function actionNode(n: GNode, geometry: NodeGeometry): SvgElement {
   return svgGroup({ class: "action-node" }, [
     n.tooltip ? svgText(n.tooltip, {}, "title") : null,
     svgElement("rect", {
-      x: n.x - n.w / 2,
-      y: n.y - n.h / 2,
-      width: n.w,
-      height: n.h,
+      ...rectAttrs(n),
       rx: ACTION_RX,
       fill: COL.actionFill,
       stroke: COL.actionStroke,
@@ -83,10 +75,7 @@ function objectNode(n: GNode): SvgElement {
   return svgGroup({ class: groupClass }, [
     n.tooltip ? svgText(n.tooltip, {}, "title") : null,
     svgElement("rect", {
-      x: n.x - n.w / 2,
-      y: n.y - n.h / 2,
-      width: n.w,
-      height: n.h,
+      ...rectAttrs(n),
       fill: isHof ? COL.hofFill : COL.objFill,
       stroke: isHof ? COL.hofStroke : COL.objStroke,
       "stroke-width": 1.5,
