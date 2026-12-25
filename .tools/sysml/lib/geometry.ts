@@ -53,6 +53,15 @@ export const translate = (box: CenteredBox, delta: Vec): CenteredBox => ({
   h: box.h,
 });
 
+export const anchor = (box: CenteredBox, side: Side, offset = 0): Point => {
+  const [nx, ny] = SIDE_OUTWARD[side];
+  const [tx, ty] = SIDE_TANGENT[side];
+  return [
+    box.x + nx * box.w / 2 + tx * offset,
+    box.y + ny * box.h / 2 + ty * offset,
+  ];
+};
+
 export const boxOf = (node: CenteredBox): Bounds => ({
   x0: node.x - node.w / 2,
   y0: node.y - node.h / 2,

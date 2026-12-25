@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
-  boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square, translate, union,
+  anchor, boxOf, grow, overlap, segmentBox, SIDE_OUTWARD, SIDE_TANGENT, square, translate, union,
 } from "./geometry.ts";
 
 describe("geometry primitives", () => {
+  it.each([
+    ["UP", [100, 180], [110, 180]],
+    ["DOWN", [100, 220], [110, 220]],
+    ["LEFT", [60, 200], [60, 210]],
+    ["RIGHT", [140, 200], [140, 210]],
+  ] as const)("anchors the %s side at its center and offset", (side, center, offset) => {
+    const box = { x: 100, y: 200, w: 80, h: 40 };
+    expect(anchor(box, side)).toEqual(center);
+    expect(anchor(box, side, 10)).toEqual(offset);
+  });
+
   it.each([
     ["UP", [0, -1]],
     ["DOWN", [0, 1]],
