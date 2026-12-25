@@ -2,18 +2,17 @@ import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { generateBatch, writeSvgAtomically } from "./cli.ts";
+import { tempDirectory } from "./test-utils/temp-directory.ts";
 
 const cliPath = fileURLToPath(new URL("./cli.ts", import.meta.url));
 const source = `
@@ -55,7 +54,7 @@ function captureError(operation: () => void): Error {
 
 describe("SysML CLI", () => {
   it("preserves the existing SVG and removes the temp file on write failure", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-write-fail-"));
+    const directory = tempDirectory("fp-sysml-write-fail-");
     const output = path.join(directory, "diagram.svg");
     const originalError = new Error("write denied");
     writeFileSync(output, "previous SVG");
@@ -78,7 +77,7 @@ describe("SysML CLI", () => {
   });
 
   it("preserves the existing SVG and removes the temp file on rename failure", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-rename-fail-"));
+    const directory = tempDirectory("fp-sysml-rename-fail-");
     const output = path.join(directory, "diagram.svg");
     const originalError = new Error("rename denied");
     writeFileSync(output, "previous SVG");
@@ -101,7 +100,7 @@ describe("SysML CLI", () => {
   });
 
   it("reports the output path and exits nonzero when the SVG cannot be replaced", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-output-fail-"));
+    const directory = tempDirectory("fp-sysml-output-fail-");
     const input = path.join(directory, "input.sysml");
     const output = path.join(directory, "blocked.svg");
     try {
@@ -119,7 +118,7 @@ describe("SysML CLI", () => {
   });
 
   it("renders only stale pairs in batch mode", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-"));
+    const directory = tempDirectory("fp-sysml-batch-");
     try {
       const tools = path.join(directory, "tool.ts");
       const sourceA = path.join(directory, "a.sysml");
@@ -185,7 +184,7 @@ describe("SysML CLI", () => {
   });
 
   it("skips equal timestamps without entering the renderer", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-current-"));
+    const directory = tempDirectory("fp-sysml-batch-current-");
     try {
       const tools = path.join(directory, "tool.ts");
       const input = path.join(directory, "current.sysml");
@@ -207,7 +206,7 @@ describe("SysML CLI", () => {
   });
 
   it("stops inspecting the batch after the second pair fails", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-sequential-"));
+    const directory = tempDirectory("fp-sysml-batch-sequential-");
     try {
       const tools = path.join(directory, "tool.ts");
       const pairs = [
@@ -245,7 +244,7 @@ describe("SysML CLI", () => {
   });
 
   it("names the source when a batch generation fails", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-batch-fail-"));
+    const directory = tempDirectory("fp-sysml-batch-fail-");
     try {
       const tools = path.join(directory, "tool.ts");
       const input = path.join(directory, "broken.sysml");
@@ -263,7 +262,7 @@ describe("SysML CLI", () => {
   });
 
   it("keeps the single-file invocation", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-single-"));
+    const directory = tempDirectory("fp-sysml-single-");
     try {
       const input = path.join(directory, "single.sysml");
       const output = path.join(directory, "single.svg");
@@ -287,7 +286,7 @@ describe("SysML CLI", () => {
         "View 'Example::diagram' of type 'FpDiagram::FpIbdView' requires rendering 'FpDiagram::fpIbdDiagram', received 'FpDiagram::fpActivityDiagram'.",
     },
   ])("rejects unsupported view configurations with an actionable diagnostic", ({ source, diagnostic }) => {
-    const directory = mkdtempSync(path.join(tmpdir(), "fp-sysml-invalid-view-"));
+    const directory = tempDirectory("fp-sysml-invalid-view-");
     try {
       const input = path.join(directory, "invalid.sysml");
       const output = path.join(directory, "invalid.svg");

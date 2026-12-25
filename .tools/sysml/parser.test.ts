@@ -8,7 +8,6 @@
  */
 
 import fs from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -19,6 +18,7 @@ import { requireAt } from "./lib/fp.ts";
 import type { ActionBody, ActionDef, Model } from "./model/ast.ts";
 import { requireProjection } from "./model/project.ts";
 import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+import { tempDirectory } from "./test-utils/temp-directory.ts";
 
 const diagramOf = (model: Model) => requireProjection(model).diagram;
 
@@ -93,7 +93,7 @@ describe("SysML → AST snapshots", () => {
   });
 
   it("reports obsolete snapshots left by a renamed fixture without deleting files", () => {
-    const temporaryRoot = fs.mkdtempSync(path.join(tmpdir(), "fp-obsolete-ast-snapshot-"));
+    const temporaryRoot = tempDirectory("fp-obsolete-ast-snapshot-");
     const docsDirectory = path.join(temporaryRoot, "docs");
     const snapshotDirectory = path.join(temporaryRoot, "snapshots");
     const fixtureDirectory = path.join(docsDirectory, "chapter");

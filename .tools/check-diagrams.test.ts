@@ -1,11 +1,11 @@
 import fs from "node:fs";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { checkDiagrams } from "./check-diagrams.ts";
 import { parse } from "./sysml/parser.ts";
 import { requireAt } from "./sysml/lib/fp.ts";
+import { tempDirectory } from "./sysml/test-utils/temp-directory.ts";
 
 const sourceWithTitle = (title?: string): string => `package Example {
     private import FpDiagram::*;
@@ -51,7 +51,7 @@ package Example {
 `;
 
 function withRepo(source: string, markdown: string, run: (repoRoot: string) => void): void {
-  const repoRoot = mkdtempSync(path.join(tmpdir(), "fp-check-diagrams-"));
+  const repoRoot = tempDirectory("fp-check-diagrams-");
   const diagramDirectory = path.join(repoRoot, "docs", "example");
   try {
     mkdirSync(diagramDirectory, { recursive: true });
@@ -332,7 +332,7 @@ package Example {
   });
 
   it("finds nested sources when the SVG file category is empty", () => {
-    const repoRoot = mkdtempSync(path.join(tmpdir(), "fp-check-diagrams-"));
+    const repoRoot = tempDirectory("fp-check-diagrams-");
     const diagramDirectory = path.join(repoRoot, "docs", "nested", "deep");
     try {
       mkdirSync(diagramDirectory, { recursive: true });
@@ -353,7 +353,7 @@ package Example {
   });
 
   it("accepts empty documentation directories", () => {
-    const repoRoot = mkdtempSync(path.join(tmpdir(), "fp-check-diagrams-"));
+    const repoRoot = tempDirectory("fp-check-diagrams-");
     try {
       mkdirSync(path.join(repoRoot, "docs", "empty"), { recursive: true });
 
