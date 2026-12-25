@@ -23,7 +23,7 @@ describe("positionEdgeLabel", () => {
     const pts: [number, number][] = [[0, 10], [200, 10]];
     const label = positionEdgeLabel(pts, "each x", false, [], [], [verticalWireAt(100)]);
     expect(label.y).toBe(4);
-    expect(Math.abs(label.x - 100)).toBeGreaterThan("each x".length * 2.5);
+    expect(label.x).toBe(82);
   });
 
   it("moves a label beside a vertical run off a crossing wire", () => {
@@ -31,6 +31,30 @@ describe("positionEdgeLabel", () => {
     const label = positionEdgeLabel(pts, "f x", false, [], [], [horizontalWireAt(100)]);
     expect(label.x).toBe(14);
     expect(Math.abs(label.y - 100)).toBeGreaterThan(5);
+  });
+
+  it("chooses the nearest free-gap midpoint for a horizontal node obstacle", () => {
+    const obstacle = { x0: 70, x1: 120, y0: -10, y1: 10 };
+    const label = positionEdgeLabel([[0, 0], [200, 0]], "A", false, [obstacle], []);
+    expect(label.x).toBe(160);
+  });
+
+  it("keeps the first gap when horizontal midpoints or vertical widths tie", () => {
+    const node = { x0: 90, x1: 110, y0: -10, y1: 10 };
+    const blocker = { x0: 10, x1: 30, y0: 80, y1: 120 };
+    expect(positionEdgeLabel([[0, 0], [200, 0]], "A", false, [node], []).x).toBe(45);
+    expect(positionEdgeLabel([[10, 0], [10, 200]], "A", false, [], [blocker]).y).toBe(40);
+  });
+
+  it("treats zero-width horizontal obstacles as gap boundaries", () => {
+    const point = { x0: 100, x1: 100, y0: -10, y1: 10 };
+    expect(positionEdgeLabel([[0, 0], [200, 0]], "A", false, [point], []).x).toBe(50);
+    expect(positionEdgeLabel([[0, 0], [200, 0]], "A", false, [], [], [point]).x).toBe(95.5);
+  });
+
+  it("leaves a horizontal label in place when no gap is wide enough", () => {
+    const label = positionEdgeLabel([[0, 10], [20, 10]], "each x", false, [], [], [verticalWireAt(10)]);
+    expect(label.x).toBe(10);
   });
 
   it("avoids a protruding pin near a horizontal edge label", () => {

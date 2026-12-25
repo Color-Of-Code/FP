@@ -37,21 +37,12 @@ function clearHorizontalLabelX(
   const right = Math.max(ax, bx);
   const obstacles = bounds
     .filter(bounds => bounds.y0 - 5 - EDGE_LABEL < y && y < bounds.y1 + 5 + EDGE_LABEL)
-    .map(bounds => ({ left: bounds.x0, right: bounds.x1 }))
-    .toSorted((a, b) => a.left - b.left);
-  if (!obstacles.some(box => box.left < x + halfWidth + EDGE_LABEL
-    && box.right > x - halfWidth - EDGE_LABEL)) return x;
-  const { best } = [...obstacles, { left: right, right }].reduce<{ start: number; best: number }>(
-    ({ start, best }, box) => {
-      const end = Math.min(box.left, right);
-      const center = (start + end) / 2;
-      return {
-        start: Math.max(start, box.right),
-        best: end - start >= 2 * (halfWidth + EDGE_LABEL) && Math.abs(center - x) < Math.abs(best - x)
-          ? center : best,
-      };
-    }, { start: left, best: Infinity });
-  return Number.isFinite(best) ? best : x;
+    .map(bounds => [bounds.x0, bounds.x1] as Interval);
+  if (!obstacles.some(([start, end]) => start < x + halfWidth + EDGE_LABEL
+    && end > x - halfWidth - EDGE_LABEL)) return x;
+  return placeInFreeIntervals(
+    [left, right], obstacles, x, halfWidth + EDGE_LABEL, "closest-midpoint", { includePoints: true },
+  ) ?? x;
 }
 
 function clearVerticalLabelY(
@@ -64,8 +55,7 @@ function clearVerticalLabelY(
     a[0] === wireX && b[0] === wireX && Math.min(a[1], b[1]) <= y && y <= Math.max(a[1], b[1]));
   if (!run) return y;
   const [top, bottom] = [Math.min(run[0][1], run[1][1]), Math.max(run[0][1], run[1][1])];
-  const bands = blockers.filter(b => b.x0 < textRight && wireX < b.x1 && b.y0 < bottom && top < b.y1)
-    .toSorted((a, b) => a.y0 - b.y0);
+  const bands = blockers.filter(b => b.x0 < textRight && wireX < b.x1 && b.y0 < bottom && top < b.y1);
   if (!bands.some(b => b.y0 < y + halfHeight && y - halfHeight < b.y1)) return y;
 
   return placeInFreeIntervals(
@@ -87,19 +77,11 @@ function clearHorizontalLabelFromWires(
     a[1] === wireY && b[1] === wireY && Math.min(a[0], b[0]) <= x && x <= Math.max(a[0], b[0]));
   if (!run) return x;
   const [left, right] = [Math.min(run[0][0], run[1][0]), Math.max(run[0][0], run[1][0])];
-  const bands = wires.filter(w => w.y0 < y + halfHeight && y - halfHeight < w.y1 && w.x0 < right && left < w.x1)
-    .toSorted((a, b) => a.x0 - b.x0);
+  const bands = wires.filter(w => w.y0 < y + halfHeight && y - halfHeight < w.y1 && w.x0 < right && left < w.x1);
   if (!bands.some(w => w.x0 < x + halfWidth && x - halfWidth < w.x1)) return x;
-  const { gaps, start } = bands.reduce<{ gaps: Interval[]; start: number }>(
-    ({ gaps, start }, w) => ({
-      gaps: [...gaps, [start, Math.max(start, w.x0)]],
-      start: Math.max(start, w.x1),
-    }),
-    { gaps: [], start: left });
-  const candidates = [...gaps, [start, right] as Interval]
-    .filter(([from, to]) => to - from >= 2 * halfWidth)
-    .map(([from, to]) => Math.min(Math.max(x, from + halfWidth), to - halfWidth));
-  return candidates.length > 0 ? maxBy(candidates, c => -Math.abs(c - x))! : x;
+  return placeInFreeIntervals(
+    [left, right], bands.map(w => [w.x0, w.x1] as Interval), x, halfWidth, "closest", { includePoints: true },
+  ) ?? x;
 }
 
 export function positionEdgeLabel(
