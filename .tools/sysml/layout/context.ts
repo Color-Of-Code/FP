@@ -1,6 +1,7 @@
 import { indexBy } from "../lib/fp.ts";
 import { isNoteAttachment, type GEdge, type GNode } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
+import { O } from "../lib/fp.ts";
 
 /** Pre-computed lookup tables shared across layout phases. */
 export interface LayoutContext {
@@ -15,6 +16,30 @@ export interface LayoutContext {
   readonly laneRankOf: ReadonlyMap<string, number>;
   /** nodeId → shared column in an aligned view. */
   readonly laneColumnOf: ReadonlyMap<string, number>;
+}
+
+export interface CrossLaneEndpoints {
+  readonly source: GNode;
+  readonly target: GNode;
+  readonly sourceRank: number;
+  readonly targetRank: number;
+}
+
+export function resolveCrossLaneEndpoints(
+  nodeIndex: ReadonlyMap<string, GNode>,
+  laneRankOf: LayoutContext["laneRankOf"],
+): (edge: GEdge) => O.Option<CrossLaneEndpoints> {
+  return edge => {
+    const source = nodeIndex.get(edge.from);
+    const target = nodeIndex.get(edge.to);
+    if (!source || !target) return O.none;
+    const sourceRank = laneRankOf.get(source.id);
+    const targetRank = laneRankOf.get(target.id);
+    if (sourceRank === undefined || targetRank === undefined || sourceRank === targetRank) {
+      return O.none;
+    }
+    return O.some({ source, target, sourceRank, targetRank });
+  };
 }
 
 export function buildContext(

@@ -4,7 +4,7 @@ import {
   isObjectFlow, NODE_NODE, PIN_SZ,
   type GEdge, type GNode,
 } from "../types.ts";
-import type { LayoutContext } from "./context.ts";
+import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
 import { findPinAnchor } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
 
@@ -25,30 +25,6 @@ const emptyPatchMap: PatchMap = new Map();
 
 const indexNodes = (ns: readonly GNode[]): ReadonlyMap<string, GNode> =>
   indexBy(ns, n => n.id);
-
-interface CrossLaneEndpoints {
-  source: GNode;
-  target: GNode;
-  sourceRank: number;
-  targetRank: number;
-}
-
-function resolveCrossLaneEndpoints(
-  nodeIndex: ReadonlyMap<string, GNode>,
-  laneRankOf: LayoutContext["laneRankOf"],
-): (edge: GEdge) => O.Option<CrossLaneEndpoints> {
-  return edge => {
-    const source = nodeIndex.get(edge.from);
-    const target = nodeIndex.get(edge.to);
-    if (!source || !target) return O.none;
-    const sourceRank = laneRankOf.get(source.id);
-    const targetRank = laneRankOf.get(target.id);
-    if (sourceRank === undefined || targetRank === undefined || sourceRank === targetRank) {
-      return O.none;
-    }
-    return O.some({ source, target, sourceRank, targetRank });
-  };
-}
 
 const applyPatches = (ns: readonly GNode[], patches: PatchMap): GNode[] =>
   ns.map(n => {
@@ -73,15 +49,15 @@ function alignCrossLaneObjects(
 ) {
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
+    const resolveEndpoints = resolveCrossLaneEndpoints(nix, ctx.laneRankOf);
     const crossLaneFlows = edges
       .filter(isObjectFlow)
       .filter(e => {
-        const src = nix.get(e.from);
-        const tgt = nix.get(e.to);
-        if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return false;
-        const sLane = ctx.laneRankOf.get(e.from);
-        const tLane = ctx.laneRankOf.get(e.to);
-        return sLane !== undefined && tLane !== undefined && sLane !== tLane;
+        return pipe(
+          resolveEndpoints(e),
+          O.exists(({ source, target }) =>
+            source.kind === "object" && target.kind === "action"),
+        );
       });
     const objectTargets = Map.groupBy(crossLaneFlows, e => e.from);
 
