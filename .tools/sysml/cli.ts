@@ -10,7 +10,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { E, pipe, TE } from "./lib/fp.ts";
+import { errorMessage } from "./build/diagnostics.ts";
 
 export function writeSvgAtomically(outFile: string, svg: string): void {
   const tempFile = path.join(path.dirname(outFile), `.svg-${randomUUID()}.tmp`);
@@ -54,41 +54,32 @@ export async function generateBatch(
   generateFile: typeof generate = generate,
 ): Promise<void> {
   const toolsMtime = Math.max(...tools.map(tool => fs.statSync(tool).mtimeMs));
-  const result = await pipe(
-    pairs,
-    TE.traverseSeqArray(pair => renderIfStale(pair, toolsMtime, generateFile)),
-  )();
-  pipe(
-    result,
-    E.match(
-      error => {
-        throw error;
-      },
-      () => undefined,
-    ),
-  );
+  for (const pair of pairs) {
+    await renderIfStale(pair, toolsMtime, generateFile);
+  }
 }
 
 function needsRender(sourceMtime: number, outputMtime: number, toolsMtime: number): boolean {
   return outputMtime < Math.max(sourceMtime, toolsMtime);
 }
 
-function renderIfStale(
+async function renderIfStale(
   [inFile, outFile]: readonly [string, string],
   toolsMtime: number,
   generateFile: typeof generate,
-): TE.TaskEither<Error, void> {
-  return TE.tryCatch(
-    async () => {
-      const sourceMtime = fs.statSync(inFile).mtimeMs;
-      const outputMtime = fs.existsSync(outFile) ? fs.statSync(outFile).mtimeMs : -1;
-      if (needsRender(sourceMtime, outputMtime, toolsMtime)) await generateFile(inFile, outFile);
-    },
-    cause => {
-      const message = cause instanceof Error ? cause.message : String(cause);
-      return new Error(`Failed to generate '${inFile}': ${message}`, { cause });
-    },
-  );
+): Promise<void> {
+  try {
+    const sourceMtime = fs.statSync(inFile).mtimeMs;
+    const outputMtime = fs.existsSync(outFile) ? fs.statSync(outFile).mtimeMs : -1;
+    if (needsRender(sourceMtime, outputMtime, toolsMtime)) {
+      await generateFile(inFile, outFile);
+    }
+  } catch (cause) {
+    throw new Error(
+      `Failed to generate '${inFile}': ${errorMessage(cause)}`,
+      { cause },
+    );
+  }
 }
 
 function batchArguments(args: string[]): {
