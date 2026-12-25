@@ -16,6 +16,9 @@ import { attachNotes, ensureArrowApproach, horizontalInputMoveFits, straightenHo
 import { layoutGraph } from "./layout/index.ts";
 import { adjustLanePositions } from "./layout/lanes.ts";
 import { requireAt } from "./lib/fp.ts";
+import { boxOf, overlap } from "./lib/geometry.ts";
+import { nodeGeometry } from "./layout/node-geometry.ts";
+import { pathClearsBoxes } from "./layout/routing.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
 import { action, controlFlow, nodeFixture, objectFlow } from "./test-utils/graph-fixtures.ts";
 
@@ -73,6 +76,128 @@ it("rejects a resized action that would overlap a neighbouring pin", () => {
     routedEdges: [{ edge: flow("source", "target"), path: [[30, 50], [92, 50]] }],
   };
   expect(horizontalInputMoveFits(layout, target, { ...target, h: 60 }, [[30, 50], [92, 50]], 0)).toBe(false);
+});
+
+describe("straightening an input within unchanged action bounds", () => {
+  const setup = (caption = "") => {
+    const source = node("source", "object", { x: 20, y: 110, w: 40, h: 20 });
+    const target = node("target", "action", {
+      x: 200, y: 100, w: 80, h: 100, inPins: ["top", "in", "bottom"],
+      pinLabels: { in: new Map([["top", ""], ["in", caption], ["bottom", ""]]), out: new Map() },
+      pinPlacements: {
+        in: {
+          top: { side: "LEFT", offset: -30 },
+          in: { side: "LEFT", offset: -10 },
+          bottom: { side: "LEFT", offset: 30 },
+        },
+        out: {},
+      },
+    });
+    const moved = {
+      ...target,
+      pinPlacements: {
+        ...target.pinPlacements!,
+        in: { ...target.pinPlacements!.in, in: { side: "LEFT" as const, offset: 10 } },
+      },
+    };
+    const layout: LayoutResult = {
+      width: 400, height: 250, lanes: [], nodes: [source, target],
+      routedEdges: [{
+        edge: flow("source", "target", { dstPin: "in" }),
+        path: [[40, 110], [80, 110], [80, 90], [156, 90]],
+      }],
+    };
+    return { target, moved, layout };
+  };
+
+  it("rejects a moved pin that enters another wire's clearance", () => {
+    const { target, moved, layout } = setup();
+    const wire = { edge: control("other", "another"), path: [[155.5, 115], [155.5, 118]] as const };
+    const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
+
+    expect(boxOf(moved)).toEqual(boxOf(target));
+    expect(pathClearsBoxes(wire.path, nodeGeometry(target).visible, 2)).toBe(true);
+    expect(pathClearsBoxes(wire.path, nodeGeometry(moved).visible, 2)).toBe(false);
+    expect(horizontalInputMoveFits(withWire, target, moved, [[40, 110], [156, 110]], 0)).toBe(false);
+    expect(straightenHorizontalInputs(withWire)).toBe(withWire);
+  });
+
+  it("rejects a moved pin that enters another input wire's clearance", () => {
+    const { target, moved, layout } = setup();
+    const wire = {
+      edge: flow("other", "target", { dstPin: "bottom" }),
+      path: [[150, 160], [150, 115], [155.5, 115], [155.5, 130], [156, 130]] as const,
+    };
+    const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
+    const oldPin = nodeGeometry(target).pins.find(pin => pin.name === "in")!;
+    const newPin = nodeGeometry(moved).pins.find(pin => pin.name === "in")!;
+
+    expect(pathClearsBoxes(wire.path, [boxOf(oldPin.box)], 2)).toBe(true);
+    expect(pathClearsBoxes(wire.path, [boxOf(newPin.box)], 2)).toBe(false);
+    expect(horizontalInputMoveFits(withWire, target, moved, [[40, 110], [156, 110]], 0)).toBe(false);
+    expect(straightenHorizontalInputs(withWire).routedEdges[0]!.path).toEqual(layout.routedEdges[0]!.path);
+  });
+
+  it("rejects a moved caption that overlaps another node", () => {
+    const { target, moved, layout } = setup("a very long input caption here");
+    const blocker = node("blocker", "object", { x: 275, y: 110, w: 10, h: 10 });
+    const withBlocker = { ...layout, nodes: [...layout.nodes, blocker] };
+
+    expect(boxOf(moved)).toEqual(boxOf(target));
+    expect(nodeGeometry(target).captions.some(caption => overlap(caption, boxOf(blocker)))).toBe(false);
+    expect(nodeGeometry(moved).captions.some(caption => overlap(caption, boxOf(blocker)))).toBe(true);
+    expect(horizontalInputMoveFits(withBlocker, target, moved, [[40, 110], [156, 110]], 0)).toBe(false);
+    expect(straightenHorizontalInputs(withBlocker)).toBe(withBlocker);
+  });
+
+  it("rejects a moved caption that crosses another input wire", () => {
+    const { target, moved, layout } = setup("a very long input caption here");
+    const wire = {
+      edge: flow("other", "target", { dstPin: "bottom" }),
+      path: [[320, 110], [275, 110], [275, 160], [150, 160], [150, 130], [156, 130]] as const,
+    };
+    const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
+
+    expect(pathClearsBoxes(wire.path, nodeGeometry(target).captions, 2)).toBe(true);
+    expect(pathClearsBoxes(wire.path, nodeGeometry(moved).captions, 2)).toBe(false);
+    expect(horizontalInputMoveFits(withWire, target, moved, [[40, 110], [156, 110]], 0)).toBe(false);
+    expect(straightenHorizontalInputs(withWire).routedEdges[0]!.path).toEqual(layout.routedEdges[0]!.path);
+  });
+
+  it("accepts a clear input move without changing the action bounds", () => {
+    const { target, layout } = setup();
+    const result = straightenHorizontalInputs(layout);
+    const moved = byId(result.nodes, "target");
+
+    expect(boxOf(moved)).toEqual(boxOf(target));
+    expect(findPinAnchor(moved, "in", "in")?.y).toBe(110);
+    expect(result.routedEdges[0]!.path).toEqual([[40, 110], [156, 110]]);
+  });
+
+  it("allows another input wire to remain attached to its unchanged pin", () => {
+    const { target, layout } = setup();
+    const wire = {
+      edge: flow("other", "target", { dstPin: "bottom" }),
+      path: [[40, 130], [156, 130]] as const,
+    };
+    const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
+    const result = straightenHorizontalInputs(withWire);
+    const moved = byId(result.nodes, "target");
+
+    expect(result.routedEdges[0]!.path).toEqual([[40, 110], [156, 110]]);
+    expect(result.routedEdges[1]!.path).toEqual(wire.path);
+    expect(findPinAnchor(moved, "in", "bottom")).toEqual(findPinAnchor(target, "in", "bottom"));
+  });
+
+  it("does not reject a clear move for an existing collision with an unchanged pin", () => {
+    const { layout } = setup();
+    const wire = { edge: control("other", "another"), path: [[146, 130], [158, 130]] as const };
+    const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
+    const result = straightenHorizontalInputs(withWire);
+
+    expect(result.routedEdges[0]!.path).toEqual([[40, 110], [156, 110]]);
+    expect(result.routedEdges[1]!.path).toEqual(wire.path);
+  });
 });
 
 it("preserves other pin positions when straightening recenters and resizes an action", () => {

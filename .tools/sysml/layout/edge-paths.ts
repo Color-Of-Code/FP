@@ -1,5 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { anchor, boxOf, clearanceBounds, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
+import {
+  anchor, boxOf, clearanceBounds, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD, type Bounds,
+} from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
@@ -19,6 +21,9 @@ const recenterSidePins = (pins: Readonly<Record<string, PinPlacement>>, shift: n
   Object.fromEntries(Object.entries(pins).map(([id, pin]) =>
     [id, { ...pin, offset: pin.offset + shift }]));
 
+const sameBounds = (a: Bounds, b: Bounds): boolean =>
+  a.x0 === b.x0 && a.y0 === b.y0 && a.x1 === b.x1 && a.y1 === b.y1;
+
 export function horizontalInputMoveFits(
   layout: LayoutResult,
   target: GNode,
@@ -37,15 +42,30 @@ export function horizontalInputMoveFits(
 
   const box = boxOf(moved);
   const oldBox = boxOf(target);
-  const movedBounds = geometryOf(moved).visible;
+  const movedGeometry = geometryOf(moved);
+  const movedBounds = movedGeometry.visible;
   const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
-  return !growsVertically || (box.y0 >= 0 && box.y1 <= layout.height
-    && !layout.nodes.some(n => {
-      if (n.id === target.id) return false;
-      return geometryOf(n).visible.some(other => movedBounds.some(part => overlap(part, other)));
-    })
-    && layout.routedEdges.every(({ edge: other, path }) =>
-      other.from === target.id || other.to === target.id || pathClearsBoxes(path, movedBounds, 2)));
+  if (growsVertically && (box.y0 < 0 || box.y1 > layout.height)) return false;
+  const previousPins = geometryOf(target).pins;
+  const changedPins = movedGeometry.pins.flatMap(pin => {
+    const previous = previousPins.find(p => p.direction === pin.direction && p.name === pin.name);
+    const bounds = boxOf(pin.box);
+    const caption = pin.caption?.bounds;
+    return [
+      ...(previous && sameBounds(bounds, boxOf(previous.box)) ? [] : [bounds]),
+      ...(caption && (!previous?.caption || !sameBounds(caption, previous.caption.bounds)) ? [caption] : []),
+    ];
+  });
+  const changedBounds = sameBounds(box, oldBox) ? changedPins : movedBounds;
+  return !layout.nodes.some(n => {
+    if (n.id === target.id) return false;
+    return geometryOf(n).visible.some(other => changedBounds.some(part => overlap(part, other)));
+  }) && layout.routedEdges.every(({ edge: other, path }, i) => {
+    if (i === edgeIndex) return true;
+    const incident = other.from === target.id || other.to === target.id;
+    // Incident wires may touch the body and their unchanged pins.
+    return pathClearsBoxes(path, incident ? changedPins : changedBounds, 2);
+  });
 }
 
 /** Replace clear left-to-right doglegs by moving the receiving pin, not the source. */

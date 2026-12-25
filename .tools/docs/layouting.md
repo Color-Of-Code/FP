@@ -213,8 +213,9 @@ graph edge and polyline together; an ELK edge without a route section starts wit
 
 Placement and routing share the pin's derived tip and outward direction. For example, a lane pass
 can align a receiving pin with a source and reroute the wire to the resulting tip. Adjustments check
-the surrounding geometry before replacing eligible bends. Pinless nodes attach to border anchors
-instead. Finally, the canvas grows as needed to contain routed wires.
+the surrounding geometry before replacing eligible bends. A moved pin or caption must also clear
+other wires attached to the same action, without blocking their unchanged pin contacts. Pinless
+nodes attach to border anchors instead. Finally, the canvas grows as needed to contain routed wires.
 
 For verification of layout changes and generated diagrams, follow the
 [snapshot workflow](../../specs/tooling.md#snapshot-workflow).
