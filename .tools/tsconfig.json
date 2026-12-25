@@ -4,7 +4,7 @@
   // model Node's ESM resolution and reject non-erasable TypeScript syntax.
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "DOM"],
+    "lib": ["ES2024", "ES2025.Collection", "DOM"],
     "module": "NodeNext",
     "noEmit": true,
     "allowImportingTsExtensions": true,

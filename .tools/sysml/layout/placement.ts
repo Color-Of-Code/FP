@@ -127,7 +127,7 @@ export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GE
   return branches.flatMap(({ node, inputs, sources }) => {
     const peers = branches.filter(peer => peer.node.id !== node.id
       && Math.abs(peer.node.x - node.x) < (peer.node.w + node.w) / 2
-      && [...sources].filter(id => peer.sources.has(id)).length
+      && sources.intersection(peer.sources).size
         >= Math.min(2, sources.size, peer.sources.size));
     if (peers.length === 0) return [];
     const width = Math.max(node.w, ...peers.map(peer => peer.node.w));
