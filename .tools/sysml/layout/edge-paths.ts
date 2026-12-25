@@ -1,10 +1,10 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
-import { anchor, boxOf, oppositeSide, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
-import { findPinAnchor, repositionPins, requiredPinHeight } from "./pin-geometry.ts";
+import { anchor, boxOf, oppositeSide, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
+import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
-  type GNode, type Side,
+  type GNode, type PinPlacement, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
@@ -13,6 +13,10 @@ const LANE_WIRE_CLEARANCE = 8;
 const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinPlacements"]>): boolean =>
   Object.values(pins.in).every(pin => pin.side === "LEFT")
   && Object.values(pins.out).every(pin => pin.side === "RIGHT");
+
+const recenterSidePins = (pins: Readonly<Record<string, PinPlacement>>, shift: number) =>
+  Object.fromEntries(Object.entries(pins).map(([id, pin]) =>
+    [id, { ...pin, offset: pin.offset + shift }]));
 
 export function horizontalInputMoveFits(
   layout: LayoutResult,
@@ -88,13 +92,14 @@ function straightenHorizontalInputsOnce(
     const y = (Math.min(...inputCenters) + Math.max(...inputCenters)) / 2;
     const h = requiredPinHeight(target.h, y, [...inputCenters, ...outputCenters], ACTION_RX);
     const offsetShift = target.y - y;
-    const moved = {
-      ...target, y, h,
+    const recentered = {
+      ...target, y,
       pinPlacements: {
-        in: repositionPins(pins.in, offsetShift, new Map([[input, sy - y]])),
-        out: repositionPins(pins.out, offsetShift),
+        in: { ...recenterSidePins(pins.in, offsetShift), [input]: { ...inputPin, offset: sy - y } },
+        out: recenterSidePins(pins.out, offsetShift),
       },
     };
+    const moved = resizeHeight(recentered, h);
 
     const straight: EdgePolyline = [...path.slice(0, start + 1), [tx, sy]];
     const changedRun: EdgePolyline = [[parallelActions ? nextX : sx, sy], [tx, sy]];

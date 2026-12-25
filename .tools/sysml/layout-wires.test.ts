@@ -61,6 +61,33 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
   expect(straightenHorizontalInputs(layout)).toBe(layout);
 });
 
+it("preserves other pin positions when straightening recenters and resizes an action", () => {
+  const source = node("source", "object", { x: 20, y: 70, w: 40, h: 20 });
+  const target = node("target", "action", {
+    x: 250, y: 100, w: 120, h: 60, inPins: ["a", "b"], outPins: ["c"],
+    pinPlacements: {
+      in: { a: { side: "LEFT", offset: -15 }, b: { side: "LEFT", offset: 15 } },
+      out: { c: { side: "RIGHT", offset: 5 } },
+    },
+  });
+  const layout: LayoutResult = {
+    width: 400, height: 200, lanes: [], nodes: [source, target],
+    routedEdges: [{
+      edge: flow("source", "target", { dstPin: "a" }),
+      path: [[40, 70], [75, 70], [75, 85], [186, 85]],
+    }],
+  };
+  const result = straightenHorizontalInputs(layout);
+  const moved = byId(result.nodes, "target");
+
+  expect(moved.y).not.toBe(target.y);
+  expect(moved.h).toBeGreaterThan(target.h);
+  expect(findPinAnchor(moved, "in", "a")?.y).toBe(70);
+  expect(findPinAnchor(moved, "in", "b")).toEqual(findPinAnchor(target, "in", "b"));
+  expect(findPinAnchor(moved, "out", "c")).toEqual(findPinAnchor(target, "out", "c"));
+  expect(result.routedEdges[0]!.path).toEqual([[40, 70], [186, 70]]);
+});
+
 describe("wires meet pins", () => {
   const graph = () => ({
     nodes: [
