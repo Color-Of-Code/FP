@@ -32,15 +32,6 @@ export function requiredPinHeight(
   return Math.max(minHeight, 2 * (clearance + Math.max(...pinCenters.map(y => Math.abs(y - center)))));
 }
 
-export function repositionPins(
-  pins: Readonly<Record<string, PinPlacement>>,
-  shift: number,
-  overrides?: ReadonlyMap<string, number>,
-): Record<string, PinPlacement> {
-  return Object.fromEntries(Object.entries(pins).map(([id, pin]) =>
-    [id, { ...pin, offset: overrides?.get(id) ?? pin.offset + shift }]));
-}
-
 /** Label placement derived from the same centered square used to draw the pin. */
 export function pinLabelAttrs(node: Box, placement: PinPlacement): Record<string, string | number> {
   const box = pinBox(node, placement);

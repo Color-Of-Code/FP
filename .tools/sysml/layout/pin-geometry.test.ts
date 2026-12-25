@@ -11,7 +11,6 @@ import {
   pinPlacementForSlot,
   pinSlots,
   pinTip,
-  repositionPins,
   requiredPinHeight,
 } from "./pin-geometry.ts";
 import { action } from "../test-utils/graph-fixtures.ts";
@@ -36,16 +35,6 @@ it("resizes around the node center without shifting side pins vertically", () =>
   expect(pins.map(pin => pinCenter(resized, pin)[1]))
     .toEqual(pins.map(pin => pinCenter(n, pin)[1]));
   expect(n.h).toBe(60);
-});
-
-it("shifts existing pins and applies explicit positions without mutating them", () => {
-  const pins = { a: { side: "LEFT" as const, offset: 5 }, b: { side: "RIGHT" as const, offset: 15 } };
-  expect(repositionPins(pins, 10, new Map([["a", 0]]))).toEqual({
-    a: { side: "LEFT", offset: 0 },
-    b: { side: "RIGHT", offset: 25 },
-  });
-  expect(pins.a.offset).toBe(5);
-  expect(pins.b.offset).toBe(15);
 });
 
 describe("pinsAndSides", () => {
