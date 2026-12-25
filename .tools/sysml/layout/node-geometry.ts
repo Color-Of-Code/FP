@@ -1,11 +1,12 @@
 import { boxOf, type Bounds, type CenteredBox } from "../lib/geometry.ts";
 import { pinCaptionWidth, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 import { visiblePinCaption, type GNode } from "../types.ts";
-import { pinBox, pinLabelAttrs, pinPlacementForNode, type PinDirection } from "./pin-geometry.ts";
+import {
+  pinBox, pinCaptionPlacement, pinPlacementForNode, type PinDirection, type TextPlacement,
+} from "./pin-geometry.ts";
 
 interface CaptionGeometry {
-  readonly text: string;
-  readonly attrs: ReturnType<typeof pinLabelAttrs>;
+  readonly placement: TextPlacement;
   readonly bounds: Bounds;
 }
 
@@ -24,6 +25,15 @@ export interface NodeGeometry {
   readonly visible: readonly Bounds[];
 }
 
+export function pinCaptionBounds({ text, origin: [x, y], alignment, baseline }: TextPlacement): Bounds {
+  const width = pinCaptionWidth(text);
+  const x0 = alignment === "end" ? x - width : alignment === "middle" ? x - width / 2 : x;
+  const y0 = baseline === "alphabetic" ? y - PIN_LABEL_FONT_SIZE
+    : baseline === "middle" ? y - PIN_LABEL_FONT_SIZE / 2 : y;
+  const y1 = baseline === "alphabetic" ? y + 2 : y0 + PIN_LABEL_FONT_SIZE;
+  return { x0, y0, x1: x0 + width, y1 };
+}
+
 export function pinGeometry(node: GNode): readonly PinGeometry[] {
   if (node.kind !== "action") return [];
   return (["in", "out"] as const).flatMap(direction => {
@@ -34,13 +44,8 @@ export function pinGeometry(node: GNode): readonly PinGeometry[] {
       const box = pinBox(node, placement);
       const text = visiblePinCaption(node, direction, name);
       if (text === undefined) return { direction, name, box };
-      const attrs = pinLabelAttrs(box, placement.side);
-      const width = pinCaptionWidth(text);
-      const x0 = attrs["text-anchor"] === "end" ? attrs.x - width : attrs.x;
-      const y0 = attrs["dominant-baseline"] === "alphabetic" ? attrs.y - PIN_LABEL_FONT_SIZE
-        : attrs["dominant-baseline"] === "middle" ? attrs.y - PIN_LABEL_FONT_SIZE / 2 : attrs.y;
-      const y1 = attrs["dominant-baseline"] === "alphabetic" ? attrs.y + 2 : y0 + PIN_LABEL_FONT_SIZE;
-      return { direction, name, box, caption: { text, attrs, bounds: { x0, y0, x1: x0 + width, y1 } } };
+      const caption = pinCaptionPlacement(box, placement.side, text);
+      return { direction, name, box, caption: { placement: caption, bounds: pinCaptionBounds(caption) } };
     });
   });
 }

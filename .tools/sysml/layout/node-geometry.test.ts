@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { boxOf, clearanceBounds } from "../lib/geometry.ts";
 import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
-import { geometryChanges, nodeGeometry, nodeGeometryCache } from "./node-geometry.ts";
+import { geometryChanges, nodeGeometry, nodeGeometryCache, pinCaptionBounds } from "./node-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 
 describe("occupied geometry", () => {
@@ -81,7 +81,7 @@ describe("occupied geometry", () => {
     });
     const geometry = nodeGeometry(node);
 
-    expect(geometry.pins.map(pin => [pin.direction, pin.name, pin.caption?.text])).toEqual([
+    expect(geometry.pins.map(pin => [pin.direction, pin.name, pin.caption?.placement.text])).toEqual([
       ["in", "same", "input"], ["out", "same", "output"], ["out", "empty", undefined],
     ]);
     expect(geometry.visible).toEqual([...geometry.occupied, ...geometry.captions]);
@@ -97,6 +97,12 @@ describe("occupied geometry", () => {
     expect(geometryOf(node)).toBe(original);
     expect(moved.pins[0]!.box.x - original.pins[0]!.box.x).toBe(50);
   });
+});
+
+it("centers measured caption bounds on a middle-aligned placement", () => {
+  expect(pinCaptionBounds({
+    text: "abc", origin: [100, 100], alignment: "middle", baseline: "middle",
+  })).toEqual({ x0: 93, y0: 96, x1: 107, y1: 104 });
 });
 
 describe("geometry changes", () => {

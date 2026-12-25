@@ -32,20 +32,22 @@ export function requiredPinHeight(
   return Math.max(minHeight, 2 * (clearance + Math.max(...pinCenters.map(y => Math.abs(y - center)))));
 }
 
-/** Label placement derived from the same centered square used to draw the pin. */
-export function pinLabelAttrs(box: CenteredBox, side: Side): {
-  x: number;
-  y: number;
-  "text-anchor": "start" | "end";
-  "dominant-baseline": "alphabetic" | "hanging" | "middle";
-} {
+export interface TextPlacement {
+  readonly text: string;
+  readonly origin: Point;
+  readonly alignment: "start" | "middle" | "end";
+  readonly baseline: "alphabetic" | "hanging" | "middle";
+}
+
+/** Caption placement derived from the same centered square used to draw the pin. */
+export function pinCaptionPlacement(box: CenteredBox, side: Side, text: string): TextPlacement {
   const left = box.x - box.w / 2;
   const top = box.y - box.h / 2;
   switch (side) {
-    case "UP": return { x: left + PIN_SZ + 4, y: top - 2, "text-anchor": "start", "dominant-baseline": "alphabetic" };
-    case "DOWN": return { x: left + PIN_SZ + 4, y: top + PIN_SZ + 2, "text-anchor": "start", "dominant-baseline": "hanging" };
-    case "LEFT": return { x: left + PIN_SZ + 2, y: box.y, "text-anchor": "start", "dominant-baseline": "middle" };
-    default:  return { x: left - 2, y: box.y, "text-anchor": "end", "dominant-baseline": "middle" };
+    case "UP": return { text, origin: [left + PIN_SZ + 4, top - 2], alignment: "start", baseline: "alphabetic" };
+    case "DOWN": return { text, origin: [left + PIN_SZ + 4, top + PIN_SZ + 2], alignment: "start", baseline: "hanging" };
+    case "LEFT": return { text, origin: [left + PIN_SZ + 2, box.y], alignment: "start", baseline: "middle" };
+    default: return { text, origin: [left - 2, box.y], alignment: "end", baseline: "middle" };
   }
 }
 

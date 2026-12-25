@@ -46,7 +46,7 @@ describe("node measurement", () => {
     const geometry = nodeGeometry(action);
 
     expect(measureAction(action)[0]).toBe(294);
-    expect(geometry.pins.map(pin => pin.caption?.text)).toEqual([undefined, caption]);
+    expect(geometry.pins.map(pin => pin.caption?.placement.text)).toEqual([undefined, caption]);
     expect(geometry.captions[0]!.x1 - geometry.captions[0]!.x0).toBe(132);
   });
 
@@ -69,7 +69,7 @@ describe("node measurement", () => {
     });
     const caption = nodeGeometry(action).pins[0]!.caption!;
 
-    expect(caption.text).toBe("abcdefghijklmnopqrstuvwx");
+    expect(caption.placement.text).toBe("abcdefghijklmnopqrstuvwx");
     expect(caption.bounds.x1 - caption.bounds.x0).toBe(106);
     expect(measureAction(action)[0]).toBe(242);
   });

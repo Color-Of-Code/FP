@@ -38,8 +38,11 @@ function pinGroup({ direction, box, caption }: PinGeometry): SvgElement {
       "stroke-width": 1,
     }),
     caption
-      ? svgText(caption.text, {
-          ...caption.attrs,
+      ? svgText(caption.placement.text, {
+          x: caption.placement.origin[0],
+          y: caption.placement.origin[1],
+          "text-anchor": caption.placement.alignment,
+          "dominant-baseline": caption.placement.baseline,
           "font-size": PIN_LABEL_FONT_SIZE,
           "font-family": theme.fontFamily,
           fill: COL.pinLabel,

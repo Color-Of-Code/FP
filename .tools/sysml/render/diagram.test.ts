@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { JSDOM } from "jsdom";
 import { createSvgRoot, rectAttrs, renderSvgTree } from "../lib/svg.ts";
 import { action, objectFlow } from "../test-utils/graph-fixtures.ts";
 import * as nodeGeometry from "../layout/node-geometry.ts";
@@ -38,6 +39,29 @@ it("moves an edge label away from a visible pin caption", () => {
   const label = /<text x="124" y="([^"]+)"[^>]*>edge<\/text>/.exec(root.serialize());
   expect(label).not.toBeNull();
   expect(Number(label![1])).not.toBe(71);
+});
+
+it("renders pin caption placements on all four sides", () => {
+  const node = action("a", {
+    x: 100, y: 100, w: 80, h: 40, inPins: ["left", "top"], outPins: ["right", "bottom"],
+    pinPlacements: {
+      in: { left: { side: "LEFT", offset: 0 }, top: { side: "UP", offset: 0 } },
+      out: { right: { side: "RIGHT", offset: 0 }, bottom: { side: "DOWN", offset: 0 } },
+    },
+  });
+  const root = createSvgRoot(200, 200);
+  renderSvgTree(root.svg, diagramElements([node], [], []));
+  const document = new JSDOM(root.serialize(), { contentType: "image/svg+xml" }).window.document;
+  const captions = [...document.querySelectorAll(".pin text")].map(text => [
+    text.textContent, text.getAttribute("x"), text.getAttribute("y"),
+    text.getAttribute("text-anchor"), text.getAttribute("dominant-baseline"),
+  ]);
+  expect(captions).toEqual([
+    ["left", "66", "100", "start", "middle"],
+    ["top", "108", "74", "start", "alphabetic"],
+    ["right", "134", "100", "end", "middle"],
+    ["bottom", "108", "126", "start", "hanging"],
+  ]);
 });
 
 it("does not collect node bounds when no drawable edge has a label", () => {

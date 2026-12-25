@@ -125,7 +125,7 @@ rendering:
 2. `pinBox(node, placement)` constructs a centered square around that point.
 3. `pinTip(node, placement)` finds the midpoint of the square's outward edge, where the wire meets
    the pin.
-4. `pinLabelAttrs(box, side)` places the caption relative to the same square.
+4. `pinCaptionPlacement(box, side, text)` places the caption relative to the same square.
 
 For a node centered at `(100, 80)` with width `60` and height `40`, a left pin at offset `-10` has
 center `(70, 70)`. If the pin is 8 units wide, its box is centered there and its outward tip is
@@ -159,8 +159,10 @@ from a node. `nodeGeometry` returns the pins and three sets of bounds:
 - `captions` contains visible, nonempty pin captions.
 - `visible` combines the body, pins, and captions.
 
-Rendering uses each pin's box and caption from the same geometry used for label obstacles. Layout
-passes reuse geometry while a node object is unchanged; replacing a node computes fresh geometry.
+Each visible caption has a text placement with an origin, alignment, and baseline. Its measured
+bounds guide collision checks and label placement; rendering derives SVG attributes from the same
+placement. Layout passes reuse geometry while a node object is unchanged; replacing a node computes
+fresh geometry.
 
 Separate rectangles leave space beside a protruding pin available for routing. For example, a body
 ending at `x = 140` with an 8-unit right pin extends to `x = 144` only at that pin:

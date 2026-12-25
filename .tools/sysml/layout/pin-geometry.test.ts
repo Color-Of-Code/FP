@@ -6,7 +6,7 @@ import {
   nodePinSlots,
   pinBox,
   pinCenter,
-  pinLabelAttrs,
+  pinCaptionPlacement,
   pinPlacementForNode,
   pinPlacementForSlot,
   pinSlots,
@@ -149,16 +149,17 @@ describe("nodePinSlots", () => {
   });
 });
 
-describe("pinLabelAttrs", () => {
+describe("pinCaptionPlacement", () => {
   const node = { x: 100, y: 200, w: 80, h: 60 };
 
   it.each([
-    [{ side: "UP", offset: -20 }, { x: 88, y: 164, "text-anchor": "start", "dominant-baseline": "alphabetic" }],
-    [{ side: "DOWN", offset: 20 }, { x: 128, y: 236, "text-anchor": "start", "dominant-baseline": "hanging" }],
-    [{ side: "LEFT", offset: -20 }, { x: 66, y: 180, "text-anchor": "start", "dominant-baseline": "middle" }],
-    [{ side: "RIGHT", offset: 20 }, { x: 134, y: 220, "text-anchor": "end", "dominant-baseline": "middle" }],
+    [{ side: "UP", offset: -20 }, { origin: [88, 164], alignment: "start", baseline: "alphabetic" }],
+    [{ side: "DOWN", offset: 20 }, { origin: [128, 236], alignment: "start", baseline: "hanging" }],
+    [{ side: "LEFT", offset: -20 }, { origin: [66, 180], alignment: "start", baseline: "middle" }],
+    [{ side: "RIGHT", offset: 20 }, { origin: [134, 220], alignment: "end", baseline: "middle" }],
   ] as const)("preserves the %s label coordinates", (placement, expected) => {
-    expect(pinLabelAttrs(pinBox(node, placement), placement.side)).toEqual(expected);
+    expect(pinCaptionPlacement(pinBox(node, placement), placement.side, "caption"))
+      .toEqual({ text: "caption", ...expected });
   });
 });
 
