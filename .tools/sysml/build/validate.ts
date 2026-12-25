@@ -28,9 +28,7 @@ function endpointErrors(
 }
 
 export interface ActivityValidationLookups {
-  readonly directedNodes: ReadonlyMap<string, readonly DirectedFeature[] | undefined>;
-  readonly parameters: ReadonlyMap<string, readonly DirectedFeature[] | undefined>;
-  readonly nodes: ReadonlySet<string>;
+  readonly features: ReadonlyMap<string, readonly DirectedFeature[]>;
   readonly namedFlows: ReadonlyMap<string, FlowUsage>;
   readonly duplicateControllerIndexes: ReadonlySet<number>;
 }
@@ -44,10 +42,8 @@ export function validateFlowEndpoint(
   if (feature === undefined || remainder.length > 0) {
     return `expected a named feature endpoint, received '${path}'`;
   }
-  const node = lookups.directedNodes.get(id);
-  if (!lookups.parameters.has(id) && !node) return `unknown node '${id}'`;
-  const features = lookups.parameters.get(id) ?? node;
-  const match = features?.find(candidate => candidate.id === feature);
+  if (!lookups.features.has(id)) return `unknown node '${id}'`;
+  const match = lookups.features.get(id)?.find(candidate => candidate.id === feature);
   if (!match) return `unknown feature '${path}'`;
   const required = side === "source" ? "out" : "in";
   return permits(match.direction, required) ? undefined : `feature '${path}' is not directed '${required}'`;
@@ -78,8 +74,8 @@ export function validateSuccession(
   const { from, to, guard } = succession;
   const flow = lookups.namedFlows.get(to);
   return [
-    lookups.nodes.has(from) ? undefined : `unknown source '${from}'`,
-    flow || lookups.nodes.has(to) ? undefined : `unknown target '${to}'`,
+    lookups.features.has(from) ? undefined : `unknown source '${from}'`,
+    flow || lookups.features.has(to) ? undefined : `unknown target '${to}'`,
     flow && from !== resolveEndpoint(flow.from).node ? `flow '${to}' does not originate at '${from}'` : undefined,
     flow && lookups.duplicateControllerIndexes.has(index)
       ? `flow '${to}' already has a controlling succession` : undefined,
@@ -94,14 +90,18 @@ const EMPTY_BODY: ActionBody = {
 
 function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): string[] {
   const directedNodes = [...def.items, ...def.decisions, ...def.merges];
-  const parameters = new Map(def.actions.map(action => [
-    action.id, action.definition === undefined ? undefined : findActionDef(packages, action.definition)?.parameters,
-  ]));
+  const featureEntries = [
+    ...directedNodes.map(node => [node.id, node.features ?? []] as const),
+    ...def.actions.map(action => [
+      action.id,
+      action.definition === undefined
+        ? []
+        : findActionDef(packages, action.definition)?.parameters ?? [],
+    ] as const),
+  ];
   const namedFlows = classifyNamedFlows(def);
   const lookups: ActivityValidationLookups = {
-    directedNodes: new Map(directedNodes.map(node => [node.id, node.features])),
-    parameters,
-    nodes: new Set([...def.actions, ...directedNodes].map(node => node.id)),
+    features: new Map(featureEntries),
     namedFlows: namedFlows.namedFlows,
     duplicateControllerIndexes: namedFlows.duplicateControllerIndexes,
   };
