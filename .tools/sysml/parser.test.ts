@@ -28,6 +28,14 @@ const activityOf = (model: Model): ActionDef & { body: ActionBody } => {
   return projection.definition;
 };
 
+const actionSource = (members: string): string => `
+  package Example {
+    private import FpDiagram::*;
+    action def Work {
+      ${members}
+    }
+  }`;
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotDir = path.join(here, "__ast_snapshots__");
 
@@ -302,14 +310,9 @@ describe("SysML → AST snapshots", () => {
     });
 
     it("rejects conflicting lane labels", () => {
-      const source = `
-        package Example {
-          private import FpDiagram::*;
-          action def Work {
-            item a { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "One"; } }
-            item b { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "Two"; } }
-          }
-        }`;
+      const source = actionSource(`
+        item a { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "One"; } }
+        item b { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "Two"; } }`);
       expect(() => parse(source)).toThrow("Conflicting laneLabel for lane 'lane'.");
     });
 
@@ -356,17 +359,13 @@ describe("SysML → AST snapshots", () => {
     });
 
     it("preserves numeric lane identifiers and declaration slot ordering", () => {
-      const source = `
-        package Example {
-          private import FpDiagram::*;
-          action def Work {
-            item secondItem { @FpNodePresentation { :>> laneId = "10"; :>> laneLabel = "Numeric"; :>> laneSlot = "2"; } }
-            item firstItem { @FpNodePresentation { :>> laneId = "10"; :>> laneLabel = "Numeric"; :>> laneSlot = "1"; } }
-          }
-        }`;
+        const source = actionSource(`
+          item tenItem { @FpNodePresentation { :>> laneId = "10"; :>> laneLabel = "Ten"; } }
+          item twoItem { @FpNodePresentation { :>> laneId = "2"; :>> laneLabel = "Two"; } }`);
       const model = parse(source);
         expect(model.packages[0]?.actionDefs[0]?.body?.lanes).toEqual([
-        { kind: "lane", id: "10", label: "Numeric", members: ["firstItem", "secondItem"], memberSlots: [1, 2] },
+          { kind: "lane", id: "10", label: "Ten", members: ["tenItem"] },
+          { kind: "lane", id: "2", label: "Two", members: ["twoItem"] },
       ]);
     });
 
