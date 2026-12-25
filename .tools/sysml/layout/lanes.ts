@@ -6,7 +6,7 @@ import {
   type GEdge, type GNode,
 } from "../types.ts";
 import { objectFlowsAt, resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
-import { findPinAnchor, repositionPins, requiredPinHeight } from "./pin-geometry.ts";
+import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
 
 const LANE_PAD_Y = 12;
@@ -308,11 +308,11 @@ function fitStackedOutput(
   const outputs = Object.entries(pins?.out ?? {});
   const [entry] = outputs;
   if (!pins || !entry || outputs.length !== 1) return node;
-  const [output, box] = entry;
+  const [output, placement] = entry;
   const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
   const targets = outgoing.flatMap(e => members.get(e.to) ?? []);
   const target = targets[0];
-  if (box.side !== "RIGHT" || outgoing.length !== 1 || !target || target.x <= node.x
+  if (placement.side !== "RIGHT" || outgoing.length !== 1 || !target || target.x <= node.x
     || target.kind !== "object" || target.boundaryPort || target.y === node.y) return node;
 
   const clearance = ACTION_RX + PIN_SZ / 2;
@@ -320,8 +320,8 @@ function fitStackedOutput(
   return {
     ...resizeHeight(node, h),
     pinPlacements: {
-      in: repositionPins(pins.in, 0),
-      out: repositionPins({ [output]: box }, 0, new Map([[output, target.y - node.y]])),
+      in: pins.in,
+      out: { [output]: { ...placement, offset: target.y - node.y } },
     },
   };
 }
