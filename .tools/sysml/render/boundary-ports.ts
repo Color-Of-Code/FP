@@ -1,9 +1,11 @@
 import type { GNode } from "../types.ts";
 import type { PortUsage } from "../model/ast.ts";
 import type { RoutedEdge } from "../layout/types.ts";
-import { PIN_SZ } from "../types.ts";
+import { isNoteAttachment, PIN_SZ } from "../types.ts";
 import { permits } from "../model/directions.ts";
 import { boundaryPortNodeId } from "../model/names.ts";
+import { anchor, SIDE_OUTWARD, square } from "../lib/geometry.ts";
+import { routeBetween } from "../layout/routing.ts";
 
 export interface BoundaryPortPlacement {
   readonly snappedEdges: readonly RoutedEdge[];
@@ -27,22 +29,9 @@ export function placeBoundaryPorts(
   const portY = new Map(
     nodes.filter(node => node.boundaryPort).map(node => [node.id, node.y]),
   );
-  const snappedEdges = edges.map(({ edge, path }) => ({
-    edge,
-    path: path.map((point, index) => {
-      if (index === 0 && portY.has(edge.from)) {
-        return [PIN_SZ / 2, point[1]] as const;
-      }
-      if (index === path.length - 1 && portY.has(edge.to)) {
-        return [frameWidth - PIN_SZ / 2, point[1]] as const;
-      }
-      return point;
-    }),
-  }));
-
   const edgeYOf = (id: string, end: "first" | "last"): number | undefined => {
-    const wire = snappedEdges.find(({ edge }) =>
-      (end === "first" ? edge.from : edge.to) === id);
+    const wire = edges.find(({ edge }) =>
+      !isNoteAttachment(edge) && (end === "first" ? edge.from : edge.to) === id);
     if (!wire) return undefined;
     const point = end === "first" ? wire.path[0] : wire.path.at(-1);
     return point?.[1];
@@ -57,9 +46,46 @@ export function placeBoundaryPorts(
       return { port, y: center };
     });
 
+  const input = place(inputPorts);
+  const output = place(outputPorts);
+  const inputById = new Map(input.map(position => [boundaryPortNodeId(position.port.id), position]));
+  const outputById = new Map(output.map(position => [boundaryPortNodeId(position.port.id), position]));
+  const nodesById = new Map(nodes.map(node => [node.id, node]));
+  const portAt = (id: string, end: "first" | "last") => {
+    const left = inputById.get(id);
+    const right = outputById.get(id);
+    if (!portY.has(id) || (!left && !right)) return undefined;
+    return left && (!right || end === "first")
+      ? { position: left, side: "RIGHT" as const, x: 0 }
+      : { position: right!, side: "LEFT" as const, x: frameWidth };
+  };
+  const snappedEdges = edges.map(({ edge, path }) => {
+    const from = portAt(edge.from, "first");
+    const to = portAt(edge.to, "last");
+    const note = isNoteAttachment(edge) ? nodesById.get(edge.from) : undefined;
+    if (note && to && path.length >= 2) {
+      const noteSide = to.side === "RIGHT" ? "LEFT" : "RIGHT";
+      return {
+        edge,
+        path: routeBetween(
+          { point: anchor(note, noteSide), outward: SIDE_OUTWARD[noteSide] },
+          { point: anchor(square([to.x, to.position.y], PIN_SZ), to.side), outward: SIDE_OUTWARD[to.side] },
+          0,
+        ),
+      };
+    }
+    return {
+      edge,
+      path: path.map((point, index) => {
+        const port = index === 0 ? from : index === path.length - 1 ? to : undefined;
+        return port ? anchor(square([port.x, point[1]], PIN_SZ), port.side) : point;
+      }),
+    };
+  });
+
   return {
     snappedEdges,
-    input: place(inputPorts),
-    output: place(outputPorts),
+    input,
+    output,
   };
 }

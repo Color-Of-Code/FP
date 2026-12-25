@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { JSDOM } from "jsdom";
 import { parse } from "../parser.ts";
 import { modelToSvg } from "./index.ts";
 
@@ -38,6 +39,29 @@ describe("renderIbd ports", () => {
     expect(svg.match(/class="port port-left"/g)).toHaveLength(1);
     expect(svg.match(/class="port port-right"/g)).toHaveLength(1);
     expect(svg.match(/class="edge"/g)).toHaveLength(3);
+  });
+
+  it.each([
+    ["b", "left", false], ["b", "left", true],
+    ["result", "right", false], ["result", "right", true],
+  ] as const)("attaches a comment to %s on the %s when connected=%s", async (id, side, connected) => {
+    const connection = id === "b" ? "connection connect b to add.b;" : "connection connect add._ to result;";
+    const annotated = source("add.b")
+      .replace("part def add5 {", `part def add5 { comment note about ${id} /*port note*/`)
+      .replace(connection, connected ? connection : "");
+    const svg = await modelToSvg(parse(annotated), "t");
+    const document = new JSDOM(svg, { contentType: "image/svg+xml" }).window.document;
+    const rect = document.querySelector(`.port-${side} rect`)!;
+    const path = document.querySelector(".note-attachment path")!.getAttribute("d")!;
+    const points = [...path.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)];
+    const endpoint = points.at(-1)!;
+    const x = Number(rect.getAttribute("x"));
+    const y = Number(rect.getAttribute("y"));
+    const width = Number(rect.getAttribute("width"));
+    const height = Number(rect.getAttribute("height"));
+    expect([Number(endpoint[1]), Number(endpoint[2])]).toEqual([
+      side === "left" ? x + width : x, y + height / 2,
+    ]);
   });
 
   it("rejects connections to undeclared part ports", async () => {
