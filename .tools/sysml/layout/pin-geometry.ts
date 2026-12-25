@@ -53,6 +53,9 @@ export const pinCenter = (node: Box, placement: PinPlacement): Point =>
 export const pinBox = (node: Box, placement: PinPlacement): CenteredBox =>
   square(pinCenter(node, placement), PIN_SZ);
 
+export const pinTip = (node: Box, placement: PinPlacement): Point =>
+  anchor(pinBox(node, placement), placement.side);
+
 export function requiredPinHeight(
   minHeight: number,
   center: number,

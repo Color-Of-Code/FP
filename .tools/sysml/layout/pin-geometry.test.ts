@@ -12,6 +12,7 @@ import {
   pinPosition,
   pinRect,
   pinSlots,
+  pinTip,
   repositionPins,
   requiredPinHeight,
 } from "./pin-geometry.ts";
@@ -123,6 +124,19 @@ describe("pinBox", () => {
     expect(pinBox(node, placement)).toEqual({
       x: center[0], y: center[1], w: PIN_SZ, h: PIN_SZ,
     });
+  });
+});
+
+describe("pinTip", () => {
+  const node = { x: 100, y: 200, w: 80, h: 60 };
+
+  it.each([
+    [{ side: "UP", offset: -20 }, [80, 170 - PIN_SZ / 2]],
+    [{ side: "DOWN", offset: 20 }, [120, 230 + PIN_SZ / 2]],
+    [{ side: "LEFT", offset: -20 }, [60 - PIN_SZ / 2, 180]],
+    [{ side: "RIGHT", offset: 20 }, [140 + PIN_SZ / 2, 220]],
+  ] as const)("returns the outward edge midpoint for a %s pin", (placement, expected) => {
+    expect(pinTip(node, placement)).toEqual(expected);
   });
 });
 
