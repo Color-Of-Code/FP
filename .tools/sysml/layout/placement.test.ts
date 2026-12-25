@@ -3,6 +3,8 @@ import type { GNode, Side } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import {
+  acceptsHigherOrderPlacement,
+  higherOrderProposal,
   indexFlows,
   inputOrders,
   keepBaselineUnlessAccepted,
@@ -42,6 +44,60 @@ function node(id: string, overrides: Partial<GNode>): GNode {
 }
 
 const pin = (side: Side, y = 0) => ({ side, x: 0, y });
+
+function higherOrderFixture() {
+  const nodes = [
+    node("function", { isHof: true }),
+    node("argument", { y: 40 }),
+    node("apply", { kind: "action", x: 120, inPins: ["argument", "function"], outPins: ["result"] }),
+    node("output", { x: 240 }),
+  ];
+  const edges = [
+    objectFlow("function", "apply", { dstPin: "function" }),
+    objectFlow("argument", "apply", { dstPin: "argument" }),
+    objectFlow("apply", "output", { srcPin: "result" }),
+  ];
+  const routedEdges: RoutedEdge[] = edges.map((edge, i) => ({
+    edge,
+    path: i === 0 ? [[0, 0], [1, 0], [1, 1]] : [[0, 0], [1, 0]],
+  }));
+  const result: PlacementCandidate = { positioned: nodes, routedEdges };
+  return { nodes, edges, result, ctx: buildContext(nodes, edges, "LR", []) };
+}
+
+it("proposes and checks higher-order alignment without running ELK", () => {
+  const { nodes, edges, result, ctx } = higherOrderFixture();
+  const baseline = { nodes, widths: new Map<string, number>(), result };
+  const proposal = higherOrderProposal(baseline, edges, ctx)!;
+  expect(proposal.nodes.find(n => n.id === "apply")).toMatchObject({
+    inPins: ["function", "argument"],
+    pinGap: 32,
+  });
+  const straight = { ...baseline, result: {
+    ...result,
+    routedEdges: result.routedEdges.map(wire => ({ ...wire, path: [[0, 0], [1, 0]] as const })),
+  } };
+  expect(acceptsHigherOrderPlacement(proposal, straight)).toBe(true);
+  expect(acceptsHigherOrderPlacement(proposal, baseline)).toBe(false);
+  const offset = { ...straight, result: {
+    ...straight.result,
+    positioned: nodes.map(n => n.id === "output" ? { ...n, y: 0.5 } : n),
+  } };
+  expect(acceptsHigherOrderPlacement(proposal, offset)).toBe(false);
+  expect(higherOrderProposal(straight, edges, ctx)).toBeUndefined();
+});
+
+it("executes the higher-order proposal once and accepts its straight result", async () => {
+  const { nodes, edges, result, ctx } = higherOrderFixture();
+  const straight = {
+    ...result,
+    routedEdges: result.routedEdges.map(wire => ({ ...wire, path: [[0, 0], [1, 0]] as const })),
+  };
+  layout.mockResolvedValueOnce(result).mockResolvedValueOnce(straight);
+
+  expect((await optimizePlacement(nodes, edges, ctx)).routedEdges).toBe(straight.routedEdges);
+  expect(layout).toHaveBeenCalledTimes(2);
+});
 
 it.each([
   { alignedWidth: 100.5, expected: 100.5 },

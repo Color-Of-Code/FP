@@ -57,13 +57,13 @@ function uniqueFeed<T>(feeds: readonly T[]): O.Option<T> {
   return feeds.length === 1 && feed !== undefined ? O.some(feed) : O.none;
 }
 
-/** Fit a standalone higher-order call to its two input rows. */
-async function alignHigherOrderCall(baseline: PlacementAttempt, edges: readonly GEdge[], ctx: LayoutContext) {
+/** Propose fitting a standalone higher-order call to its two input rows. */
+export function higherOrderProposal(baseline: PlacementAttempt, edges: readonly GEdge[], ctx: LayoutContext) {
   const { positioned, routedEdges } = baseline.result;
   if (ctx.rankdir !== "LR" || ctx.useLanes || positioned.length !== 4 || edges.length !== 3
-    || !routedEdges.some(wire => wire.path.length > 2)) return baseline;
+    || !routedEdges.some(wire => wire.path.length > 2)) return undefined;
   const action = positioned.find(n => n.kind === "action");
-  if (action?.inPins.length !== 2 || action.outPins.length !== 1) return baseline;
+  if (action?.inPins.length !== 2 || action.outPins.length !== 1) return undefined;
   const byId = indexBy(positioned, n => n.id);
   const sources = action.inPins.flatMap(pin => {
     const edge = edges.find(e => isObjectFlow(e) && e.to === action.id && e.dstPin === pin);
@@ -76,18 +76,24 @@ async function alignHigherOrderCall(baseline: PlacementAttempt, edges: readonly 
   if (!upper || !lower || upper.source.isHof === lower.source.isHof
     || Math.abs(upper.source.x - lower.source.x) > 0.5
     || sink?.kind !== "object" || sink.boundaryPort
-    || sink.id === upper.source.id || sink.id === lower.source.id) return baseline;
+    || sink.id === upper.source.id || sink.id === lower.source.id) return undefined;
   const pinGap = lower.source.y - upper.source.y - PIN_SZ;
-  if (pinGap <= PIN_PIN) return baseline;
+  if (pinGap <= PIN_PIN) return undefined;
   const nodes = baseline.nodes.map(n => n.id === action.id
     ? { ...n, pinGap, inPins: [upper.pin, lower.pin] } : n);
-  const result = await runElk(nodes, edges, ctx, baseline.widths);
-  const drawn = result.positioned.find(n => n.id === action.id);
-  const placedSink = result.positioned.find(n => n.id === sink.id);
+  return { nodes, widths: baseline.widths, actionId: action.id, sinkId: sink.id };
+}
+
+export function acceptsHigherOrderPlacement(
+  proposal: { actionId: string; sinkId: string },
+  { result }: PlacementAttempt,
+): boolean {
+  const { actionId, sinkId } = proposal;
+  const drawn = result.positioned.find(n => n.id === actionId);
+  const placedSink = result.positioned.find(n => n.id === sinkId);
   const straight = result.routedEdges.length === 3 && result.routedEdges.every(({ path }) =>
     path.length === 2 && path[0]?.[1] === path[1]?.[1]);
-  return straight && drawn && placedSink && Math.abs(drawn.y - placedSink.y) < 0.5
-    ? { ...baseline, nodes, result } : baseline;
+  return !!drawn && !!placedSink && straight && Math.abs(drawn.y - placedSink.y) < 0.5;
 }
 
 export function parallelActionLayout(nodes: readonly GNode[], edges: readonly GEdge[], flows: FlowLookups) {
@@ -291,6 +297,9 @@ export async function optimizePlacement(
     }
     : undefined;
   const chosen = await tryPlacement(baseline, reorderedProposal, reducesRouteCrossings);
-  const aligned = await alignHigherOrderCall(chosen, edges, ctx);
+  const higherOrder = higherOrderProposal(chosen, edges, ctx);
+  const aligned = higherOrder
+    ? await tryPlacement(chosen, higherOrder, (_, candidate) => acceptsHigherOrderPlacement(higherOrder, candidate))
+    : chosen;
   return { ...aligned.result, parallelActions: new Set(byId.keys()) };
 }
