@@ -25,7 +25,6 @@ function presentationName(links: Links, metadata: G.MetadataUsage): string {
   }
   return definition.name;
 }
-
 const ROLE_NAMES: readonly Role[] = [
   "hof", "type", "value", "function", "initial", "final", "decision", "merge", "note",
 ];
@@ -241,13 +240,10 @@ function adaptLanes(
 }
 
 const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
-  const [parts, ports, connections, notes] = partitionByKind(
-    g.members,
-    [G.isPartUsage, adaptPartUsage(links)],
-    [G.isInlinePort, adaptPort(links)],
-    [G.isConnectionUsage, adaptConnection(links)],
-    [G.isCommentUsage, noteAdapter(links, g.members)],
-  );
+  const parts = g.members.filter(G.isPartUsage).map(adaptPartUsage(links));
+  const ports = g.members.filter(G.isInlinePort).map(adaptPort(links));
+  const connections = g.members.filter(G.isConnectionUsage).map(adaptConnection(links));
+  const notes = g.members.filter(G.isCommentUsage).map(noteAdapter(links, g.members));
   const maps = presentationMaps([...parts, ...notes]);
   const lanes = adaptLanes([...parts, ...notes, ...ports.map(port => ({ ...port, id: `port:${port.id}` }))], g.members);
   return {
@@ -258,17 +254,15 @@ const adaptPartDef = (links: Links) => (g: G.PartDef): PartDef => {
 };
 
 function adaptActionBody(g: G.ActionDef, links: Links): ActionBody {
-  const [actions, items, decisions, merges, flows, successions, notes] = partitionByKind(
-    g.members,
-    [G.isActionUsage, adaptActionUsage(links)],
-    [(member): member is G.ItemUsage | G.AttributeUsage =>
-      G.isItemUsage(member) || G.isAttributeUsage(member), adaptItem(links)],
-    [G.isDecisionNode, adaptDecisionNode(links)],
-    [G.isMergeNode, adaptMergeNode(links)],
-    [G.isFlowUsage, adaptFlowUsage(links)],
-    [G.isSuccessionUsage, adaptSuccession(links)],
-    [G.isCommentUsage, noteAdapter(links, g.members)],
-  );
+  const actions = g.members.filter(G.isActionUsage).map(adaptActionUsage(links));
+  const items = g.members
+    .filter(member => G.isItemUsage(member) || G.isAttributeUsage(member))
+    .map(adaptItem(links));
+  const decisions = g.members.filter(G.isDecisionNode).map(adaptDecisionNode(links));
+  const merges = g.members.filter(G.isMergeNode).map(adaptMergeNode(links));
+  const flows = g.members.filter(G.isFlowUsage).map(adaptFlowUsage(links));
+  const successions = g.members.filter(G.isSuccessionUsage).map(adaptSuccession(links));
+  const notes = g.members.filter(G.isCommentUsage).map(noteAdapter(links, g.members));
   const nodes = [...actions, ...items, ...decisions, ...merges, ...notes];
   return {
     actions,
@@ -335,21 +329,3 @@ export function adaptPackage(g: G.Package, links: Links): PackageDecl {
     views: g.members.filter(G.isViewUsage).map(view => adaptViewUsage(view, g.name, links)),
   };
 }
-
-/** Rebuild the heterogeneous member list without losing source order. */
-function partitionByKind<M, R extends readonly DispatchEntry<M, unknown>[]>(
-  members: readonly M[],
-  ...dispatch: R
-): { [K in keyof R]: R[K] extends DispatchEntry<M, infer T> ? T[] : never } {
-  const owners = members.map(member => dispatch.findIndex(([matches]) => matches(member)));
-  const buckets = dispatch.map(([, adapt], index) =>
-    members
-      .filter((_, memberIndex) => owners[memberIndex] === index)
-      // Safe: the member satisfied this entry's type guard.
-      .map(member => (adapt as (member: M) => unknown)(member)),
-  );
-  return buckets as { [K in keyof R]: R[K] extends DispatchEntry<M, infer T> ? T[] : never };
-}
-
-// `never` accepts any single-argument adapter, whatever narrowed type it expects.
-type DispatchEntry<M, T> = readonly [(member: M) => member is M & object, (member: never) => T];
