@@ -18,6 +18,7 @@ import { adjustLanePositions } from "./layout/lanes.ts";
 import { requireAt } from "./lib/fp.ts";
 import { boxOf, overlap } from "./lib/geometry.ts";
 import { nodeGeometry } from "./layout/node-geometry.ts";
+import { alignBlocksWithPins } from "./layout/pin-alignment.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
 import { action, controlFlow, nodeFixture, objectFlow } from "./test-utils/graph-fixtures.ts";
@@ -44,6 +45,24 @@ const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === 
 const close = (a: number, b: number): void => {
   expect(a).toBeCloseTo(b, 5);
 };
+
+it("preserves node clearance when sliding a block to a pin", () => {
+  const source = node("source", "object", { x: 60, y: 70, w: 40, h: 20 });
+  const target = node("target", "action", {
+    x: 220, y: 100, w: 80, h: 40, inPins: ["in"],
+    pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
+  });
+  const layout = (gap: number): LayoutResult => ({
+    width: 350, height: 220, lanes: [],
+    nodes: [source, target, node("blocker", "object", { x: 60, y: 115 + gap, w: 10, h: 10 })],
+    routedEdges: [{
+      edge: flow("source", "target", { dstPin: "in" }),
+      path: [[80, 70], [120, 70], [120, 100], [176, 100]],
+    }],
+  });
+  expect(byId(alignBlocksWithPins(layout(NODE_NODE)).nodes, "source").y).toBe(100);
+  expect(byId(alignBlocksWithPins(layout(NODE_NODE - 0.1)).nodes, "source").y).toBe(70);
+});
 
 describe("canvas containment", () => {
   it("translates nodes, wires and lanes together when a route leaves the top or left", () => {

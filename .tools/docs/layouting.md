@@ -39,8 +39,9 @@ pad(node, { top: 2, right: 8, bottom: 6, left: 4 });
 
 `union` returns the smallest bounds containing a **non-empty** list of bounds. `grow` adds padding
 to bounds, `inside` tests containment, and `overlap` tests whether interiors overlap; touching edges
-alone do not overlap. `pad` adds space around a centered box; asymmetric padding shifts the outer
-box's center while leaving the original box in place. These operations are defined in
+alone do not overlap. `overlapsAny` compares two collections without filling gaps between bounds.
+`pad` adds space around a centered box; asymmetric padding shifts the outer box's center while
+leaving the original box in place. These operations are defined in
 [geometry.ts](../sysml/lib/geometry.ts).
 
 ## Linear layout and composition

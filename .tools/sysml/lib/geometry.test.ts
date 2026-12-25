@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  anchor, boxOf, grow, oppositeSide, overlap, pad, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
+  anchor, boxOf, clearanceBounds, grow, oppositeSide, overlap, overlapsAny, pad, segmentBox, SIDE_OUTWARD, SIDE_TANGENT,
   square, union,
 } from "./geometry.ts";
 
@@ -84,6 +84,21 @@ describe("geometry primitives", () => {
     const box = { x0: 0, y0: 0, x1: 10, y1: 10 };
     expect(grow(box, 2)).toEqual({ x0: -2, y0: -2, x1: 12, y1: 12 });
     expect(overlap(box, { x0: 9, y0: 9, x1: 20, y1: 20 })).toBe(true);
+  });
+
+  it("compares separate bounds without filling their gaps", () => {
+    const separated = [
+      { x0: 0, y0: 0, x1: 4, y1: 4 },
+      { x0: 10, y0: 0, x1: 14, y1: 4 },
+    ];
+    const gap = { x0: 5, y0: 1, x1: 9, y1: 3 };
+    const touching = { x0: 4, y0: 0, x1: 6, y1: 4 };
+    const crossing = { x0: 13, y0: 3, x1: 16, y1: 6 };
+    expect(overlapsAny(separated, [])).toBe(false);
+    expect(overlapsAny([], separated)).toBe(false);
+    expect(overlapsAny(separated, [gap, touching])).toBe(false);
+    expect(overlapsAny([gap, crossing], separated)).toBe(true);
+    expect(overlapsAny([gap], clearanceBounds(separated, 2))).toBe(true);
   });
 
   it("unions nested, overlapping, and separated bounds", () => {

@@ -1,6 +1,6 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import {
-  anchor, clearanceBounds, oppositeSide, overlap, resizeHeight, segmentBox, SIDE_OUTWARD,
+  anchor, clearanceBounds, oppositeSide, overlapsAny, resizeHeight, segmentBox, SIDE_OUTWARD,
 } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { geometryChanges, nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
@@ -44,10 +44,8 @@ export function horizontalInputMoveFits(
   const growsVertically = box.y0 < oldBox.y0 || box.y1 > oldBox.y1;
   if (growsVertically && (box.y0 < 0 || box.y1 > layout.height)) return false;
   const { changedPins, changedBounds } = geometryChanges(previousGeometry, movedGeometry);
-  return !layout.nodes.some(n => {
-    if (n.id === target.id) return false;
-    return geometryOf(n).visible.some(other => changedBounds.some(part => overlap(part, other)));
-  }) && layout.routedEdges.every(({ edge: other, path }, i) => {
+  if (layout.nodes.some(n => n.id !== target.id && overlapsAny(changedBounds, geometryOf(n).visible))) return false;
+  return layout.routedEdges.every(({ edge: other, path }, i) => {
     if (i === edgeIndex) return true;
     const incident = other.from === target.id || other.to === target.id;
     // Incident wires may touch the body and their unchanged pins.
