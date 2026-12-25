@@ -71,7 +71,6 @@ function alignCrossLaneObjects(
   edges: readonly GEdge[],
   ctx: LayoutContext,
 ) {
-  const { laneOf } = ctx;
   return (nodes: readonly GNode[]): PatchMap => {
     const nix = indexNodes(nodes);
     const crossLaneFlows = edges
@@ -80,8 +79,8 @@ function alignCrossLaneObjects(
         const src = nix.get(e.from);
         const tgt = nix.get(e.to);
         if (!src || !tgt || src.kind !== "object" || tgt.kind !== "action") return false;
-        const sLane = laneOf.get(e.from);
-        const tLane = laneOf.get(e.to);
+        const sLane = ctx.laneRankOf.get(e.from);
+        const tLane = ctx.laneRankOf.get(e.to);
         return sLane !== undefined && tLane !== undefined && sLane !== tLane;
       });
     const objectTargets = Map.groupBy(crossLaneFlows, e => e.from);

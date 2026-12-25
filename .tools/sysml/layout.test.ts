@@ -76,14 +76,6 @@ describe("buildContext", () => {
     expect(ctx.nodeIndex.get("b")).toBe(b);
   });
 
-  it("computes mergeIds", () => {
-    const m = makeNode({ id: "m1", kind: "merge" });
-    const a = makeNode({ id: "a1" });
-    const ctx = buildContext([m, a], [], "LR", []);
-    expect(ctx.mergeIds.has("m1")).toBe(true);
-    expect(ctx.mergeIds.has("a1")).toBe(false);
-  });
-
   it("computes hasOutgoing and hasIncoming (ignoring note attachments)", () => {
     const edges: GEdge[] = [
       makeEdge({ from: "a", to: "b" }),
@@ -96,20 +88,14 @@ describe("buildContext", () => {
     expect(ctx.hasIncoming.has("d")).toBe(false);
   });
 
-  it("sets direction/sides for LR layout", () => {
+  it("sets direction for LR layout", () => {
     const ctx = buildContext([], [], "LR", []);
     expect(ctx.direction).toBe("RIGHT");
-    expect(ctx.inSide).toBe("LEFT");
-    expect(ctx.outSide).toBe("RIGHT");
-    expect(ctx.altSide).toBe("DOWN");
   });
 
-  it("sets direction/sides for TB layout", () => {
+  it("sets direction for TB layout", () => {
     const ctx = buildContext([], [], "TB", []);
     expect(ctx.direction).toBe("DOWN");
-    expect(ctx.inSide).toBe("UP");
-    expect(ctx.outSide).toBe("DOWN");
-    expect(ctx.altSide).toBe("RIGHT");
   });
 
   it("builds lane lookups", () => {
@@ -119,8 +105,8 @@ describe("buildContext", () => {
     ];
     const ctx = buildContext([], [], "LR", lanes);
     expect(ctx.useLanes).toBe(true);
-    expect(ctx.laneOf.get("a")).toBe("top");
-    expect(ctx.laneOf.get("c")).toBe("bot");
+    expect(ctx.laneRankOf.get("a")).toBe(0);
+    expect(ctx.laneRankOf.get("c")).toBe(1);
     expect(ctx.laneRankOf.get("b")).toBe(0);
     expect(ctx.laneRankOf.get("c")).toBe(1);
   });

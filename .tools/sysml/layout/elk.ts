@@ -133,7 +133,11 @@ function buildElkGraph(
   ctx: LayoutContext,
   minWidths: ReadonlyMap<string, number> = new Map(),
 ): ElkGraphInput {
-  const { nodeIndex, mergeIds, inSide, outSide, altSide, leafRankdir, useLanes } = ctx;
+  const { nodeIndex, useLanes } = ctx;
+  const mergeIds = new Set([...nodeIndex.values()].filter(n => n.kind === "merge").map(n => n.id));
+  const inSide: Side = ctx.rankdir === "TB" ? "UP" : "LEFT";
+  const outSide: Side = ctx.rankdir === "TB" ? "DOWN" : "RIGHT";
+  const altSide: Side = ctx.rankdir === "TB" ? "RIGHT" : "DOWN";
 
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
   interface CrossLaneState {
@@ -155,7 +159,7 @@ function buildElkGraph(
     const tr = ctx.laneRankOf.get(e.to);
     if (src?.kind !== "action" || tgt?.kind !== "object" || column === undefined
       || column !== ctx.laneColumnOf.get(e.to) || sr === undefined || tr === undefined || sr === tr) return undefined;
-    return leafRankdir === "TB" ? (sr < tr ? "RIGHT" : "LEFT") : (sr < tr ? "DOWN" : "UP");
+    return ctx.rankdir === "TB" ? (sr < tr ? "RIGHT" : "LEFT") : (sr < tr ? "DOWN" : "UP");
   };
 
   const crossLane: CrossLaneState = useLanes
@@ -179,7 +183,7 @@ function buildElkGraph(
           const sr = ctx.laneRankOf.get(src.id);
           const tr = ctx.laneRankOf.get(tgt.id);
           if (sr === undefined || tr === undefined || sr === tr) return;
-          const [actSide, objSide] = leafRankdir === "TB"
+          const [actSide, objSide] = ctx.rankdir === "TB"
             ? (sr < tr ? ["LEFT", "RIGHT"] : ["RIGHT", "LEFT"])
             : (sr < tr ? ["UP", "DOWN"] : ["DOWN", "UP"]);
 
