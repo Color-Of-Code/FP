@@ -232,6 +232,18 @@ it.each(["LR", "TB"] as const)("reorders connected input pins in %s layout", ran
     .toEqual(["top", "bottom"]);
 });
 
+it.each(["LR", "TB"] as const)("orders %s input pins by source pin centers", rankdir => {
+  const { first, lower, upper } = inputFixture(rankdir);
+  const side = rankdir === "LR" ? "RIGHT" : "DOWN";
+  const positioned = first.positioned.map(n => n.id === "lower" || n.id === "upper" ? {
+    ...n, kind: "action" as const, outPins: ["out"],
+    pinPlacements: { in: {}, out: { out: pin(side, n.id === "lower" ? -35 : 35) } },
+  } : n);
+  const edges = [{ ...lower, srcPin: "out" }, { ...upper, srcPin: "out" }];
+
+  expect(inputOrders(positioned, flowContext(edges), rankdir).get("combine")).toBeUndefined();
+});
+
 it.each(["LR", "TB"] as const)("preserves input pin order for equal positions in %s layout", rankdir => {
   const { edges, first } = inputFixture(rankdir);
   const positioned = first.positioned.map(n => n.id === "lower"
@@ -254,6 +266,14 @@ it.each([
 ] as const)("orders output pins directly (%s)", (connectivity, expected) => {
   const { nodes, edges } = outputFixture(connectivity);
   expect(outputOrders(nodes, flowContext(edges)).get("split")).toEqual(expected);
+});
+
+it("orders output pins by target pin centers", () => {
+  const { nodes, edges } = outputFixture("connected");
+  const positioned = nodes.map(n => n.id === "lower-target" ? {
+    ...n, pinPlacements: { in: { input: pin("LEFT", -50) }, out: {} },
+  } : n);
+  expect(outputOrders(positioned, flowContext(edges)).get("split")).toBeUndefined();
 });
 
 it("keeps aligned columns when the input retry ties on crossings", async () => {

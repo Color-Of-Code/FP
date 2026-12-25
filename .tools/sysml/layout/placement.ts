@@ -1,5 +1,6 @@
 import { indexBy, sortBy } from "../lib/fp.ts";
-import { defaultPinSide } from "./pin-geometry.ts";
+import { anchor } from "../lib/geometry.ts";
+import { defaultPinSide, pinCenter } from "./pin-geometry.ts";
 import { countRouteCrossings } from "./routing.ts";
 import {
   isBlock,
@@ -153,7 +154,7 @@ export function outputOrders(nodes: readonly GNode[], ctx: LayoutContext): Reado
       const target = feed && byId.get(feed.to);
       if (!target || target.x <= node.x || feed.dstPin === undefined) return undefined;
       const input = target.pinPlacements?.in[feed.dstPin];
-      return input?.side === "LEFT" ? target.y + input.offset : undefined;
+      return input?.side === "LEFT" ? pinCenter(target, input)[1] : undefined;
     };
   });
 }
@@ -179,7 +180,9 @@ export function inputOrders(
       if (!source || source[forward] >= node[forward]) return undefined;
       const sourcePin = edge.srcPin === undefined ? undefined : source.pinPlacements?.out[edge.srcPin];
       if (source.kind === "action" && sourcePin?.side !== outputSide) return undefined;
-      return sourcePin ? source[across] + sourcePin.offset : source[across];
+      return sourcePin
+        ? anchor(source, outputSide, sourcePin.offset)[horizontal ? 1 : 0]
+        : source[across];
     };
   });
 }
