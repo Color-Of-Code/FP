@@ -68,11 +68,31 @@ export function pinSlots(
   pins: readonly string[],
   sideOf: (pin: string) => Side,
 ): PinSlot[] {
-  return pins.map((pin, i) => {
+  const totals = new Map<Side, number>();
+  pins.forEach(pin => {
     const side = sideOf(pin);
-    const onSide = pins.filter(q => sideOf(q) === side);
-    return { pin, side, index: pins.slice(0, i).filter(q => sideOf(q) === side).length, total: onSide.length };
+    totals.set(side, (totals.get(side) ?? 0) + 1);
   });
+  const indexes = new Map<Side, number>();
+  return pins.map(pin => {
+    const side = sideOf(pin);
+    const index = indexes.get(side) ?? 0;
+    indexes.set(side, index + 1);
+    return { pin, side, index, total: totals.get(side)! };
+  });
+}
+
+export interface DirectedPinSlot extends PinSlot {
+  readonly direction: PinDirection;
+}
+
+export function directedPinSlots(
+  n: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
+  rankdir: "LR" | "TB" = "LR",
+): readonly DirectedPinSlot[] {
+  return (["in", "out"] as const).flatMap(direction =>
+    nodePinSlots(n, direction, rankdir).map(slot => ({ ...slot, direction })),
+  );
 }
 
 /** Slots for the in or out pins of a node, honouring `inPinSides` / `outPinSides`. */

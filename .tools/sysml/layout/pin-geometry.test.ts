@@ -11,6 +11,7 @@ import {
 } from "./pin-geometry.ts";
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
+import { directedPinSlots } from "./pin-geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
@@ -58,6 +59,20 @@ describe("pinSlots", () => {
 });
 
 describe("nodePinSlots", () => {
+  it("combines directed pins once and numbers sides independently", () => {
+    const n = node({
+      inPins: ["a", "b"],
+      outPins: ["c"],
+      inPinSides: { a: "W", b: "E" },
+      outPinSides: { c: "W" },
+    });
+    expect(directedPinSlots(n, "LR")).toEqual([
+      { pin: "a", side: "W", index: 0, total: 1, direction: "in" },
+      { pin: "b", side: "E", index: 0, total: 1, direction: "in" },
+      { pin: "c", side: "W", index: 0, total: 1, direction: "out" },
+    ]);
+  });
+
   it("keeps same-named in and out pins apart", () => {
     const n = node({ inPins: ["_"], outPins: ["_"], inPinSides: { _: "N" } });
     expect(nodePinSlots(n, "in")[0]!.side).toBe("N");

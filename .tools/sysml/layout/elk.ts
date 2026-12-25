@@ -1,7 +1,7 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
-import { defaultPinSide, nodePinSlots, pinPosition, type PinSlot } from "./pin-geometry.ts";
+import { directedPinSlots, defaultPinSide, nodePinSlots, pinPosition, type PinSlot } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, nodeDims, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
@@ -300,10 +300,10 @@ function buildElkGraph(
     // Action node — one port per pin; ELK places them and the result is
     // recorded on the node (see applyElkPositions) so the pins are drawn where
     // the wires end.
-    const slots = [
-      ...nodePinSlots(n, "in", ctx.rankdir).map(slot => ({ slot, direction: "in" as const })),
-      ...nodePinSlots(n, "out", ctx.rankdir).map(slot => ({ slot, direction: "out" as const })),
-    ];
+    const slots = directedPinSlots(n, ctx.rankdir).map(slot => ({
+      slot,
+      direction: slot.direction,
+    }));
     const clockwise = [...slots].sort((a, b) => clockwiseRank(a.slot) - clockwiseRank(b.slot));
     // Control-flow edges attach to zero-size ports on the top side (east side
     // in TB layouts) after any pins there, so they never land on a pin. When
@@ -419,8 +419,7 @@ export function applyElkPositions(
     if (!c) throw new Error(`ELK result is missing node "${n.id}"`);
     if (!hasCoordinates(c)) throw new Error(`ELK result has invalid position for node "${n.id}"`);
     const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
-    const slots = (["in", "out"] as const).flatMap(direction =>
-      nodePinSlots(n, direction, ctx.rankdir).map(slot => ({ ...slot, direction })));
+    const slots = directedPinSlots(n, ctx.rankdir);
     const solitary = (side: Side): boolean => slots.filter(slot => slot.side === side).length === 1;
     const boxesOf = (direction: "in" | "out") =>
       Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
