@@ -7,15 +7,13 @@
  */
 
 // ── Eager utilities (lodash-es) ───────────────────────────────────────────
-export { countBy, forEach, fromPairs, groupBy, isNil, keyBy, mapValues, maxBy, partition, sortBy, times } from "lodash-es";
+export { countBy, fromPairs, groupBy, isNil, maxBy, sortBy } from "lodash-es";
 
 // ── Pipelines + ADTs (fp-ts) ──────────────────────────────────────────────
-export { pipe, flow, identity, constant } from "fp-ts/lib/function.js";
-export * as A from "fp-ts/lib/Array.js";
+export { pipe, identity } from "fp-ts/lib/function.js";
 export * as E from "fp-ts/lib/Either.js";
 export * as RA from "fp-ts/lib/ReadonlyArray.js";
 export * as O from "fp-ts/lib/Option.js";
-export * as R from "fp-ts/lib/Record.js";
 export * as TE from "fp-ts/lib/TaskEither.js";
 
 import * as Opt from "fp-ts/lib/Option.js";
@@ -28,14 +26,6 @@ export function indexBy<T>(
   key: (t: T) => string,
 ): Map<string, T> {
   return new Map(items.map(item => [key(item), item]));
-}
-
-/** Collect values from items into a `Set`. */
-export function collectIds<T>(
-  items: readonly T[],
-  key: (t: T) => string,
-): Set<string> {
-  return new Set(items.map(key));
 }
 
 /** Return keys that occur more than once, in first-occurrence order. */

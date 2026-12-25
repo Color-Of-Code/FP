@@ -8,8 +8,6 @@ import type { GNode, GEdge } from "../types.ts";
 import type { LaneBlock } from "../model/ast.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { nodeDims } from "../types.ts";
-import { indexBy } from "../lib/fp.ts";
-
 /** Recompute a node's canonical width and height from its kind and labels. */
 export const withNodeDimensions = (node: GNode): GNode => {
   const [w, h] = nodeDims(node);
@@ -26,13 +24,6 @@ export const buildLaneSpecs = (
   members: lane.members,
   memberSlots: alignLaneColumns ? lane.memberSlots ?? lane.members.map((_, i) => i) : undefined,
 }));
-
-// ── Node-map builder (used by every renderer) ─────────────────────────────
-
-/** Build an id→node lookup map from a flat node list. */
-export const buildNodeMap = (nodes: readonly GNode[]): Map<string, GNode> =>
-  indexBy(nodes, n => n.id);
-
 
 // ── Note node helper ──────────────────────────────────────────────────────
 

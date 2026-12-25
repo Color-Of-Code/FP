@@ -10,7 +10,8 @@ import {
 } from "../types.ts";
 import { findActionDef } from "../model/project.ts";
 import type { LaneSpec } from "../layout/types.ts";
-import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./graph.ts";
+import { buildLaneSpecs, buildNotes, withNodeDimensions } from "./graph.ts";
+import { indexBy } from "../lib/fp.ts";
 import { pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
 import { displayName, resolveEndpoint } from "../model/names.ts";
@@ -109,7 +110,7 @@ export function buildActivityGraph(
   const { noteNodes, noteEdges } = buildNotes(actDef.notes, diagram.tooltips);
 
   const nodes   = [...actionNodes, ...objectNodes, ...decisionNodes, ...mergeNodes, ...noteNodes];
-  const nodeMap = buildNodeMap(nodes);
+  const nodeMap = indexBy(nodes, node => node.id);
 
   // ── Edges ──────────────────────────────────────────────────────────────
   const { controllers, ordinarySuccessions } = classifyNamedFlows(actDef);
