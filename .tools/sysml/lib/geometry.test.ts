@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, grow, overlap, segmentBox, square, translate } from "./geometry.ts";
+import { boxOf, grow, overlap, segmentBox, square, translate, union } from "./geometry.ts";
 
 describe("geometry primitives", () => {
   it("creates a node box from centre and size", () => {
@@ -43,5 +43,14 @@ describe("geometry primitives", () => {
     const box = { x0: 0, y0: 0, x1: 10, y1: 10 };
     expect(grow(box, 2)).toEqual({ x0: -2, y0: -2, x1: 12, y1: 12 });
     expect(overlap(box, { x0: 9, y0: 9, x1: 20, y1: 20 })).toBe(true);
+  });
+
+  it("unions nested, overlapping, and separated bounds", () => {
+    expect(union([
+      { x0: 0, y0: 0, x1: 10, y1: 10 },
+      { x0: 2, y0: 2, x1: 8, y1: 8 },
+      { x0: 8, y0: -2, x1: 14, y1: 4 },
+      { x0: 20, y0: 5, x1: 24, y1: 9 },
+    ])).toEqual({ x0: 0, y0: -2, x1: 24, y1: 10 });
   });
 });

@@ -63,6 +63,14 @@ export const inside = (box: Bounds, area: Bounds): boolean =>
 export const overlap = (a: Bounds, b: Bounds): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
+export const union = (boxes: readonly [Bounds, ...Bounds[]]): Bounds =>
+  boxes.reduce((bounds, box) => ({
+    x0: Math.min(bounds.x0, box.x0),
+    y0: Math.min(bounds.y0, box.y0),
+    x1: Math.max(bounds.x1, box.x1),
+    y1: Math.max(bounds.y1, box.y1),
+  }), boxes[0]);
+
 export const centreOf = (point: Pick<CenteredBox, "x" | "y">): Point => [point.x, point.y];
 
 export const withAxis = (point: Point, axis: 0 | 1, value: number): Point =>
