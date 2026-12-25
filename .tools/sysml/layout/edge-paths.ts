@@ -1,6 +1,7 @@
 import { adjacentPairs, requireAt } from "../lib/fp.ts";
 import { anchor, boxOf, oppositeSide, resizeHeight, segmentBox, SIDE_OUTWARD } from "../lib/geometry.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
+import { occupiedBounds, pinLabelBounds } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
@@ -26,7 +27,8 @@ export function horizontalInputMoveFits(
   edgeIndex: number,
 ): boolean {
   const edge = requireAt(layout.routedEdges, edgeIndex).edge;
-  const boxes = layout.nodes.filter(n => n.id !== edge.from && n.id !== edge.to).map(boxOf);
+  const boxes = layout.nodes.filter(n => n.id !== edge.from && n.id !== edge.to)
+    .flatMap(n => [...occupiedBounds(n), ...pinLabelBounds(n)]);
   if (!pathClearsBoxes(changedRun, boxes, 2)) return false;
   const otherWireBoxes = layout.routedEdges.flatMap(({ path }, i) =>
     i === edgeIndex ? [] : adjacentPairs(path).map(([a, b]) => segmentBox(a, b)));
@@ -222,7 +224,8 @@ export function straightenLaneEdges(
     if (!src || !tgt || (rankdir === "LR" && (!placed(src) || !placed(tgt)))) return wire;
 
     // The nodes moved after ELK routed, so connect the real attachment points again.
-    const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id).map(boxOf);
+    const others = obstacles.filter(n => n.id !== src.id && n.id !== tgt.id)
+      .flatMap(n => [...occupiedBounds(n), ...pinLabelBounds(n)]);
     const targets = attachPorts(tgt, "in", isObjectFlow(edge) ? edge.dstPin : undefined, [src.x, src.y], rankdir);
     const sources = attachPorts(src, "out", isObjectFlow(edge) ? edge.srcPin : undefined, targets[0]!, rankdir);
     const options = sources.flatMap(s => targets.map(t => [s, t] as const));

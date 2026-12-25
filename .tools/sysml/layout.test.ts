@@ -5,6 +5,8 @@ import type {
 import { requireAt } from "./lib/fp.ts";
 import { buildContext } from "./layout/context.ts";
 import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths.ts";
+import { occupiedBounds, pinLabelBounds } from "./layout/node-geometry.ts";
+import { pathClearsBoxes } from "./layout/routing.ts";
 import {
   applyElkPositions, buildRootLayoutOptions, extractRoutedEdges, parallelComponents,
 } from "./layout/elk.ts";
@@ -384,6 +386,36 @@ describe("straightenLaneEdges", () => {
       return Math.max(p[0], q[0]) > 70 && Math.min(p[0], q[0]) < 130 && Math.max(p[1], q[1]) > 70 && Math.min(p[1], q[1]) < 90;
     });
     expect(insideBlocker).toBe(false);
+  });
+
+  it("keeps lane wires clear of a neighbouring pin without blocking the rest of its side", () => {
+    const source = makeNode({ id: "source", kind: "object", x: 150, y: 20, w: 10, h: 10 });
+    const target = makeNode({ id: "target", kind: "object", x: 150, y: 180, w: 10, h: 10 });
+    const blocker = makeNode({
+      id: "blocker", x: 100, y: 100, w: 80, h: 40, outPins: ["out"],
+      pinPlacements: { in: {}, out: { out: { side: "RIGHT", offset: 0 } } },
+    });
+    const edge = makeObjectEdge({ from: "source", to: "target" });
+    const ctx = buildContext([source, target, blocker], [edge], "LR", lanesOf(["source", "blocker"], ["target"]));
+    const path = straighten(edge, [[150, 25], [150, 175]], ctx);
+
+    expect(path).not.toEqual([[150, 25], [150, 175]]);
+    expect(pathClearsBoxes(path, occupiedBounds(blocker), 8)).toBe(true);
+  });
+
+  it("keeps lane wires clear of a neighbouring pin caption", () => {
+    const source = makeNode({ id: "source", kind: "object", x: 10, y: 65, w: 10, h: 10 });
+    const target = makeNode({ id: "target", kind: "object", x: 190, y: 65, w: 10, h: 10 });
+    const blocker = makeNode({
+      id: "blocker", x: 100, y: 100, w: 80, h: 40, outPins: ["longCaption"],
+      pinPlacements: { in: {}, out: { longCaption: { side: "UP", offset: 0 } } },
+    });
+    const edge = makeObjectEdge({ from: "source", to: "target" });
+    const ctx = buildContext([source, target, blocker], [edge], "LR", lanesOf(["source", "blocker", "target"]));
+    const path = straighten(edge, [[15, 65], [185, 65]], ctx);
+
+    expect(path).not.toEqual([[15, 65], [185, 65]]);
+    expect(pathClearsBoxes(path, pinLabelBounds(blocker), 8)).toBe(true);
   });
 });
 

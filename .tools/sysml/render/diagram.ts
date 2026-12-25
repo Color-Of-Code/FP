@@ -12,7 +12,8 @@ import type { GNode } from "../types.ts";
 import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
 import { adjacentPairs } from "../lib/fp.ts";
-import { boxOf, segmentBox } from "../lib/geometry.ts";
+import { segmentBox } from "../lib/geometry.ts";
+import { occupiedBounds, pinLabelBounds } from "../layout/node-geometry.ts";
 import { prepareWire } from "./wire-geometry.ts";
 
 /** Describe the core diagram elements. Coordinates must already be shifted. */
@@ -29,7 +30,7 @@ export function diagramElements(
   const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
       .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
-    ...shiftedNodes.map(boxOf),
+    ...shiftedNodes.flatMap(node => [...occupiedBounds(node), ...pinLabelBounds(node)]),
   ] : [];
   const wireSegments = labelled
     ? shiftedEdges.map(({ path }) =>
