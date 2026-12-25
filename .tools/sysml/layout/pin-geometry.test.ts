@@ -5,6 +5,7 @@ import {
   findPinAnchor,
   nodePinSlots,
   pinLabelAttrs,
+  pinPlacementFromElk,
   pinPosition,
   pinRect,
   pinSlots,
@@ -14,6 +15,7 @@ import {
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import { directedPinSlots } from "./pin-geometry.ts";
+import { anchor } from "../lib/geometry.ts";
 
 const node = (extra: Partial<GNode> = {}): GNode =>
   action("n", { x: 100, y: 100, w: 80, h: 60, ...extra });
@@ -72,6 +74,22 @@ describe("pinSlots", () => {
       { pin: "b", side: "UP", index: 0, total: 1 },
       { pin: "c", side: "LEFT", index: 1, total: 2 },
     ]);
+  });
+});
+
+describe("pinPlacementFromElk", () => {
+  const nodeSize = { w: 80, h: 60 };
+  const centeredNode = { x: 0, y: 0, ...nodeSize };
+
+  it.each([
+    [{ side: "UP", x: 16, y: -4 }, { side: "UP", offset: -20 }, [-20, -30]],
+    [{ side: "DOWN", x: 56, y: 56 }, { side: "DOWN", offset: 20 }, [20, 30]],
+    [{ side: "LEFT", x: -4, y: 6 }, { side: "LEFT", offset: -20 }, [-40, -20]],
+    [{ side: "RIGHT", x: 76, y: 46 }, { side: "RIGHT", offset: 20 }, [40, 20]],
+  ] as const)("round-trips an ELK pin corner into a center-relative placement", (pin, expected, center) => {
+    const placement = pinPlacementFromElk(pin, nodeSize);
+    expect(placement).toEqual(expected);
+    expect(anchor(centeredNode, placement.side, placement.offset)).toEqual(center);
   });
 });
 

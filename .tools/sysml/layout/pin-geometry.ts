@@ -4,9 +4,11 @@
  * wire ends exactly where its pin is drawn.
  */
 
-import { PIN_SZ, type GNode, type PinBox, type Side } from "../types.ts";
+import { PIN_SZ, type GNode, type PinBox, type PinPlacement, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
-import { anchor, SIDE_OUTWARD, square, type Vec } from "../lib/geometry.ts";
+import {
+  anchor, SIDE_OUTWARD, SIDE_TANGENT, square, type Vec,
+} from "../lib/geometry.ts";
 
 export type PinDirection = "in" | "out";
 
@@ -17,6 +19,17 @@ export interface PinPos {
 }
 
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
+
+export function pinPlacementFromElk(
+  pin: PinBox,
+  node: Pick<GNode, "w" | "h">,
+): PinPlacement {
+  const [tx] = SIDE_TANGENT[pin.side];
+  const offset = tx === 1
+    ? pin.x + PIN_SZ / 2 - node.w / 2
+    : pin.y + PIN_SZ / 2 - node.h / 2;
+  return { side: pin.side, offset };
+}
 
 export function requiredPinHeight(
   minHeight: number,
