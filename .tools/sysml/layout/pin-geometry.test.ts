@@ -30,13 +30,13 @@ it("keeps pin centers within clearance without shrinking the node", () => {
 });
 
 it("shifts existing pins and applies explicit positions without mutating them", () => {
-  const pins = { a: { side: "LEFT" as const, x: 0, y: 5 }, b: { side: "RIGHT" as const, x: 60, y: 15 } };
+  const pins = { a: { side: "LEFT" as const, offset: 5 }, b: { side: "RIGHT" as const, offset: 15 } };
   expect(repositionPins(pins, 10, new Map([["a", 0]]))).toEqual({
-    a: { side: "LEFT", x: 0, y: 0 },
-    b: { side: "RIGHT", x: 60, y: 25 },
+    a: { side: "LEFT", offset: 0 },
+    b: { side: "RIGHT", offset: 25 },
   });
-  expect(pins.a.y).toBe(5);
-  expect(pins.b.y).toBe(15);
+  expect(pins.a.offset).toBe(5);
+  expect(pins.b.offset).toBe(15);
 });
 
 describe("pinsAndSides", () => {
@@ -192,7 +192,7 @@ describe("pinRect", () => {
   it("uses the position layout recorded rather than recomputing it", () => {
     const n = node({
       inPins: ["a"],
-      pinBoxes: { in: { a: { side: "LEFT", x: -4, y: 7 } }, out: {} },
+      pinPlacements: { in: { a: { side: "LEFT", offset: -19 } }, out: {} },
     });
     expect(pinRect(n, "in", "a")).toEqual({ side: "LEFT", px: 100 - 40 - 4, py: 100 - 30 + 7 });
   });
@@ -212,9 +212,9 @@ describe("pinRect", () => {
 describe("findPinAnchor", () => {
   const n = node({
     inPins: ["w", "n"], outPins: ["e", "s"],
-    pinBoxes: {
-      in:  { w: { side: "LEFT", x: -4, y: 26 }, n: { side: "UP", x: 36, y: -4 } },
-      out: { e: { side: "RIGHT", x: 76, y: 26 }, s: { side: "DOWN", x: 36, y: 56 } },
+    pinPlacements: {
+      in:  { w: { side: "LEFT", offset: 0 }, n: { side: "UP", offset: 0 } },
+      out: { e: { side: "RIGHT", offset: 0 }, s: { side: "DOWN", offset: 0 } },
     },
   });
 

@@ -66,12 +66,12 @@ export function requiredPinHeight(
 }
 
 export function repositionPins(
-  pins: Readonly<Record<string, PinBox>>,
+  pins: Readonly<Record<string, PinPlacement>>,
   shift: number,
   overrides?: ReadonlyMap<string, number>,
-): Record<string, PinBox> {
+): Record<string, PinPlacement> {
   return Object.fromEntries(Object.entries(pins).map(([id, pin]) =>
-    [id, { ...pin, y: overrides?.get(id) ?? pin.y + shift }]));
+    [id, { ...pin, offset: overrides?.get(id) ?? pin.offset + shift }]));
 }
 
 /** Label placement for a pin square whose top-left corner is (px, py). */
@@ -182,8 +182,11 @@ export function pinRect(
   pin: string,
   rankdir: "LR" | "TB" = "LR",
 ): PinRect | undefined {
-  const placed = n.pinBoxes?.[direction][pin];
-  if (placed) return { side: placed.side, px: n.x - n.w / 2 + placed.x, py: n.y - n.h / 2 + placed.y };
+  const placed = n.pinPlacements?.[direction][pin];
+  if (placed) {
+    const box = pinBox(n, placed);
+    return { side: placed.side, px: box.x - PIN_SZ / 2, py: box.y - PIN_SZ / 2 };
+  }
   const slot = nodePinSlots(n, direction, rankdir).find(s => s.pin === pin);
   if (!slot) return undefined;
   const { px, py } = pinPosition(slot.side, slot.index, slot.total, n, n.pinGap);

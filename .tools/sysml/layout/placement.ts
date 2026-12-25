@@ -88,7 +88,7 @@ export function parallelActionLayout(nodes: readonly GNode[], ctx: LayoutContext
       const feed = uniqueFeed(objectIncoming.filter(edge => edge.dstPin === pin));
       const source = feed && byId.get(feed.from);
       return source?.kind === "object" && !ctx.incomingEdges.has(source.id)
-        && node.pinBoxes?.in[pin]?.side === "LEFT" ? [{ pin, source }] : [];
+        && node.pinPlacements?.in[pin]?.side === "LEFT" ? [{ pin, source }] : [];
     });
     return inputs.length === node.inPins.length && incoming.length === inputs.length
       ? [{ node, inputs, sources: new Set(inputs.map(input => input.source.id)) }] : [];
@@ -148,12 +148,12 @@ export function outputOrders(nodes: readonly GNode[], ctx: LayoutContext): Reado
   return collectPinOrders(nodes, node => node.outPins, node => {
     const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
     return (pin: string): number | undefined => {
-      if (node.pinBoxes?.out[pin]?.side !== "RIGHT") return undefined;
+      if (node.pinPlacements?.out[pin]?.side !== "RIGHT") return undefined;
       const feed = uniqueFeed(outgoing.filter(edge => edge.srcPin === pin));
       const target = feed && byId.get(feed.to);
       if (!target || target.x <= node.x || feed.dstPin === undefined) return undefined;
-      const input = target.pinBoxes?.in[feed.dstPin];
-      return input?.side === "LEFT" ? target.y - target.h / 2 + input.y + PIN_SZ / 2 : undefined;
+      const input = target.pinPlacements?.in[feed.dstPin];
+      return input?.side === "LEFT" ? target.y + input.offset : undefined;
     };
   });
 }
@@ -167,20 +167,19 @@ export function inputOrders(
   const horizontal = rankdir === "LR";
   const forward = horizontal ? "x" : "y";
   const across = horizontal ? "y" : "x";
-  const size = horizontal ? "h" : "w";
   const inputSide = defaultPinSide("in", rankdir);
   const outputSide = defaultPinSide("out", rankdir);
   return collectPinOrders(nodes, node => node.inPins, node => {
     const incoming = objectFlowsAt(ctx.incomingEdges, node.id);
     if (incoming.length !== node.inPins.length) return undefined;
     return (pin: string): number | undefined => {
-      if (node.pinBoxes?.in[pin]?.side !== inputSide) return undefined;
+      if (node.pinPlacements?.in[pin]?.side !== inputSide) return undefined;
       const edge = uniqueFeed(incoming.filter(edge => edge.dstPin === pin));
       const source = edge && byId.get(edge.from);
       if (!source || source[forward] >= node[forward]) return undefined;
-      const sourcePin = edge.srcPin === undefined ? undefined : source.pinBoxes?.out[edge.srcPin];
+      const sourcePin = edge.srcPin === undefined ? undefined : source.pinPlacements?.out[edge.srcPin];
       if (source.kind === "action" && sourcePin?.side !== outputSide) return undefined;
-      return sourcePin ? source[across] - source[size] / 2 + sourcePin[across] + PIN_SZ / 2 : source[across];
+      return sourcePin ? source[across] + sourcePin.offset : source[across];
     };
   });
 }

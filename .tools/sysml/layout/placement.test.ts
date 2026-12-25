@@ -42,7 +42,7 @@ function node(id: string, overrides: Partial<GNode>): GNode {
     : nodeFixture(id, overrides);
 }
 
-const pin = (side: Side, y = 0) => ({ side, x: 0, y });
+const pin = (side: Side, offset = 0) => ({ side, offset });
 const flowContext = (edges: readonly GEdge[]) => buildContext([], edges, "LR", []);
 
 function higherOrderFixture() {
@@ -128,7 +128,7 @@ function inputFixture(rankdir: "LR" | "TB" = "LR") {
   const inputSide = horizontal ? ("LEFT" as const) : ("UP" as const);
   const positioned = nodes.map(n => n === action ? {
     ...n,
-    pinBoxes: {
+    pinPlacements: {
       in: {
         bottom: pin(inputSide),
         top: pin(inputSide, 10),
@@ -156,7 +156,7 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     kind: "action",
     x: 120,
     outPins: ["lower", "upper"],
-    pinBoxes: {
+    pinPlacements: {
       in: {},
       out: {
         lower: pin("RIGHT"),
@@ -169,13 +169,13 @@ function outputFixture(connectivity: "connected" | "unconnected" | "multiply fed
     y: 40,
     boundaryPort: "in",
     inPins: ["input"],
-    pinBoxes: { in: { input: pin("LEFT") }, out: {} },
+    pinPlacements: { in: { input: pin("LEFT") }, out: {} },
   });
   const upper = node("upper-target", {
     x: 220,
     y: connectivity === "equal position" ? 40 : 0,
     inPins: ["input"],
-    pinBoxes: { in: { input: pin("LEFT") }, out: {} },
+    pinPlacements: { in: { input: pin("LEFT") }, out: {} },
   });
   const lowerEdge = objectFlow(action.id, lower.id, { srcPin: "lower", dstPin: "input" });
   const upperEdge = objectFlow(action.id, upper.id, { srcPin: "upper", dstPin: "input" });
@@ -195,7 +195,7 @@ function parallelBranchFixture(extraIncoming = false) {
     x: 100,
     w: 40,
     inPins: ["value"],
-    pinBoxes: { in: { value: pin("LEFT") }, out: {} },
+    pinPlacements: { in: { value: pin("LEFT") }, out: {} },
   });
   const wide = node("wide", {
     kind: "action",
@@ -203,7 +203,7 @@ function parallelBranchFixture(extraIncoming = false) {
     y: 40,
     w: 80,
     inPins: ["value"],
-    pinBoxes: { in: { value: pin("LEFT") }, out: {} },
+    pinPlacements: { in: { value: pin("LEFT") }, out: {} },
   });
   const edges = [
     objectFlow(source.id, narrow.id, { dstPin: "value" }),

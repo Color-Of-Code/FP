@@ -2,7 +2,9 @@ import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
 import { anchor } from "../lib/geometry.ts";
-import { directedPinSlots, defaultPinSide, pinPosition, type PinSlot } from "./pin-geometry.ts";
+import {
+  directedPinSlots, defaultPinSide, pinPlacementFromElk, pinPosition, type PinSlot,
+} from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
@@ -463,7 +465,7 @@ export function applyElkPositions(
     const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
     const slots = directedPinSlots(n, ctx.rankdir);
     const solitary = (side: Side): boolean => slots.filter(slot => slot.side === side).length === 1;
-    const boxesOf = (direction: "in" | "out") =>
+    const placementsOf = (direction: "in" | "out") =>
       Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
         const port = placed.get(portIdOf(n.id, direction, pin));
         if (!port) throw new Error(`ELK result is missing pin port "${direction}:${pin}" on node "${n.id}"`);
@@ -477,14 +479,14 @@ export function applyElkPositions(
         const sidePin = side === "LEFT" || side === "RIGHT";
         const x = centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
         const y = centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
-        return [[pin, { side, x, y }]];
+        return [[pin, pinPlacementFromElk({ side, x, y }, n)]];
       }));
     return {
       ...n,
       x: c.x + n.w / 2,
       y: c.y + n.h / 2,
       ...(n.kind === "action" && (slots.length > 0 || (c.ports?.length ?? 0) > 0)
-        ? { pinBoxes: { in: boxesOf("in"), out: boxesOf("out") } }
+        ? { pinPlacements: { in: placementsOf("in"), out: placementsOf("out") } }
         : {}),
     };
   });

@@ -26,7 +26,7 @@ export function pinsAndSides(
     : { pins: node.outPins, sides: node.outPinSides };
 }
 
-/** A pin square placed by layout: its side and top-left corner relative to the node's top-left. */
+/** A pin square in ELK port coordinates, relative to the node's top-left. */
 export interface PinBox {
   side: Side;
   x: number;
@@ -65,14 +65,10 @@ export interface GNode {
    */
   inPinSides?:  PinSides;
   outPinSides?: PinSides;
-  /**
-   * Where layout actually placed each pin square: its side and its top-left
-   * corner relative to the node's top-left corner.  Rendering and edge
-   * rewriting use this so a wire ends exactly where its pin is drawn.
-   */
-  pinBoxes?: {
-    in:  Record<string, PinBox>;
-    out: Record<string, PinBox>;
+  /** Center-relative pin positions, used consistently by layout and rendering. */
+  pinPlacements?: {
+    in:  Record<string, PinPlacement>;
+    out: Record<string, PinPlacement>;
   };
   /**
    * IBD block-boundary port.  Laid out as a tiny object node so connections

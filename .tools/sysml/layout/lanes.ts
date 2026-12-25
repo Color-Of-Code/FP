@@ -18,7 +18,7 @@ const LANE_BAND_GAP = 40;
 const TOP_LANE_NODE_SHIFT = 8;
 const LOWER_LANE_NODE_SHIFT = 14;
 
-type NodePatch = Partial<Pick<GNode, "x" | "y" | "h" | "pinBoxes">>;
+type NodePatch = Partial<Pick<GNode, "x" | "y" | "h" | "pinPlacements">>;
 type PatchMap = ReadonlyMap<string, NodePatch>;
 
 const emptyPatchMap: PatchMap = new Map();
@@ -267,17 +267,19 @@ function fitStackedInputs(
   members: ReadonlyMap<string, GNode>,
   ctx: LayoutContext,
 ): GNode {
-  const pins = node.pinBoxes;
+  const pins = node.pinPlacements;
   if (!pins || node.inPins.length < 2 || Object.values(pins.out).some(pin => pin.side !== "RIGHT")) return node;
   const incoming = objectFlowsAt(ctx.incomingEdges, node.id);
   const feeds = incoming.flatMap(edge => {
     const source = members.get(edge.from);
     const input = edge.dstPin;
-    const box = input === undefined ? undefined : pins.in[input];
-    if (!source || source.x >= node.x || input === undefined || box?.side !== "LEFT") return [];
-    if (source.kind === "object" && !source.boundaryPort) return [{ input, box, source, y: source.y }];
+    const placement = input === undefined ? undefined : pins.in[input];
+    if (!source || source.x >= node.x || input === undefined || placement?.side !== "LEFT") return [];
+    if (source.kind === "object" && !source.boundaryPort) return [{ input, placement, source, y: source.y }];
     const anchor = edge.srcPin === undefined ? undefined : findPinAnchor(source, "out", edge.srcPin);
-    return source.kind === "action" && anchor?.outward[0] === 1 ? [{ input, box, source, y: anchor.y }] : [];
+    return source.kind === "action" && anchor?.outward[0] === 1
+      ? [{ input, placement, source, y: anchor.y }]
+      : [];
   });
   if (feeds.length !== incoming.length || new Set(feeds.map(f => f.input)).size !== node.inPins.length
     || new Set(feeds.map(f => f.source.id)).size !== feeds.length
@@ -285,14 +287,13 @@ function fitStackedInputs(
 
   const clearance = ACTION_RX + PIN_SZ / 2;
   const h = requiredPinHeight(node.h, node.y, feeds.map(f => f.y), clearance);
-  const shift = (h - node.h) / 2;
-  const inputs = Object.fromEntries(feeds.map(({ input, box }) => [input, box]));
-  const positions = new Map(feeds.map(({ input, y }) => [input, y - node.y + (h - PIN_SZ) / 2]));
+  const inputs = Object.fromEntries(feeds.map(({ input, placement }) => [input, placement]));
+  const positions = new Map(feeds.map(({ input, y }) => [input, y - node.y]));
   return {
     ...node, h,
-    pinBoxes: {
-      in: repositionPins(inputs, shift, positions),
-      out: repositionPins(pins.out, shift),
+    pinPlacements: {
+      in: repositionPins(inputs, 0, positions),
+      out: repositionPins(pins.out, 0),
     },
   };
 }
@@ -303,7 +304,7 @@ function fitStackedOutput(
   members: ReadonlyMap<string, GNode>,
   ctx: LayoutContext,
 ): GNode {
-  const pins = node.pinBoxes;
+  const pins = node.pinPlacements;
   const outputs = Object.entries(pins?.out ?? {});
   const [entry] = outputs;
   if (!pins || !entry || outputs.length !== 1) return node;
@@ -316,13 +317,11 @@ function fitStackedOutput(
 
   const clearance = ACTION_RX + PIN_SZ / 2;
   const h = requiredPinHeight(node.h, node.y, [target.y], clearance);
-  const shift = (h - node.h) / 2;
   return {
     ...node, h,
-    pinBoxes: {
-      in: repositionPins(pins.in, shift),
-      out: repositionPins({ [output]: box }, shift,
-        new Map([[output, target.y - node.y + (h - PIN_SZ) / 2]])),
+    pinPlacements: {
+      in: repositionPins(pins.in, 0),
+      out: repositionPins({ [output]: box }, 0, new Map([[output, target.y - node.y]])),
     },
   };
 }
@@ -357,7 +356,7 @@ function stackLanes(ctx: LayoutContext) {
           fitted.forEach(n => patches.set(n.id, {
             y: n.y + dy,
             h: n.h,
-            pinBoxes: n.pinBoxes,
+            pinPlacements: n.pinPlacements,
           }));
           return {
             floor: bottom(fitted) + dy + LANE_PAD_Y,

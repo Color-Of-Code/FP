@@ -10,7 +10,7 @@ import type { LayoutContext } from "./context.ts";
 import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
 
 const LANE_WIRE_CLEARANCE = 8;
-const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinBoxes"]>): boolean =>
+const pinsFaceLeftToRight = (pins: NonNullable<GNode["pinPlacements"]>): boolean =>
   Object.values(pins.in).every(pin => pin.side === "LEFT")
   && Object.values(pins.out).every(pin => pin.side === "RIGHT");
 
@@ -55,7 +55,7 @@ function straightenHorizontalInputsOnce(
 ): LayoutResult {
   return layout.routedEdges.reduce((result, { edge, path }, i) => {
     const target = result.nodes.find(n => n.id === edge.to);
-    const pins = target?.pinBoxes;
+    const pins = target?.pinPlacements;
     if (!isObjectFlow(edge) || path.length < 3
       || (parallelActions && !parallelActions.has(edge.to))
       || !target || !pins || !pinsFaceLeftToRight(pins)) return result;
@@ -75,23 +75,24 @@ function straightenHorizontalInputsOnce(
     if (parallelActions && (nextX !== bendX || bendY !== ty || tx <= bendX)) return result;
 
     const pitch = PIN_SZ + PIN_PIN;
-    const pinY = sy - (target.y - target.h / 2) - PIN_SZ / 2;
-    const oldY = inputPin.y;
+    const pinOffset = sy - target.y;
+    const oldOffset = inputPin.offset;
     if (Object.entries(pins.in).some(([id, pin]) => id !== input
-      && (pin.y < oldY ? pinY - pin.y < pitch : pin.y - pinY < pitch))) return result;
+      && (pin.offset < oldOffset
+        ? pinOffset - pin.offset < pitch
+        : pin.offset - pinOffset < pitch))) return result;
 
-    const top = target.y - target.h / 2;
     const inputCenters = Object.entries(pins.in).map(([id, pin]) =>
-      top + (id === input ? pinY : pin.y) + PIN_SZ / 2);
-    const outputCenters = Object.values(pins.out).map(pin => top + pin.y + PIN_SZ / 2);
+      target.y + (id === input ? pinOffset : pin.offset));
+    const outputCenters = Object.values(pins.out).map(pin => target.y + pin.offset);
     const y = (Math.min(...inputCenters) + Math.max(...inputCenters)) / 2;
     const h = requiredPinHeight(target.h, y, [...inputCenters, ...outputCenters], ACTION_RX);
-    const shift = top - (y - h / 2);
+    const offsetShift = target.y - y;
     const moved = {
       ...target, y, h,
-      pinBoxes: {
-        in: repositionPins(pins.in, shift, new Map([[input, pinY + shift]])),
-        out: repositionPins(pins.out, shift),
+      pinPlacements: {
+        in: repositionPins(pins.in, offsetShift, new Map([[input, sy - y]])),
+        out: repositionPins(pins.out, offsetShift),
       },
     };
 
@@ -144,9 +145,9 @@ export function attachNotes(
     // A note whose centre lies above or below its target attaches on the free
     // top / bottom side, as does one that would otherwise land on a pin side.
     const pinSides = new Set([
-      ...Object.values(target.pinBoxes?.in ?? {}),
-      ...Object.values(target.pinBoxes?.out ?? {}),
-    ].map(b => b.side));
+      ...Object.values(target.pinPlacements?.in ?? {}),
+      ...Object.values(target.pinPlacements?.out ?? {}),
+    ].map(placement => placement.side));
     const sideward: Side = target.x > note.x ? "RIGHT" : "LEFT";
     const apart = Math.abs(note.y - target.y) > target.h / 2
       || pinSides.has(oppositeSide(sideward));

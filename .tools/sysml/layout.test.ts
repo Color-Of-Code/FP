@@ -336,7 +336,7 @@ describe("straightenLaneEdges", () => {
     const obj = makeNode({ id: "obj", kind: "object", x: 100, y: 30, w: 40, h: 20 });
     const act = makeNode({
       id: "act", kind: "action", x: 100, y: 80, w: 60, h: 30, inPins: ["a", "b"],
-      pinBoxes: { in: { a: { side: "UP", x: 14, y: -4 }, b: { side: "UP", x: 38, y: -4 } }, out: {} },
+      pinPlacements: { in: { a: { side: "UP", offset: -12 }, b: { side: "UP", offset: 12 } }, out: {} },
     });
     const edge = makeObjectEdge({ from: "obj", to: "act", dstPin: "b" });
     const ctx = buildContext([obj, act], [edge], "LR", lanesOf(["obj"], ["act"]));

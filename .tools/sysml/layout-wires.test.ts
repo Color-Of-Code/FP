@@ -6,11 +6,11 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  ARROW_APPROACH, ARROW_DEPTH, PIN_SZ, type GEdge, type GNode,
+  ARROW_APPROACH, ARROW_DEPTH, type GEdge, type GNode,
   type NoteAttachmentEdge, type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
-import { findPinAnchor } from "./layout/pin-geometry.ts";
+import { findPinAnchor, pinCenter } from "./layout/pin-geometry.ts";
 import { buildContext } from "./layout/context.ts";
 import { attachNotes, ensureArrowApproach, straightenHorizontalInputs } from "./layout/edge-paths.ts";
 import { layoutGraph } from "./layout/index.ts";
@@ -50,7 +50,7 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
       node("blocker", "object", { x: 100, y: 65, w: 20, h: 12 }),
       node("target", "action", {
         x: 250, y: 50, w: 120, h: 44, inPins: ["in"],
-        pinBoxes: { in: { in: { x: -4, y: 18, side: "LEFT" } }, out: {} },
+        pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
       }),
     ],
     routedEdges: [{
@@ -109,27 +109,27 @@ describe("wires meet pins", () => {
     close(start[1], anchor.y);
   });
 
-  it("records where layout placed every pin of an action", async () => {
+  it("records a center-relative placement for every pin of an action", async () => {
     const act = byId((await lr()).nodes, "act");
-    expect(Object.keys(act.pinBoxes!.in)).toEqual(["x", "y"]);
-    expect(Object.keys(act.pinBoxes!.out)).toEqual(["r"]);
+    expect(Object.keys(act.pinPlacements!.in)).toEqual(["x", "y"]);
+    expect(Object.keys(act.pinPlacements!.out)).toEqual(["r"]);
   });
 
   it("centres each pin square on the node border on all four sides", async () => {
     const lrAct = byId((await lr()).nodes, "act");
-    close(lrAct.pinBoxes!.in.x!.x + PIN_SZ / 2, 0);
-    close(lrAct.pinBoxes!.out.r!.x + PIN_SZ / 2, lrAct.w);
+    close(pinCenter(lrAct, lrAct.pinPlacements!.in.x!)[0], lrAct.x - lrAct.w / 2);
+    close(pinCenter(lrAct, lrAct.pinPlacements!.out.r!)[0], lrAct.x + lrAct.w / 2);
 
     const { nodes, edges } = graph();
     const tb = await layoutGraph(nodes, edges, "TB");
     const tbAct = byId(tb.nodes, "act");
-    close(tbAct.pinBoxes!.in.x!.y + PIN_SZ / 2, 0);
-    close(tbAct.pinBoxes!.out.r!.y + PIN_SZ / 2, tbAct.h);
+    close(pinCenter(tbAct, tbAct.pinPlacements!.in.x!)[1], tbAct.y - tbAct.h / 2);
+    close(pinCenter(tbAct, tbAct.pinPlacements!.out.r!)[1], tbAct.y + tbAct.h / 2);
   });
 
   it("keeps the first declared input pin above the second", async () => {
     const act = byId((await lr()).nodes, "act");
-    expect(act.pinBoxes!.in.x!.y).toBeLessThan(act.pinBoxes!.in.y!.y);
+    expect(act.pinPlacements!.in.x!.offset).toBeLessThan(act.pinPlacements!.in.y!.offset);
   });
 
   it("centres a lone pin on its side", async () => {
@@ -145,8 +145,8 @@ describe("wires meet pins", () => {
     const { nodes, edges } = graph();
     const r = await layoutGraph(nodes, edges, "TB");
     const act = byId(r.nodes, "act");
-    expect(act.pinBoxes!.in.y!.side).toBe("UP");
-    expect(act.pinBoxes!.out.r!.side).toBe("DOWN");
+    expect(act.pinPlacements!.in.y!.side).toBe("UP");
+    expect(act.pinPlacements!.out.r!.side).toBe("DOWN");
     const anchor = findPinAnchor(act, "in", "y", "TB")!;
     const { path } = requireAt(r.routedEdges, 0);
     close(last(path)[0], anchor.x);
@@ -158,8 +158,8 @@ describe("wires meet pins", () => {
     const nodes = [node("a", "object"), node("act", "action", { inPins: ["_"], outPins: ["_"] }), node("c", "object")];
     const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "_" }), flow("act", "c", { srcPin: "_" })], "LR");
     const act = byId(r.nodes, "act");
-    expect(act.pinBoxes!.in._!.side).toBe("LEFT");
-    expect(act.pinBoxes!.out._!.side).toBe("RIGHT");
+    expect(act.pinPlacements!.in._!.side).toBe("LEFT");
+    expect(act.pinPlacements!.out._!.side).toBe("RIGHT");
   });
 });
 
@@ -296,7 +296,7 @@ describe("note attachments", () => {
   it("avoids the side that carries the target's pins", () => {
     const { target, run } = setup(40, 100, {
       inPins: ["a"],
-      pinBoxes: { in: { a: { side: "LEFT", x: -4, y: 18 } }, out: {} },
+      pinPlacements: { in: { a: { side: "LEFT", offset: 0 } }, out: {} },
     });
     const end = last(run());
     expect(end[0]).not.toBeCloseTo(target.x - target.w / 2);
@@ -317,8 +317,8 @@ describe("lanes", () => {
 
   it("records that cross-lane inputs sit on the top of the action", async () => {
     const bind = byId((await layoutGraph(nodes, edges, "LR", lanes)).nodes, "bind");
-    expect(bind.pinBoxes!.in.m!.side).toBe("UP");
-    expect(bind.pinBoxes!.in.f!.side).toBe("UP");
+    expect(bind.pinPlacements!.in.m!.side).toBe("UP");
+    expect(bind.pinPlacements!.in.f!.side).toBe("UP");
   });
 
   it("drops an aligned cross-lane action output straight down from a bottom pin", async () => {
@@ -331,7 +331,7 @@ describe("lanes", () => {
         { id: "monad", label: "Monad", members: ["Ma"], memberSlots: [1] },
       ],
     );
-    expect(byId(r.nodes, "lift").pinBoxes!.out.Ma!.side).toBe("DOWN");
+    expect(byId(r.nodes, "lift").pinPlacements!.out.Ma!.side).toBe("DOWN");
     const drop = r.routedEdges.find(({ edge }) => edge.to === "Ma")!.path;
     expect(drop).toHaveLength(2);
     close(drop[0]![0], drop[1]![0]);
