@@ -14,6 +14,7 @@ import { buildLaneSpecs, buildNodeMap, buildNotes, withNodeDimensions } from "./
 import { pinConfiguration } from "../model/directions.ts";
 import { assertValidGraph } from "./validate.ts";
 import { displayName, resolveEndpoint } from "../model/names.ts";
+import { classifyNamedFlows } from "./named-flows.ts";
 
 // ── Node builders (one per AST kind) ──────────────────────────────────────
 
@@ -111,11 +112,9 @@ export function buildActivityGraph(
   const nodeMap = buildNodeMap(nodes);
 
   // ── Edges ──────────────────────────────────────────────────────────────
-  const flowIds = new Set(actDef.flows.map(flow => flow.id));
-  // A succession into a named flow controls that transfer rather than drawing another wire.
-  const controls = new Map(actDef.successions.filter(s => flowIds.has(s.to)).map(s => [s.to, s]));
-  const flowEdges = actDef.flows.map(buildFlowEdge(nodeMap, controls));
-  const succEdges = actDef.successions.filter(s => !controls.has(s.to)).map(buildSuccEdge);
+  const { controllers, ordinarySuccessions } = classifyNamedFlows(actDef);
+  const flowEdges = actDef.flows.map(buildFlowEdge(nodeMap, controllers));
+  const succEdges = ordinarySuccessions.map(buildSuccEdge);
   const edges     = [...flowEdges, ...succEdges, ...noteEdges];
 
   // ── Lanes (swimlane decoration) ─────────────────────────────────────────

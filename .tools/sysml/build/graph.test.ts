@@ -16,6 +16,7 @@ import {
   validateConnectionEndpoint,
   validateGuard,
 } from "./validate.ts";
+import { classifyNamedFlows } from "./named-flows.ts";
 
 const lane = (memberSlots?: number[]): LaneBlock => ({
   kind: "lane",
@@ -191,6 +192,27 @@ describe("activity action parameters", () => {
 });
 
 describe("graph validation rules", () => {
+  it("classifies named flows and duplicate controlling successions once", () => {
+    const def = activity([]);
+    def.body.flows = [{
+      kind: "flow",
+      id: "transfer",
+      from: "source.value",
+      to: "target.value",
+    }];
+    def.body.successions = [
+      { kind: "succession", from: "start", to: "transfer" },
+      { kind: "succession", from: "again", to: "transfer" },
+      { kind: "succession", from: "start", to: "ordinary" },
+    ];
+
+    const classification = classifyNamedFlows(def.body);
+    expect([...classification.namedFlows.keys()]).toEqual(["transfer"]);
+    expect(classification.controllers.get("transfer")?.from).toBe("again");
+    expect(classification.ordinarySuccessions.map(succession => succession.to)).toEqual(["ordinary"]);
+    expect([...classification.duplicateControllerIndexes]).toEqual([1]);
+  });
+
   it("validates a Boolean output guard without graph execution", () => {
     const def = activity([]);
     def.body.decisions.push({

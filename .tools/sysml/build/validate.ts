@@ -6,6 +6,7 @@ import { resolveEndpoint } from "../model/names.ts";
 import { findActionDef } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
 import { permits } from "../model/directions.ts";
+import { classifyNamedFlows, type NamedFlowClassification } from "./named-flows.ts";
 
 type Side = "source" | "target";
 
@@ -31,6 +32,7 @@ export interface ActivityValidationLookups {
   readonly parameters: ReadonlyMap<string, readonly DirectedFeature[] | undefined>;
   readonly nodes: ReadonlySet<string>;
   readonly namedFlows: ReadonlyMap<string, FlowUsage>;
+  readonly duplicateControllerIndexes: ReadonlySet<number>;
 }
 
 export function validateFlowEndpoint(
@@ -79,7 +81,7 @@ export function validateSuccession(
     lookups.nodes.has(from) ? undefined : `unknown source '${from}'`,
     flow || lookups.nodes.has(to) ? undefined : `unknown target '${to}'`,
     flow && from !== resolveEndpoint(flow.from).node ? `flow '${to}' does not originate at '${from}'` : undefined,
-    flow && def.successions.slice(0, index).some(earlier => earlier.to === to)
+    flow && lookups.duplicateControllerIndexes.has(index)
       ? `flow '${to}' already has a controlling succession` : undefined,
     validateGuard(def, from, guard),
   ].flatMap(error => error === undefined ? [] : [error]);
@@ -95,12 +97,13 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
   const parameters = new Map(def.actions.map(action => [
     action.id, action.definition === undefined ? undefined : findActionDef(packages, action.definition)?.parameters,
   ]));
-  const namedFlows = def.flows.flatMap(flow => flow.id === undefined ? [] : [[flow.id, flow] as const]);
+  const namedFlows = classifyNamedFlows(def);
   const lookups: ActivityValidationLookups = {
     directedNodes: new Map(directedNodes.map(node => [node.id, node.features])),
     parameters,
     nodes: new Set([...def.actions, ...directedNodes].map(node => node.id)),
-    namedFlows: new Map(namedFlows),
+    namedFlows: namedFlows.namedFlows,
+    duplicateControllerIndexes: namedFlows.duplicateControllerIndexes,
   };
   const flowErrors = endpointErrors(def.flows, (path, side) => {
     return validateFlowEndpoint(path, side, lookups);
