@@ -55,8 +55,8 @@ describe("placeBoundaryPorts", () => {
       [port("input", "in")],
       [port("output", "out")],
     );
-    expect(placement.centers.get(boundaryPortNodeId("input"))).toBe(35);
-    expect(placement.centers.get(boundaryPortNodeId("output"))).toBe(60);
+    expect(placement.input.map(({ y }) => y)).toEqual([35]);
+    expect(placement.output.map(({ y }) => y)).toEqual([60]);
   });
 
   it("falls back to evenly spaced centers", () => {
@@ -68,6 +68,6 @@ describe("placeBoundaryPorts", () => {
       [port("a", "in"), port("b", "in")],
       [],
     );
-    expect([...placement.centers.values()]).toEqual([100 / 3, 200 / 3]);
+    expect(placement.input.map(({ y }) => y)).toEqual([100 / 3, 200 / 3]);
   });
 });

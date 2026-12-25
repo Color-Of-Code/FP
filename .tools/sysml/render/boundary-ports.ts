@@ -7,7 +7,13 @@ import { boundaryPortNodeId } from "../build/ibd.ts";
 
 export interface BoundaryPortPlacement {
   readonly snappedEdges: readonly RoutedEdge[];
-  readonly centers: ReadonlyMap<string, number>;
+  readonly input: readonly PositionedPort[];
+  readonly output: readonly PositionedPort[];
+}
+
+export interface PositionedPort {
+  readonly port: PortUsage;
+  readonly y: number;
 }
 
 export function placeBoundaryPorts(
@@ -42,19 +48,18 @@ export function placeBoundaryPorts(
     return point?.[1];
   };
 
-  const place = (
-    ports: readonly PortUsage[],
-  ): readonly (readonly [string, number])[] =>
+  const place = (ports: readonly PortUsage[]): readonly PositionedPort[] =>
     ports.map((port, index) => {
       const id = boundaryPortNodeId(port.id);
       const center = edgeYOf(id, permits(port.direction, "out") ? "last" : "first")
         ?? portY.get(id)
         ?? frameHeight * (index + 1) / (ports.length + 1);
-      return [id, center] as const;
+      return { port, y: center };
     });
 
   return {
     snappedEdges,
-    centers: new Map([...place(inputPorts), ...place(outputPorts)]),
+    input: place(inputPorts),
+    output: place(outputPorts),
   };
 }

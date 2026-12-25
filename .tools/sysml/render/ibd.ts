@@ -109,8 +109,6 @@ export async function renderIbd(
     outPorts,
   );
   const snappedEdges = placement.snappedEdges;
-  const portCenter = (port: PortUsage): number =>
-    placement.centers.get(boundaryPortNodeId(port.id))!;
 
   return {
     width: leftRoom + frameW + rightRoom,
@@ -124,8 +122,8 @@ export async function renderIbd(
           shiftedLanes,
           true,
         ),
-        inPorts.map(p => portSquare(p, "left", 0, portCenter(p))),
-        outPorts.map(p => portSquare(p, "right", frameW, portCenter(p))),
+        placement.input.map(({ port, y }) => portSquare(port, "left", 0, y)),
+        placement.output.map(({ port, y }) => portSquare(port, "right", frameW, y)),
       ];
       return leftRoom > 0
         ? svgGroup({ transform: `translate(${leftRoom},0)` }, block)
