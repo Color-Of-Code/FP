@@ -6,6 +6,7 @@
 
 import { PIN_SZ, type GNode, type PinBox, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
+import { anchor, SIDE_OUTWARD, square, type Vec } from "../lib/geometry.ts";
 
 export type PinDirection = "in" | "out";
 
@@ -157,7 +158,7 @@ export interface PinAnchor {
   readonly y: number;
   readonly side: Side;
   /** Unit vector pointing away from the node. */
-  readonly outward: readonly [number, number];
+  readonly outward: Vec;
 }
 
 /** Outer-edge midpoint and outward direction of a drawn pin, or undefined when the node has no such pin. */
@@ -170,10 +171,7 @@ export function findPinAnchor(
   const r = pinRect(n, direction, pin, rankdir);
   if (!r) return undefined;
   const half = PIN_SZ / 2;
-  switch (r.side) {
-    case "UP": return { x: r.px + half, y: r.py, side: r.side, outward: [0, -1] };
-    case "DOWN": return { x: r.px + half, y: r.py + PIN_SZ, side: r.side, outward: [0, 1] };
-    case "LEFT": return { x: r.px, y: r.py + half, side: r.side, outward: [-1, 0] };
-    default:  return { x: r.px + PIN_SZ, y: r.py + half, side: r.side, outward: [1, 0] };
-  }
+  const pinBox = square([r.px + half, r.py + half], PIN_SZ);
+  const [x, y] = anchor(pinBox, r.side);
+  return { x, y, side: r.side, outward: SIDE_OUTWARD[r.side] };
 }
