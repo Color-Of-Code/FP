@@ -245,6 +245,16 @@ export async function optimizePlacement(
   const first = await runElk(sizedNodes, edges, ctx);
   if (ctx.useLanes) return { ...first, parallelActions: new Set<string>() };
 
+  const tryPlacement = async (
+    baseline: PlacementAttempt,
+    proposal: Omit<PlacementAttempt, "result"> | undefined,
+    accepts: (baseline: PlacementAttempt, candidate: PlacementAttempt) => boolean,
+  ): Promise<PlacementAttempt> => {
+    if (!proposal) return baseline;
+    const result = await runElk(proposal.nodes, edges, ctx, proposal.widths);
+    return keepBaselineUnlessAccepted(baseline, { ...proposal, result }, accepts);
+  };
+
   const { rankdir } = ctx;
   const flows = indexFlows(edges);
   const parallel = rankdir === "LR"
@@ -272,27 +282,17 @@ export async function optimizePlacement(
   ]);
   const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
   const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
-  const alignedCandidate = alignedProposal
-    ? {
-      ...alignedProposal,
-      result: await runElk(alignedProposal.nodes, edges, ctx, alignedProposal.widths),
-    }
-    : undefined;
-  const baseline = keepBaselineUnlessAccepted(unaligned, alignedCandidate, withinWidthAllowance);
+  const baseline = await tryPlacement(unaligned, alignedProposal, withinWidthAllowance);
   const inputs = canOrderIbdPins || rankdir === "TB"
     ? inputOrders(baseline.result.positioned, flows, rankdir)
     : new Map<string, string[]>();
   const reorderedProposal = inputs.size > 0
-    ? baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins }))
-    : undefined;
-  const reorderedCandidate = reorderedProposal
     ? {
-      nodes: reorderedProposal,
+      nodes: baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })),
       widths: baseline.widths,
-      result: await runElk(reorderedProposal, edges, ctx, baseline.widths),
     }
     : undefined;
-  const chosen = keepBaselineUnlessAccepted(baseline, reorderedCandidate, reducesRouteCrossings);
+  const chosen = await tryPlacement(baseline, reorderedProposal, reducesRouteCrossings);
   const aligned = await alignHigherOrderCall(chosen, edges, ctx);
   return { ...aligned.result, parallelActions: new Set(byId.keys()) };
 }
