@@ -301,6 +301,75 @@ describe("SysML → AST snapshots", () => {
       ]);
     });
 
+    it("rejects conflicting lane labels", () => {
+      const source = `
+        package Example {
+          private import FpDiagram::*;
+          action def Work {
+            item a { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "One"; } }
+            item b { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "Two"; } }
+          }
+        }`;
+      expect(() => parse(source)).toThrow("Conflicting laneLabel for lane 'lane'.");
+    });
+
+    it("rejects invalid presentation directions and numeric lane slots", () => {
+      const invalidDirection = `
+        package Example {
+          private import FpDiagram::*;
+          action def Work {}
+          view diagram : FpActivityView {
+            @FpViewPresentation { :>> direction = "DIAGONAL"; }
+            expose Work;
+            render fpActivityDiagram;
+          }
+        }`;
+      expect(() => parse(invalidDirection)).toThrow(
+        'Invalid FpViewPresentation.direction value "DIAGONAL": expected "LR" or "TB".',
+      );
+
+      const invalidSlot = `
+        package Example {
+          private import FpDiagram::*;
+          action def Work {
+            item a { @FpNodePresentation { :>> laneId = "lane"; :>> laneLabel = "Lane"; :>> laneSlot = "many"; } }
+          }
+        }`;
+      expect(() => parse(invalidSlot)).toThrow(
+        'Invalid FpNodePresentation.laneSlot value "many": expected a finite number.',
+      );
+    });
+
+    it("uses the first matching field across presentation blocks", () => {
+      const source = `
+        package Example {
+          private import FpDiagram::*;
+          action def Work {
+            item a {
+              @FpNodePresentation { :>> label = "First"; }
+              @FpNodePresentation { :>> label = "Second"; }
+            }
+          }
+        }`;
+      const model = parse(source);
+        expect(model.packages[0]?.actionDefs[0]?.body?.items[0]?.label).toBe("First");
+    });
+
+    it("preserves numeric lane identifiers and declaration slot ordering", () => {
+      const source = `
+        package Example {
+          private import FpDiagram::*;
+          action def Work {
+            item secondItem { @FpNodePresentation { :>> laneId = "10"; :>> laneLabel = "Numeric"; :>> laneSlot = "2"; } }
+            item firstItem { @FpNodePresentation { :>> laneId = "10"; :>> laneLabel = "Numeric"; :>> laneSlot = "1"; } }
+          }
+        }`;
+      const model = parse(source);
+        expect(model.packages[0]?.actionDefs[0]?.body?.lanes).toEqual([
+        { kind: "lane", id: "10", label: "Numeric", members: ["firstItem", "secondItem"], memberSlots: [1, 2] },
+      ]);
+    });
+
     describe("explicit relationships", () => {
       const relationships = fs.readFileSync(
         new URL("./test-utils/interop/relationships.sysml", import.meta.url),
