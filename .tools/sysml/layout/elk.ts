@@ -9,7 +9,7 @@ import {
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
-  type GNode, type GEdge, type PinSides, type Side,
+  type GNode, type GEdge, type PinPlacement, type PinSides, type Side,
 } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
 import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
@@ -524,10 +524,72 @@ function buildElkGraph(
 }
 
 /** Return nodes with ELK-computed centre coordinates applied. */
-function hasCoordinates<T extends { x?: number; y?: number }>(
-  value: T,
-): value is T & { x: number; y: number } {
+interface CoordinateBearing {
+  readonly x?: number;
+  readonly y?: number;
+}
+
+function hasCoordinates(value: CoordinateBearing): value is CoordinateBearing & { x: number; y: number } {
   return Number.isFinite(value.x) && Number.isFinite(value.y);
+}
+
+function requireCoordinates(
+  value: CoordinateBearing,
+  errorMessage: string,
+): { readonly x: number; readonly y: number } {
+  if (!hasCoordinates(value)) throw new Error(errorMessage);
+  return { x: value.x, y: value.y };
+}
+
+function readPinPlacements(
+  node: GNode,
+  child: ElkNode,
+  ctx: LayoutContext,
+): GNode["pinPlacements"] {
+  const slots = directedPinSlots(node, ctx.rankdir);
+  const slotsBySide = Map.groupBy(slots, slot => slot.side);
+  const centerSolitaryPins = (ctx.useLanes && ctx.rankdir === "TB") || ctx.laneColumnOf.has(node.id);
+  const ports = indexBy(child.ports ?? [], port => port.id);
+  const placementOf = ({ pin, side }: PinSlot, direction: "in" | "out"): PinPlacement => {
+    const port = ports.get(portIdOf(node.id, direction, pin));
+    if (!port) {
+      throw new Error(`ELK result is missing pin port "${direction}:${pin}" on node "${node.id}"`);
+    }
+    const { x, y } = requireCoordinates(
+      port,
+      `ELK result has invalid position for pin port "${direction}:${pin}" on node "${node.id}"`,
+    );
+    const solitary = slotsBySide.get(side)?.length === 1;
+    const centred = solitary && centerSolitaryPins;
+    const sidePin = side === "LEFT" || side === "RIGHT";
+    // Keep solitary pins on the grid-row baseline even when ELK offsets them around perpendicular pins.
+    const pinPosition = {
+      x: centred && !sidePin ? (node.w - PIN_SZ) / 2 : x,
+      y: centred && sidePin ? (node.h - PIN_SZ) / 2 : y,
+    };
+    return fromElkPinPosition(node, side, pinPosition);
+  };
+  const placementsOf = (direction: "in" | "out"): Record<string, PinPlacement> =>
+    Object.fromEntries(slots
+      .filter(slot => slot.direction === direction)
+      .map(slot => [slot.pin, placementOf(slot, direction)]));
+
+  return {
+    in: placementsOf("in"),
+    out: placementsOf("out"),
+  };
+}
+
+function applyNodePosition(node: GNode, child: ElkNode, ctx: LayoutContext): GNode {
+  const position = requireCoordinates(child, `ELK result has invalid position for node "${node.id}"`);
+  const center = fromElkNodePosition(node, position);
+  const hasActionPorts = node.kind === "action"
+    && (node.inPins.length + node.outPins.length > 0 || (child.ports?.length ?? 0) > 0);
+  return {
+    ...node,
+    ...center,
+    ...(hasActionPorts ? { pinPlacements: readPinPlacements(node, child, ctx) } : {}),
+  };
 }
 
 export function applyElkPositions(
@@ -539,37 +601,7 @@ export function applyElkPositions(
   return nodes.map(n => {
     const c = childMap.get(n.id);
     if (!c) throw new Error(`ELK result is missing node "${n.id}"`);
-    if (!hasCoordinates(c)) throw new Error(`ELK result has invalid position for node "${n.id}"`);
-    const placed = indexBy(c.ports ?? [], p => p.id);
-    const slots = directedPinSlots(n, ctx.rankdir);
-    const solitary = (side: Side): boolean => slots.filter(slot => slot.side === side).length === 1;
-    const placementsOf = (direction: "in" | "out") =>
-      Object.fromEntries(slots.filter(slot => slot.direction === direction).flatMap(({ pin, side }) => {
-        const port = placed.get(portIdOf(n.id, direction, pin));
-        if (!port) throw new Error(`ELK result is missing pin port "${direction}:${pin}" on node "${n.id}"`);
-        if (!hasCoordinates(port)) {
-          throw new Error(`ELK result has invalid position for pin port "${direction}:${pin}" on node "${n.id}"`);
-        }
-        // Grid rows route again after placement. Keep solitary side pins on the row
-        // baseline even if ELK offsets them to leave room for a perpendicular pin.
-        const vertical = ctx.useLanes && ctx.rankdir === "TB";
-        const centred = solitary(side) && (vertical || ctx.laneColumnOf.has(n.id));
-        const sidePin = side === "LEFT" || side === "RIGHT";
-        const pinPosition = {
-          x: centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x,
-          y: centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y,
-        };
-        const placement = fromElkPinPosition(n, side, pinPosition);
-        return [[pin, placement]];
-      }));
-    const position = fromElkNodePosition(n, c);
-    return {
-      ...n,
-      ...position,
-      ...(n.kind === "action" && (slots.length > 0 || (c.ports?.length ?? 0) > 0)
-        ? { pinPlacements: { in: placementsOf("in"), out: placementsOf("out") } }
-        : {}),
-    };
+    return applyNodePosition(n, c, ctx);
   });
 }
 
