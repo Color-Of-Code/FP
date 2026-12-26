@@ -249,6 +249,19 @@ describe("pinPlacementForNode", () => {
     expect(placement).toEqual({ side: "LEFT", offset: -19 });
   });
 
+  it("keeps an unplaced input in slot two when its sibling has a recorded placement", () => {
+    const n = node({
+      inPins: ["a", "b"],
+      pinPlacements: { in: { a: { side: "LEFT", offset: -19 } }, out: {} },
+    });
+
+    expect(directedPinSlots(n)).toEqual([
+      { pin: "a", side: "LEFT", index: 0, total: 2, direction: "in" },
+      { pin: "b", side: "LEFT", index: 1, total: 2, direction: "in" },
+    ]);
+    expect(pinPlacementForNode(n, "in", "b")).toEqual({ side: "LEFT", offset: 10 });
+  });
+
   it("falls back to the evenly spaced slot", () => {
     const n = node({ inPins: ["a", "b"] });
     const first = pinPlacementForNode(n, "in", "a");

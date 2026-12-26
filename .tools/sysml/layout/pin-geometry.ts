@@ -93,6 +93,11 @@ export function pinPlacementForSlot(
   return { side, offset: along - length / 2 };
 }
 
+export function placementForSlot(node: GNode, slot: DirectedPinSlot): PinPlacement {
+  return node.pinPlacements?.[slot.direction][slot.pin]
+    ?? pinPlacementForSlot(slot.side, slot.index, slot.total, node, node.pinGap);
+}
+
 /** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
 export function defaultPinSide(direction: PinDirection, rankdir: "LR" | "TB"): Side {
   return direction === "in"
@@ -186,9 +191,7 @@ export function pinPlacementForNode(
   const placed = node.pinPlacements?.[direction][pin];
   if (placed) return placed;
   const slot = nodePinSlots(node, direction, rankdir).find(candidate => candidate.pin === pin);
-  return slot
-    ? pinPlacementForSlot(slot.side, slot.index, slot.total, node, node.pinGap)
-    : undefined;
+  return slot ? placementForSlot(node, { ...slot, direction }) : undefined;
 }
 
 export interface PinAnchor {

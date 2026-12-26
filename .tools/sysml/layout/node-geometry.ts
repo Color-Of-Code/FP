@@ -2,7 +2,8 @@ import { boxOf, type Bounds, type CenteredBox } from "../lib/geometry.ts";
 import { pinCaptionWidth, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 import { visiblePinCaption, type GNode } from "../types.ts";
 import {
-  pinBox, pinCaptionPlacement, pinPlacementForNode, type PinDirection, type TextPlacement,
+  directedPinSlots, pinBox, pinCaptionPlacement, placementForSlot, type DirectedPinSlot,
+  type PinDirection, type TextPlacement,
 } from "./pin-geometry.ts";
 
 interface CaptionGeometry {
@@ -15,11 +16,6 @@ export interface PinGeometry {
   readonly name: string;
   readonly box: CenteredBox;
   readonly caption?: CaptionGeometry;
-}
-
-interface PinSlot {
-  readonly direction: PinDirection;
-  readonly name: string;
 }
 
 export interface NodeGeometry {
@@ -39,16 +35,15 @@ export function pinCaptionBounds({ text, origin: [x, y], alignment, baseline }: 
   return { x0, y0, x1: x0 + width, y1 };
 }
 
-function geometryForPin(node: GNode, slot: PinSlot): PinGeometry {
-  const placement = pinPlacementForNode(node, slot.direction, slot.name);
-  if (!placement) throw new Error(`Missing ${slot.direction} pin '${slot.name}' on '${node.id}'`);
+function geometryForPin(node: GNode, slot: DirectedPinSlot): PinGeometry {
+  const placement = placementForSlot(node, slot);
   const box = pinBox(node, placement);
-  const text = visiblePinCaption(node, slot.direction, slot.name);
-  if (text === undefined) return { direction: slot.direction, name: slot.name, box };
+  const text = visiblePinCaption(node, slot.direction, slot.pin);
+  if (text === undefined) return { direction: slot.direction, name: slot.pin, box };
   const caption = pinCaptionPlacement(box, placement.side, text);
   return {
     direction: slot.direction,
-    name: slot.name,
+    name: slot.pin,
     box,
     caption: { placement: caption, bounds: pinCaptionBounds(caption) },
   };
@@ -56,10 +51,7 @@ function geometryForPin(node: GNode, slot: PinSlot): PinGeometry {
 
 export function pinGeometry(node: GNode): readonly PinGeometry[] {
   if (node.kind !== "action") return [];
-  return (["in", "out"] as const).flatMap(direction => {
-    const names = direction === "in" ? node.inPins : node.outPins;
-    return names.map(name => geometryForPin(node, { direction, name }));
-  });
+  return directedPinSlots(node).map(slot => geometryForPin(node, slot));
 }
 
 export function nodeGeometry(node: GNode): NodeGeometry {
