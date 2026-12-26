@@ -21,7 +21,7 @@ SYSML_BATCH_FILE_ARGS := $(foreach source,$(SYSML_FILES),"$(source)" "$(source:.
 
 .PHONY: all check svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
 
-.PHONY: lint-structure
+.PHONY: lint-structure install-hook uninstall-hook
 
 ## Default: show help
 help:
@@ -32,6 +32,7 @@ help:
 	@echo ""
 	@echo "  check       Verify formatting, lint, types, and snapshots without rewriting files"
 	@echo "  install     Install dev dependencies via pnpm"
+	@echo "  install-hook / uninstall-hook  Enable or remove local pre-commit verification"
 	@echo "  lint-structure  Check chapter numbers, catalogues and local Markdown links"
 	@echo "  svgs        Build stale SysML SVG diagrams in one CLI batch"
 	@echo "  lint-diagrams  Check diagram sources, embeds, accessibility text, and size budget"
@@ -55,6 +56,9 @@ help:
 ## Install dependencies via pnpm (recursively across the workspace)
 install:
 	cd $(REPO_ROOT)/.tools && pnpm install
+
+install-hook uninstall-hook:
+	sh hook.sh $@
 
 ## Transpile SysML v2 sources to SVG (each SVG written next to its source)
 sysml: $(SYSML_SVGS)

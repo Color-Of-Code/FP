@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+if git diff --quiet --; then
+    exec make -C .tools check
+else
+    status=$?
+    if [ "$status" = 1 ]; then
+        echo "FP check requires no unstaged tracked changes. Stage or set them aside first." >&2
+    fi
+    exit "$status"
+fi

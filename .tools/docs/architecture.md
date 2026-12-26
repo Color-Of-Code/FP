@@ -103,7 +103,7 @@ Everything goes through `make -C .tools`. The Makefile targets fall into four gr
   `lint-structure`, `check-md`. Follow the
   [snapshot workflow](../../specs/tooling.md#snapshot-workflow) for updates.
 - **Formatting**: `fmt-md`, `fmt`.
-- **Setup**: `install`, `vscode-ext-link`.
+- **Setup**: `install`, `install-hook`, `uninstall-hook`, `vscode-ext-link`.
 
 `make -C .tools check` verifies the current files without regenerating SVGs or updating snapshots.
 `make -C .tools all` generates SVGs and formats Markdown before running `check`. The grouped SVG
