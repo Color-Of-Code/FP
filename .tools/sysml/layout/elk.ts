@@ -310,22 +310,22 @@ function buildElkGraph(
   });
 
   // ── Build decision/merge port tables ───────────────────────────────────
-  // Pre-compute edge→port assignments for decision/merge nodes.
+  // Pre-compute edge→port assignments for decision/merge nodes, keyed by node
+  // id so the per-node result can be reused when building ELK children below.
   const decMergeNodes = patchedNodes.filter(isControlNode);
-  const controlPorts = decMergeNodes.map(n => {
+  const controlPortsByNode = new Map(decMergeNodes.map(n => {
     const inEdges = ctx.incomingEdges.get(n.id) ?? [];
     const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-    return controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
-  });
+    return [n.id, controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide)] as const;
+  }));
+  const controlPorts = [...controlPortsByNode.values()];
   const edgeSrcPort = new Map(controlPorts.flatMap(({ sourcePorts }) => [...sourcePorts]));
   const edgeTgtPort = new Map(controlPorts.flatMap(({ targetPorts }) => [...targetPorts]));
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map((n): ElkNode => {
     if (isControlNode(n)) {
-      const inEdges = ctx.incomingEdges.get(n.id) ?? [];
-      const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-      const { ports } = controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide);
+      const { ports } = controlPortsByNode.get(n.id)!;
 
       return {
         id: n.id, width: n.w, height: n.h, ports: [...ports],
