@@ -10,7 +10,8 @@ import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths
 import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
-  actionIncidentEdges, applyElkPositions, buildRootLayoutOptions, controlNodePorts, extractRoutedEdges, parallelComponents, runElk,
+  actionChild, actionIncidentEdges, applyElkPositions, blockChild, buildRootLayoutOptions, controlChild,
+  controlNodePorts, elkChild, extractRoutedEdges, parallelComponents, runElk,
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
@@ -35,6 +36,48 @@ function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
+
+describe("ELK child constructors", () => {
+  it("constructs control children with fixed positions", () => {
+    const decision = makeNode({ id: "decision", kind: "decision", w: 80, h: 40 });
+    const port = { id: "decision-port", width: 0, height: 0 };
+    expect(controlChild(decision, [port])).toEqual({
+      id: "decision",
+      width: 80,
+      height: 40,
+      ports: [port],
+      layoutOptions: { "portConstraints": "FIXED_POS" },
+    });
+  });
+
+  it("constructs object and action children through elkChild", () => {
+    const object = makeNode({ id: "object", kind: "object", w: 70, h: 30 });
+    const actionNode = makeNode({ id: "action", inPins: ["x"], outPins: ["r"], w: 90, h: 50 });
+    const ctx = buildContext([object, actionNode], [], "LR", []);
+
+    expect(elkChild(object, [], ctx, new Map(), new Map(), {
+      input: "LEFT", output: "RIGHT", previousLane: "UP", nextLane: "DOWN",
+    }).layoutOptions).toBeUndefined();
+    expect(actionChild(actionNode, [], ctx, {
+      input: "LEFT", output: "RIGHT", previousLane: "UP", nextLane: "DOWN",
+    }).ports).toHaveLength(2);
+  });
+
+  it("adds fixed object ports and lane constraints to block children", () => {
+    const object = makeNode({ id: "object", kind: "object", w: 70, h: 30 });
+    const ctx = buildContext([object], [], "LR", []);
+    const child = blockChild(object, ctx, [
+      { portId: "object__obj__DOWN", side: "DOWN" },
+    ]);
+
+    expect(child.ports).toEqual([{
+      id: "object__obj__DOWN",
+      width: 1,
+      height: 1,
+      layoutOptions: { "port.side": "SOUTH" },
+    }]);
+  });
+});
 
 describe("actionIncidentEdges", () => {
   it("deduplicates a self-loop and preserves edge-index ordering", () => {

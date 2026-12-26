@@ -3,7 +3,8 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy, O } from "../lib/fp.ts";
 import { anchor, oppositeSide, SIDE_TANGENT } from "../lib/geometry.ts";
 import {
-  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot, type PinSlot,
+  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot,
+  type FlowSides, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -43,6 +44,114 @@ function isTerminalSink(n: GNode, ctx: LayoutContext): boolean {
 function isInitialSource(n: GNode, ctx: LayoutContext): boolean {
   return (n.kind === "object" || n.kind === "initial") &&
     !n.isHof && ctx.hasOutgoing.has(n.id) && !ctx.hasIncoming.has(n.id);
+}
+
+const nodeAttrs = ({ id, w, h }: GNode): Pick<ElkNode, "id" | "width" | "height"> =>
+  ({ id, width: w, height: h });
+
+export function controlChild(n: GNode, ports: readonly ElkPort[]): ElkNode {
+  return {
+    ...nodeAttrs(n),
+    ports: [...ports],
+    layoutOptions: { "portConstraints": "FIXED_POS" },
+  };
+}
+
+export interface ElkObjectPort {
+  readonly portId: string;
+  readonly side: Side;
+}
+
+export function blockChild(
+  n: GNode,
+  ctx: LayoutContext,
+  objectPorts: readonly ElkObjectPort[] = [],
+): ElkNode {
+  const isLast = isTerminalSink(n, ctx);
+  const isFirst = isInitialSource(n, ctx);
+  const baseLayout = {
+    ...(isLast ? { "elk.layered.layering.layerConstraint": "LAST" } : {}),
+    ...(isFirst ? { "elk.layered.layering.layerConstraint": "FIRST" } : {}),
+  };
+  const hasPorts = objectPorts.length > 0;
+  return {
+    ...nodeAttrs(n),
+    ...(Object.keys(baseLayout).length > 0 || hasPorts
+      ? { layoutOptions: { ...baseLayout, ...(hasPorts ? { "portConstraints": "FIXED_SIDE" } : {}) } }
+      : {}),
+    ...(hasPorts
+      ? { ports: objectPorts.map(p => ({
+          id: p.portId, width: 1, height: 1,
+          layoutOptions: { "port.side": ELK_SIDE[p.side] },
+        })) }
+      : {}),
+  };
+}
+
+export function actionChild(
+  n: GNode,
+  edges: readonly GEdge[],
+  ctx: LayoutContext,
+  flowSides: FlowSides,
+): ElkNode {
+  const slots = directedPinSlots(n, ctx.rankdir);
+  const clockwiseIndexes = clockwisePinIndexes(slots);
+  const crossSide = ctx.rankdir === "TB" ? flowSides.nextLane : flowSides.previousLane;
+  const { dataIn, dataOut, controlIndexes } = actionIncidentEdges(n.id, ctx);
+  const controlSide = (edge: GEdge): Side => edge.from === n.id
+    ? (dataOut ? crossSide : flowSides.output)
+    : (dataIn ? crossSide : flowSides.input);
+  const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
+  const position = ({ side, index, total }: PinSlot) => {
+    if (n.pinGap === undefined) return {};
+    const placement = pinPlacementForSlot(side, index, total, localBox, n.pinGap);
+    const [x, y] = anchor(localBox, side, placement.offset);
+    return { x: x - PIN_SZ / 2, y: y - PIN_SZ / 2 };
+  };
+  return {
+    ...nodeAttrs(n),
+    ports: [...controlIndexes.map((edgeIndex, k): ElkPort => ({
+      id: controlPortIdOf(n.id, edgeIndex),
+      width: 0,
+      height: 0,
+      layoutOptions: {
+        "port.index": String(slots.length + k),
+        "port.side": ELK_SIDE[controlSide(edges[edgeIndex]!)],
+      },
+    })), ...slots.map(slot => ({
+      id: portIdOf(n.id, slot.direction, slot.pin),
+      width: PIN_SZ,
+      height: PIN_SZ,
+      ...position(slot),
+      layoutOptions: {
+        "port.borderOffset": String(-PIN_SZ / 2),
+        "port.index": String(clockwiseIndexes.get(`${slot.direction}:${slot.pin}`)),
+        "port.side": ELK_SIDE[slot.side],
+      },
+    }))],
+    layoutOptions: {
+      "elk.portAlignment.default": "CENTER",
+      "elk.spacing.portPort": String(PIN_PIN),
+      "portConstraints": n.pinGap === undefined ? "FIXED_ORDER" : "FIXED_POS",
+    },
+  };
+}
+
+export function elkChild(
+  n: GNode,
+  edges: readonly GEdge[],
+  ctx: LayoutContext,
+  controlPorts: ReadonlyMap<string, ControlNodePorts>,
+  objectPorts: ReadonlyMap<string, readonly ElkObjectPort[]>,
+  flowSides: FlowSides,
+): ElkNode {
+  if (isControlNode(n)) {
+    return controlChild(n, controlPorts.get(n.id)?.ports ?? []);
+  }
+  if (n.kind !== "action") {
+    return blockChild(n, ctx, objectPorts.get(n.id));
+  }
+  return actionChild(n, edges, ctx, flowSides);
 }
 
 interface ElkGraphInput {
@@ -336,85 +445,8 @@ function buildElkGraph(
   const edgeTgtPort = new Map(controlPorts.flatMap(({ targetPorts }) => [...targetPorts]));
 
   // ── Build ELK children ─────────────────────────────────────────────────
-  const children = patchedNodes.map((n): ElkNode => {
-    if (isControlNode(n)) {
-      const { ports } = controlPortsByNode.get(n.id)!;
-
-      return {
-        id: n.id, width: n.w, height: n.h, ports: [...ports],
-        layoutOptions: { "portConstraints": "FIXED_POS" },
-      };
-    }
-    if (n.kind !== "action") {
-      const isLast  = isTerminalSink(n, ctx);
-      const isFirst = isInitialSource(n, ctx);
-      const baseLayout = {
-        ...(isLast  ? { "elk.layered.layering.layerConstraint": "LAST" }  : {}),
-        ...(isFirst ? { "elk.layered.layering.layerConstraint": "FIRST" } : {}),
-      };
-      const objPorts = objectPorts.get(n.id);
-      const hasPorts = objPorts && objPorts.length > 0;
-      return {
-        id: n.id, width: n.w, height: n.h,
-        ...(Object.keys(baseLayout).length > 0 || hasPorts
-          ? { layoutOptions: { ...baseLayout, ...(hasPorts ? { "portConstraints": "FIXED_SIDE" } : {}) } }
-          : {}),
-        ...(hasPorts
-          ? { ports: objPorts.map(p => ({
-              id: p.portId, width: 1, height: 1,
-              layoutOptions: { "port.side": ELK_SIDE[p.side] },
-            })) }
-          : {}),
-      };
-    }
-    // Action node — one port per pin; ELK places them and the result is
-    // recorded on the node (see applyElkPositions) so the pins are drawn where
-    // the wires end.
-    const slots = directedPinSlots(n, ctx.rankdir);
-    const clockwiseIndexes = clockwisePinIndexes(slots);
-    // Control-flow edges attach to zero-size ports on the top side (east side
-    // in TB layouts) after any pins there, so they never land on a pin. When
-    // no object flow uses the node's flow-facing side, a pure sequence keeps
-    // that side instead, so `first a then b` chains read straight.
-    const crossSide = ctx.rankdir === "TB" ? flowSides.nextLane : flowSides.previousLane;
-    const { dataIn, dataOut, controlIndexes } = actionIncidentEdges(n.id, ctx);
-    const controlSide = (e: GEdge): Side => e.from === n.id
-      ? (dataOut ? crossSide : outSide)
-      : (dataIn ? crossSide : inSide);
-    const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
-    const position = ({ side, index, total }: PinSlot) => {
-      if (n.pinGap === undefined) return {};
-      const placement = pinPlacementForSlot(side, index, total, localBox, n.pinGap);
-      const [x, y] = anchor(localBox, side, placement.offset);
-      return { x: x - PIN_SZ / 2, y: y - PIN_SZ / 2 };
-    };
-    return {
-      id: n.id,
-      width: n.w, height: n.h,
-      ports: [...controlIndexes.map((edgeIndex, k): ElkPort => ({
-        id: controlPortIdOf(n.id, edgeIndex),
-        width: 0, height: 0,
-        layoutOptions: {
-          "port.index": String(slots.length + k),
-          "port.side":  ELK_SIDE[controlSide(edges[edgeIndex]!)],
-        },
-      })), ...slots.map(slot => ({
-        id: portIdOf(n.id, slot.direction, slot.pin),
-        width: PIN_SZ, height: PIN_SZ,
-        ...position(slot),
-        layoutOptions: {
-          "port.borderOffset": String(-PIN_SZ / 2), // straddle the node border like the drawn pin
-          "port.index":        String(clockwiseIndexes.get(`${slot.direction}:${slot.pin}`)),
-          "port.side":         ELK_SIDE[slot.side],
-        },
-      }))],
-      layoutOptions: {
-        "elk.portAlignment.default": "CENTER",
-        "elk.spacing.portPort":      String(PIN_PIN),
-        "portConstraints":           n.pinGap === undefined ? "FIXED_ORDER" : "FIXED_POS",
-      },
-    };
-  });
+  const children = patchedNodes.map(n =>
+    elkChild(n, edges, ctx, controlPortsByNode, objectPorts, flowSides));
 
   // ── Build ELK edges ────────────────────────────────────────────────────
   const edgeEntries = edges.flatMap((e, i) => {
