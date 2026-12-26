@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ARROW_APPROACH, ARROW_DEPTH, NODE_NODE, type GEdge, type GNode,
-  type NoteAttachmentEdge, type ObjectFlowEdge,
+  type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
 import { findPinAnchor, pinCenter } from "./layout/pin-geometry.ts";
@@ -21,15 +21,8 @@ import { nodeGeometry } from "./layout/node-geometry.ts";
 import { alignBlocksWithPins } from "./layout/pin-alignment.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
-import { action, controlFlow, nodeFixture, objectFlow } from "./test-utils/graph-fixtures.ts";
+import { action, controlFlow, nodeFixture, noteAttachment, objectFlow } from "./test-utils/graph-fixtures.ts";
 
-const node = (id: string, kind: GNode["kind"], extra: Partial<GNode> = {}): GNode =>
-  kind === "action" ? action(id, extra) : nodeFixture(id, { kind, w: 0, h: 0, ...extra });
-const flow = objectFlow;
-const control = controlFlow;
-const noteAttachment = (from: string, to: string): NoteAttachmentEdge => ({
-  kind: "noteAttachment", from, to,
-});
 const objectFlowOf = (edge: GEdge): ObjectFlowEdge => {
   if (edge.kind !== "objectFlow") throw new Error("expected an object-flow edge");
   return edge;
@@ -53,8 +46,8 @@ const layoutCrossLaneObject = async (
     { id: "target", label: "Target", members: sourceIsFirst ? ["lift"] : ["Ma"], memberSlots: [0] },
   ];
   const result = await layoutGraph(
-    [node("Ma", "object"), node("lift", "action", { inPins: ["Ma"] })],
-    [flow("Ma", "lift", { dstPin: "Ma" })],
+    [nodeFixture("Ma", { w: 0, h: 0 }), action("lift", { inPins: ["Ma"] })],
+    [objectFlow("Ma", "lift", { dstPin: "Ma" })],
     rankdir,
     lanes,
   );
@@ -65,16 +58,16 @@ const layoutCrossLaneObject = async (
 };
 
 it("preserves node clearance when sliding a block to a pin", () => {
-  const source = node("source", "object", { x: 60, y: 70, w: 40, h: 20 });
-  const target = node("target", "action", {
+  const source = nodeFixture("source", { x: 60, y: 70, w: 40, h: 20 });
+  const target = action("target", {
     x: 220, y: 100, w: 80, h: 40, inPins: ["in"],
     pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
   });
   const layout = (gap: number): LayoutResult => ({
     width: 350, height: 220, lanes: [],
-    nodes: [source, target, node("blocker", "object", { x: 60, y: 115 + gap, w: 10, h: 10 })],
+    nodes: [source, target, nodeFixture("blocker", { x: 60, y: 115 + gap, w: 10, h: 10 })],
     routedEdges: [{
-      edge: flow("source", "target", { dstPin: "in" }),
+      edge: objectFlow("source", "target", { dstPin: "in" }),
       path: [[80, 70], [120, 70], [120, 100], [176, 100]],
     }],
   });
@@ -84,14 +77,14 @@ it("preserves node clearance when sliding a block to a pin", () => {
 
 describe("canvas containment", () => {
   it("translates nodes, wires and lanes together when a route leaves the top or left", () => {
-    const target = node("target", "action", { x: 40, y: 30, w: 20, h: 20 });
+    const target = action("target", { x: 40, y: 30, w: 20, h: 20 });
     const layout: LayoutResult = {
       width: 100, height: 80, nodes: [target],
       lanes: [
         { id: "lane", x: 0, y: 0, w: 100, h: 80 },
         { id: "inner", x: 10, y: 15, w: 20, h: 15 },
       ],
-      routedEdges: [{ edge: control("a", "target"), path: [[-20, -10], [10, -10], [10, 30]] }],
+      routedEdges: [{ edge: controlFlow("a", "target"), path: [[-20, -10], [10, -10], [10, 30]] }],
     };
     const result = containLayout(layout);
     const dx = result.nodes[0]!.x - target.x;
@@ -109,7 +102,7 @@ describe("canvas containment", () => {
   });
 
   it("contains pins and captions extending beyond the node body and canvas", () => {
-    const target = node("target", "action", {
+    const target = action("target", {
       x: 50, y: 50, w: 80, h: 80, outPins: ["top", "bottom"],
       pinLabels: { in: new Map(), out: new Map([["top", "a long pin caption extending past the frame"], ["bottom", ""]]) },
       pinPlacements: {
@@ -132,7 +125,7 @@ describe("canvas containment", () => {
     const layout: LayoutResult = {
       width: 100, height: 80, nodes: [],
       lanes: [{ id: "lane", x: 0, y: 0, w: 100, h: 80 }],
-      routedEdges: [{ edge: control("a", "b"), path: [[20, 20], [130, 20], [130, 90]] }],
+      routedEdges: [{ edge: controlFlow("a", "b"), path: [[20, 20], [130, 20], [130, 90]] }],
     };
     const result = containLayout(layout);
 
@@ -148,7 +141,7 @@ describe("canvas containment", () => {
         { id: "touching", x: 0.25, y: 0.25, w: 99.5, h: 79.5 },
         { id: "inner", x: 5, y: 5, w: 94.5, h: 74.5 },
       ],
-      routedEdges: [{ edge: control("a", "b"), path: [[-10, -5], [130, 90]] }],
+      routedEdges: [{ edge: controlFlow("a", "b"), path: [[-10, -5], [130, 90]] }],
     };
     const result = containLayout(layout);
     expect([result.width, result.height]).toEqual([152, 107]);
@@ -160,7 +153,7 @@ describe("canvas containment", () => {
   });
 
   it("translates negative captions and preserves pin anchors", () => {
-    const target = node("target", "action", {
+    const target = action("target", {
       x: 30, y: 8, w: 40, h: 16, outPins: ["top", "right"],
       pinLabels: { in: new Map(), out: new Map([["right", "a long right pin caption"]]) },
       pinPlacements: {
@@ -182,13 +175,13 @@ describe("canvas containment", () => {
   });
 
   it("keeps an already contained layout unchanged", () => {
-    const target = node("target", "object", { x: 40, y: 40, w: 20, h: 20 });
+    const target = nodeFixture("target", { x: 40, y: 40, w: 20, h: 20 });
     const layout: LayoutResult = { width: 100, height: 100, nodes: [target], lanes: [], routedEdges: [] };
     expect(containLayout(layout)).toBe(layout);
   });
 
   it("contains a long top-pin caption in the real layout pipeline", async () => {
-    const target = node("target", "action", {
+    const target = action("target", {
       outPins: ["top"], outPinSides: { top: "UP" },
       pinLabels: { in: new Map(), out: new Map([["top", "a long pin caption ".repeat(6)]]) },
     });
@@ -206,15 +199,15 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
   const layout: LayoutResult = {
     width: 320, height: 110, lanes: [],
     nodes: [
-      node("source", "object", { x: 20, y: 65, w: 40, h: 20 }),
-      node("blocker", "object", { x: 100, y: 65, w: 20, h: 12 }),
-      node("target", "action", {
+      nodeFixture("source", { x: 20, y: 65, w: 40, h: 20 }),
+      nodeFixture("blocker", { x: 100, y: 65, w: 20, h: 12 }),
+      action("target", {
         x: 250, y: 50, w: 120, h: 44, inPins: ["in"],
         pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
       }),
     ],
     routedEdges: [{
-      edge: flow("source", "target", { dstPin: "in" }),
+      edge: objectFlow("source", "target", { dstPin: "in" }),
       path: [[40, 65], [75, 65], [75, 50], [186, 50]],
     }],
   };
@@ -222,23 +215,23 @@ it("keeps a bent input when straightening it would hit a neighbouring block", ()
 });
 
 it("rejects a resized action that would overlap a neighbouring pin", () => {
-  const source = node("source", "object", { x: 20, y: 50, w: 20, h: 20 });
-  const target = node("target", "action", { x: 102, y: 50, w: 20, h: 20 });
-  const blocker = node("blocker", "action", {
+  const source = nodeFixture("source", { x: 20, y: 50, w: 20, h: 20 });
+  const target = action("target", { x: 102, y: 50, w: 20, h: 20 });
+  const blocker = action("blocker", {
     x: 160, y: 75, w: 92, h: 20, inPins: ["in"], hideInPinLabels: true,
     pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
   });
   const layout: LayoutResult = {
     width: 300, height: 150, lanes: [], nodes: [source, target, blocker],
-    routedEdges: [{ edge: flow("source", "target"), path: [[30, 50], [92, 50]] }],
+    routedEdges: [{ edge: objectFlow("source", "target"), path: [[30, 50], [92, 50]] }],
   };
   expect(horizontalInputMoveFits(layout, target, { ...target, h: 60 }, [[30, 50], [92, 50]], 0)).toBe(false);
 });
 
 describe("straightening an input within unchanged action bounds", () => {
   const setup = (caption = "") => {
-    const source = node("source", "object", { x: 20, y: 110, w: 40, h: 20 });
-    const target = node("target", "action", {
+    const source = nodeFixture("source", { x: 20, y: 110, w: 40, h: 20 });
+    const target = action("target", {
       x: 200, y: 100, w: 80, h: 100, inPins: ["top", "in", "bottom"],
       pinLabels: { in: new Map([["top", ""], ["in", caption], ["bottom", ""]]), out: new Map() },
       pinPlacements: {
@@ -260,7 +253,7 @@ describe("straightening an input within unchanged action bounds", () => {
     const layout: LayoutResult = {
       width: 400, height: 250, lanes: [], nodes: [source, target],
       routedEdges: [{
-        edge: flow("source", "target", { dstPin: "in" }),
+        edge: objectFlow("source", "target", { dstPin: "in" }),
         path: [[40, 110], [80, 110], [80, 90], [156, 90]],
       }],
     };
@@ -269,7 +262,7 @@ describe("straightening an input within unchanged action bounds", () => {
 
   it("rejects a moved pin that enters another wire's clearance", () => {
     const { target, moved, layout } = setup();
-    const wire = { edge: control("other", "another"), path: [[155.5, 115], [155.5, 118]] as const };
+    const wire = { edge: controlFlow("other", "another"), path: [[155.5, 115], [155.5, 118]] as const };
     const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
 
     expect(boxOf(moved)).toEqual(boxOf(target));
@@ -282,7 +275,7 @@ describe("straightening an input within unchanged action bounds", () => {
   it("rejects a moved pin that enters another input wire's clearance", () => {
     const { target, moved, layout } = setup();
     const wire = {
-      edge: flow("other", "target", { dstPin: "bottom" }),
+      edge: objectFlow("other", "target", { dstPin: "bottom" }),
       path: [[150, 160], [150, 115], [155.5, 115], [155.5, 130], [156, 130]] as const,
     };
     const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
@@ -297,7 +290,7 @@ describe("straightening an input within unchanged action bounds", () => {
 
   it("rejects a moved caption that overlaps another node", () => {
     const { target, moved, layout } = setup("a very long input caption here");
-    const blocker = node("blocker", "object", { x: 275, y: 110, w: 10, h: 10 });
+    const blocker = nodeFixture("blocker", { x: 275, y: 110, w: 10, h: 10 });
     const withBlocker = { ...layout, nodes: [...layout.nodes, blocker] };
 
     expect(boxOf(moved)).toEqual(boxOf(target));
@@ -310,7 +303,7 @@ describe("straightening an input within unchanged action bounds", () => {
   it("rejects a moved caption that crosses another input wire", () => {
     const { target, moved, layout } = setup("a very long input caption here");
     const wire = {
-      edge: flow("other", "target", { dstPin: "bottom" }),
+      edge: objectFlow("other", "target", { dstPin: "bottom" }),
       path: [[320, 110], [275, 110], [275, 160], [150, 160], [150, 130], [156, 130]] as const,
     };
     const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
@@ -334,7 +327,7 @@ describe("straightening an input within unchanged action bounds", () => {
   it("allows another input wire to remain attached to its unchanged pin", () => {
     const { target, layout } = setup();
     const wire = {
-      edge: flow("other", "target", { dstPin: "bottom" }),
+      edge: objectFlow("other", "target", { dstPin: "bottom" }),
       path: [[40, 130], [156, 130]] as const,
     };
     const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
@@ -348,7 +341,7 @@ describe("straightening an input within unchanged action bounds", () => {
 
   it("does not reject a clear move for an existing collision with an unchanged pin", () => {
     const { layout } = setup();
-    const wire = { edge: control("other", "another"), path: [[146, 130], [158, 130]] as const };
+    const wire = { edge: controlFlow("other", "another"), path: [[146, 130], [158, 130]] as const };
     const withWire = { ...layout, routedEdges: [...layout.routedEdges, wire] };
     const result = straightenHorizontalInputs(withWire);
 
@@ -358,8 +351,8 @@ describe("straightening an input within unchanged action bounds", () => {
 });
 
 it("preserves other pin positions when straightening recenters and resizes an action", () => {
-  const source = node("source", "object", { x: 20, y: 70, w: 40, h: 20 });
-  const target = node("target", "action", {
+  const source = nodeFixture("source", { x: 20, y: 70, w: 40, h: 20 });
+  const target = action("target", {
     x: 250, y: 100, w: 120, h: 60, inPins: ["a", "b"], outPins: ["c"],
     pinPlacements: {
       in: { a: { side: "LEFT", offset: -15 }, b: { side: "LEFT", offset: 15 } },
@@ -369,7 +362,7 @@ it("preserves other pin positions when straightening recenters and resizes an ac
   const layout: LayoutResult = {
     width: 400, height: 200, lanes: [], nodes: [source, target],
     routedEdges: [{
-      edge: flow("source", "target", { dstPin: "a" }),
+      edge: objectFlow("source", "target", { dstPin: "a" }),
       path: [[40, 70], [75, 70], [75, 85], [186, 85]],
     }],
   };
@@ -385,7 +378,7 @@ it("preserves other pin positions when straightening recenters and resizes an ac
 });
 
 it("stabilizes a chain of inputs that free each other's pin slots", () => {
-  const target = node("target", "action", {
+  const target = action("target", {
     x: 200, y: 100, w: 80, h: 160, inPins: ["top", "a", "b", "c", "bottom"],
     hideInPinLabels: true,
     pinPlacements: {
@@ -400,15 +393,15 @@ it("stabilizes a chain of inputs that free each other's pin slots", () => {
   const layout: LayoutResult = {
     width: 400, height: 220, lanes: [],
     nodes: [
-      node("source-a", "object", { x: 20, y: 70, w: 40, h: 10 }),
-      node("source-b", "object", { x: 20, y: 90, w: 40, h: 10 }),
-      node("source-c", "object", { x: 20, y: 110, w: 40, h: 10 }),
+      nodeFixture("source-a", { x: 20, y: 70, w: 40, h: 10 }),
+      nodeFixture("source-b", { x: 20, y: 90, w: 40, h: 10 }),
+      nodeFixture("source-c", { x: 20, y: 110, w: 40, h: 10 }),
       target,
     ],
     routedEdges: [
-      { edge: flow("source-c", "target", { dstPin: "c" }), path: [[40, 110], [120, 110], [120, 130], [156, 130]] },
-      { edge: flow("source-b", "target", { dstPin: "b" }), path: [[40, 90], [100, 90], [100, 110], [156, 110]] },
-      { edge: flow("source-a", "target", { dstPin: "a" }), path: [[40, 70], [80, 70], [80, 90], [156, 90]] },
+      { edge: objectFlow("source-c", "target", { dstPin: "c" }), path: [[40, 110], [120, 110], [120, 130], [156, 130]] },
+      { edge: objectFlow("source-b", "target", { dstPin: "b" }), path: [[40, 90], [100, 90], [100, 110], [156, 110]] },
+      { edge: objectFlow("source-a", "target", { dstPin: "a" }), path: [[40, 70], [80, 70], [80, 90], [156, 90]] },
     ],
   };
   const blocked = { ...layout, routedEdges: layout.routedEdges.slice(0, 2) };
@@ -425,19 +418,19 @@ it("stabilizes a chain of inputs that free each other's pin slots", () => {
 });
 
 it("removes dependent fan-out doglegs without disturbing a shared branch", () => {
-  const target = node("target", "action", {
+  const target = action("target", {
     x: 200, y: 100, w: 80, h: 40, inPins: ["in"], hideInPinLabels: true,
     pinPlacements: { in: { in: { side: "LEFT", offset: 0 } }, out: {} },
   });
   const layout: LayoutResult = {
     width: 400, height: 220, lanes: [],
-    nodes: [node("source", "object", { x: 20, y: 70, w: 40, h: 10 }), target],
+    nodes: [nodeFixture("source", { x: 20, y: 70, w: 40, h: 10 }), target],
     routedEdges: [
       {
-        edge: flow("source", "target", { dstPin: "in" }),
+        edge: objectFlow("source", "target", { dstPin: "in" }),
         path: [[40, 70], [70, 70], [70, 80], [100, 80], [100, 90], [130, 90], [130, 100], [156, 100]],
       },
-      { edge: control("source", "other"), path: [[40, 70], [70, 70], [70, 40], [100, 40]] },
+      { edge: controlFlow("source", "other"), path: [[40, 70], [70, 70], [70, 40], [100, 40]] },
     ],
   };
   const parallelActions = new Set(["target"]);
@@ -450,13 +443,13 @@ it("removes dependent fan-out doglegs without disturbing a shared branch", () =>
 describe("wires meet pins", () => {
   const graph = () => ({
     nodes: [
-      node("a", "object", { label: "a" }),
-      node("act", "action", { inPins: ["x", "y"], outPins: ["r"] }),
-      node("c", "object", { label: "c" }),
+      nodeFixture("a", { w: 0, h: 0, label: "a" }),
+      action("act", { inPins: ["x", "y"], outPins: ["r"] }),
+      nodeFixture("c", { w: 0, h: 0, label: "c" }),
     ],
     edges: [
-      flow("a", "act", { dstPin: "y" }),
-      flow("act", "c", { srcPin: "r" }),
+      objectFlow("a", "act", { dstPin: "y" }),
+      objectFlow("act", "c", { srcPin: "r" }),
     ],
   });
   const lr = () => {
@@ -476,7 +469,7 @@ describe("wires meet pins", () => {
 
   it("keeps an unrouted edge without shifting the routes of later edges", async () => {
     const { nodes, edges } = graph();
-    const skipped = flow("missing", "act", { dstPin: "x" });
+    const skipped = objectFlow("missing", "act", { dstPin: "x" });
     const inbound = requireAt(edges, 0);
     const { nodes: placed, routedEdges } = await layoutGraph(nodes, [skipped, ...edges]);
     expect(routedEdges.map(({ edge }) => edge)).toEqual([skipped, ...edges]);
@@ -519,8 +512,8 @@ describe("wires meet pins", () => {
   });
 
   it("centres a lone pin on its side", async () => {
-    const nodes = [node("a", "object"), node("act", "action", { inPins: ["x"], outPins: ["r"] }), node("c", "object")];
-    const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "x" }), flow("act", "c", { srcPin: "r" })], "LR");
+    const nodes = [nodeFixture("a", { w: 0, h: 0 }), action("act", { inPins: ["x"], outPins: ["r"] }), nodeFixture("c", { w: 0, h: 0 })];
+    const r = await layoutGraph(nodes, [objectFlow("a", "act", { dstPin: "x" }), objectFlow("act", "c", { srcPin: "r" })], "LR");
     const act = byId(r.nodes, "act");
     expect(findPinAnchor(act, "in", "x", "LR")!.y).toBeCloseTo(act.y, 5);
   });
@@ -541,8 +534,8 @@ describe("wires meet pins", () => {
   });
 
   it("keeps same-named in and out pins apart", async () => {
-    const nodes = [node("a", "object"), node("act", "action", { inPins: ["_"], outPins: ["_"] }), node("c", "object")];
-    const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "_" }), flow("act", "c", { srcPin: "_" })], "LR");
+    const nodes = [nodeFixture("a", { w: 0, h: 0 }), action("act", { inPins: ["_"], outPins: ["_"] }), nodeFixture("c", { w: 0, h: 0 })];
+    const r = await layoutGraph(nodes, [objectFlow("a", "act", { dstPin: "_" }), objectFlow("act", "c", { srcPin: "_" })], "LR");
     const act = byId(r.nodes, "act");
     expect(act.pinPlacements!.in._!.side).toBe("LEFT");
     expect(act.pinPlacements!.out._!.side).toBe("RIGHT");
@@ -551,8 +544,8 @@ describe("wires meet pins", () => {
 
 describe("action sizing", () => {
   it("reserves space for pin captions and grows for multiple pin rows", () => {
-    const simple = node("simple", "action", { label: "run", inPins: ["x"], outPins: ["_"] });
-    const multi = node("multi", "action", {
+    const simple = action("simple", { label: "run", inPins: ["x"], outPins: ["_"] });
+    const multi = action("multi", {
       label: "apply",
       inPins: ["function", "value"],
       outPins: ["_"],
@@ -568,8 +561,8 @@ describe("wires meet nodes without pins", () => {
   // Giving an action fixed pin positions made ELK attach pin-less wires at the
   // node's top corner instead of the middle of its side.
   it("attaches to the middle of a side of a pin-less action, not its corner", async () => {
-    const nodes = [node("a", "object"), node("act", "action"), node("c", "object")];
-    const r = await layoutGraph(nodes, [flow("a", "act"), flow("act", "c")], "LR");
+    const nodes = [nodeFixture("a", { w: 0, h: 0 }), action("act"), nodeFixture("c", { w: 0, h: 0 })];
+    const r = await layoutGraph(nodes, [objectFlow("a", "act"), objectFlow("act", "c")], "LR");
     const act = byId(r.nodes, "act");
     const end = last(requireAt(r.routedEdges, 0).path);
     expect(end[0]).toBeCloseTo(act.x - act.w / 2, 5);
@@ -580,15 +573,15 @@ describe("wires meet nodes without pins", () => {
 describe("control-flow wires", () => {
   const twoActions = () => ({
     nodes: [
-      node("a", "object"), node("b", "object"),
-      node("p", "action", { inPins: ["i"], outPins: ["o"] }),
-      node("q", "action", { inPins: ["i"], outPins: ["o"] }),
-      node("x", "object"), node("y", "object"),
+      nodeFixture("a", { w: 0, h: 0 }), nodeFixture("b", { w: 0, h: 0 }),
+      action("p", { inPins: ["i"], outPins: ["o"] }),
+      action("q", { inPins: ["i"], outPins: ["o"] }),
+      nodeFixture("x", { w: 0, h: 0 }), nodeFixture("y", { w: 0, h: 0 }),
     ],
     edges: [
-      control("p", "q"),
-      flow("a", "p", { dstPin: "i" }), flow("p", "x", { srcPin: "o" }),
-      flow("b", "q", { dstPin: "i" }), flow("q", "y", { srcPin: "o" }),
+      controlFlow("p", "q"),
+      objectFlow("a", "p", { dstPin: "i" }), objectFlow("p", "x", { srcPin: "o" }),
+      objectFlow("b", "q", { dstPin: "i" }), objectFlow("q", "y", { srcPin: "o" }),
     ],
   });
 
@@ -602,8 +595,8 @@ describe("control-flow wires", () => {
   });
 
   it("keeps a pure sequence on the flow-facing sides", async () => {
-    const nodes = [node("p", "action"), node("q", "action")];
-    const r = await layoutGraph(nodes, [control("p", "q")], "LR");
+    const nodes = [action("p"), action("q")];
+    const r = await layoutGraph(nodes, [controlFlow("p", "q")], "LR");
     const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
     const { path } = requireAt(r.routedEdges, 0);
     expect(first(path)[0]).toBeCloseTo(p.x + p.w / 2, 5);
@@ -621,9 +614,9 @@ describe("control-flow wires", () => {
 describe("decision and merge nodes", () => {
   it("starts every branch on the diamond's vertex", async () => {
     const nodes = [
-      node("src", "object"), node("d", "decision"), node("l", "object"), node("r", "object"),
+      nodeFixture("src", { w: 0, h: 0 }), nodeFixture("d", { kind: "decision", w: 0, h: 0 }), nodeFixture("l", { w: 0, h: 0 }), nodeFixture("r", { w: 0, h: 0 }),
     ];
-    const edges = [flow("src", "d"), control("d", "l"), control("d", "r")];
+    const edges = [objectFlow("src", "d"), controlFlow("d", "l"), controlFlow("d", "r")];
     const res = await layoutGraph(nodes, edges, "LR");
     const d = byId(res.nodes, "d");
     res.routedEdges.slice(1).forEach(({ path }) => {
@@ -663,8 +656,8 @@ describe("ensureArrowApproach", () => {
 
 describe("note attachments", () => {
   const setup = (noteX: number, noteY: number, pins: Partial<GNode> = {}) => {
-    const target = node("t", "action", { x: 200, y: 100, w: 120, h: 44, ...pins });
-    const note = node("n", "note", { x: noteX, y: noteY, w: 100, h: 40 });
+    const target = action("t", { x: 200, y: 100, w: 120, h: 44, ...pins });
+    const note = nodeFixture("n", { kind: "note", x: noteX, y: noteY, w: 100, h: 40 });
     const edge = noteAttachment("n", "t");
     const ctx = buildContext([note, target], [edge], "LR", []);
     const run = () => requireAt(attachNotes([{ edge, path: [[0, 0], [1, 1]] }], ctx), 0).path;
@@ -695,11 +688,11 @@ describe("lanes", () => {
     { id: "monad", label: "Monad", members: ["bind"] },
   ];
   const nodes = [
-    node("x", "object", { label: "xs" }),
-    node("h", "object", { label: "fn", isHof: true }),
-    node("bind", "action", { inPins: ["m", "f"], outPins: ["_"] }),
+    nodeFixture("x", { w: 0, h: 0, label: "xs" }),
+    nodeFixture("h", { w: 0, h: 0, label: "fn", isHof: true }),
+    action("bind", { inPins: ["m", "f"], outPins: ["_"] }),
   ];
-  const edges = [flow("x", "bind", { dstPin: "m" }), flow("h", "bind", { dstPin: "f", isHof: true })];
+  const edges = [objectFlow("x", "bind", { dstPin: "m" }), objectFlow("h", "bind", { dstPin: "f", isHof: true })];
 
   it("records that cross-lane inputs sit on the top of the action", async () => {
     const bind = byId((await layoutGraph(nodes, edges, "LR", lanes)).nodes, "bind");
@@ -709,8 +702,8 @@ describe("lanes", () => {
 
   it("drops an aligned cross-lane action output straight down from a bottom pin", async () => {
     const r = await layoutGraph(
-      [node("a", "object"), node("lift", "action", { inPins: ["a"], outPins: ["Ma"] }), node("Ma", "object")],
-      [flow("a", "lift", { dstPin: "a" }), flow("lift", "Ma", { srcPin: "Ma" })],
+      [nodeFixture("a", { w: 0, h: 0 }), action("lift", { inPins: ["a"], outPins: ["Ma"] }), nodeFixture("Ma", { w: 0, h: 0 })],
+      [objectFlow("a", "lift", { dstPin: "a" }), objectFlow("lift", "Ma", { srcPin: "Ma" })],
       "LR",
       [
         { id: "value", label: "Value", members: ["a", "lift"], memberSlots: [0, 1] },
@@ -763,9 +756,9 @@ describe("lanes", () => {
   // of one another, hiding one.
   it("stacks members that the column alignment puts in the same place", () => {
     const placed = [
-      node("x", "object", { x: 60, y: 50, w: 110, h: 38 }),
-      node("h", "object", { x: 220, y: 50, w: 110, h: 38, isHof: true }),
-      node("bind", "action", { x: 400, y: 200, w: 120, h: 44, inPins: ["m", "f"], outPins: ["_"] }),
+      nodeFixture("x", { x: 60, y: 50, w: 110, h: 38 }),
+      nodeFixture("h", { x: 220, y: 50, w: 110, h: 38, isHof: true }),
+      action("bind", { x: 400, y: 200, w: 120, h: 44, inPins: ["m", "f"], outPins: ["_"] }),
     ];
     const out = adjustLanePositions(placed, edges, buildContext(placed, edges, "LR", lanes));
     const [x, h] = [byId(out, "x"), byId(out, "h")];
@@ -775,9 +768,9 @@ describe("lanes", () => {
 
   it("keeps uneven stacked members in lane order with the configured gap", () => {
     const placed = [
-      node("a", "object", { w: 40, h: 10 }),
-      node("b", "object", { w: 60, h: 20 }),
-      node("c", "object", { w: 50, h: 30 }),
+      nodeFixture("a", { w: 40, h: 10 }),
+      nodeFixture("b", { w: 60, h: 20 }),
+      nodeFixture("c", { w: 50, h: 30 }),
     ];
     const lane = [{ id: "values", members: ["a", "b", "c"], memberSlots: [0, 0, 0] }];
     const result = adjustLanePositions(placed, [], buildContext(placed, [], "LR", lane));
@@ -800,8 +793,8 @@ describe("lanes", () => {
       { id: "functions", members: ["h"], memberSlots: [1] },
       { id: "list", members: ["x", "bind", "result"], memberSlots: [0, 1, 2] },
     ];
-    const layout = await layoutGraph([...nodes, node("result", "object")],
-      [...edges, flow("bind", "result", { srcPin: "_" })], "TB", columns);
+    const layout = await layoutGraph([...nodes, nodeFixture("result", { w: 0, h: 0 })],
+      [...edges, objectFlow("bind", "result", { srcPin: "_" })], "TB", columns);
     const [left, right] = layout.lanes;
     expect(left!.x + left!.w).toBeCloseTo(right!.x, 5);
     expect(left!.h).toBeCloseTo(right!.h, 5);
@@ -832,8 +825,8 @@ describe("lanes", () => {
   });
 
   it("reattaches control flow after moving actions into a vertical lane", async () => {
-    const result = await layoutGraph([node("a", "action"), node("b", "action")],
-      [control("a", "b")], "TB", [{ id: "steps", members: ["a", "b"] }]);
+    const result = await layoutGraph([action("a"), action("b")],
+      [controlFlow("a", "b")], "TB", [{ id: "steps", members: ["a", "b"] }]);
     const a = byId(result.nodes, "a"), b = byId(result.nodes, "b");
     const path = requireAt(result.routedEdges, 0).path;
     expect(first(path)).toEqual([a.x, a.y + a.h / 2]);
@@ -845,17 +838,17 @@ describe("lanes", () => {
       { id: "plain", members: ["h", "result"] },
       { id: "monad", members: ["x", "bind"] },
     ];
-    const result = node("result", "object");
+    const result = nodeFixture("result", { w: 0, h: 0 });
     const inputs = [
-      node("x", "action", { outPins: ["_"] }),
+      action("x", { outPins: ["_"] }),
       nodes[1]!,
       nodes[2]!,
       result,
     ];
     const connections = [
-      flow("x", "bind", { srcPin: "_", dstPin: "m" }),
-      flow("h", "bind", { dstPin: "f", isHof: true }),
-      flow("bind", result.id, { srcPin: "_" }),
+      objectFlow("x", "bind", { srcPin: "_", dstPin: "m" }),
+      objectFlow("h", "bind", { dstPin: "f", isHof: true }),
+      objectFlow("bind", result.id, { srcPin: "_" }),
     ];
     const { nodes: out, routedEdges } = await layoutGraph(inputs, connections, "LR", defaultLanes);
     const hof = byId(out, "h"), output = byId(out, result.id);
@@ -872,11 +865,11 @@ describe("lanes", () => {
       { id: "codomain", label: "Codomain", members: ["unreached"], memberSlots: [1] },
     ];
     const placed = [
-      node("input", "object", { x: 60, y: 50, w: 110, h: 38 }),
-      node("output", "object", { x: 220, y: 115, w: 110, h: 38 }),
-      node("unreached", "object", { x: 20, y: 400, w: 110, h: 38 }),
+      nodeFixture("input", { x: 60, y: 50, w: 110, h: 38 }),
+      nodeFixture("output", { x: 220, y: 115, w: 110, h: 38 }),
+      nodeFixture("unreached", { x: 20, y: 400, w: 110, h: 38 }),
     ];
-    const edge = flow("input", "output", { label: "double" });
+    const edge = objectFlow("input", "output", { label: "double" });
     const ctx = buildContext(placed, [edge], "LR", columnLanes);
     const out = adjustLanePositions(placed, [edge], ctx);
     expect(byId(out, "output").x).toBeCloseTo(byId(out, "unreached").x, 5);
@@ -891,14 +884,14 @@ describe("lanes", () => {
       { id: "callee", members: ["step", "last"], memberSlots: [1, 2] },
     ];
     const nodes = [
-      node("call", "action", { inPins: ["returned"], outPins: ["arg"] }),
-      node("step", "action", { inPins: ["in"], outPins: ["out"] }),
-      node("last", "action", { inPins: ["in"], outPins: ["out"] }),
+      action("call", { inPins: ["returned"], outPins: ["arg"] }),
+      action("step", { inPins: ["in"], outPins: ["out"] }),
+      action("last", { inPins: ["in"], outPins: ["out"] }),
     ];
     const edges = [
-      flow("call", "step", { srcPin: "arg", dstPin: "in" }),
-      flow("step", "last", { srcPin: "out", dstPin: "in" }),
-      flow("last", "call", { srcPin: "out", dstPin: "returned" }),
+      objectFlow("call", "step", { srcPin: "arg", dstPin: "in" }),
+      objectFlow("step", "last", { srcPin: "out", dstPin: "in" }),
+      objectFlow("last", "call", { srcPin: "out", dstPin: "returned" }),
     ];
     const r = await layoutGraph(nodes, edges, "TB", lanes);
     const lowest = Math.max(...r.routedEdges.flatMap(({ path }) => path.map(([, y]) => y)));
@@ -911,16 +904,16 @@ describe("lanes", () => {
   it.each(["LR", "TB"] as const)("slides a %s input block across the flow to meet an off-centre pin", async dir => {
     const lanes: LaneSpec[] = [{ id: "program", members: ["xs", "bind", "result"], memberSlots: [0, 1, 2] }];
     const nodes = [
-      node("xs", "object", { w: 100, h: 36 }),
-      node("bind", "action", { inPins: ["list", "returned"], outPins: ["done", "element"] }),
-      node("result", "object", { w: 160, h: 36 }),
-      node("f", "action", { inPins: ["x"], outPins: ["y"] }),
+      nodeFixture("xs", { w: 100, h: 36 }),
+      action("bind", { inPins: ["list", "returned"], outPins: ["done", "element"] }),
+      nodeFixture("result", { w: 160, h: 36 }),
+      action("f", { inPins: ["x"], outPins: ["y"] }),
     ];
     const edges = [
-      flow("xs", "bind", { dstPin: "list" }),
-      flow("bind", "result", { srcPin: "done" }),
-      flow("bind", "f", { srcPin: "element", dstPin: "x" }),
-      flow("f", "bind", { srcPin: "y", dstPin: "returned" }),
+      objectFlow("xs", "bind", { dstPin: "list" }),
+      objectFlow("bind", "result", { srcPin: "done" }),
+      objectFlow("bind", "f", { srcPin: "element", dstPin: "x" }),
+      objectFlow("f", "bind", { srcPin: "y", dstPin: "returned" }),
     ];
     const r = await layoutGraph(nodes, edges, dir, [...lanes, { id: "fn", members: ["f"], memberSlots: [1] }]);
     const bind = byId(r.nodes, "bind");
@@ -941,15 +934,15 @@ describe("lanes", () => {
       { id: "call", members: ["arg", "apply", "result"], memberSlots: [0, 1, 2] },
     ];
     const callNodes = [
-      node("f", "object", { isHof: true }),
-      node("arg", "object"),
-      node("apply", "action", { inPins: ["f", "arg"], outPins: ["_"] }),
-      node("result", "object"),
+      nodeFixture("f", { w: 0, h: 0, isHof: true }),
+      nodeFixture("arg", { w: 0, h: 0 }),
+      action("apply", { inPins: ["f", "arg"], outPins: ["_"] }),
+      nodeFixture("result", { w: 0, h: 0 }),
     ];
     const callEdges = [
-      flow("f", "apply", { dstPin: "f", isHof: true }),
-      flow("arg", "apply", { dstPin: "arg" }),
-      flow("apply", "result", { srcPin: "_" }),
+      objectFlow("f", "apply", { dstPin: "f", isHof: true }),
+      objectFlow("arg", "apply", { dstPin: "arg" }),
+      objectFlow("apply", "result", { srcPin: "_" }),
     ];
     const { routedEdges, lanes, nodes: placed } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
     routedEdges.slice(1).forEach(({ path }) => {

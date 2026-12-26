@@ -1,6 +1,7 @@
 import type {
   ControlFlowEdge,
   GNode,
+  NoteAttachmentEdge,
   ObjectFlowEdge,
 } from "../types.ts";
 
@@ -56,4 +57,8 @@ export function controlFlow(
   overrides: Partial<ControlFlowEdge> = {},
 ): ControlFlowEdge {
   return { kind: "controlFlow", from, to, ...overrides };
+}
+
+export function noteAttachment(from: string, to: string): NoteAttachmentEdge {
+  return { kind: "noteAttachment", from, to };
 }

@@ -1,23 +1,11 @@
 import { describe, it, expect } from "vitest";
-import type { ControlFlowEdge, GNode, GEdge, ObjectFlowEdge } from "../types.ts";
+import type { GEdge } from "../types.ts";
 import { ARROW_APPROACH } from "../types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { buildContext } from "./context.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./lanes.ts";
 import type { LaneSpec } from "./types.ts";
-import { action, controlFlow, objectFlow } from "../test-utils/graph-fixtures.ts";
-
-function makeNode(overrides: Partial<GNode> & { id: string }): GNode {
-  return action(overrides.id, overrides);
-}
-
-function makeEdge(overrides: Partial<ControlFlowEdge> & { from: string; to: string }): ControlFlowEdge {
-  return controlFlow(overrides.from, overrides.to, overrides);
-}
-
-function makeObjectEdge(overrides: Partial<ObjectFlowEdge> & { from: string; to: string }): ObjectFlowEdge {
-  return objectFlow(overrides.from, overrides.to, overrides);
-}
+import { action, controlFlow, objectFlow, nodeFixture } from "../test-utils/graph-fixtures.ts";
 
 describe("computeCanvasAndLanes", () => {
   it("uses ELK dimensions when no lanes", () => {
@@ -27,8 +15,8 @@ describe("computeCanvasAndLanes", () => {
   });
 
   it("computes content-based dimensions for lane diagrams", () => {
-    const nodes = [makeNode({ id: "a", x: 100, y: 50, w: 60, h: 30 }),
-      makeNode({ id: "b", x: 200, y: 100, w: 60, h: 30 })];
+    const nodes = [action("a", { x: 100, y: 50, w: 60, h: 30 }),
+      action("b", { x: 200, y: 100, w: 60, h: 30 })];
     const lanes: LaneSpec[] = [{ id: "top", members: ["a"] }, { id: "bot", members: ["b"] }];
     const ctx = buildContext(nodes, [], "LR", lanes);
     const { totalW, totalH } = computeCanvasAndLanes(nodes, ctx, 500, 500);
@@ -37,8 +25,8 @@ describe("computeCanvasAndLanes", () => {
 
   const stackedLanes = () => {
     const nodes = [
-      makeNode({ id: "a", x: 100, y: 30, w: 60, h: 30 }),
-      makeNode({ id: "b", x: 100, y: 80, w: 60, h: 30 }),
+      action("a", { x: 100, y: 30, w: 60, h: 30 }),
+      action("b", { x: 100, y: 80, w: 60, h: 30 }),
     ];
     const lanes: LaneSpec[] = [
       { id: "top", label: "Plain", members: ["a"] },
@@ -69,9 +57,9 @@ describe("computeCanvasAndLanes", () => {
 
   const enclosingLanes = () => {
     const nodes = [
-      makeNode({ id: "late", x: 20, y: 140, w: 20, h: 20 }),
-      makeNode({ id: "early", x: 300, y: 50, w: 20, h: 20 }),
-      makeNode({ id: "tall", x: 30, y: 80, w: 20, h: 40 }),
+      action("late", { x: 20, y: 140, w: 20, h: 20 }),
+      action("early", { x: 300, y: 50, w: 20, h: 20 }),
+      action("tall", { x: 30, y: 80, w: 20, h: 40 }),
     ];
     const lanes: LaneSpec[] = [
       { id: "late", members: ["late"] },
@@ -113,7 +101,7 @@ describe("computeCanvasAndLanes", () => {
   });
 
   it("uses node bodies rather than protruding pins for canvas bounds", () => {
-    const node = makeNode({ id: "a", x: 195, y: 95, w: 10, h: 10, outPins: ["out"] });
+    const node = action("a", { x: 195, y: 95, w: 10, h: 10, outPins: ["out"] });
     const lanes: LaneSpec[] = [{ id: "lane", members: ["a"] }];
     const result = computeCanvasAndLanes([node], buildContext([node], [], "LR", lanes), 500, 500);
 
@@ -124,9 +112,9 @@ describe("computeCanvasAndLanes", () => {
 describe("verticalLaneLayout", () => {
   const layoutWithEmptyLane = () => {
     const nodes = [
-      makeNode({ id: "a", w: 40, h: 20 }),
-      makeNode({ id: "b", w: 60, h: 30 }),
-      makeNode({ id: "c", w: 30, h: 10 }),
+      action("a", { w: 40, h: 20 }),
+      action("b", { w: 60, h: 30 }),
+      action("c", { w: 30, h: 10 }),
     ];
     const lanes: LaneSpec[] = [
       { id: "empty", label: "Empty", members: [] },
@@ -183,10 +171,10 @@ describe("verticalLaneLayout", () => {
 
   const layoutWithSparseSlots = () => {
     const nodes = [
-      makeNode({ id: "a", h: 20 }),
-      makeNode({ id: "b", h: 10 }),
-      makeNode({ id: "c", h: 60 }),
-      makeNode({ id: "d", h: 30 }),
+      action("a", { h: 20 }),
+      action("b", { h: 10 }),
+      action("c", { h: 60 }),
+      action("d", { h: 30 }),
     ];
     const lanes: LaneSpec[] = [
       { id: "first", members: ["a", "b"], memberSlots: [9, 2] },
@@ -232,7 +220,7 @@ describe("verticalLaneLayout", () => {
   });
 
   it("rejects duplicate slots within a lane", () => {
-    const nodes = [makeNode({ id: "a" }), makeNode({ id: "b" })];
+    const nodes = [action("a"), action("b")];
     const duplicate: LaneSpec[] = [{ id: "same", members: ["a", "b"], memberSlots: [3, 3] }];
     const layout = () => verticalLaneLayout(nodes, buildContext(nodes, [], "TB", duplicate));
     expect(layout).toThrow("Vertical lane 'same' needs distinct member slots");
@@ -241,7 +229,7 @@ describe("verticalLaneLayout", () => {
 
 describe("adjustLanePositions", () => {
   it("shifts top-lane members down by 8", () => {
-    const a = makeNode({ id: "a", x: 50, y: 30, w: 40, h: 20 });
+    const a = action("a", { x: 50, y: 30, w: 40, h: 20 });
     const lanes: LaneSpec[] = [{ id: "top", members: ["a"] }, { id: "bot", members: [] }];
     const ctx = buildContext([a], [], "LR", lanes);
     const result = adjustLanePositions([a], [], ctx);
@@ -250,7 +238,7 @@ describe("adjustLanePositions", () => {
   });
 
   it("shifts lower-lane members down by 14", () => {
-    const b = makeNode({ id: "b", x: 100, y: 80, w: 60, h: 30 });
+    const b = action("b", { x: 100, y: 80, w: 60, h: 30 });
     const lanes: LaneSpec[] = [{ id: "top", members: [] }, { id: "bot", members: ["b"] }];
     const ctx = buildContext([b], [], "LR", lanes);
     const result = adjustLanePositions([b], [], ctx);
@@ -259,8 +247,8 @@ describe("adjustLanePositions", () => {
   });
 
   it("compacts each lower-lane member relative to its adjusted predecessor", () => {
-    const nodes = [makeNode({ id: "a", x: 50 }), makeNode({ id: "b", x: 300 }), makeNode({ id: "c", x: 550 })];
-    const edges = [makeEdge({ from: "a", to: "b" }), makeEdge({ from: "b", to: "c" })];
+    const nodes = [action("a", { x: 50 }), action("b", { x: 300 }), action("c", { x: 550 })];
+    const edges = [controlFlow("a", "b"), controlFlow("b", "c")];
     const lanes = [{ id: "top", members: [] }, { id: "bottom", members: ["a", "b", "c"] }];
     const ctx = buildContext(nodes, edges, "LR", lanes);
     const positions = adjustLanePositions(nodes, edges, ctx).map(n => n.x);
@@ -268,8 +256,8 @@ describe("adjustLanePositions", () => {
   });
 
   it("does not move a lower-lane member right to meet the spacing limit", () => {
-    const nodes = [makeNode({ id: "a", x: 50 }), makeNode({ id: "b", x: 125 })];
-    const edges = [makeEdge({ from: "a", to: "b" })];
+    const nodes = [action("a", { x: 50 }), action("b", { x: 125 })];
+    const edges = [controlFlow("a", "b")];
     const lanes = [{ id: "top", members: [] }, { id: "bottom", members: ["a", "b"] }];
     const ctx = buildContext(nodes, edges, "LR", lanes);
     const positions = adjustLanePositions(nodes, edges, ctx).map(n => n.x);
@@ -277,9 +265,9 @@ describe("adjustLanePositions", () => {
   });
 
   it("aligns cross-lane object to single target action x", () => {
-    const obj = makeNode({ id: "obj", kind: "object", x: 50, y: 30, w: 40, h: 20 });
-    const act = makeNode({ id: "act", kind: "action", x: 150, y: 80, w: 60, h: 30 });
-    const edges: GEdge[] = [makeObjectEdge({ from: "obj", to: "act" })];
+    const obj = nodeFixture("obj", { kind: "object", x: 50, y: 30, w: 40, h: 20 });
+    const act = action("act", { x: 150, y: 80, w: 60, h: 30 });
+    const edges: GEdge[] = [objectFlow("obj", "act")];
     const lanes: LaneSpec[] = [{ id: "top", members: ["obj"] }, { id: "bot", members: ["act"] }];
     const ctx = buildContext([obj, act], edges, "LR", lanes);
     const result = adjustLanePositions([obj, act], edges, ctx);
@@ -288,12 +276,12 @@ describe("adjustLanePositions", () => {
   });
 
   const compactHofTarget = () => {
-    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 20, w: 80 });
-    const previous = makeNode({ id: "previous", kind: "object", x: 50 });
-    const target = makeNode({ id: "target", kind: "object", x: 500 });
+    const hof = nodeFixture("hof", { kind: "object", isHof: true, x: 20, w: 80 });
+    const previous = nodeFixture("previous", { kind: "object", x: 50, w: 60 });
+    const target = nodeFixture("target", { kind: "object", x: 500, w: 60 });
     const edges: GEdge[] = [
-      makeObjectEdge({ from: "hof", to: "target", isHof: true }),
-      makeEdge({ from: "previous", to: "target" }),
+      objectFlow("hof", "target", { isHof: true }),
+      controlFlow("previous", "target"),
     ];
     const nodes = [hof, previous, target];
     const ctx = buildContext(nodes, edges, "LR", [
@@ -317,10 +305,10 @@ describe("adjustLanePositions", () => {
   });
 
   const placeHof = (lanes: LaneSpec[]) => {
-    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 20 });
-    const target = makeNode({ id: "target", kind: "object", x: 300 });
+    const hof = nodeFixture("hof", { kind: "object", isHof: true, x: 20, w: 60 });
+    const target = nodeFixture("target", { kind: "object", x: 300, w: 60 });
     const nodes = [hof, target];
-    const edges = [makeObjectEdge({ from: "hof", to: "target", isHof: true })];
+    const edges = [objectFlow("hof", "target", { isHof: true })];
     const ctx = buildContext(nodes, edges, "LR", lanes);
     return adjustLanePositions(nodes, edges, ctx).find(n => n.id === "hof")!;
   };
@@ -336,10 +324,10 @@ describe("adjustLanePositions", () => {
   });
 
   const placeSink = (lanes: LaneSpec[]) => {
-    const action = makeNode({ id: "action", kind: "action", x: 500 });
-    const sink = makeNode({ id: "sink", kind: "object", x: 800 });
-    const nodes = [action, sink];
-    const edges = [makeObjectEdge({ from: "action", to: "sink" })];
+    const source = action("action", { x: 500 });
+    const sink = nodeFixture("sink", { kind: "object", x: 800, w: 60 });
+    const nodes = [source, sink];
+    const edges = [objectFlow("action", "sink")];
     const ctx = buildContext(nodes, edges, "LR", lanes);
     return adjustLanePositions(nodes, edges, ctx).find(n => n.id === "sink")!;
   };
@@ -355,13 +343,13 @@ describe("adjustLanePositions", () => {
   });
 
   const overlappingHofAndSink = () => {
-    const hof = makeNode({ id: "hof", kind: "object", isHof: true, x: 200, y: 40, w: 60, h: 30 });
-    const sink = makeNode({ id: "sink", kind: "object", x: 200, y: 150, w: 60, h: 30 });
-    const producer = makeNode({ id: "producer", x: 200, y: 250 });
+    const hof = nodeFixture("hof", { kind: "object", isHof: true, x: 200, y: 40, w: 60, h: 30 });
+    const sink = nodeFixture("sink", { kind: "object", x: 200, y: 150, w: 60, h: 30 });
+    const producer = action("producer", { x: 200, y: 250 });
     const nodes = [hof, sink, producer];
     const edges = [
-      makeObjectEdge({ from: "hof", to: "producer", isHof: true }),
-      makeObjectEdge({ from: "producer", to: "sink" }),
+      objectFlow("hof", "producer", { isHof: true }),
+      objectFlow("producer", "sink"),
     ];
     const ctx = buildContext(nodes, edges, "LR", [
       { id: "top", members: ["sink", "hof"] },

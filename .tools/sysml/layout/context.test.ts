@@ -1,33 +1,21 @@
 import { describe, it, expect } from "vitest";
-import type { ControlFlowEdge, GNode, GEdge, NoteAttachmentEdge } from "../types.ts";
+import type { GEdge } from "../types.ts";
 import { buildContext } from "./context.ts";
 import type { LaneSpec } from "./types.ts";
-import { action, controlFlow } from "../test-utils/graph-fixtures.ts";
-
-function makeNode(overrides: Partial<GNode> & { id: string }): GNode {
-  return action(overrides.id, overrides);
-}
-
-function makeEdge(overrides: Partial<ControlFlowEdge> & { from: string; to: string }): ControlFlowEdge {
-  return controlFlow(overrides.from, overrides.to, overrides);
-}
-
-function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
-  return { kind: "noteAttachment", from, to };
-}
+import { action, controlFlow, noteAttachment } from "../test-utils/graph-fixtures.ts";
 
 describe("buildContext", () => {
   it("indexes the first node by identity", () => {
-    const a = makeNode({ id: "a" });
-    const b = makeNode({ id: "b" });
+    const a = action("a");
+    const b = action("b");
     const ctx = buildContext([a, b], [], "LR", []);
     const indexed = ctx.nodeIndex.get("a");
     expect(indexed).toBe(a);
   });
 
   it("indexes the second node by identity", () => {
-    const a = makeNode({ id: "a" });
-    const b = makeNode({ id: "b" });
+    const a = action("a");
+    const b = action("b");
     const ctx = buildContext([a, b], [], "LR", []);
     const indexed = ctx.nodeIndex.get("b");
     expect(indexed).toBe(b);
@@ -35,8 +23,8 @@ describe("buildContext", () => {
 
   const contextWithNote = () => {
     const edges: GEdge[] = [
-      makeEdge({ from: "a", to: "b" }),
-      makeNoteAttachmentEdge("c", "d"),
+      controlFlow("a", "b"),
+      noteAttachment("c", "d"),
     ];
     return buildContext([], edges, "LR", []);
   };

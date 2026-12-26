@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { ControlFlowEdge, GNode, GEdge, ObjectFlowEdge, PinPlacement, Side } from "../types.ts";
+import type { GNode, GEdge, PinPlacement, Side } from "../types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { buildContext } from "./context.ts";
 import {
@@ -8,19 +8,7 @@ import {
   fromElkPinPosition, localBox, parallelComponents, runElk, toElkPinPosition,
 } from "./elk.ts";
 import type { LaneSpec } from "./types.ts";
-import { action, controlFlow, objectFlow } from "../test-utils/graph-fixtures.ts";
-
-function makeNode(overrides: Partial<GNode> & { id: string }): GNode {
-  return action(overrides.id, overrides);
-}
-
-function makeEdge(overrides: Partial<ControlFlowEdge> & { from: string; to: string }): ControlFlowEdge {
-  return controlFlow(overrides.from, overrides.to, overrides);
-}
-
-function makeObjectEdge(overrides: Partial<ObjectFlowEdge> & { from: string; to: string }): ObjectFlowEdge {
-  return objectFlow(overrides.from, overrides.to, overrides);
-}
+import { action, controlFlow, objectFlow, nodeFixture } from "../test-utils/graph-fixtures.ts";
 
 describe("ELK coordinate conversions", () => {
   const size = { w: 137, h: 83 };
@@ -51,11 +39,9 @@ describe("ELK coordinate conversions", () => {
 
 describe("elkEndpointIds", () => {
   const index = 2;
-  const source = makeNode({ id: "source", outPins: ["out"] });
-  const target = makeNode({ id: "target", inPins: ["in"] });
-  const objectEdge = makeObjectEdge({
-    from: source.id, to: target.id, srcPin: "out", dstPin: "in",
-  });
+  const source = action("source", { outPins: ["out"] });
+  const target = action("target", { inPins: ["in"] });
+  const objectEdge = objectFlow(source.id, target.id, { srcPin: "out", dstPin: "in" });
   const ports = (
     controlSources: ReadonlyMap<number, string> = new Map(),
     controlTargets: ReadonlyMap<number, string> = new Map(),
@@ -99,7 +85,7 @@ describe("elkEndpointIds", () => {
       ports: ports(),
     })).toEqual(["source__out__out", "target__in__in"]);
 
-    const controlEdge = makeEdge({ from: source.id, to: target.id });
+    const controlEdge = controlFlow(source.id, target.id);
     expect(elkEndpointIds({
       edge: controlEdge,
       index,
@@ -108,9 +94,9 @@ describe("elkEndpointIds", () => {
       ports: ports(),
     })).toEqual(["source__ctl2", "target__ctl2"]);
 
-    const sourceObject = makeNode({ id: "source-object", kind: "object" });
-    const targetObject = makeNode({ id: "target-object", kind: "object" });
-    const unpinnedEdge = makeObjectEdge({ from: sourceObject.id, to: targetObject.id });
+    const sourceObject = nodeFixture("source-object", { kind: "object", w: 60 });
+    const targetObject = nodeFixture("target-object", { kind: "object", w: 60 });
+    const unpinnedEdge = objectFlow(sourceObject.id, targetObject.id);
     expect(elkEndpointIds({
       edge: unpinnedEdge,
       index,
@@ -123,7 +109,7 @@ describe("elkEndpointIds", () => {
 
 describe("ELK child constructors", () => {
   it("constructs control children with fixed positions", () => {
-    const decision = makeNode({ id: "decision", kind: "decision", w: 80, h: 40 });
+    const decision = nodeFixture("decision", { kind: "decision", w: 80, h: 40 });
     const port = { id: "decision-port", width: 0, height: 0 };
     expect(controlChild(decision, [port])).toEqual({
       id: "decision",
@@ -135,8 +121,8 @@ describe("ELK child constructors", () => {
   });
 
   it("constructs object and action children through elkChild", () => {
-    const object = makeNode({ id: "object", kind: "object", w: 70, h: 30 });
-    const actionNode = makeNode({ id: "action", inPins: ["x"], outPins: ["r"], w: 90, h: 50 });
+    const object = nodeFixture("object", { kind: "object", w: 70, h: 30 });
+    const actionNode = action("action", { inPins: ["x"], outPins: ["r"], w: 90, h: 50 });
     const ctx = buildContext([object, actionNode], [], "LR", []);
 
     expect(elkChild(object, [], ctx, new Map(), new Map(), {
@@ -148,7 +134,7 @@ describe("ELK child constructors", () => {
   });
 
   it("adds fixed object ports and lane constraints to block children", () => {
-    const object = makeNode({ id: "object", kind: "object", w: 70, h: 30 });
+    const object = nodeFixture("object", { kind: "object", w: 70, h: 30 });
     const ctx = buildContext([object], [], "LR", []);
     const child = blockChild(object, ctx, [
       { portId: "object__obj__DOWN", side: "DOWN" },
@@ -166,13 +152,13 @@ describe("ELK child constructors", () => {
 describe("actionIncidentEdges", () => {
   it("deduplicates a self-loop and preserves edge-index ordering", () => {
     const edges: GEdge[] = [
-      makeEdge({ from: "other", to: "act" }),
-      makeEdge({ from: "act", to: "act" }),
-      makeEdge({ from: "act", to: "other" }),
+      controlFlow("other", "act"),
+      controlFlow("act", "act"),
+      controlFlow("act", "other"),
     ];
     const ctx = buildContext([
-      makeNode({ id: "act" }),
-      makeNode({ id: "other" }),
+      action("act"),
+      action("other"),
     ], edges, "LR", []);
 
     expect(actionIncidentEdges("act", ctx)).toEqual({
@@ -184,13 +170,13 @@ describe("actionIncidentEdges", () => {
 
   it("detects object flow through the incoming and outgoing indexes", () => {
     const edges: GEdge[] = [
-      makeObjectEdge({ from: "source", to: "act", dstPin: "x" }),
-      makeObjectEdge({ from: "act", to: "sink", srcPin: "r" }),
+      objectFlow("source", "act", { dstPin: "x" }),
+      objectFlow("act", "sink", { srcPin: "r" }),
     ];
     const ctx = buildContext([
-      makeNode({ id: "act", inPins: ["x"], outPins: ["r"] }),
-      makeNode({ id: "source", kind: "object" }),
-      makeNode({ id: "sink", kind: "object" }),
+      action("act", { inPins: ["x"], outPins: ["r"] }),
+      nodeFixture("source", { kind: "object", w: 60 }),
+      nodeFixture("sink", { kind: "object", w: 60 }),
     ], edges, "LR", []);
 
     expect(actionIncidentEdges("act", ctx)).toEqual({
@@ -203,10 +189,10 @@ describe("actionIncidentEdges", () => {
 
 describe("controlNodePorts", () => {
   it("assigns several merge inputs to one physical port", () => {
-    const merge = makeNode({ id: "merge", kind: "merge" });
+    const merge = nodeFixture("merge", { kind: "merge", w: 60 });
     const incoming = [
-      { edge: makeObjectEdge({ from: "a", to: "merge" }), index: 3 },
-      { edge: makeObjectEdge({ from: "b", to: "merge" }), index: 7 },
+      { edge: objectFlow("a", "merge"), index: 3 },
+      { edge: objectFlow("b", "merge"), index: 7 },
     ];
     const result = controlNodePorts(
       merge, incoming, [], new Set(["merge"]), "LEFT", "RIGHT", "UP",
@@ -220,10 +206,10 @@ describe("controlNodePorts", () => {
   });
 
   it("keeps decision output side and port assignment consistent", () => {
-    const decision = makeNode({ id: "decision", kind: "decision" });
+    const decision = nodeFixture("decision", { kind: "decision", w: 60 });
     const outgoing = [
-      { edge: makeObjectEdge({ from: "decision", to: "merge" }), index: 4 },
-      { edge: makeObjectEdge({ from: "decision", to: "object" }), index: 9 },
+      { edge: objectFlow("decision", "merge"), index: 4 },
+      { edge: objectFlow("decision", "object"), index: 9 },
     ];
     const result = controlNodePorts(
       decision, [], outgoing, new Set(["merge"]), "LEFT", "RIGHT", "UP",
@@ -274,9 +260,9 @@ describe("buildRootLayoutOptions", () => {
 });
 
 describe("parallelComponents", () => {
-  const nodesOf = (ids: string) => ids.split(" ").map(id => makeNode({ id }));
+  const nodesOf = (ids: string) => ids.split(" ").map(id => action(id));
   const chain = (ids: string) => ids.split(" ").slice(1)
-    .map((to, i) => makeEdge({ from: requireAt(ids.split(" "), i), to }));
+    .map((to, i) => controlFlow(requireAt(ids.split(" "), i), to));
 
   it("joins chains of similar depth so they share layers", () => {
     const parallel = parallelComponents(nodesOf("a b c x y"), [...chain("a b c"), ...chain("x y")]);
@@ -296,10 +282,10 @@ describe("parallelComponents", () => {
   it("joins disjoint cycles of equal size", () => {
     const nodes = nodesOf("a b x y");
     const edges = [
-      makeEdge({ from: "a", to: "b" }),
-      makeEdge({ from: "b", to: "a" }),
-      makeEdge({ from: "x", to: "y" }),
-      makeEdge({ from: "y", to: "x" }),
+      controlFlow("a", "b"),
+      controlFlow("b", "a"),
+      controlFlow("x", "y"),
+      controlFlow("y", "x"),
     ];
 
     expect(parallelComponents(nodes, edges)).toBe(true);
@@ -308,9 +294,9 @@ describe("parallelComponents", () => {
   it("treats a self-loop as isolated when finding components", () => {
     const nodes = nodesOf("a b x");
     const edges = [
-      makeEdge({ from: "a", to: "b" }),
-      makeEdge({ from: "b", to: "a" }),
-      makeEdge({ from: "x", to: "x" }),
+      controlFlow("a", "b"),
+      controlFlow("b", "a"),
+      controlFlow("x", "x"),
     ];
 
     expect(parallelComponents(nodes, edges)).toBe(false);
@@ -318,9 +304,9 @@ describe("parallelComponents", () => {
 });
 
 describe("cross-lane ELK placement", () => {
-  const objectNode = (id: string) => makeNode({ id, kind: "object" });
-  const valueInput = (id: string) => makeNode({ id, inPins: ["value"] });
-  const valueFlow = (from: string, to: string) => makeObjectEdge({ from, to, dstPin: "value" });
+  const objectNode = (id: string) => nodeFixture(id, { kind: "object", w: 60 });
+  const valueInput = (id: string) => action(id, { inPins: ["value"] });
+  const valueFlow = (from: string, to: string) => objectFlow(from, to, { dstPin: "value" });
 
   function runLaneElk(nodes: GNode[], edges: GEdge[], lanes: LaneSpec[], rankdir: "LR" | "TB" = "LR") {
     return runElk(nodes, edges, buildContext(nodes, edges, rankdir, lanes));
@@ -340,8 +326,8 @@ describe("cross-lane ELK placement", () => {
   }
 
   function actionToObject({ sourceColumn, targetColumn }: { sourceColumn: number; targetColumn: number }) {
-    const nodes = [makeNode({ id: "action", outPins: ["value"] }), objectNode("value")];
-    const edges = [makeObjectEdge({ from: "action", to: "value", srcPin: "value" })];
+    const nodes = [action("action", { outPins: ["value"] }), objectNode("value")];
+    const edges = [objectFlow("action", "value", { srcPin: "value" })];
     const lanes = [
       { id: "first", members: ["action"], memberSlots: [sourceColumn] },
       { id: "second", members: ["value"], memberSlots: [targetColumn] },
@@ -379,7 +365,7 @@ describe("cross-lane ELK placement", () => {
   });
 
   it("places a decision-fed input on the side facing its source", async () => {
-    const nodes = [makeNode({ id: "decision", kind: "decision" }), valueInput("action")];
+    const nodes = [nodeFixture("decision", { kind: "decision", w: 60 }), valueInput("action")];
     const edges = [valueFlow("decision", "action")];
     const lanes = [{ id: "first", members: ["decision"] }, { id: "second", members: ["action"] }];
     const result = await runLaneElk(nodes, edges, lanes);
@@ -400,8 +386,8 @@ describe("cross-lane ELK placement", () => {
   });
 
   it("keeps the default side when cross-lane columns are unspecified", async () => {
-    const nodes = [makeNode({ id: "action", outPins: ["value"] }), objectNode("value")];
-    const edges = [makeObjectEdge({ from: "action", to: "value", srcPin: "value" })];
+    const nodes = [action("action", { outPins: ["value"] }), objectNode("value")];
+    const edges = [objectFlow("action", "value", { srcPin: "value" })];
     const lanes = [{ id: "first", members: ["action"] }, { id: "second", members: ["value"] }];
     const result = await runLaneElk(nodes, edges, lanes);
     const source = result.positioned.find(n => n.id === "action");
@@ -419,9 +405,9 @@ describe("cross-lane ELK placement", () => {
   });
 
   it("lets the last cross-lane edge determine a shared output pin's side", async () => {
-    const nodes = [objectNode("above"), makeNode({ id: "action", outPins: ["value"] }), objectNode("below")];
-    const edges = [makeObjectEdge({ from: "action", to: "above", srcPin: "value" }),
-      makeObjectEdge({ from: "action", to: "below", srcPin: "value" })];
+    const nodes = [objectNode("above"), action("action", { outPins: ["value"] }), objectNode("below")];
+    const edges = [objectFlow("action", "above", { srcPin: "value" }),
+      objectFlow("action", "below", { srcPin: "value" })];
     const lanes = ["above", "action", "below"].map(id => ({ id, members: [id], memberSlots: [0] }));
     const result = await runLaneElk(nodes, edges, lanes);
     const source = result.positioned.find(n => n.id === "action");
@@ -451,9 +437,9 @@ describe("cross-lane ELK placement", () => {
 
 describe("extractRoutedEdges", () => {
   const inputEdges = () => ({
-    first: makeEdge({ from: "a", to: "b", label: "first" }),
-    skipped: makeEdge({ from: "a", to: "missing" }),
-    last: makeEdge({ from: "a", to: "b", label: "last" }),
+    first: controlFlow("a", "b", { label: "first" }),
+    skipped: controlFlow("a", "missing"),
+    last: controlFlow("a", "b", { label: "last" }),
   });
   const routedEdge = (id: string, bend: { x: number; y: number }) => ({
     id, sources: ["a"], targets: ["b"],
@@ -474,7 +460,7 @@ describe("extractRoutedEdges", () => {
   });
 
   it("keeps an edge without any sections but gives it an empty path", () => {
-    const edge = makeEdge({ from: "a", to: "b" });
+    const edge = controlFlow("a", "b");
     const result = extractRoutedEdges({
       id: "root",
       edges: [{ id: "e0", sources: ["a"], targets: ["b"] }],
@@ -483,7 +469,7 @@ describe("extractRoutedEdges", () => {
   });
 
   it("rejects non-finite coordinates in an ELK route", () => {
-    const edge = makeEdge({ from: "a", to: "b" });
+    const edge = controlFlow("a", "b");
     const section = { id: "e0s0", startPoint: { x: Number.NaN, y: 0 }, endPoint: { x: 10, y: 10 } };
     const graph = { id: "root", edges: [{ id: "e0", sources: ["a"], targets: ["b"], sections: [section] }] };
     const extract = () => extractRoutedEdges(graph, [edge]);
@@ -493,10 +479,10 @@ describe("extractRoutedEdges", () => {
 
 describe("ELK edge construction", () => {
   it("skips missing endpoints without renumbering later edges", async () => {
-    const nodes = [makeNode({ id: "a" }), makeNode({ id: "b" })];
+    const nodes = [action("a"), action("b")];
     const edges = [
-      makeEdge({ from: "missing", to: "b" }),
-      makeEdge({ from: "a", to: "b" }),
+      controlFlow("missing", "b"),
+      controlFlow("a", "b"),
     ];
     const result = await runElk(nodes, edges, buildContext(nodes, edges, "LR", []));
 
@@ -508,21 +494,21 @@ describe("ELK edge construction", () => {
 
 describe("applyElkPositions", () => {
   it("rejects nodes without ELK coordinates", () => {
-    const node = makeNode({ id: "a" });
+    const node = action("a");
     const ctx = buildContext([node], [], "LR", []);
     const apply = () => applyElkPositions({ id: "root", children: [{ id: "a" }] }, [node], ctx);
     expect(apply).toThrow('ELK result has invalid position for node "a"');
   });
 
   it("rejects missing ports for declared action pins", () => {
-    const node = makeNode({ id: "a", inPins: ["input"] });
+    const node = action("a", { inPins: ["input"] });
     const ctx = buildContext([node], [], "LR", []);
     const apply = () => applyElkPositions({ id: "root", children: [{ id: "a", x: 0, y: 0 }] }, [node], ctx);
     expect(apply).toThrow('ELK result is missing pin port "in:input" on node "a"');
   });
 
   it("rejects non-finite coordinates for action pin ports", () => {
-    const node = makeNode({ id: "a", inPins: ["input"] });
+    const node = action("a", { inPins: ["input"] });
     const ctx = buildContext([node], [], "LR", []);
     const port = { id: "a__in__input", x: Number.NaN, y: 0 };
     const child = { id: "a", x: 0, y: 0, ports: [port] };
