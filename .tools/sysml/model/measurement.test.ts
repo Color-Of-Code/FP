@@ -58,6 +58,21 @@ describe("node measurement", () => {
     expect(geometry.captions[0]!.x1 - geometry.captions[0]!.x0).toBe(132);
   });
 
+  it("counts hidden pins for rows but measures only visible same-side captions", () => {
+    const caption = "abcdefghij".repeat(3);
+    const action = node({
+      kind: "action", label: "f", inPins: ["hidden"], outPins: ["visible"],
+      inPinSides: { hidden: "LEFT" }, outPinSides: { visible: "LEFT" },
+      hideInPinLabels: true,
+      pinLabels: {
+        in: new Map([["hidden", caption + caption]]),
+        out: new Map([["visible", caption]]),
+      },
+    });
+
+    expect(measureAction(action)).toEqual([294, 56]);
+  });
+
   it("does not reserve width or bounds for hidden or empty captions", () => {
     const action = node({
       kind: "action", label: "f", w: 120, h: 44,

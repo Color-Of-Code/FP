@@ -38,26 +38,27 @@ export function measureAction(n: GNode): [number, number] {
   const lines = n.label.split("\n");
   const [labelWidth, labelHeight] = measureTextBlock(lines, 6, ACTION_LINE_HEIGHT, 0, 0);
   const baseWidth = Math.max(ACTION_W, labelWidth + 36);
-  const captionWidth = (pins: readonly string[], direction: "in" | "out"): number =>
-    Math.max(0, ...pins.map(pin => pinCaptionWidth(visiblePinCaption(n, direction, pin) ?? "")));
-  const pinsOn = (side: Side, direction: "in" | "out"): readonly string[] => {
-    const selection = pinsAndSides(n, direction);
-    return selection.pins.filter(pin =>
-      (selection.sides?.[pin] ?? (direction === "in" ? "LEFT" : "RIGHT")) === side);
+  const inputPins = pinsAndSides(n, "in");
+  const outputPins = pinsAndSides(n, "out");
+  const sideMetrics = (side: Side) => {
+    const inputs = inputPins.pins.filter(pin => (inputPins.sides?.[pin] ?? "LEFT") === side);
+    const outputs = outputPins.pins.filter(pin => (outputPins.sides?.[pin] ?? "RIGHT") === side);
+    return {
+      pinCount: inputs.length + outputs.length,
+      widestCaption: Math.max(
+        0,
+        ...inputs.map(pin => pinCaptionWidth(visiblePinCaption(n, "in", pin) ?? "")),
+        ...outputs.map(pin => pinCaptionWidth(visiblePinCaption(n, "out", pin) ?? "")),
+      ),
+    };
   };
-  const sides = (["LEFT", "RIGHT"] as const).map(side => ({
-    inputs: pinsOn(side, "in"),
-    outputs: pinsOn(side, "out"),
-  }));
+  const sides = (["LEFT", "RIGHT"] as const).map(sideMetrics);
   const width = Math.max(
     baseWidth,
-    ...sides.map(({ inputs, outputs }) =>
-      labelWidth + 2 * (Math.max(
-        captionWidth(inputs, "in"),
-        captionWidth(outputs, "out"),
-      ) + 12)),
+    ...sides.map(({ widestCaption }) =>
+      labelWidth + 2 * (widestCaption + 12)),
   );
-  const pinRows = Math.max(...sides.map(({ inputs, outputs }) => inputs.length + outputs.length));
+  const pinRows = Math.max(...sides.map(({ pinCount }) => pinCount));
   const pinSpan = (count: number, gap: number) =>
     count * PIN_SZ + Math.max(0, count - 1) * gap + 12;
   const height = Math.max(
