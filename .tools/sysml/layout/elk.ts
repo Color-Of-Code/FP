@@ -159,6 +159,12 @@ export interface ControlNodePorts {
   readonly targetPorts: ReadonlyMap<number, string>;
 }
 
+interface PortAssignment {
+  readonly edgeIndex: number;
+  readonly portId: string;
+  readonly side: Side;
+}
+
 export function controlNodePorts(
   node: GNode,
   incoming: readonly { edge: GEdge; index: number }[],
@@ -174,30 +180,31 @@ export function controlNodePorts(
     const [x, y] = anchor(localBox, side);
     return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
   };
-  const ports = [
-    ...(node.kind === "merge" && incoming.length > 0
-      ? [vertexPort(decisionPortIdOf(node.id, "in", 0), inSide)]
-      : incoming.map((_, i) =>
-        vertexPort(decisionPortIdOf(node.id, "in", i), inSide))),
-    ...outgoing.map(({ edge }, i) => {
-      const toMerge = mergeIds.has(edge.to);
-      const side = node.kind === "decision" && toMerge ? altSide : outSide;
-      const role = side === outSide ? "outFwd" : "outAlt";
-      return vertexPort(decisionPortIdOf(node.id, role, i), side);
-    }),
-  ];
-  const targetPorts = new Map(incoming.map(({ index }, i) => [
-    index,
-    node.kind === "merge" && incoming.length > 0
+  const targetAssignments: PortAssignment[] = incoming.map(({ index }, i) => ({
+    edgeIndex: index,
+    portId: node.kind === "merge"
       ? decisionPortIdOf(node.id, "in", 0)
       : decisionPortIdOf(node.id, "in", i),
-  ]));
-  const sourcePorts = new Map(outgoing.map(({ edge, index }, i) => {
-    const toMerge = mergeIds.has(edge.to);
-    const side = node.kind === "decision" && toMerge ? altSide : outSide;
-    const role = side === outSide ? "outFwd" : "outAlt";
-    return [index, decisionPortIdOf(node.id, role, i)];
+    side: inSide,
   }));
+  const sourceAssignments: PortAssignment[] = outgoing.map(({ edge, index }, i) => {
+    const side = node.kind === "decision" && mergeIds.has(edge.to) ? altSide : outSide;
+    const role = side === outSide ? "outFwd" : "outAlt";
+    return {
+      edgeIndex: index,
+      portId: decisionPortIdOf(node.id, role, i),
+      side,
+    };
+  });
+  const assignments = [...targetAssignments, ...sourceAssignments];
+  const ports = [...new Map(assignments.map(assignment => [
+    assignment.portId,
+    vertexPort(assignment.portId, assignment.side),
+  ])).values()];
+  const targetPorts = new Map(targetAssignments.map(({ edgeIndex, portId }) =>
+    [edgeIndex, portId]));
+  const sourcePorts = new Map(sourceAssignments.map(({ edgeIndex, portId }) =>
+    [edgeIndex, portId]));
   return { ports, sourcePorts, targetPorts };
 }
 

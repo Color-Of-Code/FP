@@ -10,7 +10,7 @@ import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths
 import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
-  applyElkPositions, buildRootLayoutOptions, extractRoutedEdges, parallelComponents, runElk,
+  applyElkPositions, buildRootLayoutOptions, controlNodePorts, extractRoutedEdges, parallelComponents, runElk,
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
@@ -35,6 +35,46 @@ function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
+
+describe("controlNodePorts", () => {
+  it("assigns several merge inputs to one physical port", () => {
+    const merge = makeNode({ id: "merge", kind: "merge" });
+    const incoming = [
+      { edge: makeObjectEdge({ from: "a", to: "merge" }), index: 3 },
+      { edge: makeObjectEdge({ from: "b", to: "merge" }), index: 7 },
+    ];
+    const result = controlNodePorts(
+      merge, incoming, [], new Set(["merge"]), "LEFT", "RIGHT", "UP",
+    );
+
+    expect(result.ports.map(port => port.id)).toEqual(["merge__d__in__0"]);
+    expect(result.targetPorts).toEqual(new Map([
+      [3, "merge__d__in__0"],
+      [7, "merge__d__in__0"],
+    ]));
+  });
+
+  it("keeps decision output side and port assignment consistent", () => {
+    const decision = makeNode({ id: "decision", kind: "decision" });
+    const outgoing = [
+      { edge: makeObjectEdge({ from: "decision", to: "merge" }), index: 4 },
+      { edge: makeObjectEdge({ from: "decision", to: "object" }), index: 9 },
+    ];
+    const result = controlNodePorts(
+      decision, [], outgoing, new Set(["merge"]), "LEFT", "RIGHT", "UP",
+    );
+
+    expect(result.ports.map(port => port.id)).toEqual([
+      "decision__d__outAlt__0",
+      "decision__d__outFwd__1",
+    ]);
+    expect(result.ports.map(port => port.layoutOptions?.["port.side"])).toEqual(["NORTH", "EAST"]);
+    expect(result.sourcePorts).toEqual(new Map([
+      [4, "decision__d__outAlt__0"],
+      [9, "decision__d__outFwd__1"],
+    ]));
+  });
+});
 
 describe("buildRootLayoutOptions", () => {
   it("reserves edge clearance between layers", () => {
