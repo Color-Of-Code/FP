@@ -119,13 +119,13 @@
       <path d="M1032.0,112.0 L1036.0,112.0" fill="none" stroke="var(--fp-edge-stroke)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrowFilled)"/>
     </g>
     <g class="edge note-attachment">
-      <path d="M220.0,108.0 L268.0,108.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-dasharray="3,3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M220.0,108.0 L268.0,108.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3,3"/>
     </g>
     <g class="edge note-attachment">
-      <path d="M484.5,234.0 L610.8,234.0 L610.8,201.0 L737.0,201.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-dasharray="3,3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M484.5,234.0 L610.8,234.0 L610.8,201.0 L737.0,201.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3,3"/>
     </g>
     <g class="edge note-attachment">
-      <path d="M502.0,94.0 L619.5,94.0 L619.5,90.0 L737.0,90.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-dasharray="3,3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M502.0,94.0 L619.5,94.0 L619.5,90.0 L737.0,90.0" fill="none" stroke="var(--fp-secondary-text)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3,3"/>
     </g>
     <g class="action-node">
       <title>Apply f(a0).  f returns Either e b directly (Right b' or Left e').  bind does NOT inspect f's result — whatever f returned is forwarded unchanged.  This is what makes bind compositional: a Left arising inside f propagates exactly the same way as a Left arising before f.</title>

@@ -163,12 +163,6 @@ export function renderGEdge(
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;
-  const dashAttrs = isNoteAttachment(e)
-    ? { "stroke-dasharray": style.dashArray }
-    : {};
-  const labelDashAttrs = !isNoteAttachment(e)
-    ? { "stroke-dasharray": style.dashArray }
-    : {};
   const label = !isNoteAttachment(e) && e.label
     ? svgText(e.label, {
         ...positionEdgeLabel(pts, e.label, e.labelNearSource ?? false, labelObstacles, labelBlockers, labelWires),
@@ -186,13 +180,12 @@ export function renderGEdge(
       fill: "none",
       stroke: style.stroke,
       "stroke-width": style.strokeWidth,
-      ...dashAttrs,
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
       "marker-end": style.markerEnd,
       class: jumps.length > 0 ? "wire-jump" : undefined,
       mask: maskId,
-      ...labelDashAttrs,
+      "stroke-dasharray": style.dashArray,
     }),
     label,
   ]);
