@@ -237,6 +237,21 @@ describe("pinCaptionPlacement", () => {
     const caption = pinCaptionPlacement(pinBox(geometryNode, placement), placement.side, "caption");
     expect(caption).toEqual({ text: "caption", ...expected });
   });
+
+  it("starts a left-side caption beyond a wider pin square's right edge", () => {
+    const caption = pinCaptionPlacement(
+      { x: 100, y: 200, w: 20, h: 8 },
+      "LEFT",
+      "caption",
+    );
+
+    expect(caption).toEqual({
+      text: "caption",
+      origin: [112, 200],
+      alignment: "start",
+      baseline: "middle",
+    });
+  });
 });
 
 describe("pinPlacementForNode", () => {

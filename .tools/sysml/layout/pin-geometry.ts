@@ -7,12 +7,15 @@
 import { PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import {
-  anchor, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
+  anchor, boxOf, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
 } from "../lib/geometry.ts";
 
 export type PinDirection = "in" | "out";
 
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
+
+const PIN_CAPTION_CLEARANCE = 2;
+const PIN_CAPTION_COLUMN_GAP = 4;
 
 export interface FlowSides {
   readonly input: Side;
@@ -63,13 +66,12 @@ export interface TextPlacement {
 
 /** Caption placement derived from the same centered square used to draw the pin. */
 export function pinCaptionPlacement(box: CenteredBox, side: Side, text: string): TextPlacement {
-  const left = box.x - box.w / 2;
-  const top = box.y - box.h / 2;
+  const bounds = boxOf(box);
   switch (side) {
-    case "UP": return { text, origin: [left + PIN_SZ + 4, top - 2], alignment: "start", baseline: "alphabetic" };
-    case "DOWN": return { text, origin: [left + PIN_SZ + 4, top + PIN_SZ + 2], alignment: "start", baseline: "hanging" };
-    case "LEFT": return { text, origin: [left + PIN_SZ + 2, box.y], alignment: "start", baseline: "middle" };
-    default: return { text, origin: [left - 2, box.y], alignment: "end", baseline: "middle" };
+    case "UP": return { text, origin: [bounds.x1 + PIN_CAPTION_COLUMN_GAP, bounds.y0 - PIN_CAPTION_CLEARANCE], alignment: "start", baseline: "alphabetic" };
+    case "DOWN": return { text, origin: [bounds.x1 + PIN_CAPTION_COLUMN_GAP, bounds.y1 + PIN_CAPTION_CLEARANCE], alignment: "start", baseline: "hanging" };
+    case "LEFT": return { text, origin: [bounds.x1 + PIN_CAPTION_CLEARANCE, box.y], alignment: "start", baseline: "middle" };
+    default: return { text, origin: [bounds.x0 - PIN_CAPTION_CLEARANCE, box.y], alignment: "end", baseline: "middle" };
   }
 }
 
