@@ -148,11 +148,9 @@ export function renderGEdge(
   const { edge: e, path: pts } = wire;
   if (pts.length < 2) return null;
 
-  const labelObstacles = decorations.labelObstacles ?? [];
-  const jumps = decorations.jumps ?? [];
-  const underpasses = decorations.underpasses ?? [];
-  const labelBlockers = decorations.labelBlockers ?? [];
-  const labelWires = decorations.labelWires ?? [];
+  const {
+    labelObstacles = [], jumps = [], underpasses = [], labelBlockers = [], labelWires = [],
+  } = decorations;
   const style = wireStyle(e);
   const d = roundedPolylineToD(wire, jumps);
   const maskId = underpasses.length > 0
