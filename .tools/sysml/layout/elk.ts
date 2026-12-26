@@ -262,28 +262,38 @@ export function buildRootLayoutOptions(
 export function parallelComponents(nodes: readonly GNode[], edges: readonly GEdge[]): boolean {
   const ids = new Set(nodes.map(n => n.id));
   const links = edges.filter(e => e.from !== e.to && ids.has(e.from) && ids.has(e.to));
-  const rounds = nodes.map((_, i) => i);
   const valueOf = (values: ReadonlyMap<string, number>, id: string) => values.get(id) ?? 0;
   /* eslint-disable functional/immutable-data -- local relaxation maps avoid copying on every graph edge */
   const component = new Map(nodes.map((n, i) => [n.id, i]));
-  rounds.forEach(() => {
-    links.forEach(e => {
+  nodes.some(() => {
+    const changed = links.reduce((didChange, e) => {
       const low = Math.min(valueOf(component, e.from), valueOf(component, e.to));
-      component.set(e.from, low);
-      component.set(e.to, low);
-    });
+      const changedFrom = valueOf(component, e.from) !== low;
+      const changedTo = valueOf(component, e.to) !== low;
+      if (changedFrom) component.set(e.from, low);
+      if (changedTo) component.set(e.to, low);
+      return didChange || changedFrom || changedTo;
+    }, false);
+    return !changed;
   });
+  const groups = Map.groupBy(nodes, node => valueOf(component, node.id));
+  if (groups.size < 2 || [...groups.values()].some(group => group.length === 1)) return false;
+
   const depth = new Map(nodes.map(n => [n.id, 1]));
-  rounds.forEach(() => {
-    links.forEach(e => {
-      depth.set(e.to, Math.min(nodes.length, Math.max(valueOf(depth, e.to), valueOf(depth, e.from) + 1)));
-    });
+  nodes.some(() => {
+    const changed = links.reduce((didChange, e) => {
+      const current = valueOf(depth, e.to);
+      const next = Math.min(nodes.length, Math.max(current, valueOf(depth, e.from) + 1));
+      if (next === current) return didChange;
+      depth.set(e.to, next);
+      return true;
+    }, false);
+    return !changed;
   });
   /* eslint-enable functional/immutable-data */
-  const groups = [...new Set(component.values())].map(key => nodes.filter(n => component.get(n.id) === key));
-  const depths = groups.map(group => Math.max(...group.map(n => valueOf(depth, n.id))));
-  return groups.length > 1 && groups.every(group => group.length > 1)
-    && Math.max(...depths) - Math.min(...depths) <= 1;
+  const componentDepths = [...groups.values()].map(group =>
+    Math.max(...group.map(node => valueOf(depth, node.id))));
+  return Math.max(...componentDepths) - Math.min(...componentDepths) <= 1;
 }
 
 export interface ControlNodePorts {

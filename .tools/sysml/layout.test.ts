@@ -236,6 +236,29 @@ describe("parallelComponents", () => {
     const parallel = parallelComponents(nodesOf("a b c d x y"), [...chain("a b c d"), ...chain("x y")]);
     expect(parallel).toBe(false);
   });
+
+  it("joins disjoint cycles of equal size", () => {
+    const nodes = nodesOf("a b x y");
+    const edges = [
+      makeEdge({ from: "a", to: "b" }),
+      makeEdge({ from: "b", to: "a" }),
+      makeEdge({ from: "x", to: "y" }),
+      makeEdge({ from: "y", to: "x" }),
+    ];
+
+    expect(parallelComponents(nodes, edges)).toBe(true);
+  });
+
+  it("treats a self-loop as isolated when finding components", () => {
+    const nodes = nodesOf("a b x");
+    const edges = [
+      makeEdge({ from: "a", to: "b" }),
+      makeEdge({ from: "b", to: "a" }),
+      makeEdge({ from: "x", to: "x" }),
+    ];
+
+    expect(parallelComponents(nodes, edges)).toBe(false);
+  });
 });
 
 describe("buildContext", () => {
