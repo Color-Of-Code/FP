@@ -65,6 +65,7 @@ choices, see [decisions/](decisions/README.md).
 | `eslint.config.ts`             | Strict type-aware ESLint + functional and lodash rules      |
 | `vitest.config.ts`             | Snapshot test runner config                                 |
 | `check-lang-order.ts`          | Lints 9-language sections in `docs/*.md`                    |
+| `check-structure.ts`           | Checks chapter numbering, catalogues and local page links   |
 | `langium-config.json`          | Drives `langium-cli generate`                               |
 | `sysml/sysml.langium`          | Authoritative grammar (source of truth)                     |
 | `sysml/generated/`             | langium-cli output: `ast.ts`, `grammar.ts`, `module.ts`     |
@@ -99,7 +100,8 @@ Everything goes through `make -C .tools`. The Makefile targets fall into four gr
 
 - **Generation**: `svgs`, `sysml`, `langium-gen`, `vscode-ext`.
 - **Quality**: `check`, `lint-diagrams`, `test`, `typecheck`, `lint`, `lint-md`, `lint-langs`,
-  `check-md`. Follow the [snapshot workflow](../../specs/tooling.md#snapshot-workflow) for updates.
+  `lint-structure`, `check-md`. Follow the
+  [snapshot workflow](../../specs/tooling.md#snapshot-workflow) for updates.
 - **Formatting**: `fmt-md`, `fmt`.
 - **Setup**: `install`, `vscode-ext-link`.
 

@@ -21,6 +21,8 @@ SYSML_BATCH_FILE_ARGS := $(foreach source,$(SYSML_FILES),"$(source)" "$(source:.
 
 .PHONY: all check svgs sysml lint-diagrams fmt-md lint-md lint-langs lint lint-fix check-md fmt install help test test-update coverage typecheck langium-gen vscode-ext vscode-ext-link
 
+.PHONY: lint-structure
+
 ## Default: show help
 help:
 	@echo ""
@@ -30,6 +32,7 @@ help:
 	@echo ""
 	@echo "  check       Verify formatting, lint, types, and snapshots without rewriting files"
 	@echo "  install     Install dev dependencies via pnpm"
+	@echo "  lint-structure  Check chapter numbers, catalogues and local Markdown links"
 	@echo "  svgs        Build stale SysML SVG diagrams in one CLI batch"
 	@echo "  lint-diagrams  Check diagram sources, embeds, accessibility text, and size budget"
 	@echo "  fmt-md      Format all Markdown files with prettier"
@@ -75,6 +78,9 @@ lint-md: $(NODE_BIN)/markdownlint-cli2
 ## Check language-example sections are complete and in the correct order
 lint-langs:
 	node --experimental-strip-types $(REPO_ROOT)/.tools/check-lang-order.ts
+
+lint-structure:
+	cd "$(REPO_ROOT)" && node --experimental-strip-types .tools/check-structure.ts
 
 ## Check Markdown formatting without writing (for CI)
 check-md: $(NODE_BIN)/prettier
@@ -130,7 +136,7 @@ coverage:
 	cd $(REPO_ROOT)/.tools && pnpm exec vitest run --coverage
 
 ## Verify without regenerating outputs or updating snapshots
-check: check-md lint-md lint-langs lint-diagrams lint typecheck test
+check: check-md lint-md lint-langs lint-structure lint-diagrams lint typecheck test
 
 ## Generate and format first, then validate the resulting files
 all: svgs fmt

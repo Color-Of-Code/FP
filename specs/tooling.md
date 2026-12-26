@@ -23,35 +23,39 @@ make -C .tools install
 All targets must be run as `make -C .tools <target>` from the repo root, or `make <target>` from
 inside `.tools/`.
 
-| Target          | What it does                                                                         |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `install`       | `pnpm install` in `.tools/` (recursively across the workspace)                       |
-| `svgs`          | Batch-compile stale SysML sources to sibling SVGs in one CLI process                 |
-| `sysml`         | Compile all SysML SVGs                                                               |
-| `langium-gen`   | Regenerate the Langium parser, AST, and TextMate grammar from `sysml.langium`        |
-| `lint-diagrams` | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size             |
-| `fmt-md`        | `prettier --write "**/*.md"` (respects `.prettierrc`)                                |
-| `check-md`      | `prettier --check "**/*.md"` (read-only; for CI)                                     |
-| `lint-md`       | Lint `docs/`, `ct/`, `specs/`, `README.md`, and `AGENTS.md`, excluding `docs/.next/` |
-| `lint-langs`    | Check completeness and order of all nine language sections                           |
-| `fmt`           | `fmt-md`                                                                             |
-| `lint`          | ESLint for TypeScript tooling                                                        |
-| `typecheck`     | `tsc --noEmit` for TypeScript tooling                                                |
-| `test`          | Run Vitest parser, renderer, and behavior tests without updating snapshots           |
-| `test-update`   | Run all Vitest tests in update mode, writing AST JSON and SVG snapshots              |
-| `check`         | Check formatting, lint, types, and tests without rewriting files                     |
-| `all`           | Generate SVGs and format Markdown, then run `check`                                  |
+| Target           | What it does                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `install`        | `pnpm install` in `.tools/` (recursively across the workspace)                       |
+| `svgs`           | Batch-compile stale SysML sources to sibling SVGs in one CLI process                 |
+| `sysml`          | Compile all SysML SVGs                                                               |
+| `langium-gen`    | Regenerate the Langium parser, AST, and TextMate grammar from `sysml.langium`        |
+| `lint-diagrams`  | Check SysML sources, SVGs, Markdown embeds, accessibility, and node size             |
+| `fmt-md`         | `prettier --write "**/*.md"` (respects `.prettierrc`)                                |
+| `check-md`       | `prettier --check "**/*.md"` (read-only; for CI)                                     |
+| `lint-md`        | Lint `docs/`, `ct/`, `specs/`, `README.md`, and `AGENTS.md`, excluding `docs/.next/` |
+| `lint-langs`     | Check completeness and order of all nine language sections                           |
+| `lint-structure` | Check chapter numbers, catalogue entries and local Markdown page links               |
+| `fmt`            | `fmt-md`                                                                             |
+| `lint`           | ESLint for TypeScript tooling                                                        |
+| `typecheck`      | `tsc --noEmit` for TypeScript tooling                                                |
+| `test`           | Run Vitest parser, renderer, and behavior tests without updating snapshots           |
+| `test-update`    | Run all Vitest tests in update mode, writing AST JSON and SVG snapshots              |
+| `check`          | Check formatting, lint, types, and tests without rewriting files                     |
+| `all`            | Generate SVGs and format Markdown, then run `check`                                  |
 
 ## Verification workflow
 
-Use `make -C .tools check` for read-only verification. Do not use `all` to detect stale SVGs: it
-regenerates them before checking.
+Run `make -C .tools check` before committing. Do not use `all` to detect stale SVGs: it regenerates
+them before checking.
+
+`lint-structure` checks the numbered learning track and the monad, optics and CT catalogue tables.
+It checks inline relative `.md` links in those pages and catalogues, not anchors or URLs.
 
 `svgs` keeps per-source incremental behavior: Make triggers the batch when any output is stale, and
 the batch CLI renders only outputs older than their source or shared generator inputs.
 
-- **After an edit:** run `make -C .tools fmt-md lint-md lint-langs`. For changes only to `ct/`
-  pages, run `make -C .tools fmt-md lint-md`; `lint-langs` only checks the FP track.
+- **After a page edit:** run `make -C .tools check-md lint-md lint-structure`. Add `lint-langs` for
+  the FP track. Use `fmt-md` only to format intentionally.
 - **SysML source, layout, parser, or renderer changes:** follow the snapshot workflow below.
 - **Explicit visual review requests:** inspect affected SVGs using the
   [layout skill](../.github/skills/fp-layout/SKILL.md#visual-acceptance). Lint and snapshots do not
