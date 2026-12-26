@@ -7,7 +7,7 @@
  */
 
 import {
-  isNoteAttachment, isObjectFlow, type GEdge, ARROW_DEPTH, COL, theme,
+  isHofFlow, isNoteAttachment, isObjectFlow, type GEdge, ARROW_DEPTH, COL, theme,
 } from "../types.ts";
 import type { EdgePolyline } from "../layout/types.ts";
 import { requireAt } from "../lib/fp.ts";
@@ -111,7 +111,7 @@ const noteAttachment: WireStyle = {
 function wireStyle(edge: GEdge): WireStyle {
   if (isNoteAttachment(edge)) return noteAttachment;
   if (!isObjectFlow(edge)) return { ...objectFlow, ...controlFlow };
-  return edge.isHof ? hofFlow : objectFlow;
+  return isHofFlow(edge) ? hofFlow : objectFlow;
 }
 
 function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]): SvgChild {
@@ -145,7 +145,7 @@ export function renderGEdge(
   wire: PreparedWire,
   decorations: WireRenderDecorations = {},
 ): SvgChild {
-  const { edge: e, path: pts, points } = wire;
+  const { edge: e, path: pts } = wire;
   if (pts.length < 2) return null;
 
   const labelObstacles = decorations.labelObstacles ?? [];
@@ -154,12 +154,7 @@ export function renderGEdge(
   const labelBlockers = decorations.labelBlockers ?? [];
   const labelWires = decorations.labelWires ?? [];
   const style = wireStyle(e);
-  // Note attachments have no arrowhead, so they keep their original endpoints.
-  const d = isNoteAttachment(e)
-    ? (jumps.length > 0
-      ? roundedPolylineToD(wire, jumps)
-      : polylineToD(points))
-    : roundedPolylineToD(wire, jumps);
+  const d = roundedPolylineToD(wire, jumps);
   const maskId = underpasses.length > 0
     ? `url(#wire-underpass-${requireAt(underpasses, 0).under})`
     : undefined;
