@@ -16,11 +16,17 @@ it("measures only the final segment and accepts the exact minimum", () => {
   expect(() => { expect([[0, 0]]).toHaveFinalRunAtLeast(0); }).toThrow("a final segment");
 });
 
-it("checks each endpoint coordinate with the specified precision", () => {
+it("checks each endpoint coordinate to five decimal places by default", () => {
+  expect([[1, 1], [0.000004, -0.000004]]).toEndAtPoint([0, 0]);
+  expect(() => { expect([[1, 1], [0, 0.000006]]).toEndAtPoint([0, 0]); })
+    .toThrow("end at (0, 0) (precision 5); ended at (0, 0.000006)");
+  expect(() => { expect([]).toEndAtPoint([0, 0]); }).toThrow("route has no points");
+});
+
+it("accepts an explicit endpoint precision override", () => {
   expect([[0, 0], [10.04, 20.04]]).toEndAtPoint([10, 20], 1);
   expect(() => { expect([[0, 0], [10, 20.06]]).toEndAtPoint([10, 20], 1); })
     .toThrow("end at (10, 20) (precision 1); ended at (10, 20.06)");
-  expect(() => { expect([]).toEndAtPoint([0, 0], 5); }).toThrow("route has no points");
 });
 
 it("lists every geometry finding with its kind and detail", () => {

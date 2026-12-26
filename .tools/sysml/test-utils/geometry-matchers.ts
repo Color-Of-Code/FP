@@ -7,11 +7,12 @@ declare module "vitest" {
   interface Matchers {
     toBeOrthogonalRoute(): void;
     toHaveFinalRunAtLeast(minimum: number): void;
-    toEndAtPoint(target: Point, precision: number): void;
+    toEndAtPoint(target: Point, precision?: number): void;
     toHaveNoGeometryFindings(): void;
   }
 }
 
+const DEFAULT_ENDPOINT_PRECISION = 5;
 const point = ([x, y]: Point): string => `(${x}, ${y})`;
 
 expect.extend({
@@ -42,7 +43,7 @@ expect.extend({
       } ${minimum}; measured ${length}`,
     };
   },
-  toEndAtPoint(route: readonly Point[], target: Point, precision: number) {
+  toEndAtPoint(route: readonly Point[], target: Point, precision = DEFAULT_ENDPOINT_PRECISION) {
     const end = route.at(-1);
     // Match Vitest's toBeCloseTo cutoff independently on each axis.
     const tolerance = 10 ** -precision / 2;
