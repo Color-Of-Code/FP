@@ -172,11 +172,11 @@ const adaptPresentedFeatures = (
 });
 
 const adaptItem = (links: Links) => (g: G.ItemUsage | G.AttributeUsage): ItemUsage | AttributeUsage => {
+  const { id, ...presentation } = adaptPresentedFeatures(links, g);
   const common = {
-    id: g.id,
+    id,
     ...featureType(links, g),
-    ...(g.features.length > 0 ? { features: g.features.map(adaptFeature(links)) } : {}),
-    ...nodePresentation(links, g.metadata),
+    ...presentation,
   };
   return G.isAttributeUsage(g)
     ? { kind: "attribute", ...common, value: g.value }
@@ -208,13 +208,15 @@ const adaptFlowUsage = (links: Links) => (g: G.FlowUsage): FlowUsage => ({
   ...adaptEndpoints(links, g),
 });
 
-const adaptSuccession = (links: Links) => (g: G.SuccessionUsage): SuccessionUsage => ({
-  kind: "succession",
-  from: g.from,
-  to: g.to,
-  guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
-  label: edgeLabel(links, g.metadata),
-});
+const adaptSuccession = (links: Links) => (g: G.SuccessionUsage): SuccessionUsage => {
+  const { label, ...endpoints } = adaptEndpoints(links, g);
+  return {
+    kind: "succession",
+    ...endpoints,
+    guard: g.guard && { condition: g.guard.condition, negated: g.guard.negated },
+    label,
+  };
+};
 
 function pairsFor<N extends { id: string }, V>(
   nodes: readonly N[],
