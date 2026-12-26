@@ -17,10 +17,11 @@ export const theme = {
     finalRInner:    6,     // final-node inner (filled) circle radius
     decisionSz:     28,    // diamond bounding box (square rotated 45°)
 
-    // Diagram frame geometry
+    // Diagram frame and swimlane geometry
     framePad:       6,
     frameTabW:      200,
     frameTabH:      22,
+    laneHeaderH:    18,
 
     // Layout parameters (ELK)
     edgeEdge:                10,   // ELK spacing.edgeEdge
@@ -199,6 +200,7 @@ export const DECISION_SZ   = theme.dims.decisionSz;
 export const FRAME_PAD     = theme.dims.framePad;
 export const FRAME_TAB_W   = theme.dims.frameTabW;
 export const FRAME_TAB_H   = theme.dims.frameTabH;
+export const LANE_HEADER_H = theme.dims.laneHeaderH;
 export const CORNER_RADIUS = theme.dims.cornerRadius;
 /** Shortest straight run a wire needs before its target: the arrowhead plus a fillet's worth of shaft. */
 export const ARROW_APPROACH = theme.dims.arrowDepth + theme.dims.cornerRadius;

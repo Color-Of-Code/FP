@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  ARROW_APPROACH, ARROW_DEPTH, NODE_NODE, type GEdge, type GNode,
+  ARROW_APPROACH, ARROW_DEPTH, LANE_HEADER_H, NODE_NODE, type GEdge, type GNode,
   type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
@@ -907,6 +907,7 @@ describe("lanes", () => {
   });
 
   it("keeps the call row straight when a function arrives at a perpendicular pin", async () => {
+    const minHeaderClearance = 8;
     const columnLanes: LaneSpec[] = [
       { id: "function", members: ["f"], memberSlots: [1] },
       { id: "call", members: ["arg", "apply", "result"], memberSlots: [0, 1, 2] },
@@ -932,7 +933,7 @@ describe("lanes", () => {
         const n = byId(placed, id);
         return n.y - n.h / 2;
       }));
-      expect(top - (lanes[i]!.y + 18)).toBeGreaterThanOrEqual(8);
+      expect(top - (lanes[i]!.y + LANE_HEADER_H)).toBeGreaterThanOrEqual(minHeaderClearance);
     });
   });
 });

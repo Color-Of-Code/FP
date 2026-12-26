@@ -7,8 +7,8 @@
 import { renderGNode } from "./nodes.ts";
 import { wireCrossings } from "./crossings.ts";
 import { renderGEdge } from "./wires.ts";
-import { laneBand, LANE_LABEL_H } from "./lane.ts";
-import { isNoteAttachment, type GNode } from "../types.ts";
+import { laneBand } from "./lane.ts";
+import { isNoteAttachment, LANE_HEADER_H, type GNode } from "../types.ts";
 import type { LaneGeom, RoutedEdge } from "../layout/types.ts";
 import type { SvgChild } from "../lib/svg.ts";
 import { adjacentPairs } from "../lib/fp.ts";
@@ -33,7 +33,7 @@ export function diagramElements(
   const nodeBounds = labelled ? geometries.flatMap(geometry => geometry.visible) : [];
   const labelBlockers = labelled ? [
     ...shiftedLanes.filter(l => l.label && l.w > 0 && l.h > 0)
-      .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_LABEL_H })),
+      .map(l => ({ x0: l.x, x1: l.x + l.w, y0: l.y, y1: l.y + LANE_HEADER_H })),
     ...nodeBounds,
   ] : [];
   const wireSegments = labelled

@@ -3,7 +3,7 @@ import { boxOf, resizeHeight, union } from "../lib/geometry.ts";
 import { linearLayout, vstack } from "../lib/linear-layout.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
-  isObjectFlow, NODE_NODE, PIN_SZ,
+  isObjectFlow, LANE_HEADER_H, NODE_NODE, PIN_SZ,
   type GEdge, type GNode,
 } from "../types.ts";
 import { objectFlowsAt, resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
@@ -11,7 +11,6 @@ import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
 
 const LANE_PAD_Y = 12;
-const LANE_HEADER_H = 18;
 const ALIGNED_HEADER_GAP = 8;
 const TOP_LANE_CLEARANCE = 10;
 const LANE_COLUMN_GAP = 2 * ARROW_APPROACH;
