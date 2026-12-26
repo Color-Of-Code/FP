@@ -230,8 +230,7 @@ export function checkDiagrams(repoRoot: string, parseSource: typeof parse = pars
   return checkDiagramFiles(repoRoot, findDiagramFiles(path.join(repoRoot, "docs")), parseSource);
 }
 
-const isCli = process.argv[1]?.endsWith("check-diagrams.ts") ?? false;
-if (isCli) {
+if (import.meta.main) {
   const repoRoot = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, ".."));
   const files = findDiagramFiles(path.join(repoRoot, "docs"));
   const errors = checkDiagramFiles(repoRoot, files, parse);

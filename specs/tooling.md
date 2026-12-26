@@ -8,7 +8,7 @@ architecture, current state, and the design decisions behind the tooling, see
 
 | Tool             | Version   | Location                                              |
 | ---------------- | --------- | ----------------------------------------------------- |
-| Node.js          | 24+       | `~/.nvm/versions/node/v24.12.0/bin/`                  |
+| Node.js          | 24.2+     | `~/.nvm/versions/node/v24.12.0/bin/`                  |
 | pnpm             | 10.28.2   | via Corepack, pinned in `.tools/package.json`         |
 | npm dev packages | see below | `.tools/node_modules/` (run `make -C .tools install`) |
 

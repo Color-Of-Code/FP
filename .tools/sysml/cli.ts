@@ -104,9 +104,8 @@ function batchArguments(args: string[]): {
   return { tools: args.slice(2, pairsIndex), pairs };
 }
 
-const args = process.argv.slice(2);
-const isCli = process.argv[1]?.endsWith("cli.ts") ?? false;
-if (isCli) {
+if (import.meta.main) {
+  const args = process.argv.slice(2);
   if (args[0] === "--batch") {
     const { tools, pairs } = batchArguments(args);
     await generateBatch(pairs, tools);

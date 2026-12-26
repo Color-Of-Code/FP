@@ -9,6 +9,17 @@ import { tempDirectory } from "./test-utils/temp-directory.ts";
 const sourceFilesPath = fileURLToPath(new URL("./source-files.ts", import.meta.url));
 
 describe("shared SysML fixture discovery", () => {
+  it("does not print paths when imported by a script with the same filename suffix", () => {
+    const script = path.join(tempDirectory("fp-source-files-import-"), "other-source-files.ts");
+    const sourceFilesUrl = new URL("./source-files.ts", import.meta.url).href;
+    writeFileSync(script, `import ${JSON.stringify(sourceFilesUrl)};\n`);
+
+    const output = execFileSync(process.execPath, ["--experimental-strip-types", script], {
+      encoding: "utf8",
+    });
+    expect(output).toBe("");
+  });
+
   it("keeps Make, lint, and snapshot paths in parity for nested and generated folders", () => {
     const docsRoot = tempDirectory("fp-fixture-discovery-");
     const nestedChapter = path.join(docsRoot, "track", "nested-chapter");

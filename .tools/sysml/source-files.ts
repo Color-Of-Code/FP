@@ -24,7 +24,7 @@ export function findFiles(directory: string, extensions: readonly string[]): str
 export const findSysmlFiles = (directory = docsRoot): string[] =>
   [...findFiles(directory, [".sysml"])].sort();
 
-if (process.argv[1]?.endsWith("source-files.ts")) {
+if (import.meta.main) {
   const directory = process.argv[2] ? path.resolve(process.argv[2]) : docsRoot;
   console.log(findSysmlFiles(directory).join("\n"));
 }

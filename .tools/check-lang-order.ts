@@ -87,9 +87,7 @@ function collectFiles(dirs: readonly string[]): string[] {
 
 // ── CLI entry point (only when run directly) ────────────────────────────────
 
-const isCli = process.argv[1]?.endsWith("check-lang-order.ts") ?? false;
-
-if (isCli) {
+if (import.meta.main) {
   const repoRoot: string = path.resolve(import.meta.dirname, "..");
   const docDirs: string[] = [
     path.join(repoRoot, "docs"),
