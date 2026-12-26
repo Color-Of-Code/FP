@@ -9,12 +9,6 @@ const west = (x: number, y: number): Port => ({ point: [x, y], outward: [-1, 0] 
 const north = (x: number, y: number): Port => ({ point: [x, y], outward: [0, -1] });
 const south = (x: number, y: number): Port => ({ point: [x, y], outward: [0, 1] });
 
-/** Length of the final straight run (the last segment). */
-const finalRun = (pts: readonly Point[]): number => {
-  const [a, b] = [pts[pts.length - 2]!, pts[pts.length - 1]!];
-  return Math.hypot(b[0] - a[0], b[1] - a[1]);
-};
-
 describe("portOn", () => {
   const box = { x: 100, y: 80, w: 60, h: 40 };
   it.each([
@@ -42,7 +36,7 @@ describe("routeBetween", () => {
   it("joins facing ports at different heights with a Z that leaves a final run for the arrowhead", () => {
     const route = routeBetween(east(0, 0), west(100, 40));
     expect(route).toBeOrthogonalRoute();
-    expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(route).toHaveFinalRunAtLeast(ARROW_APPROACH);
   });
 
   // A wire for a pin on a node's top side has to come down onto it; the old
@@ -52,7 +46,7 @@ describe("routeBetween", () => {
     const [a, b] = [route[route.length - 2]!, route[route.length - 1]!];
     expect(a[0]).toBe(b[0]);
     expect(a[1]).toBeLessThan(b[1]);
-    expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(route).toHaveFinalRunAtLeast(ARROW_APPROACH);
   });
 
   it("uses one bend when the target lies ahead and leaves room for the arrowhead", () => {
@@ -63,7 +57,7 @@ describe("routeBetween", () => {
     const route = routeBetween(east(100, 0), west(0, 40));
     expect(route).toBeOrthogonalRoute();
     expect(route[1]![0]).toBeGreaterThan(100); // leaves forward before turning back
-    expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(route).toHaveFinalRunAtLeast(ARROW_APPROACH);
   });
 });
 
@@ -85,7 +79,7 @@ describe("findClearRoute", () => {
     });
     expect(crosses).toBe(false);
     expect(pathClearsBoxes(route, [block], 8)).toBe(true);
-    expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(route).toHaveFinalRunAtLeast(ARROW_APPROACH);
   });
 
   it("is undefined when the source cannot leave in its direction", () => {

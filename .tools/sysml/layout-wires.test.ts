@@ -22,6 +22,7 @@ import { alignBlocksWithPins } from "./layout/pin-alignment.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import type { EdgePolyline, LaneSpec, LayoutResult } from "./layout/types.ts";
 import { action, controlFlow, nodeFixture, noteAttachment, objectFlow } from "./test-utils/graph-fixtures.ts";
+import "./test-utils/geometry-matchers.ts";
 
 const objectFlowOf = (edge: GEdge): ObjectFlowEdge => {
   if (edge.kind !== "objectFlow") throw new Error("expected an object-flow edge");
@@ -30,10 +31,6 @@ const objectFlowOf = (edge: GEdge): ObjectFlowEdge => {
 
 const first = (p: EdgePolyline) => p[0]!;
 const last = (p: EdgePolyline) => p[p.length - 1]!;
-const lastRun = (p: EdgePolyline): number => {
-  const [a, b] = [p[p.length - 2]!, last(p)];
-  return Math.hypot(b[0] - a[0], b[1] - a[1]);
-};
 const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === id)!;
 
 const layoutCrossLaneObject = async (
@@ -607,7 +604,7 @@ describe("control-flow wires", () => {
   it("gives the arrowhead a straight run into the target", async () => {
     const { nodes, edges } = twoActions();
     const r = await layoutGraph(nodes, edges, "LR");
-    expect(lastRun(requireAt(r.routedEdges, 0).path)).toBeGreaterThanOrEqual(ARROW_DEPTH);
+    expect(requireAt(r.routedEdges, 0).path).toHaveFinalRunAtLeast(ARROW_DEPTH);
   });
 });
 
@@ -637,7 +634,7 @@ describe("ensureArrowApproach", () => {
   // arrow lost its direction.
   it("lengthens a final run that is too short by moving the run before it", () => {
     const out = ensureArrowApproach(p([0, 100], [0, 40], [300, 40], [300, 48]));
-    expect(lastRun(out)).toBeGreaterThanOrEqual(ARROW_APPROACH);
+    expect(out).toHaveFinalRunAtLeast(ARROW_APPROACH);
     expect(out[out.length - 1]).toEqual([300, 48]);
     expect(out[0]).toEqual([0, 100]);
     expect(out[1]![1]).toBe(out[2]![1]); // the shifted run stays level
