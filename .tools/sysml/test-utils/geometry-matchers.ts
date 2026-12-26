@@ -1,12 +1,14 @@
 import { expect } from "vitest";
 import { adjacentPairs } from "../lib/fp.ts";
 import type { Point } from "../lib/geometry.ts";
+import { auditSvg } from "./svg-geometry.ts";
 
 declare module "vitest" {
   interface Matchers {
     toBeOrthogonalRoute(): void;
     toHaveFinalRunAtLeast(minimum: number): void;
     toEndAtPoint(target: Point, precision: number): void;
+    toHaveNoGeometryFindings(): void;
   }
 }
 
@@ -51,6 +53,15 @@ expect.extend({
       message: () => `Expected route ${pass ? "not " : ""}to end at ${point(target)} (precision ${precision}); ${
         end ? `ended at ${point(end)}` : "route has no points"
       }`,
+    };
+  },
+  toHaveNoGeometryFindings(svg: string) {
+    const findings = auditSvg(svg);
+    return {
+      pass: findings.length === 0,
+      message: () => findings.length === 0
+        ? "Expected at least one SVG geometry finding"
+        : `Expected no SVG geometry findings:\n${findings.map(({ kind, detail }) => `- ${kind}: ${detail}`).join("\n")}`,
     };
   },
 });

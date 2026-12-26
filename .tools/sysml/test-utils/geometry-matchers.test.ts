@@ -22,3 +22,17 @@ it("checks each endpoint coordinate with the specified precision", () => {
     .toThrow("end at (10, 20) (precision 1); ended at (10, 20.06)");
   expect(() => { expect([]).toEndAtPoint([0, 0], 5); }).toThrow("route has no points");
 });
+
+it("lists every geometry finding with its kind and detail", () => {
+  const svg = '<svg><g class="edge"><path d="M10,20 L30,20"/></g></svg>';
+  expect(() => { expect(svg).toHaveNoGeometryFindings(); }).toThrow([
+    "Expected no SVG geometry findings:",
+    "- contact: wire end (30.0, 20.0) touches no node or pin",
+    "- contact: wire start (10.0, 20.0) touches no node or pin",
+  ].join("\n"));
+});
+
+it("preserves SVG decoding errors", () => {
+  const svg = '<svg><g class="edge"/></svg>';
+  expect(() => { expect(svg).toHaveNoGeometryFindings(); }).toThrow("Expected one path in edge 1, found 0");
+});

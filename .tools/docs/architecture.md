@@ -234,7 +234,9 @@ Detailed table in [tooling spec](../../specs/tooling.md).
   parse failures separately at the source and its image references. Missing-SVG checks and model
   validation stay outside the load-error boundary.
 - Each discovered fixture is checked by [parser.test.ts](../sysml/parser.test.ts) for an AST JSON
-  snapshot and by [render.test.ts](../sysml/render.test.ts) for its sibling SVG.
+  snapshot and by [render.test.ts](../sysml/render.test.ts) for its sibling SVG and geometry audit.
+- Tests import [geometry matchers](../sysml/test-utils/geometry-matchers.ts) where they need named
+  route, endpoint, or SVG audit assertions.
 - Snapshot counts follow the discovered fixture set. Follow the
   [snapshot workflow](../../specs/tooling.md#snapshot-workflow) before updating snapshots.
 - See [decisions/0002-snapshot-tests.md](decisions/0002-snapshot-tests.md).

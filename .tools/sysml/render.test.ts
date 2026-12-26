@@ -13,8 +13,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findSysmlFiles, repoRoot } from "./source-files.ts";
-import { auditSvg } from "./test-utils/svg-geometry.ts";
 import { renderFixture } from "./test-utils/render-fixture.ts";
+import "./test-utils/geometry-matchers.ts";
 
 describe("SysML → SVG snapshots", () => {
   const files = findSysmlFiles();
@@ -29,7 +29,7 @@ describe("SysML → SVG snapshots", () => {
     const rel = path.relative(repoRoot, file);
     it(rel, async () => {
       const svg = await renderFixture(file);
-      expect(auditSvg(svg).map(finding => `${finding.kind}: ${finding.detail}`)).toEqual([]);
+      expect(svg).toHaveNoGeometryFindings();
       const snapshotPath = file.replace(/\.sysml$/, ".svg");
       await expect(svg).toMatchFileSnapshot(snapshotPath);
     });
