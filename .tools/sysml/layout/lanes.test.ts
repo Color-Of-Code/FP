@@ -225,6 +225,12 @@ describe("verticalLaneLayout", () => {
     const layout = () => verticalLaneLayout(nodes, buildContext(nodes, [], "TB", duplicate));
     expect(layout).toThrow("Vertical lane 'same' needs distinct member slots");
   });
+
+  it("rejects unknown lane members", () => {
+    const lanes: LaneSpec[] = [{ id: "lane", members: ["missing"] }];
+    const layout = () => verticalLaneLayout([], buildContext([], [], "TB", lanes));
+    expect(layout).toThrow("Unknown member 'missing' in lane 'lane'");
+  });
 });
 
 describe("adjustLanePositions", () => {
@@ -253,6 +259,17 @@ describe("adjustLanePositions", () => {
     const ctx = buildContext(nodes, edges, "LR", lanes);
     const positions = adjustLanePositions(nodes, edges, ctx).map(n => n.x);
     expect(positions).toEqual([50, 150, 250]);
+  });
+
+  it("ignores missing lower-lane members when compacting and stacking", () => {
+    const nodes = [action("a", { x: 50 }), action("b", { x: 300 })];
+    const edges = [controlFlow("a", "b")];
+    const layout = (members: string[]) => {
+      const lanes = [{ id: "top", members: [] }, { id: "bottom", members }];
+      return adjustLanePositions(nodes, edges, buildContext(nodes, edges, "LR", lanes));
+    };
+
+    expect(layout(["missing", "a", "missing-again", "b"])).toEqual(layout(["a", "b"]));
   });
 
   it("does not move a lower-lane member right to meet the spacing limit", () => {

@@ -17,9 +17,9 @@ type LabelRun = readonly [EdgePolyline[number], EdgePolyline[number]];
 
 function selectLabelRun(pts: EdgePolyline, nearSource: boolean): LabelRun {
   const pairs = adjacentPairs(pts);
-  const runs = nearSource ? pairs.slice(0, 1) : pairs;
-  return maxBy(runs, ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))
-    ?? requireAt(runs, 0);
+  if (nearSource) return requireAt(pairs, 0);
+  return maxBy(pairs, ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]))
+    ?? requireAt(pairs, 0);
 }
 
 /** Put the label above a horizontal run or beside a vertical one. */

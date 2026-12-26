@@ -1,4 +1,4 @@
-import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
+import { indexBy, lookup, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import { boxOf, resizeHeight, union } from "../lib/geometry.ts";
 import { linearLayout, vstack } from "../lib/linear-layout.ts";
 import {
@@ -98,8 +98,7 @@ function compactLowerLanes(
 
     const patches = new Map<string, NodePatch>();
     lanes.slice(1).forEach(lane => {
-      const members = lane.members
-        .flatMap(id => nix.get(id) ?? []);
+      const members = RA.filterMap(lookup(nix))(lane.members);
       members.reduce<GNode | undefined>((prev, node) => {
         const patchedX = patches.get(node.id)?.x;
         const cur = patchedX === undefined ? node : { ...node, x: patchedX };
@@ -191,9 +190,11 @@ function alignTerminalSinks(edges: readonly GEdge[], ctx: LayoutContext) {
       const lane = ctx.laneRankOf.get(edge.to);
       if (source?.kind !== "action" || sink?.kind !== "object"
         || lane === undefined || lane >= (ctx.laneRankOf.get(source.id) ?? -1)) return [];
-      const hofs = edges.filter(isHofFlow).filter(e =>
-        e.to === source.id && ctx.laneRankOf.get(e.from) === lane)
-        .flatMap(e => nix.get(e.from) ?? []);
+      const hofs = pipe(
+        edges.filter(isHofFlow).filter(e =>
+          e.to === source.id && ctx.laneRankOf.get(e.from) === lane),
+        RA.filterMap(e => lookup(nix)(e.from)),
+      );
       if (hofs.length !== 1) return [];
       const y = requireAt(hofs, 0).y;
       const overlaps = nodes.some(n => n.id !== sink.id && ctx.laneRankOf.get(n.id) === lane
@@ -307,9 +308,10 @@ function fitStackedOutput(
   if (!pins || !entry || outputs.length !== 1) return node;
   const [output, placement] = entry;
   const outgoing = objectFlowsAt(ctx.outgoingEdges, node.id);
-  const targets = outgoing.flatMap(e => members.get(e.to) ?? []);
-  const target = targets[0];
-  if (placement.side !== "RIGHT" || outgoing.length !== 1 || !target || target.x <= node.x
+  const [edge] = outgoing;
+  if (placement.side !== "RIGHT" || outgoing.length !== 1 || !edge) return node;
+  const target = members.get(edge.to);
+  if (!target || target.x <= node.x
     || target.kind !== "object" || target.boundaryPort || target.y === node.y) return node;
 
   const clearance = ACTION_RX + PIN_SZ / 2;
@@ -336,7 +338,7 @@ function stackLanes(ctx: LayoutContext) {
     const patches = new Map<string, NodePatch>();
     lanes.reduce(
       ({ floor }, lane) => {
-        const laneNodes = lane.members.flatMap(id => nix.get(id) ?? []);
+        const laneNodes = RA.filterMap(lookup(nix))(lane.members);
         if (laneNodes.length === 0) return { floor };
         const aligned = laneNodes.every(n => laneColumnOf.has(n.id));
         if (hasStackedColumns(lane, ctx)) {
