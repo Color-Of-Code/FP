@@ -34,6 +34,14 @@ describe("node measurement", () => {
     expect(measureObject(node({ kind: "object", label: "value" }))).toEqual([110, 38]);
   });
 
+  it("uses the longest action line for width and every line for height", () => {
+    const singleLine = measureAction(node({ kind: "action", label: "a long action label" }));
+    const shorterLines = measureAction(node({ kind: "action", label: "a long action label\nx\nx" }));
+
+    expect(shorterLines[0]).toBe(singleLine[0]);
+    expect(shorterLines[1]).toBeGreaterThan(singleLine[1]);
+  });
+
   it("measures the visible directional caption used by rendering and collision bounds", () => {
     const caption = "abcdefghijabcdefghijabcdefghij";
     const action = node({

@@ -36,9 +36,8 @@ export function measureTextBlock(
 
 export function measureAction(n: GNode): [number, number] {
   const lines = n.label.split("\n");
-  const longest = maxBy(lines, line => line.length)?.length ?? 0;
-  const centreLabel = Math.ceil(longest * 6);
-  const baseWidth = Math.max(ACTION_W, centreLabel + 36);
+  const [labelWidth, labelHeight] = measureTextBlock(lines, 6, ACTION_LINE_HEIGHT, 0, 0);
+  const baseWidth = Math.max(ACTION_W, labelWidth + 36);
   const captionWidth = (pins: readonly string[], direction: "in" | "out"): number =>
     Math.max(0, ...pins.map(pin => pinCaptionWidth(visiblePinCaption(n, direction, pin) ?? "")));
   const pinsOn = (side: Side, direction: "in" | "out"): readonly string[] => {
@@ -53,7 +52,7 @@ export function measureAction(n: GNode): [number, number] {
   const width = Math.max(
     baseWidth,
     ...sides.map(({ inputs, outputs }) =>
-      centreLabel + 2 * (Math.max(
+      labelWidth + 2 * (Math.max(
         captionWidth(inputs, "in"),
         captionWidth(outputs, "out"),
       ) + 12)),
@@ -65,7 +64,7 @@ export function measureAction(n: GNode): [number, number] {
     ACTION_H,
     pinRows > 2 || (pinRows === 2 && width > baseWidth) ? 56 : ACTION_H,
     pinSpan(pinRows, n.pinGap ?? PIN_PIN),
-    lines.length * ACTION_LINE_HEIGHT + 16,
+    labelHeight + 16,
   );
   return [width, height];
 }
