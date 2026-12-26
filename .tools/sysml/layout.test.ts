@@ -587,6 +587,21 @@ describe("extractRoutedEdges", () => {
   });
 });
 
+describe("ELK edge construction", () => {
+  it("skips missing endpoints without renumbering later edges", async () => {
+    const nodes = [makeNode({ id: "a" }), makeNode({ id: "b" })];
+    const edges = [
+      makeEdge({ from: "missing", to: "b" }),
+      makeEdge({ from: "a", to: "b" }),
+    ];
+    const result = await runElk(nodes, edges, buildContext(nodes, edges, "LR", []));
+
+    expect(result.routedEdges.map(({ edge }) => edge)).toEqual(edges);
+    expect(result.routedEdges[0]?.path).toEqual([]);
+    expect(result.routedEdges[1]?.path.length).toBeGreaterThan(0);
+  });
+});
+
 describe("applyElkPositions", () => {
   it("rejects nodes without ELK coordinates", () => {
     const node = makeNode({ id: "a" });

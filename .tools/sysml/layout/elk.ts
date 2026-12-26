@@ -218,6 +218,88 @@ function pinSidePatches(assignments: readonly PinSideAssignment[]): ReadonlyMap<
   ]));
 }
 
+interface CrossLanePortPlan {
+  readonly inputPinSides: ReadonlyMap<string, Readonly<PinSides>>;
+  readonly outputPinSides: ReadonlyMap<string, Readonly<PinSides>>;
+  readonly objectSources: ReadonlyMap<number, string>;
+  readonly objectPorts: ReadonlyMap<string, readonly ElkObjectPort[]>;
+}
+
+function resolveCrossLanePorts(
+  edges: readonly GEdge[],
+  ctx: LayoutContext,
+  flowSides: FlowSides,
+): CrossLanePortPlan {
+  const { nodeIndex, useLanes } = ctx;
+  const resolveEndpoints = resolveCrossLaneEndpoints(nodeIndex, ctx.laneRankOf);
+  const connections = useLanes ? edges.flatMap((edge, index): LaneConnection[] => {
+    if (!isObjectFlow(edge)) return [];
+    const endpoints = resolveEndpoints(edge);
+    if (O.isNone(endpoints)) return [];
+    const { source, target, sourceRank, targetRank } = endpoints.value;
+    const sourceSide = sourceRank < targetRank ? flowSides.nextLane : flowSides.previousLane;
+    const connection = { index, source, target, sourceSide, targetSide: oppositeSide(sourceSide) };
+    if ((source.kind === "object" || source.kind === "decision") && target.kind === "action" && edge.dstPin) {
+      return [{ ...connection, kind: "input", pin: edge.dstPin }];
+    }
+    const column = ctx.laneColumnOf.get(source.id);
+    if (source.kind === "action" && target.kind === "object" && edge.srcPin
+      && column !== undefined && column === ctx.laneColumnOf.get(target.id)) {
+      return [{ ...connection, kind: "output", pin: edge.srcPin }];
+    }
+    return [];
+  }) : [];
+  const inputs = connections.filter(connection => connection.kind === "input");
+  const outputs = connections.filter(connection => connection.kind === "output");
+  const objectAssignments = inputs.filter(({ source }) => source.kind === "object")
+    .map(({ index, source, sourceSide }) => ({
+      index, nodeId: source.id, side: sourceSide, portId: objectPortIdOf(source.id, ELK_SIDE[sourceSide]),
+    }));
+  const objectPortsByNode = Map.groupBy(objectAssignments, assignment => assignment.nodeId);
+
+  return {
+    inputPinSides: pinSidePatches(inputs.map(({ target, pin, targetSide }) => ({
+      nodeId: target.id, pin, side: targetSide,
+    }))),
+    outputPinSides: pinSidePatches(outputs.map(({ source, pin, sourceSide }) => ({
+      nodeId: source.id, pin, side: sourceSide,
+    }))),
+    objectSources: new Map(objectAssignments.map(({ index, portId }) => [index, portId])),
+    objectPorts: new Map([...objectPortsByNode].map(([nodeId, assignments]) => [
+      nodeId, [...new Map(assignments.map(({ side, portId }) => [portId, { side, portId }])).values()],
+    ])),
+  };
+}
+
+function resolveActionNodes(
+  nodes: readonly GNode[],
+  ctx: LayoutContext,
+  minWidths: ReadonlyMap<string, number>,
+  inputPinSides: ReadonlyMap<string, Readonly<PinSides>>,
+  outputPinSides: ReadonlyMap<string, Readonly<PinSides>>,
+): GNode[] {
+  const sidesOf = (
+    pins: readonly string[],
+    given: Readonly<PinSides> | undefined,
+    patch: Readonly<PinSides> | undefined,
+    direction: "in" | "out",
+  ): PinSides =>
+    Object.fromEntries(pins.map(pin => [
+      pin,
+      patch?.[pin] ?? given?.[pin] ?? defaultPinSide(direction, ctx.rankdir),
+    ]));
+  return nodes.map(node => {
+    if (node.kind !== "action") return node;
+    const resolved = {
+      ...node,
+      inPinSides: sidesOf(node.inPins, node.inPinSides, inputPinSides.get(node.id), "in"),
+      outPinSides: sidesOf(node.outPins, node.outPinSides, outputPinSides.get(node.id), "out"),
+    };
+    const [w, h] = nodeDimensions(resolved);
+    return { ...resolved, w: Math.max(w, minWidths.get(node.id) ?? 0), h };
+  });
+}
+
 /** ELK options for the root graph, in alphabetical order. */
 export function buildRootLayoutOptions(
   direction: string,
@@ -405,6 +487,41 @@ export function elkEndpointIds({
   return [sourceId, targetId];
 }
 
+function buildElkEdges(
+  edges: readonly GEdge[],
+  nodeIndex: ReadonlyMap<string, GNode>,
+  ports: EndpointPorts,
+): ElkExtendedEdge[] {
+  return edges.flatMap((edge, index) => {
+    const source = nodeIndex.get(edge.from);
+    const target = nodeIndex.get(edge.to);
+    if (!source || !target) return [];
+    const [sourceId, targetId] = elkEndpointIds({ edge, index, source, target, ports });
+    return [{
+      id: elkEdgeId(index),
+      sources: [sourceId],
+      targets: [targetId],
+      ...(!isNoteAttachment(edge) && edge.label && edge.label.length > 0
+        ? { labels: [{
+            text: edge.label,
+            width: Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,
+            height: EDGE_LABEL_H,
+          }] }
+        : {}),
+    }];
+  });
+}
+
+function anchorLaneChildren(children: ElkNode[], ctx: LayoutContext): ElkNode[] {
+  if (!ctx.useLanes) return children;
+  return children.map(child => {
+    const rank = ctx.laneRankOf.get(child.id);
+    if (rank === undefined) return child;
+    const offset = LANE_TOP + rank * LANE_ROW;
+    return ctx.rankdir === "TB" ? { ...child, x: offset } : { ...child, y: offset };
+  });
+}
+
 /**
  * Build the full ELK input graph from nodes, edges, and context.
  *
@@ -424,61 +541,14 @@ function buildElkGraph(
   const outSide = flowSides.output;
   const altSide = flowSides.nextLane;
 
-  // ── Cross-lane pin-side overrides ──────────────────────────────────────
-  const resolveEndpoints = resolveCrossLaneEndpoints(nodeIndex, ctx.laneRankOf);
-  const connections = useLanes ? edges.flatMap((edge, index): LaneConnection[] => {
-    if (!isObjectFlow(edge)) return [];
-    const endpoints = resolveEndpoints(edge);
-    if (O.isNone(endpoints)) return [];
-    const { source, target, sourceRank, targetRank } = endpoints.value;
-    const sourceSide = sourceRank < targetRank ? flowSides.nextLane : flowSides.previousLane;
-    const connection = { index, source, target, sourceSide, targetSide: oppositeSide(sourceSide) };
-    if ((source.kind === "object" || source.kind === "decision") && target.kind === "action" && edge.dstPin) {
-      return [{ ...connection, kind: "input", pin: edge.dstPin }];
-    }
-    const column = ctx.laneColumnOf.get(source.id);
-    if (source.kind === "action" && target.kind === "object" && edge.srcPin
-      && column !== undefined && column === ctx.laneColumnOf.get(target.id)) {
-      return [{ ...connection, kind: "output", pin: edge.srcPin }];
-    }
-    return [];
-  }) : [];
-  const inputs = connections.filter(connection => connection.kind === "input");
-  const outputs = connections.filter(connection => connection.kind === "output");
-  const inputPatches = pinSidePatches(inputs.map(({ target, pin, targetSide }) => ({
-    nodeId: target.id, pin, side: targetSide,
-  })));
-  const outputPatches = pinSidePatches(outputs.map(({ source, pin, sourceSide }) => ({
-    nodeId: source.id, pin, side: sourceSide,
-  })));
-  const objectAssignments = inputs.filter(({ source }) => source.kind === "object")
-    .map(({ index, source, sourceSide }) => ({
-      index, nodeId: source.id, side: sourceSide, portId: objectPortIdOf(source.id, ELK_SIDE[sourceSide]),
-    }));
-  const objectSrcPort = new Map(objectAssignments.map(({ index, portId }) => [index, portId]));
-  const objectPortsByNode = Map.groupBy(objectAssignments, assignment => assignment.nodeId);
-  const objectPorts = new Map([...objectPortsByNode].map(([nodeId, assignments]) => [
-    nodeId, [...new Map(assignments.map(({ side, portId }) => [portId, { side, portId }])).values()],
-  ]));
-
-  // Resolve the side of every action pin (produces new nodes; inputs are not mutated).
-  const sidesOf = (
-    pins: readonly string[],
-    given: Readonly<PinSides> | undefined,
-    patch: Readonly<PinSides> | undefined,
-    direction: "in" | "out",
-  ): PinSides =>
-    Object.fromEntries(pins.map(p => [p, patch?.[p] ?? given?.[p] ?? defaultPinSide(direction, ctx.rankdir)]));
-  const patchedNodes = nodes.map(n => {
-    if (n.kind !== "action") return n;
-    const resolved = {
-      ...n,
-      inPinSides: sidesOf(n.inPins, n.inPinSides, inputPatches.get(n.id), "in"),
-      outPinSides: sidesOf(n.outPins, n.outPinSides, outputPatches.get(n.id), "out"),
-    };
-    const [w, h] = nodeDimensions(resolved);
-    return { ...resolved, w: Math.max(w, minWidths.get(n.id) ?? 0), h };
-  });
+  const crossLanePorts = resolveCrossLanePorts(edges, ctx, flowSides);
+  const patchedNodes = resolveActionNodes(
+    nodes,
+    ctx,
+    minWidths,
+    crossLanePorts.inputPinSides,
+    crossLanePorts.outputPinSides,
+  );
 
   // ── Build decision/merge port tables ───────────────────────────────────
   // Pre-compute edge→port assignments for decision/merge nodes, keyed by node
@@ -499,44 +569,16 @@ function buildElkGraph(
   const endpointPorts: EndpointPorts = {
     controlSources: edgeSrcPort,
     controlTargets: edgeTgtPort,
-    objectSources: objectSrcPort,
+    objectSources: crossLanePorts.objectSources,
   };
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map(n =>
-    elkChild(n, edges, ctx, controlPortsByNode, objectPorts, flowSides));
-
-  // ── Build ELK edges ────────────────────────────────────────────────────
-  const edgeEntries = edges.flatMap((edge, index) => {
-    const source = nodeIndex.get(edge.from);
-    const target = nodeIndex.get(edge.to);
-    return source && target ? [{ edge, index, source, target }] : [];
-  });
-
-  const elkEdges: ElkExtendedEdge[] = edgeEntries.map(({ edge, index, source, target }) => {
-    const [sourceId, targetId] = elkEndpointIds({ edge, index, source, target, ports: endpointPorts });
-
-    return {
-      id: elkEdgeId(index), sources: [sourceId], targets: [targetId],
-      ...(!isNoteAttachment(edge) && edge.label && edge.label.length > 0
-        ? { labels: [{
-            text: edge.label,
-            width:  Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,
-            height: EDGE_LABEL_H,
-          }] }
-        : {}),
-    };
-  });
+    elkChild(n, edges, ctx, controlPortsByNode, crossLanePorts.objectPorts, flowSides));
+  const elkEdges = buildElkEdges(edges, nodeIndex, endpointPorts);
 
   const rootLayoutOptions = buildRootLayoutOptions(ctx.direction, useLanes, !useLanes && parallelComponents(nodes, edges));
-  const anchoredChildren = useLanes
-    ? children.map(c => {
-        const r = ctx.laneRankOf.get(c.id);
-        if (r === undefined) return c;
-        const offset = LANE_TOP + r * LANE_ROW;
-        return ctx.rankdir === "TB" ? { ...c, x: offset } : { ...c, y: offset };
-      })
-    : children;
+  const anchoredChildren = anchorLaneChildren(children, ctx);
 
   return {
     graph: { id: "root", layoutOptions: rootLayoutOptions, children: anchoredChildren, edges: elkEdges },
