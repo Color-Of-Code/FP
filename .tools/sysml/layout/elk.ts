@@ -372,23 +372,31 @@ export function controlNodePorts(
   return { ports, sourcePorts, targetPorts };
 }
 
-export function elkEndpointIds(
-  edge: GEdge,
-  index: number,
-  source: GNode,
-  target: GNode,
-  sourcePorts: ReadonlyMap<number, string>,
-  targetPorts: ReadonlyMap<number, string>,
-  objectSourcePorts: ReadonlyMap<number, string>,
-): readonly [string, string] {
-  const sourceId = sourcePorts.get(index)
-    ?? objectSourcePorts.get(index)
+interface EndpointPorts {
+  readonly controlSources: ReadonlyMap<number, string>;
+  readonly controlTargets: ReadonlyMap<number, string>;
+  readonly objectSources: ReadonlyMap<number, string>;
+}
+
+interface ElkEndpointInput {
+  readonly edge: GEdge;
+  readonly index: number;
+  readonly source: GNode;
+  readonly target: GNode;
+  readonly ports: EndpointPorts;
+}
+
+export function elkEndpointIds({
+  edge, index, source, target, ports,
+}: ElkEndpointInput): readonly [string, string] {
+  const sourceId = ports.controlSources.get(index)
+    ?? ports.objectSources.get(index)
     ?? (source.kind === "action" && isObjectFlow(edge) && edge.srcPin
       ? portIdOf(source.id, "out", edge.srcPin)
       : source.kind === "action" && isControlFlow(edge)
         ? controlPortIdOf(source.id, index)
         : source.id);
-  const targetId = targetPorts.get(index)
+  const targetId = ports.controlTargets.get(index)
     ?? (target.kind === "action" && isObjectFlow(edge) && edge.dstPin
       ? portIdOf(target.id, "in", edge.dstPin)
       : target.kind === "action" && isControlFlow(edge)
@@ -488,29 +496,32 @@ function buildElkGraph(
   const controlPorts = [...controlPortsByNode.values()];
   const edgeSrcPort = new Map(controlPorts.flatMap(({ sourcePorts }) => [...sourcePorts]));
   const edgeTgtPort = new Map(controlPorts.flatMap(({ targetPorts }) => [...targetPorts]));
+  const endpointPorts: EndpointPorts = {
+    controlSources: edgeSrcPort,
+    controlTargets: edgeTgtPort,
+    objectSources: objectSrcPort,
+  };
 
   // ── Build ELK children ─────────────────────────────────────────────────
   const children = patchedNodes.map(n =>
     elkChild(n, edges, ctx, controlPortsByNode, objectPorts, flowSides));
 
   // ── Build ELK edges ────────────────────────────────────────────────────
-  const edgeEntries = edges.flatMap((e, i) => {
-    const src = nodeIndex.get(e.from);
-    const tgt = nodeIndex.get(e.to);
-    return src && tgt ? [{ e, i, src, tgt }] : [];
+  const edgeEntries = edges.flatMap((edge, index) => {
+    const source = nodeIndex.get(edge.from);
+    const target = nodeIndex.get(edge.to);
+    return source && target ? [{ edge, index, source, target }] : [];
   });
 
-  const elkEdges: ElkExtendedEdge[] = edgeEntries.map(({ e, i, src, tgt }) => {
-    const [sourceId, targetId] = elkEndpointIds(
-      e, i, src, tgt, edgeSrcPort, edgeTgtPort, objectSrcPort,
-    );
+  const elkEdges: ElkExtendedEdge[] = edgeEntries.map(({ edge, index, source, target }) => {
+    const [sourceId, targetId] = elkEndpointIds({ edge, index, source, target, ports: endpointPorts });
 
     return {
-      id: elkEdgeId(i), sources: [sourceId], targets: [targetId],
-      ...(!isNoteAttachment(e) && e.label && e.label.length > 0
+      id: elkEdgeId(index), sources: [sourceId], targets: [targetId],
+      ...(!isNoteAttachment(edge) && edge.label && edge.label.length > 0
         ? { labels: [{
-            text: e.label,
-            width:  Math.ceil(e.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,
+            text: edge.label,
+            width:  Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,
             height: EDGE_LABEL_H,
           }] }
         : {}),

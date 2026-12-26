@@ -11,8 +11,8 @@ import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
   actionChild, actionIncidentEdges, applyElkPositions, blockChild, buildRootLayoutOptions, controlChild,
-  controlNodePorts, elkChild, extractRoutedEdges, fromElkNodePosition, fromElkPinPosition, localBox,
-  parallelComponents, runElk, toElkPinPosition,
+  controlNodePorts, elkChild, elkEndpointIds, extractRoutedEdges, fromElkNodePosition,
+  fromElkPinPosition, localBox, parallelComponents, runElk, toElkPinPosition,
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
@@ -62,6 +62,78 @@ describe("ELK coordinate conversions", () => {
       x: 12.5 + size.w / 2,
       y: 30 + size.h / 2,
     });
+  });
+});
+
+describe("elkEndpointIds", () => {
+  const index = 2;
+  const source = makeNode({ id: "source", outPins: ["out"] });
+  const target = makeNode({ id: "target", inPins: ["in"] });
+  const objectEdge = makeObjectEdge({
+    from: source.id, to: target.id, srcPin: "out", dstPin: "in",
+  });
+  const ports = (
+    controlSources: ReadonlyMap<number, string> = new Map(),
+    controlTargets: ReadonlyMap<number, string> = new Map(),
+    objectSources: ReadonlyMap<number, string> = new Map(),
+  ) => ({ controlSources, controlTargets, objectSources });
+
+  it("prefers assigned control ports over object ports and action pins", () => {
+    const endpoints = elkEndpointIds({
+      edge: objectEdge,
+      index,
+      source,
+      target,
+      ports: ports(
+        new Map([[index, "control-source"]]),
+        new Map([[index, "control-target"]]),
+        new Map([[index, "object-source"]]),
+      ),
+    });
+
+    expect(endpoints).toEqual(["control-source", "control-target"]);
+  });
+
+  it("uses an object source assignment before an action output pin", () => {
+    const endpoints = elkEndpointIds({
+      edge: objectEdge,
+      index,
+      source,
+      target,
+      ports: ports(new Map(), new Map(), new Map([[index, "object-source"]])),
+    });
+
+    expect(endpoints).toEqual(["object-source", "target__in__in"]);
+  });
+
+  it("falls back through action and control ports to node IDs", () => {
+    expect(elkEndpointIds({
+      edge: objectEdge,
+      index,
+      source,
+      target,
+      ports: ports(),
+    })).toEqual(["source__out__out", "target__in__in"]);
+
+    const controlEdge = makeEdge({ from: source.id, to: target.id });
+    expect(elkEndpointIds({
+      edge: controlEdge,
+      index,
+      source,
+      target,
+      ports: ports(),
+    })).toEqual(["source__ctl2", "target__ctl2"]);
+
+    const sourceObject = makeNode({ id: "source-object", kind: "object" });
+    const targetObject = makeNode({ id: "target-object", kind: "object" });
+    const unpinnedEdge = makeObjectEdge({ from: sourceObject.id, to: targetObject.id });
+    expect(elkEndpointIds({
+      edge: unpinnedEdge,
+      index,
+      source: sourceObject,
+      target: targetObject,
+      ports: ports(),
+    })).toEqual([sourceObject.id, targetObject.id]);
   });
 });
 
