@@ -17,6 +17,11 @@ export interface PinGeometry {
   readonly caption?: CaptionGeometry;
 }
 
+interface PinSlot {
+  readonly direction: PinDirection;
+  readonly name: string;
+}
+
 export interface NodeGeometry {
   readonly body: Bounds;
   readonly pins: readonly PinGeometry[];
@@ -34,19 +39,26 @@ export function pinCaptionBounds({ text, origin: [x, y], alignment, baseline }: 
   return { x0, y0, x1: x0 + width, y1 };
 }
 
+function geometryForPin(node: GNode, slot: PinSlot): PinGeometry {
+  const placement = pinPlacementForNode(node, slot.direction, slot.name);
+  if (!placement) throw new Error(`Missing ${slot.direction} pin '${slot.name}' on '${node.id}'`);
+  const box = pinBox(node, placement);
+  const text = visiblePinCaption(node, slot.direction, slot.name);
+  if (text === undefined) return { direction: slot.direction, name: slot.name, box };
+  const caption = pinCaptionPlacement(box, placement.side, text);
+  return {
+    direction: slot.direction,
+    name: slot.name,
+    box,
+    caption: { placement: caption, bounds: pinCaptionBounds(caption) },
+  };
+}
+
 export function pinGeometry(node: GNode): readonly PinGeometry[] {
   if (node.kind !== "action") return [];
   return (["in", "out"] as const).flatMap(direction => {
     const names = direction === "in" ? node.inPins : node.outPins;
-    return names.map(name => {
-      const placement = pinPlacementForNode(node, direction, name);
-      if (!placement) throw new Error(`Missing ${direction} pin '${name}' on '${node.id}'`);
-      const box = pinBox(node, placement);
-      const text = visiblePinCaption(node, direction, name);
-      if (text === undefined) return { direction, name, box };
-      const caption = pinCaptionPlacement(box, placement.side, text);
-      return { direction, name, box, caption: { placement: caption, bounds: pinCaptionBounds(caption) } };
-    });
+    return names.map(name => geometryForPin(node, { direction, name }));
   });
 }
 
