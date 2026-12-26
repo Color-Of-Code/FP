@@ -1,6 +1,6 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
-import { indexBy } from "../lib/fp.ts";
+import { indexBy, O } from "../lib/fp.ts";
 import { anchor, oppositeSide, SIDE_TANGENT } from "../lib/geometry.ts";
 import {
   directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot, type PinSlot,
@@ -11,7 +11,7 @@ import {
   type GNode, type GEdge, type PinSides, type Side,
 } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
-import type { LayoutContext } from "./context.ts";
+import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
 const ELK_SIDE: Readonly<Record<Side, string>> = {
@@ -60,6 +60,29 @@ interface ElkGraphInput {
   graph: ElkNode;
   /** The input nodes with the side of every action pin resolved. */
   nodes: GNode[];
+}
+
+interface LaneConnection {
+  readonly kind: "input" | "output";
+  readonly index: number;
+  readonly source: GNode;
+  readonly target: GNode;
+  readonly sourceSide: Side;
+  readonly targetSide: Side;
+  readonly pin: string;
+}
+
+interface PinSideAssignment {
+  readonly nodeId: string;
+  readonly pin: string;
+  readonly side: Side;
+}
+
+function pinSidePatches(assignments: readonly PinSideAssignment[]): ReadonlyMap<string, Readonly<PinSides>> {
+  const byNode = Map.groupBy(assignments, assignment => assignment.nodeId);
+  return new Map([...byNode].map(([nodeId, pins]) => [
+    nodeId, Object.fromEntries(pins.map(({ pin, side }) => [pin, side])),
+  ]));
 }
 
 /** ELK options for the root graph, in alphabetical order. */
@@ -223,73 +246,42 @@ function buildElkGraph(
   const altSide = flowSides.nextLane;
 
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
-  interface CrossLaneState {
-    readonly objectSrcPort:   ReadonlyMap<number, string>;
-    readonly objectPorts:     ReadonlyMap<string, readonly { side: Side; portId: string }[]>;
-    readonly pinSidePatches:  ReadonlyMap<string, Readonly<PinSides>>;
-    readonly outPinSidePatches: ReadonlyMap<string, Readonly<PinSides>>;
-  }
-  const noCrossLane: CrossLaneState = {
-    objectSrcPort: new Map(), objectPorts: new Map(), pinSidePatches: new Map(), outPinSidePatches: new Map(),
-  };
-  // An action output feeding a value directly across a lane boundary leaves through the facing side.
-  const facingOutSide = (e: GEdge): Side | undefined => {
-    if (!isObjectFlow(e) || !e.srcPin) return undefined;
-    const src = nodeIndex.get(e.from);
-    const tgt = nodeIndex.get(e.to);
-    const column = ctx.laneColumnOf.get(e.from);
-    const sr = ctx.laneRankOf.get(e.from);
-    const tr = ctx.laneRankOf.get(e.to);
-    if (src?.kind !== "action" || tgt?.kind !== "object" || column === undefined
-      || column !== ctx.laneColumnOf.get(e.to) || sr === undefined || tr === undefined || sr === tr) return undefined;
-    return sr < tr ? flowSides.nextLane : flowSides.previousLane;
-  };
+  const resolveEndpoints = resolveCrossLaneEndpoints(nodeIndex, ctx.laneRankOf);
+  const connections = useLanes ? edges.flatMap((edge, index): LaneConnection[] => {
+    if (!isObjectFlow(edge)) return [];
+    const endpoints = resolveEndpoints(edge);
+    if (O.isNone(endpoints)) return [];
+    const { source, target, sourceRank, targetRank } = endpoints.value;
+    const sourceSide = sourceRank < targetRank ? flowSides.nextLane : flowSides.previousLane;
+    const connection = { index, source, target, sourceSide, targetSide: oppositeSide(sourceSide) };
+    if ((source.kind === "object" || source.kind === "decision") && target.kind === "action" && edge.dstPin) {
+      return [{ ...connection, kind: "input", pin: edge.dstPin }];
+    }
+    const column = ctx.laneColumnOf.get(source.id);
+    if (source.kind === "action" && target.kind === "object" && edge.srcPin
+      && column !== undefined && column === ctx.laneColumnOf.get(target.id)) {
+      return [{ ...connection, kind: "output", pin: edge.srcPin }];
+    }
+    return [];
+  }) : [];
+  const inputs = connections.filter(connection => connection.kind === "input");
+  const outputs = connections.filter(connection => connection.kind === "output");
+  const inputPatches = pinSidePatches(inputs.map(({ target, pin, targetSide }) => ({
+    nodeId: target.id, pin, side: targetSide,
+  })));
+  const outputPatches = pinSidePatches(outputs.map(({ source, pin, sourceSide }) => ({
+    nodeId: source.id, pin, side: sourceSide,
+  })));
+  const objectAssignments = inputs.filter(({ source }) => source.kind === "object")
+    .map(({ index, source, sourceSide }) => ({
+      index, nodeId: source.id, side: sourceSide, portId: objectPortIdOf(source.id, ELK_SIDE[sourceSide]),
+    }));
+  const objectSrcPort = new Map(objectAssignments.map(({ index, portId }) => [index, portId]));
+  const objectPortsByNode = Map.groupBy(objectAssignments, assignment => assignment.nodeId);
+  const objectPorts = new Map([...objectPortsByNode].map(([nodeId, assignments]) => [
+    nodeId, [...new Map(assignments.map(({ side, portId }) => [portId, { side, portId }])).values()],
+  ]));
 
-  /* eslint-disable functional/immutable-data -- local maps build cross-lane indexes in one pass */
-  const crossLane: CrossLaneState = useLanes
-    ? (() => {
-        const objectSrcPort = new Map<number, string>();
-        const objectPorts = new Map<string, readonly { side: Side; portId: string }[]>();
-        const pinSidePatches = new Map<string, Readonly<PinSides>>();
-        const outPinSidePatches = new Map<string, Readonly<PinSides>>();
-        edges.forEach((e, idx) => {
-          const outSide = facingOutSide(e);
-          if (outSide && isObjectFlow(e) && e.srcPin) {
-            outPinSidePatches.set(e.from, {
-              ...outPinSidePatches.get(e.from),
-              [e.srcPin]: outSide,
-            });
-          }
-          if (!isObjectFlow(e) || !e.dstPin) return;
-          const src = nodeIndex.get(e.from);
-          const tgt = nodeIndex.get(e.to);
-          if (!src || !tgt || (src.kind !== "object" && src.kind !== "decision") || tgt.kind !== "action") return;
-          const sr = ctx.laneRankOf.get(src.id);
-          const tr = ctx.laneRankOf.get(tgt.id);
-          if (sr === undefined || tr === undefined || sr === tr) return;
-          const objSide = sr < tr ? flowSides.nextLane : flowSides.previousLane;
-          const actSide = oppositeSide(objSide);
-
-          pinSidePatches.set(tgt.id, {
-            ...pinSidePatches.get(tgt.id),
-            [e.dstPin]: actSide,
-          });
-          if (src.kind === "decision") return;
-
-          const elkObjSide = ELK_SIDE[objSide];
-          const portId = objectPortIdOf(src.id, elkObjSide);
-          const list = objectPorts.get(src.id) ?? [];
-          if (!list.find(p => p.portId === portId)) {
-            objectPorts.set(src.id, [...list, { side: objSide, portId }]);
-          }
-          objectSrcPort.set(idx, portId);
-        });
-        return { objectSrcPort, objectPorts, pinSidePatches, outPinSidePatches };
-      })()
-    : noCrossLane;
-  /* eslint-enable functional/immutable-data */
-
-  const { objectSrcPort, objectPorts } = crossLane;
   // Resolve the side of every action pin (produces new nodes; inputs are not mutated).
   const sidesOf = (
     pins: readonly string[],
@@ -302,8 +294,8 @@ function buildElkGraph(
     if (n.kind !== "action") return n;
     const resolved = {
       ...n,
-      inPinSides: sidesOf(n.inPins, n.inPinSides, crossLane.pinSidePatches.get(n.id), "in"),
-      outPinSides: sidesOf(n.outPins, n.outPinSides, crossLane.outPinSidePatches.get(n.id), "out"),
+      inPinSides: sidesOf(n.inPins, n.inPinSides, inputPatches.get(n.id), "in"),
+      outPinSides: sidesOf(n.outPins, n.outPinSides, outputPatches.get(n.id), "out"),
     };
     const [w, h] = nodeDimensions(resolved);
     return { ...resolved, w: Math.max(w, minWidths.get(n.id) ?? 0), h };
