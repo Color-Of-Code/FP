@@ -5,8 +5,9 @@ import {
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { geometryChanges, nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, portOn, routeBetween, type Point, type Port } from "./routing.ts";
+import { edgeLabelWidth } from "./labels.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN,
+  ACTION_RX, ARROW_APPROACH, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN,
   type GNode, type LayoutDirection, type PinPlacement, type Side,
 } from "../types.ts";
 import { pinPitch } from "../model/measurement.ts";
@@ -92,7 +93,7 @@ function straightenHorizontalInputsOnce(
     const [nextX, nextY] = requireAt(path, start + 1);
     const [tx, ty] = requireAt(path, path.length - 1);
     const [bendX, bendY] = requireAt(path, path.length - 2);
-    const labelWidth = (edge.label?.length ?? 0) * EDGE_LABEL_CHAR_W + 2 * EDGE_LABEL_PAD;
+    const labelWidth = edge.label ? edgeLabelWidth(edge.label) : 0;
     if (nextY !== sy || nextX <= sx || sy === ty || tx - sx < Math.max(ARROW_APPROACH, labelWidth)) return result;
     if (parallelActions && (nextX !== bendX || bendY !== ty || tx <= bendX)) return result;
 

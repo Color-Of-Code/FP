@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { edgeLabelPosition, positionEdgeLabel } from "./labels.ts";
+import { edgeLabelPosition, edgeLabelWidth, positionEdgeLabel } from "./labels.ts";
 import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
 import { nodeGeometry } from "./node-geometry.ts";
 
@@ -55,6 +55,22 @@ describe("positionEdgeLabel", () => {
   it("leaves a horizontal label in place when no gap is wide enough", () => {
     const label = positionEdgeLabel([[0, 10], [20, 10]], "each x", false, [], [], [verticalWireAt(10)]);
     expect(label.x).toBe(10);
+  });
+
+  it("fits a label in a gap exactly its padded width, but not one pixel less", () => {
+    const text = "x";
+    const width = edgeLabelWidth(text);
+    const positionInGap = (gap: number) => positionEdgeLabel(
+      [[0, 6], [100, 6]],
+      text,
+      false,
+      [],
+      [],
+      [{ x0: gap, x1: 100 - gap, y0: -10, y1: 10 }],
+    ).x;
+
+    expect(positionInGap(width)).not.toBe(50);
+    expect(positionInGap(width - 1)).toBe(50);
   });
 
   it("avoids a protruding pin near a horizontal edge label", () => {

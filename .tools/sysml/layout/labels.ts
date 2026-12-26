@@ -1,7 +1,10 @@
-import { EDGE_LABEL } from "../types.ts";
+import { EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD } from "../types.ts";
 import { adjacentPairs, maxBy, requireAt } from "../lib/fp.ts";
 import { placeInFreeIntervals, type Interval } from "../lib/intervals.ts";
 import type { EdgePolyline } from "./types.ts";
+
+export const edgeLabelWidth = (text: string): number =>
+  Math.ceil(text.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD;
 
 export interface LabelBlocker {
   readonly x0: number;
@@ -32,7 +35,7 @@ function clearHorizontalLabelX(
   const [bx, by] = requireAt(pts, 1);
   if (pts.length !== 2 || ay !== by) return x;
 
-  const halfWidth = label.length * 2.5;
+  const halfWidth = edgeLabelWidth(label) / 2;
   const left = Math.min(ax, bx);
   const right = Math.max(ax, bx);
   const obstacles = bounds
@@ -49,7 +52,7 @@ function clearVerticalLabelY(
   pts: EdgePolyline, label: string, blockers: readonly LabelBlocker[], x: number, y: number,
 ): number {
   const wireX = x - 4;
-  const textRight = x + label.length * 5;
+  const textRight = x + edgeLabelWidth(label);
   const halfHeight = EDGE_LABEL;
   const run = adjacentPairs(pts).find(([a, b]) =>
     a[0] === wireX && b[0] === wireX && Math.min(a[1], b[1]) <= y && y <= Math.max(a[1], b[1]));
@@ -71,7 +74,7 @@ function clearHorizontalLabelFromWires(
   pts: EdgePolyline, label: string, wires: readonly LabelBlocker[], x: number, y: number,
 ): number {
   const wireY = y + 6;
-  const halfWidth = label.length * 2.5 + 2;
+  const halfWidth = edgeLabelWidth(label) / 2;
   const halfHeight = EDGE_LABEL / 2;
   const run = adjacentPairs(pts).find(([a, b]) =>
     a[1] === wireY && b[1] === wireY && Math.min(a[0], b[0]) <= x && x <= Math.max(a[0], b[0]));

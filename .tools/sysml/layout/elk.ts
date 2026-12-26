@@ -7,12 +7,13 @@ import {
   type FlowSides, type PinSlot,
 } from "./pin-geometry.ts";
 import {
-  isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
+  isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
   defaultPinSide, type GNode, type GEdge, type PinPlacement, type PinSides, type Side,
 } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
 import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
+import { edgeLabelWidth } from "./labels.ts";
 import type { PlacementCandidate, RoutedEdge } from "./types.ts";
 
 const ELK_SIDE: Readonly<Record<Side, string>> = {
@@ -504,7 +505,7 @@ function buildElkEdges(
       ...(!isNoteAttachment(edge) && edge.label && edge.label.length > 0
         ? { labels: [{
             text: edge.label,
-            width: Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD,
+            width: edgeLabelWidth(edge.label),
             height: EDGE_LABEL_H,
           }] }
         : {}),

@@ -2,10 +2,11 @@ import { indexBy, O, RA, pipe, requireAt, sortBy } from "../lib/fp.ts";
 import { boxOf, resizeHeight, union } from "../lib/geometry.ts";
 import { linearLayout, vstack } from "../lib/linear-layout.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isHofFlow, isNoteAttachment,
+  ACTION_RX, ARROW_APPROACH, isHofFlow, isNoteAttachment,
   isObjectFlow, LANE_HEADER_H, NODE_NODE, PIN_SZ,
   type GEdge, type GNode,
 } from "../types.ts";
+import { edgeLabelWidth } from "./labels.ts";
 import { objectFlowsAt, resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
 import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import type { LaneGeom, LaneSpec } from "./types.ts";
@@ -105,7 +106,7 @@ function compactLowerLanes(
         if (!prev) return cur;
         const edge = edges.find(e => e.from === prev.id && e.to === cur.id);
         const labelSpan = edge && !isNoteAttachment(edge) && edge.label
-          ? Math.ceil(edge.label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 24
+          ? edgeLabelWidth(edge.label) + 24
           : 40;
         const nodeDistance = prev.w / 2 + cur.w / 2 + labelSpan;
         const hofDistance = (incomingHofWidth.get(prev.id) ?? 0) / 2
@@ -204,9 +205,6 @@ function alignTerminalSinks(edges: readonly GEdge[], ctx: LayoutContext) {
   };
 }
 
-const edgeLabelWidth = (label: string): number =>
-  Math.ceil(label.length * EDGE_LABEL_CHAR_W) + EDGE_LABEL_PAD + 12;
-
 /**
  * Horizontal gap between two adjacent aligned columns. Labeled wires need
  * their label width; wires fanning into one node also need room to bend.
@@ -223,7 +221,7 @@ function columnGap(
   });
   const fansIn = (edge: GEdge): boolean => crossing.filter(other => other.to === edge.to).length > 1;
   return Math.max(LANE_COLUMN_GAP, ...crossing.flatMap(edge =>
-    edge.label ? [edgeLabelWidth(edge.label) + (fansIn(edge) ? LANE_COLUMN_GAP : 0)] : []));
+    edge.label ? [edgeLabelWidth(edge.label) + 12 + (fansIn(edge) ? LANE_COLUMN_GAP : 0)] : []));
 }
 
 /** Align members with the same declared order into shared columns. */
