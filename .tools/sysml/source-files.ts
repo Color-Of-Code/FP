@@ -1,11 +1,9 @@
-/** Shared recursive fixture discovery for Make, diagram lint, and tests. */
+/** Shared recursive source discovery for Make, diagram lint, and tests. */
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, "..", "..", "..");
+const repoRoot = path.resolve(import.meta.dirname, "..", "..");
 const docsRoot = path.join(repoRoot, "docs");
 
 export { repoRoot, docsRoot };
@@ -26,7 +24,7 @@ export function findFiles(directory: string, extensions: readonly string[]): str
 export const findSysmlFiles = (directory = docsRoot): string[] =>
   [...findFiles(directory, [".sysml"])].sort();
 
-if (process.argv[1]?.endsWith("fixtures.ts")) {
+if (process.argv[1]?.endsWith("source-files.ts")) {
   const directory = process.argv[2] ? path.resolve(process.argv[2]) : docsRoot;
   console.log(findSysmlFiles(directory).join("\n"));
 }

@@ -3,10 +3,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { findFiles, findSysmlFiles } from "./fixtures.ts";
-import { tempDirectory } from "./temp-directory.ts";
+import { findFiles, findSysmlFiles } from "./source-files.ts";
+import { tempDirectory } from "./test-utils/temp-directory.ts";
 
-const fixturesPath = fileURLToPath(new URL("./fixtures.ts", import.meta.url));
+const sourceFilesPath = fileURLToPath(new URL("./source-files.ts", import.meta.url));
 
 describe("shared SysML fixture discovery", () => {
   it("keeps Make, lint, and snapshot paths in parity for nested and generated folders", () => {
@@ -23,7 +23,7 @@ describe("shared SysML fixture discovery", () => {
 
     const generatedList = execFileSync(
       process.execPath,
-      ["--experimental-strip-types", fixturesPath, docsRoot],
+      ["--experimental-strip-types", sourceFilesPath, docsRoot],
       { encoding: "utf8" },
     ).trim().split(/\r?\n/);
     const testList = findSysmlFiles(docsRoot);

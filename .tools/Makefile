@@ -6,7 +6,7 @@ REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 NODE_BIN  := $(REPO_ROOT)/.tools/node_modules/.bin
 
 # Share recursive source discovery with diagram lint and snapshot tests.
-SYSML_FILES := $(shell node --experimental-strip-types $(REPO_ROOT)/.tools/sysml/test-utils/fixtures.ts)
+SYSML_FILES := $(shell node --experimental-strip-types $(REPO_ROOT)/.tools/sysml/source-files.ts)
 ifneq ($(.SHELLSTATUS),0)
 $(error Failed to discover SysML source files)
 endif

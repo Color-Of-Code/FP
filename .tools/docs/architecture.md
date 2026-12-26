@@ -56,34 +56,34 @@ choices, see [decisions/](decisions/README.md).
 
 ## Source tree
 
-| Path                           | Role                                                        |
-| ------------------------------ | ----------------------------------------------------------- |
-| `Makefile`                     | One entry point per task; orchestrates everything           |
-| `package.json`                 | Root of the pnpm workspace (`fp-tools`)                     |
-| `pnpm-workspace.yaml`          | Declares `vscode-sysml/` as a workspace member              |
-| `tsconfig.json`                | Node 24 / NodeNext type stripping, strict indexed access    |
-| `eslint.config.ts`             | Strict type-aware ESLint + functional and lodash rules      |
-| `vitest.config.ts`             | Snapshot test runner config                                 |
-| `check-lang-order.ts`          | Lints 9-language sections in `docs/*.md`                    |
-| `check-structure.ts`           | Checks chapter numbering, catalogues and local page links   |
-| `langium-config.json`          | Drives `langium-cli generate`                               |
-| `sysml/sysml.langium`          | Authoritative grammar (source of truth)                     |
-| `sysml/generated/`             | langium-cli output: `ast.ts`, `grammar.ts`, `module.ts`     |
-| `sysml/sysml.tmLanguage.json`  | TextMate grammar (also generated)                           |
-| `sysml/parser.ts`              | Langium-services bootstrap + adapter to the repo AST        |
-| `sysml/model/`                 | Repo AST and graph contracts                                |
-| `sysml/theme/`                 | Shared dimensions, palette, and SVG defaults                |
-| `sysml/types.ts`               | Barrel re-exporting model and theme modules                 |
-| `sysml/build/`                 | AST-to-graph builders and pin assignment                    |
-| `sysml/cli.ts`                 | CLI wrapper used by Makefile rules                          |
-| `sysml/test-utils/fixtures.ts` | Shared recursive source discovery for Make, lint, and tests |
-| `sysml/layout/`                | ELK layered layout + orthogonal edge routing                |
-| `sysml/render/`                | Per-diagram renderers + shared edge/arrow/frame helpers     |
-| `sysml/lib/svg.ts`             | jsdom + d3 + xmlbuilder2 plumbing                           |
-| `sysml/parser.test.ts`         | AST snapshot tests for all SysML sources                    |
-| `sysml/render.test.ts`         | SVG snapshot tests for all renderable SysML sources         |
-| `sysml/__ast_snapshots__/`     | Committed AST JSON snapshots                                |
-| `vscode-sysml/`                | Local VS Code extension (highlighting + LSP)                |
+| Path                          | Role                                                        |
+| ----------------------------- | ----------------------------------------------------------- |
+| `Makefile`                    | One entry point per task; orchestrates everything           |
+| `package.json`                | Root of the pnpm workspace (`fp-tools`)                     |
+| `pnpm-workspace.yaml`         | Declares `vscode-sysml/` as a workspace member              |
+| `tsconfig.json`               | Node 24 / NodeNext type stripping, strict indexed access    |
+| `eslint.config.ts`            | Strict type-aware ESLint + functional and lodash rules      |
+| `vitest.config.ts`            | Snapshot test runner config                                 |
+| `check-lang-order.ts`         | Lints 9-language sections in `docs/*.md`                    |
+| `check-structure.ts`          | Checks chapter numbering, catalogues and local page links   |
+| `langium-config.json`         | Drives `langium-cli generate`                               |
+| `sysml/sysml.langium`         | Authoritative grammar (source of truth)                     |
+| `sysml/generated/`            | langium-cli output: `ast.ts`, `grammar.ts`, `module.ts`     |
+| `sysml/sysml.tmLanguage.json` | TextMate grammar (also generated)                           |
+| `sysml/parser.ts`             | Langium-services bootstrap + adapter to the repo AST        |
+| `sysml/model/`                | Repo AST and graph contracts                                |
+| `sysml/theme/`                | Shared dimensions, palette, and SVG defaults                |
+| `sysml/types.ts`              | Barrel re-exporting model and theme modules                 |
+| `sysml/build/`                | AST-to-graph builders and pin assignment                    |
+| `sysml/cli.ts`                | CLI wrapper used by Makefile rules                          |
+| `sysml/source-files.ts`       | Shared recursive source discovery for Make, lint, and tests |
+| `sysml/layout/`               | ELK layered layout + orthogonal edge routing                |
+| `sysml/render/`               | Per-diagram renderers + shared edge/arrow/frame helpers     |
+| `sysml/lib/svg.ts`            | jsdom + d3 + xmlbuilder2 plumbing                           |
+| `sysml/parser.test.ts`        | AST snapshot tests for all SysML sources                    |
+| `sysml/render.test.ts`        | SVG snapshot tests for all renderable SysML sources         |
+| `sysml/__ast_snapshots__/`    | Committed AST JSON snapshots                                |
+| `vscode-sysml/`               | Local VS Code extension (highlighting + LSP)                |
 
 See also [decisions/0001-build-orchestration.md](decisions/0001-build-orchestration.md) for why we
 picked this exact split.

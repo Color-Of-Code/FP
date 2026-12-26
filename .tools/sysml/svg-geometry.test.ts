@@ -14,7 +14,7 @@ import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
 import { ACTION_H, ARROW_DEPTH } from "./types.ts";
 import { auditSvg, type Finding } from "./test-utils/svg-geometry.ts";
-import { repoRoot } from "./test-utils/fixtures.ts";
+import { repoRoot } from "./source-files.ts";
 
 const rect = (x: number, y: number, w: number, h: number, extra = ""): string =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fp-obj-fill)" ${extra}/>`;

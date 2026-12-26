@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
-import { findFiles } from "./sysml/test-utils/fixtures.ts";
+import { findFiles } from "./sysml/source-files.ts";
 import { E, groupBy, indexBy, lookup, pipe } from "./sysml/lib/fp.ts";
 import { diagnosticErrors, errorMessage, NODE_BUDGET } from "./sysml/build/diagnostics.ts";
 import type { Model } from "./sysml/model/ast.ts";

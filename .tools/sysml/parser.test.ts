@@ -17,7 +17,7 @@ import { buildActivityGraph } from "./build/activity.ts";
 import { requireAt } from "./lib/fp.ts";
 import type { ActionBody, ActionDef, Model } from "./model/ast.ts";
 import { requireProjection } from "./model/project.ts";
-import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+import { findSysmlFiles, repoRoot } from "./source-files.ts";
 import { tempDirectory } from "./test-utils/temp-directory.ts";
 
 const diagramOf = (model: Model) => requireProjection(model).diagram;

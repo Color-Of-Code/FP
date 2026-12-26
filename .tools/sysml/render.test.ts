@@ -15,7 +15,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "./parser.ts";
 import { modelToSvg } from "./render/index.ts";
-import { findSysmlFiles, repoRoot } from "./test-utils/fixtures.ts";
+import { findSysmlFiles, repoRoot } from "./source-files.ts";
 import { auditSvg } from "./test-utils/svg-geometry.ts";
 
 async function render(file: string): Promise<string> {
