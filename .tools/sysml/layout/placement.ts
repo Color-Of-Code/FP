@@ -14,6 +14,10 @@ import { objectFlowsAt, type LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { PlacementCandidate } from "./types.ts";
 
+const COLUMN_ALIGNMENT_WIDTH_ALLOWANCE = 0.5;
+const HOF_INPUT_COLUMN_TOLERANCE = 0.5;
+const HOF_OUTPUT_ROW_TOLERANCE = 0.5;
+
 interface PlacementProposal {
   nodes: readonly GNode[];
   widths: ReadonlyMap<string, number>;
@@ -32,7 +36,7 @@ export function keepBaselineUnlessAccepted(
 }
 
 export function withinWidthAllowance(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
-  return (candidate.result.width ?? 0) <= (baseline.result.width ?? 0) + 0.5;
+  return (candidate.result.width ?? 0) <= (baseline.result.width ?? 0) + COLUMN_ALIGNMENT_WIDTH_ALLOWANCE;
 }
 
 export function reducesRouteCrossings(baseline: PlacementAttempt, candidate: PlacementAttempt): boolean {
@@ -60,7 +64,7 @@ export function higherOrderProposal(baseline: PlacementAttempt, edges: readonly 
   const output = edges.find(e => isObjectFlow(e) && e.from === action.id && e.srcPin === action.outPins[0]);
   const sink = output && byId.get(output.to);
   if (!upper || !lower || upper.source.isHof === lower.source.isHof
-    || Math.abs(upper.source.x - lower.source.x) > 0.5
+    || Math.abs(upper.source.x - lower.source.x) > HOF_INPUT_COLUMN_TOLERANCE
     || sink?.kind !== "object" || sink.boundaryPort
     || sink.id === upper.source.id || sink.id === lower.source.id) return undefined;
   const pinGap = lower.source.y - upper.source.y - PIN_SZ;
@@ -79,7 +83,7 @@ export function acceptsHigherOrderPlacement(
   const placedSink = result.positioned.find(n => n.id === sinkId);
   const straight = result.routedEdges.length === 3 && result.routedEdges.every(({ path }) =>
     path.length === 2 && path[0]?.[1] === path[1]?.[1]);
-  return !!drawn && !!placedSink && straight && Math.abs(drawn.y - placedSink.y) < 0.5;
+  return !!drawn && !!placedSink && straight && Math.abs(drawn.y - placedSink.y) < HOF_OUTPUT_ROW_TOLERANCE;
 }
 
 export function parallelActionLayout(nodes: readonly GNode[], ctx: LayoutContext) {
