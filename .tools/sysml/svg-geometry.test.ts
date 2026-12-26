@@ -1,251 +1,230 @@
-/**
- * Regression net for wire geometry.
- *
- * The first block proves the auditor itself detects each defect class on
- * hand-written SVGs; the second renders every documented diagram and
- * requires a clean audit, so an arrow that misses its pin, points the wrong
- * way, runs through a box, or hides a node fails here.
- */
-
-import fs from "node:fs";
-import path from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parse } from "./parser.ts";
-import { modelToSvg } from "./render/index.ts";
+import type { Point } from "./lib/geometry.ts";
 import { ACTION_H, ARROW_DEPTH } from "./types.ts";
 import { auditSvg, type Finding } from "./test-utils/svg-geometry.ts";
+import {
+  attribute, childrenOf, exactlyOne, numberAttribute, readRect, readSvg, readWirePath, type WireCommand,
+} from "./test-utils/read-svg.ts";
+import { renderFixture } from "./test-utils/render-fixture.ts";
 import { repoRoot } from "./source-files.ts";
 
-const rect = (x: number, y: number, w: number, h: number, extra = ""): string =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fp-obj-fill)" ${extra}/>`;
-const wire = (d: string, arrow = true): string =>
-  `<g class="edge"><path d="${d}"${arrow ? ' marker-end="url(#arrowFilled)"' : ""}/></g>`;
-const svgOf = (...body: string[]): string =>
-  `<svg>${rect(0, 0, 400, 200)}${body.join("")}</svg>`;
-const kinds = (findings: readonly Finding[]): string[] => [...new Set(findings.map(f => f.kind))];
+const fixture = async (file: string): Promise<Element> => readSvg(await renderFixture(join(repoRoot, "docs", file)));
+const select = (svg: Element, selector: string): Element[] => Array.from(svg.querySelectorAll(selector));
+const labelled = (elements: readonly Element[], label: string): Element[] =>
+  elements.filter(element => childrenOf(element, "text").some(text => text.textContent === label));
+const groupWithLabel = (svg: Element, selector: string, label: string): Element =>
+  exactlyOne(labelled(select(svg, selector), label), `${selector} labelled "${label}"`);
+const boundsOf = (group: Element) => readRect(exactlyOne(childrenOf(group, "rect"), "rectangle in SVG group"));
+const centreY = ({ y, h }: { y: number; h: number }): number => y + h / 2;
+const pathOf = (edge: Element): Element => exactlyOne(childrenOf(edge, "path"), "path in edge group");
+const edges = (svg: Element): Element[] => select(svg, "g.edge");
+const commandsOf = (edge: Element): WireCommand[] => readWirePath(pathOf(edge));
+const verticesOf = (commands: readonly WireCommand[]): Point[] =>
+  commands.flatMap(command => command.kind === "Q" ? [command.control, command.end] : [command.end]);
+
+function isStraightOn(commands: readonly WireCommand[], axis: 0 | 1): boolean {
+  const [start, end] = commands;
+  return commands.length === 2 && start?.kind === "M" && end?.kind === "L" && start.end[axis] === end.end[axis];
+}
+
+function horizontalRun(edge: Element): { start: Point; end: Point } {
+  const commands = commandsOf(edge);
+  const [start, end] = commands;
+  if (!start || !end || !isStraightOn(commands, 1)) {
+    throw new Error(`Expected one horizontal segment: ${attribute(pathOf(edge), "d")}`);
+  }
+  return { start: start.end, end: end.end };
+}
 
 it("makes the map example taller and centres its result between two straight input wires", async () => {
-  const file = path.join(repoRoot, "docs/05-higher-order-functions/map-example.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "map-example");
-  const middle = (pattern: RegExp) => {
-    const [, top, height] = pattern.exec(svg) ?? [];
-    return Number(top) + Number(height) / 2;
-  };
-  const action = /<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)" rx="12"/;
-  const centre = middle(action);
-  const pin = middle(/class="pin pin-out">\s*<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"/);
-  const result = middle(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"[^>]*\/>\s*<text[^>]+>\[1, 4, 9\]/);
-  const wires = [...svg.matchAll(/<g class="edge(?: hof-edge)?">\s*<path d="([^"]+)"/g)]
-    .map(([, d]) => Number(/^M[\d.]+,([\d.]+) L[\d.]+,\1$/.exec(d ?? "")?.[1]));
+  const svg = await fixture("05-higher-order-functions/map-example.sysml");
+  const action = exactlyOne(select(svg, ".action-node"), "action node");
+  const actionBounds = boundsOf(action);
+  const centre = centreY(actionBounds);
+  const pin = boundsOf(exactlyOne(childrenOf(action, ".pin-out"), "output pin"));
+  const result = boundsOf(groupWithLabel(svg, ".object-node", "[1, 4, 9]"));
 
-  expect(Number(action.exec(svg)?.[2])).toBeGreaterThan(ACTION_H);
-  expect(wires).toHaveLength(3);
-  const [upper, lower, output] = wires;
+  expect(actionBounds.h).toBeGreaterThan(ACTION_H);
+  const runs = edges(svg).map(horizontalRun);
+  expect(runs).toHaveLength(3);
+  const inputs = runs.filter(({ end }) => end[0] < pin.x);
+  expect(inputs).toHaveLength(2);
+  const upper = Math.min(...inputs.map(({ start }) => start[1]));
+  const lower = Math.max(...inputs.map(({ start }) => start[1]));
+  const output = exactlyOne(runs.filter(({ start }) => start[0] >= pin.x), "output wire");
   expect(upper).toBeLessThan(centre);
   expect(lower).toBeGreaterThan(centre);
-  expect((upper! + lower!) / 2).toBeCloseTo(centre);
-  expect([output, pin, result]).toEqual([centre, centre, centre]);
+  expect((upper + lower) / 2).toBeCloseTo(centre);
+  expect([output.start[1], centreY(pin), centreY(result)]).toEqual([centre, centre, centre]);
 });
-it("straightens the element, shape, and results wires in the map IBD", async () => {
-  const file = path.join(repoRoot, "docs/05-higher-order-functions/map-ibd.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "map-ibd");
 
-  ["each element", "shape", "results"].forEach(label => {
-    const wire = new RegExp(`<path d="([^"]+)"[^>]+/>\\s*<text[^>]+>${label}</text>`).exec(svg);
-    expect(wire?.[1], label).toMatch(/^M[\d.]+,([\d.]+) L[\d.]+,\1$/);
+it.each([
+  { name: "map IBD", file: "05-higher-order-functions/map-ibd.sysml", labels: ["each element", "shape", "results"] },
+  { name: "writer IBD", file: "monads/writer/writer-ibd.sysml", labels: ["value", "log bypasses f", "result + new log"] },
+])("keeps the labelled wires straight in the $name", async ({ file, labels }) => {
+  const svg = await fixture(file);
+  labels.forEach(label => {
+    const edge = groupWithLabel(svg, ".edge", label);
+    expect(isStraightOn(commandsOf(edge), 1), label).toBe(true);
   });
 });
-it("gives single-input sibling actions fed by the same object equal widths", async () => {
-  const file = path.join(repoRoot, "docs/30-observable-effects/observable-effects-motivation.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "observable-effects-motivation");
-  const widths = svg.split('<g class="action-node">').slice(1)
-    .map(block => /<rect [^>]*width="([\d.]+)"[^>]*rx="12"/.exec(block)?.[1]);
 
+it("gives single-input sibling actions fed by the same object equal widths", async () => {
+  const svg = await fixture("30-observable-effects/observable-effects-motivation.sysml");
+  const widths = select(svg, ".action-node").map(action => boundsOf(action).w);
   expect(widths).toHaveLength(2);
-  expect(widths[0]).toBe(widths[1]);
+  expect(new Set(widths).size).toBe(1);
 });
 
 it("aligns concurrency's parallel rows into equal-width columns", async () => {
-  const file = path.join(repoRoot, "docs/24-concurrency/concurrency-motivation.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "concurrency-motivation");
-  const actions = svg.split('<g class="action-node">').slice(1)
-    .map(block => /<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/.exec(block)?.slice(1, 3).join("/"));
-
+  const svg = await fixture("24-concurrency/concurrency-motivation.sysml");
+  const actions = select(svg, ".action-node").map(boundsOf);
   expect(actions).toHaveLength(4);
-  expect(new Set(actions).size).toBe(1);
+  expect(new Set(actions.map(({ x }) => x)).size).toBe(1);
+  expect(new Set(actions.map(({ w }) => w)).size).toBe(1);
 });
 
 it("moves a vertical wire label off lane headers and blocks", async () => {
-  const file = path.join(repoRoot, "docs/monads/maybe/maybe-motivation-with.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "maybe-motivation-with");
-  const label = /<text x="([\d.]+)" y="([\d.]+)" text-anchor="start"[^>]*>\s*Maybe String<\/text>/.exec(svg);
-  const boxes = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
-    .map(([, x, y, w, h]) => ({ x: Number(x), y: Number(y), w: Number(w), h: Number(h) }));
-  const [x, y] = [Number(label?.[1]), Number(label?.[2])];
-
-  expect(label).not.toBeNull();
-  expect(boxes.filter(b => b.h > 10 && b.h < 60 && b.x < x + 60 && x < b.x + b.w && b.y < y + 5 && y - 5 < b.y + b.h))
-    .toEqual([]);
+  const svg = await fixture("monads/maybe/maybe-motivation-with.sysml");
+  const label = exactlyOne(select(svg, '.edge > text[text-anchor="start"]')
+    .filter(text => text.textContent.trim() === "Maybe String"), "start-aligned Maybe String wire label");
+  const x = numberAttribute(label, "x");
+  const y = numberAttribute(label, "y");
+  const blockers = select(svg, ".action-node > rect, .object-node > rect, .swimlane > rect")
+    .map(readRect).filter(box => box.h > 10 && box.h < 60);
+  expect(blockers.filter(b => b.x < x + 60 && x < b.x + b.w && b.y < y + 5 && y - 5 < b.y + b.h)).toEqual([]);
 });
 
 it("fits both pick blocks to straight wires and centres the results below the lane headers", async () => {
-  const file = path.join(repoRoot, "docs/10-lazy-evaluation/lazy-evaluation.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "lazy-evaluation");
-
-  const wires = [...svg.matchAll(/<g class="edge">\s*<path d="([^"]+)"/g)];
+  const svg = await fixture("10-lazy-evaluation/lazy-evaluation.sysml");
+  const wires = edges(svg);
   expect(wires).toHaveLength(7);
-  wires.forEach(([, d]) => {
-    const [, start, , end] = /^M([\d.]+),([\d.]+) L([\d.]+),\2$/.exec(d ?? "") ?? [];
-    expect(Number(end), d).toBeGreaterThan(Number(start));
+  wires.map(horizontalRun).forEach(({ start, end }) => {
+    expect(end[0]).toBeGreaterThan(start[0]);
   });
 
-  const rectBounds = '<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="([^"]+)"';
-  const blocks = (label: string) => [...svg.matchAll(new RegExp(
-    `${rectBounds}[^>]*\\/>\\s*<text[^>]+>${label}</text>`, "g",
-  ))].map(([, top, height]) => ({ y: Number(top) + Number(height) / 2, h: Number(height) }));
-  const laneCentres = ["eager", "lazy"].map(lane => {
-    const [, top, height, , header] = new RegExp(
-      `class="swimlane lane-${lane}">\\s*${rectBounds}[^>]*\\/>\\s*${rectBounds}`,
-    ).exec(svg) ?? [];
-    return Number(top) + (Number(height) + Number(header)) / 2;
-  });
-
-  const picks = blocks("pick");
-  picks.forEach(pick => {
-    expect(pick.h).toBeGreaterThan(ACTION_H);
-  });
-  expect(picks.map(pick => pick.y)).toEqual(laneCentres);
-  expect(blocks("2").map(result => result.y)).toEqual(laneCentres);
-  expect(blocks("force: 1 \\+ 1").map(force => force.y)).toEqual([laneCentres[1]]);
+  const laneCentre = (id: string) => {
+    const lane = exactlyOne(select(svg, `.lane-${id}`), `${id} lane`);
+    const [body, header] = childrenOf(lane, "rect").map(readRect);
+    if (!body || !header) throw new Error(`Missing body or header in ${id} lane`);
+    return centreY(body) + header.h / 2;
+  };
+  const eagerCentre = laneCentre("eager");
+  const lazyCentre = laneCentre("lazy");
+  const picks = labelled(select(svg, ".action-node"), "pick").map(boundsOf);
+  picks.forEach(pick => { expect(pick.h).toBeGreaterThan(ACTION_H); });
+  expect(picks.map(centreY)).toEqual([eagerCentre, lazyCentre]);
+  expect(labelled(select(svg, ".object-node"), "2").map(boundsOf).map(centreY)).toEqual([eagerCentre, lazyCentre]);
+  expect(centreY(boundsOf(groupWithLabel(svg, ".action-node", "force: 1 + 1")))).toBe(lazyCentre);
 });
 
 it("levels a lone action's output with the stacked value it feeds", async () => {
-  const file = path.join(repoRoot, "docs/11-semigroup-monoid/semigroup-associativity.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "semigroup-associativity");
-
-  const wires = [...svg.matchAll(/<g class="edge">\s*<path d="([^"]+)"/g)].map(([, d]) => d ?? "");
-  const bent = wires.filter(d => !/^M[\d.]+,([\d.]+) L[\d.]+,\1$/.test(d));
+  const svg = await fixture("11-semigroup-monoid/semigroup-associativity.sysml");
+  const wires = edges(svg).map(commandsOf);
   expect(wires).toHaveLength(14);
-  expect(bent).toHaveLength(1);
+  expect(wires.filter(commands => !isStraightOn(commands, 1))).toHaveLength(1);
 });
 
-it("drops the property and the failing branch straight into their lanes", async () => {
-  const dir = path.join(repoRoot, "docs/12-property-based-testing");
-  const wiresOf = async (name: string) => {
-    const svg = await modelToSvg(parse(fs.readFileSync(path.join(dir, `${name}.sysml`), "utf8")), name);
-    return [...svg.matchAll(/<g class="edge[^"]*">\s*<path d="([^"]+)"/g)].map(([, d]) => d ?? "");
-  };
-  const isVertical = (d: string) => /^M([\d.]+),[\d.]+ L\1,[\d.]+$/.test(d);
-
-  // property → check and decision → shrink
-  expect((await wiresOf("property-based-testing")).filter(isVertical)).toHaveLength(2);
-  // property → generate
-  expect((await wiresOf("property-based-testing-motivation")).filter(isVertical)).toHaveLength(1);
-});
-
-it("straightens writer's log bypass once the result wire frees its pin slot", async () => {
-  const file = path.join(repoRoot, "docs/monads/writer/writer-ibd.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "writer-ibd");
-
-  ["value", "log bypasses f", "result + new log"].forEach(label => {
-    const wire = new RegExp(`<path d="([^"]+)"[^>]+/>\\s*<text[^>]+>${label.replace("+", "\\+")}</text>`).exec(svg);
-    expect(wire?.[1], label).toMatch(/^M[\d.]+,([\d.]+) L[\d.]+,\1$/);
-  });
+it.each([
+  { name: "property-based-testing", expected: 2 }, // property → check, decision → shrink
+  { name: "property-based-testing-motivation", expected: 1 }, // property → generate
+])("keeps $expected straight lane drops in $name", async ({ name, expected }) => {
+  const svg = await fixture(`12-property-based-testing/${name}.sysml`);
+  expect(edges(svg).map(commandsOf).filter(commands => isStraightOn(commands, 0))).toHaveLength(expected);
 });
 
 it("centres uncurry's input pin pairs and keeps the bypass label clear of stage1", async () => {
-  const file = path.join(repoRoot, "docs/06-currying/uncurry-ibd.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "uncurry-ibd");
-  const stages = svg.split('<g class="action-node">').slice(2);
-  expect(stages).toHaveLength(2);
-  stages.forEach(stage => {
-    const [, left, top, width, height] = /<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/
-      .exec(stage) ?? [];
-    const x = Number(left), y = Number(top), w = Number(width), h = Number(height);
-    const inputs = [...stage.matchAll(/class="pin pin-in">\s*<rect x="[^"]+" y="([^"]+)"/g)]
-      .map(pin => Number(pin[1]) + 4);
-    expect(inputs).toHaveLength(2);
-    expect(Math.min(...inputs) - y).toBeCloseTo(y + h - Math.max(...inputs));
-    expect(Math.min(...inputs) - y).toBeGreaterThanOrEqual(12);
-    if (stage.includes("stage1 : g a")) {
-      const labelX = Number(/<text x="([^"]+)"[^>]+>2nd argument<\/text>/.exec(svg)?.[1]);
-      expect(Math.max(x - labelX, labelX - (x + w))).toBeGreaterThanOrEqual(34);
-    }
+  const svg = await fixture("06-currying/uncurry-ibd.sysml");
+  const first = groupWithLabel(svg, ".action-node", "stage1 : g a");
+  const second = groupWithLabel(svg, ".action-node", "stage2 : (g a) b");
+  [first, second].forEach(stage => {
+    const box = boundsOf(stage);
+    const ys = childrenOf(stage, ".pin-in").map(boundsOf).map(centreY);
+    expect(ys).toHaveLength(2);
+    const topGap = Math.min(...ys) - box.y;
+    expect(topGap).toBeCloseTo(box.y + box.h - Math.max(...ys));
+    expect(topGap).toBeGreaterThanOrEqual(12);
   });
+  const { x, w } = boundsOf(first);
+  const bypass = groupWithLabel(svg, ".edge", "2nd argument");
+  const labelX = numberAttribute(exactlyOne(childrenOf(bypass, "text"), "bypass label"), "x");
+  expect(Math.max(x - labelX, labelX - (x + w))).toBeGreaterThanOrEqual(34);
 });
 
 it("aligns traversal's parallel actions and keeps the transform wire above the optic wire", async () => {
-  const file = path.join(repoRoot, "docs/optics/traversal/traversal.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "traversal");
-  const [collect, modify] = svg.split('<g class="action-node">').slice(1);
-  const bounds = (block: string | undefined) => /<rect x="([^"]+)" y="[^"]+" width="([^"]+)"/.exec(block ?? "");
-  const collectBounds = bounds(collect), modifyBounds = bounds(modify);
-  expect(collectBounds?.slice(1)).toEqual(modifyBounds?.slice(1));
-  expect(collectBounds).not.toBeNull();
+  const svg = await fixture("optics/traversal/traversal.sysml");
+  const collect = boundsOf(groupWithLabel(svg, ".action-node", "collect"));
+  const modify = groupWithLabel(svg, ".action-node", "modify");
+  const modifyBounds = boundsOf(modify);
+  expect([collect.x, collect.w]).toEqual([modifyBounds.x, modifyBounds.w]);
 
-  const pinY = (name: string) => Number(new RegExp(
-    `<rect [^>]+/>\\s*<text [^>]* y="([^"]+)"[^>]*>${name}</text>`,
-  ).exec(modify ?? "")?.[1]);
-  const wireYs = (label: string) => [...svg.matchAll(new RegExp(
-    `<path d="([^"]+)"[^>]+/>\\s*<text[^>]+>${label}</text>`, "g",
-  ))].map(wire => [...wire[1]!.matchAll(/,([\d.]+)/g)].map(point => Number(point[1])));
-  const transform = wireYs("A ⟶ A").find(ys => ys.at(-1) === pinY("transform"));
-  const optic = wireYs("Traversal S A").find(ys => ys.at(-1) === pinY("optic"));
-  expect(transform).toBeDefined();
-  expect(optic).toBeDefined();
-  expect(Math.max(...(transform ?? []))).toBeLessThan(Math.min(...(optic ?? [])));
+  const wireInto = (label: string, pinName: string): Point[] => {
+    const pin = groupWithLabel(modify, ".pin-in", pinName);
+    const y = centreY(boundsOf(pin));
+    const wires = labelled(edges(svg), label).map(commandsOf).map(verticesOf);
+    return exactlyOne(wires.filter(points => points.at(-1)?.[1] === y), `wire "${label}" into ${pinName}`);
+  };
+  const transform = wireInto("A ⟶ A", "transform");
+  const optic = wireInto("Traversal S A", "optic");
+  expect(Math.max(...transform.map(([, y]) => y))).toBeLessThan(Math.min(...optic.map(([, y]) => y)));
 
-  const feeds = [...svg.matchAll(/<path d="([^"]+)"[^>]+marker-end[^>]+\/>\s*<text[^>]+>(Traversal S A|A ⟶ A|S)<\/text>/g)];
-  expect(feeds.map(feed => (feed[1]?.match(/Q/g) ?? []).length).sort()).toEqual([0, 2, 2, 2, 2]);
-  expect(svg.match(/class="wire-jump"/g)).toHaveLength(1);
-  expect(svg).toMatch(/<path [^>]+ mask="url\(#wire-underpass-\d+\)"/);
+  const feeds = ["Traversal S A", "A ⟶ A", "S"].flatMap(label => labelled(edges(svg), label))
+    .filter(edge => pathOf(edge).hasAttribute("marker-end"));
+  expect(feeds.map(edge => commandsOf(edge).filter(command => command.kind === "Q").length).toSorted())
+    .toEqual([0, 2, 2, 2, 2]);
+  expect(select(svg, ".edge > path.wire-jump")).toHaveLength(1);
+  expect(select(svg, '.edge > path[mask^="url(#wire-underpass-"]')).not.toHaveLength(0);
 });
 
 it("keeps fold's stop feeds uncrossed even when their source heights suggest the opposite pin order", async () => {
-  const file = path.join(repoRoot, "docs/16-fold/fold-ibd.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "fold-ibd");
-  const actions = svg.split('<g class="action-node">');
-  const split = actions.find(action => action.includes("split : case xs of")) ?? "";
-  const stop = actions.find(action => action.includes("stop : return acc")) ?? "";
-  const outputs = [...split.matchAll(/class="pin pin-out">\s*<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"[^>]*\/>\s*<text[^>]+>([^<]+)<\/text>/g)];
-  expect(outputs.map(pin => pin[5])).toEqual(["x", "rest", "nil"]);
-  const [, outX, outY, outW, outH] = outputs.at(-1) ?? [];
-  const [, inX] = /class="pin pin-in">\s*<rect x="([^"]+)" y="[^"]+" width="[^"]+" height="[^"]+"[^>]*\/>\s*<text[^>]+>nil<\/text>/.exec(stop) ?? [];
+  const svg = await fixture("16-fold/fold-ibd.sysml");
+  const split = groupWithLabel(svg, ".action-node", "split : case xs of");
+  const stop = groupWithLabel(svg, ".action-node", "stop : return acc");
+  const pinLabels = (node: Element, selector: string) => childrenOf(node, selector)
+    .flatMap(pin => childrenOf(pin, "text").map(text => text.textContent));
+  expect(pinLabels(split, ".pin-out")).toEqual(["x", "rest", "nil"]);
+  expect(pinLabels(stop, ".pin-in")).toEqual(["nil", "acc"]);
 
-  const stopInputs = [...stop.matchAll(/class="pin pin-in">([\s\S]*?)<\/g>/g)].map(pin => ({
-    y: Number(/<text[^>]+ y="([^"]+)"/.exec(pin[1] ?? "")?.[1]),
-    name: />([^<>]+)<\/text>/.exec(pin[1] ?? "")?.[1],
-  }));
-  expect(stopInputs.map(pin => pin.name)).toEqual(["nil", "acc"]);
-  const labelledEnds = (label: string) => [...svg.matchAll(new RegExp(
-    `<path d="([^"]+)"[^>]+marker-end[^>]+\\/>\\s*<text[^>]+>${label}<\\/text>`, "g",
-  ))].map(match => {
-    return [...(match[1] ?? "").matchAll(/([\d.]+),([\d.]+)/g)]
-      .map(point => ({ x: Number(point[1]), y: Number(point[2]) }));
-  });
-  const [empty] = labelledEnds("empty");
-  const sourceX = Number(outX) + Number(outW), nilY = stopInputs[0]!.y;
-  expect(empty).toEqual([{ x: sourceX, y: Number(outY) + Number(outH) / 2 }, { x: Number(inX) - ARROW_DEPTH, y: nilY }]);
-  const accumulator = labelledEnds("accumulator").find(points => points.at(-1)?.y === stopInputs[1]!.y);
-  expect(accumulator).toBeDefined();
-  expect(accumulator?.[0]?.y).toBeLessThan(nilY);
-  expect(Math.min(...(accumulator ?? []).filter(point => point.x >= sourceX).map(point => point.y)))
-    .toBeGreaterThan(nilY);
+  const outNil = boundsOf(groupWithLabel(split, ".pin-out", "nil"));
+  const inNil = boundsOf(groupWithLabel(stop, ".pin-in", "nil"));
+  const inAcc = boundsOf(groupWithLabel(stop, ".pin-in", "acc"));
+  const sourceX = outNil.x + outNil.w;
+  const nilY = centreY(inNil);
+  const empty = groupWithLabel(svg, ".edge", "empty");
+  expect(pathOf(empty).hasAttribute("marker-end")).toBe(true);
+  expect(horizontalRun(empty)).toEqual({ start: [sourceX, centreY(outNil)], end: [inNil.x - ARROW_DEPTH, nilY] });
+
+  const accumulators = labelled(edges(svg), "accumulator").filter(edge => pathOf(edge).hasAttribute("marker-end"))
+    .map(commandsOf).map(verticesOf);
+  const accumulator = exactlyOne(accumulators.filter(points => points.at(-1)?.[1] === centreY(inAcc)), "wire into acc");
+  expect(accumulator[0]?.[1]).toBeLessThan(nilY);
+  const afterSource = accumulator.filter(([x]) => x >= sourceX);
+  expect(afterSource.length).toBeGreaterThan(0);
+  expect(Math.min(...afterSource.map(([, y]) => y))).toBeGreaterThan(nilY);
 });
 
 it("routes fold step 2's accumulator straight into b, to the right of a", async () => {
-  const file = path.join(repoRoot, "docs/16-fold/fold.sysml");
-  const svg = await modelToSvg(parse(fs.readFileSync(file, "utf8")), "fold");
-  const step = svg.split('<g class="action-node">').find(block => block.includes(">step2</text>")) ?? "";
-  const input = (pin: string) => new RegExp(
-    `<rect x="([^"]+)" y="([^"]+)" width="([^"]+)"[^>]*\\/>\\s*<text[^>]+>${pin}<\\/text>`,
-  ).exec(step);
-  const a = input("a"), b = input("b");
-  expect(Number(a?.[1])).toBeLessThan(Number(b?.[1]));
-  const x = (Number(b?.[1]) + Number(b?.[3]) / 2).toFixed(1);
-  const endY = (Number(b?.[2]) - ARROW_DEPTH).toFixed(1);
-  expect(svg).toMatch(new RegExp(`<path d="M${x},[\\d.]+ L${x},${endY}"[^>]+marker-end="url\\(#arrowFilled\\)"`));
+  const svg = await fixture("16-fold/fold.sysml");
+  const step = groupWithLabel(svg, ".action-node", "step2");
+  const a = boundsOf(groupWithLabel(step, ".pin-in", "a"));
+  const b = boundsOf(groupWithLabel(step, ".pin-in", "b"));
+  expect(a.x).toBeLessThan(b.x);
+  const x = Number((b.x + b.w / 2).toFixed(1));
+  const endY = Number((b.y - ARROW_DEPTH).toFixed(1));
+  const feeds = edges(svg).filter(edge => pathOf(edge).getAttribute("marker-end") === "url(#arrowFilled)")
+    .map(commandsOf);
+  expect(feeds.some(commands => isStraightOn(commands, 0) &&
+    commands[0]?.end[0] === x && commands[1]?.end[1] === endY)).toBe(true);
 });
+
+const rect = (x: number, y: number, w: number, h: number): string =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fp-obj-fill)"/>`;
+const wire = (d: string): string =>
+  `<g class="edge"><path d="${d}" marker-end="url(#arrowFilled)"/></g>`;
+const svgOf = (...body: string[]): string =>
+  `<svg>${rect(0, 0, 400, 200)}${body.join("")}</svg>`;
+const kinds = (findings: readonly Finding[]): string[] => [...new Set(findings.map(f => f.kind))];
 
 // Node A at x 0..60, node B at x 200..260, both y 40..80. A wire from (60,60)
 // to B's left border ends its path 12 before the tip at x = 200.

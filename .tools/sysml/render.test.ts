@@ -10,20 +10,11 @@
  *   npx vitest run -u
  */
 
-import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parse } from "./parser.ts";
-import { modelToSvg } from "./render/index.ts";
 import { findSysmlFiles, repoRoot } from "./source-files.ts";
 import { auditSvg } from "./test-utils/svg-geometry.ts";
-
-async function render(file: string): Promise<string> {
-  const src    = fs.readFileSync(file, "utf8");
-  const base   = path.basename(file, ".sysml");
-  const model  = parse(src);
-  return modelToSvg(model, base);
-}
+import { renderFixture } from "./test-utils/render-fixture.ts";
 
 describe("SysML → SVG snapshots", () => {
   const files = findSysmlFiles();
@@ -37,7 +28,7 @@ describe("SysML → SVG snapshots", () => {
   files.forEach(file => {
     const rel = path.relative(repoRoot, file);
     it(rel, async () => {
-      const svg = await render(file);
+      const svg = await renderFixture(file);
       expect(auditSvg(svg).map(finding => `${finding.kind}: ${finding.detail}`)).toEqual([]);
       const snapshotPath = file.replace(/\.sysml$/, ".svg");
       await expect(svg).toMatchFileSnapshot(snapshotPath);
