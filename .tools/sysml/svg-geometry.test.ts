@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import type { Point } from "./lib/geometry.ts";
-import { ACTION_H, ARROW_DEPTH } from "./types.ts";
+import { overlap, type Point } from "./lib/geometry.ts";
+import { ACTION_H, ARROW_DEPTH, COL } from "./types.ts";
 import {
   attribute, childrenOf, exactlyOne, numberAttribute, readRect, readSvg, readWirePath, wireVertices, type WireCommand,
 } from "./test-utils/read-svg.ts";
@@ -83,14 +83,22 @@ it("aligns concurrency's parallel rows into equal-width columns", async () => {
 });
 
 it("moves a vertical wire label off lane headers and blocks", async () => {
+  const approximateLabelWidth = 60;
+  const approximateLabelHeight = 10;
   const svg = await fixture("monads/maybe/maybe-motivation-with.sysml");
   const label = exactlyOne(select(svg, '.edge > text[text-anchor="start"]')
     .filter(text => text.textContent.trim() === "Maybe String"), "start-aligned Maybe String wire label");
   const x = numberAttribute(label, "x");
   const y = numberAttribute(label, "y");
-  const blockers = select(svg, ".action-node > rect, .object-node > rect, .swimlane > rect")
-    .map(readRect).filter(box => box.h > 10 && box.h < 60);
-  expect(blockers.filter(b => b.x < x + 60 && x < b.x + b.w && b.y < y + 5 && y - 5 < b.y + b.h)).toEqual([]);
+  const labelBounds = {
+    x0: x, x1: x + approximateLabelWidth,
+    y0: y - approximateLabelHeight / 2, y1: y + approximateLabelHeight / 2,
+  };
+  const headers = select(svg, `.swimlane > rect[fill="${COL.laneHeader}"]`);
+  expect(headers).not.toHaveLength(0);
+  const blocks = select(svg, ".action-node > rect, .object-node > rect");
+  const blockers = [...headers, ...blocks].map(readRect);
+  expect(blockers.filter(({ x, y, w, h }) => overlap(labelBounds, { x0: x, x1: x + w, y0: y, y1: y + h }))).toEqual([]);
 });
 
 it("fits both pick blocks to straight wires and centres the results below the lane headers", async () => {
@@ -132,6 +140,8 @@ it.each([
 });
 
 it("centres uncurry's input pin pairs and keeps the bypass label clear of stage1", async () => {
+  const minPinEdgeClearance = 12;
+  const minBypassAnchorClearance = 34;
   const svg = await fixture("06-currying/uncurry-ibd.sysml");
   const first = groupWithLabel(svg, ".action-node", "stage1 : g a");
   const second = groupWithLabel(svg, ".action-node", "stage2 : (g a) b");
@@ -141,12 +151,12 @@ it("centres uncurry's input pin pairs and keeps the bypass label clear of stage1
     expect(ys).toHaveLength(2);
     const topGap = Math.min(...ys) - box.y;
     expect(topGap).toBeCloseTo(box.y + box.h - Math.max(...ys));
-    expect(topGap).toBeGreaterThanOrEqual(12);
+    expect(topGap).toBeGreaterThanOrEqual(minPinEdgeClearance);
   });
   const { x, w } = boundsOf(first);
   const bypass = groupWithLabel(svg, ".edge", "2nd argument");
   const labelX = numberAttribute(exactlyOne(childrenOf(bypass, "text"), "bypass label"), "x");
-  expect(Math.max(x - labelX, labelX - (x + w))).toBeGreaterThanOrEqual(34);
+  expect(Math.max(x - labelX, labelX - (x + w))).toBeGreaterThanOrEqual(minBypassAnchorClearance);
 });
 
 it("aligns traversal's parallel actions and keeps the transform wire above the optic wire", async () => {
