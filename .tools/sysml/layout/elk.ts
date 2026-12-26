@@ -159,6 +159,27 @@ export interface ControlNodePorts {
   readonly targetPorts: ReadonlyMap<number, string>;
 }
 
+export interface ActionIncidentEdges {
+  readonly dataIn: boolean;
+  readonly dataOut: boolean;
+  readonly controlIndexes: readonly number[];
+}
+
+export function actionIncidentEdges(nodeId: string, ctx: LayoutContext): ActionIncidentEdges {
+  const incoming = ctx.incomingEdges.get(nodeId) ?? [];
+  const outgoing = ctx.outgoingEdges.get(nodeId) ?? [];
+  const controlIndexes = [...new Set(
+    [...incoming, ...outgoing]
+      .filter(({ edge }) => isControlFlow(edge))
+      .map(({ index }) => index),
+  )].sort((a, b) => a - b);
+  return {
+    dataIn: incoming.some(({ edge }) => isObjectFlow(edge)),
+    dataOut: outgoing.some(({ edge }) => isObjectFlow(edge)),
+    controlIndexes,
+  };
+}
+
 interface PortAssignment {
   readonly edgeIndex: number;
   readonly portId: string;
@@ -366,13 +387,10 @@ function buildElkGraph(
     // no object flow uses the node's flow-facing side, a pure sequence keeps
     // that side instead, so `first a then b` chains read straight.
     const crossSide = ctx.rankdir === "TB" ? flowSides.nextLane : flowSides.previousLane;
-    const dataOut = edges.some(e => isObjectFlow(e) && e.from === n.id);
-    const dataIn = edges.some(e => isObjectFlow(e) && e.to === n.id);
+    const { dataIn, dataOut, controlIndexes } = actionIncidentEdges(n.id, ctx);
     const controlSide = (e: GEdge): Side => e.from === n.id
       ? (dataOut ? crossSide : outSide)
       : (dataIn ? crossSide : inSide);
-    const controlPorts = edges.flatMap((e, i) =>
-      isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
     const position = ({ side, index, total }: PinSlot) => {
       if (n.pinGap === undefined) return {};
@@ -383,7 +401,7 @@ function buildElkGraph(
     return {
       id: n.id,
       width: n.w, height: n.h,
-      ports: [...controlPorts.map((edgeIndex, k): ElkPort => ({
+      ports: [...controlIndexes.map((edgeIndex, k): ElkPort => ({
         id: controlPortIdOf(n.id, edgeIndex),
         width: 0, height: 0,
         layoutOptions: {

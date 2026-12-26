@@ -10,7 +10,7 @@ import { snapDecisionMergeEdges, straightenLaneEdges } from "./layout/edge-paths
 import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
-  applyElkPositions, buildRootLayoutOptions, controlNodePorts, extractRoutedEdges, parallelComponents, runElk,
+  actionIncidentEdges, applyElkPositions, buildRootLayoutOptions, controlNodePorts, extractRoutedEdges, parallelComponents, runElk,
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
@@ -35,6 +35,44 @@ function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
+
+describe("actionIncidentEdges", () => {
+  it("deduplicates a self-loop and preserves edge-index ordering", () => {
+    const edges: GEdge[] = [
+      makeEdge({ from: "other", to: "act" }),
+      makeEdge({ from: "act", to: "act" }),
+      makeEdge({ from: "act", to: "other" }),
+    ];
+    const ctx = buildContext([
+      makeNode({ id: "act" }),
+      makeNode({ id: "other" }),
+    ], edges, "LR", []);
+
+    expect(actionIncidentEdges("act", ctx)).toEqual({
+      dataIn: false,
+      dataOut: false,
+      controlIndexes: [0, 1, 2],
+    });
+  });
+
+  it("detects object flow through the incoming and outgoing indexes", () => {
+    const edges: GEdge[] = [
+      makeObjectEdge({ from: "source", to: "act", dstPin: "x" }),
+      makeObjectEdge({ from: "act", to: "sink", srcPin: "r" }),
+    ];
+    const ctx = buildContext([
+      makeNode({ id: "act", inPins: ["x"], outPins: ["r"] }),
+      makeNode({ id: "source", kind: "object" }),
+      makeNode({ id: "sink", kind: "object" }),
+    ], edges, "LR", []);
+
+    expect(actionIncidentEdges("act", ctx)).toEqual({
+      dataIn: true,
+      dataOut: true,
+      controlIndexes: [],
+    });
+  });
+});
 
 describe("controlNodePorts", () => {
   it("assigns several merge inputs to one physical port", () => {
