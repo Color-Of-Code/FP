@@ -28,10 +28,13 @@ export interface NodeGeometry {
 
 export function pinCaptionBounds({ text, origin: [x, y], alignment, baseline }: TextPlacement): Bounds {
   const width = pinCaptionWidth(text);
-  const x0 = alignment === "end" ? x - width : alignment === "middle" ? x - width / 2 : x;
-  const y0 = baseline === "alphabetic" ? y - PIN_LABEL_FONT_SIZE
-    : baseline === "middle" ? y - PIN_LABEL_FONT_SIZE / 2 : y;
-  const y1 = baseline === "alphabetic" ? y + 2 : y0 + PIN_LABEL_FONT_SIZE;
+  const leftOffset = alignment === "end" ? -width : alignment === "middle" ? -width / 2 : 0;
+  const topOffset = baseline === "alphabetic" ? -PIN_LABEL_FONT_SIZE
+    : baseline === "middle" ? -PIN_LABEL_FONT_SIZE / 2 : 0;
+  const alphabeticDescent = baseline === "alphabetic" ? 2 : 0;
+  const x0 = x + leftOffset;
+  const y0 = y + topOffset;
+  const y1 = y0 + PIN_LABEL_FONT_SIZE + alphabeticDescent;
   return { x0, y0, x1: x0 + width, y1 };
 }
 

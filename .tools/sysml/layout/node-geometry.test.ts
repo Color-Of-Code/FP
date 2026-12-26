@@ -131,6 +131,12 @@ it("centers measured caption bounds on a middle-aligned placement", () => {
   })).toEqual({ x0: 93, y0: 96, x1: 107, y1: 104 });
 });
 
+it("keeps end-aligned captions at their anchor and includes alphabetic descent", () => {
+  expect(pinCaptionBounds({
+    text: "abc", origin: [100, 100], alignment: "end", baseline: "alphabetic",
+  })).toEqual({ x0: 86, y0: 92, x1: 100, y1: 102 });
+});
+
 describe("geometry changes", () => {
   const node = action("a", {
     x: 100, y: 100, w: 80, h: 40, inPins: ["same"], outPins: ["same"],
