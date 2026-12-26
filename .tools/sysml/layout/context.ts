@@ -2,6 +2,7 @@ import { indexBy } from "../lib/fp.ts";
 import { isNoteAttachment, isObjectFlow, type GEdge, type GNode, type ObjectFlowEdge } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
 import { O } from "../lib/fp.ts";
+import { FLOW_SIDES } from "./pin-geometry.ts";
 
 /** Pre-computed lookup tables shared across layout phases. */
 export interface LayoutContext {
@@ -62,7 +63,7 @@ export function buildContext(
   const hasOutgoing = new Set(nonNoteEdges.map(e => e.from));
   const hasIncoming = new Set(nonNoteEdges.map(e => e.to));
   const useLanes = lanes.length > 0;
-  const direction = rankdir === "TB" ? "DOWN" : "RIGHT";
+  const direction = FLOW_SIDES[rankdir].output;
   const laneRankOf = new Map<string, number>(
     lanes.flatMap((l, i) => l.members.map(m => [m, i] as const)),
   );

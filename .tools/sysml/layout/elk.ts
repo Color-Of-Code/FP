@@ -1,9 +1,9 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy } from "../lib/fp.ts";
-import { anchor, SIDE_TANGENT } from "../lib/geometry.ts";
+import { anchor, oppositeSide, SIDE_TANGENT } from "../lib/geometry.ts";
 import {
-  directedPinSlots, defaultPinSide, pinPlacementForSlot, type PinSlot,
+  directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -217,9 +217,10 @@ function buildElkGraph(
 ): ElkGraphInput {
   const { nodeIndex, useLanes } = ctx;
   const mergeIds = new Set([...nodeIndex.values()].filter(n => n.kind === "merge").map(n => n.id));
-  const inSide: Side = ctx.rankdir === "TB" ? "UP" : "LEFT";
-  const outSide: Side = ctx.rankdir === "TB" ? "DOWN" : "RIGHT";
-  const altSide: Side = ctx.rankdir === "TB" ? "RIGHT" : "DOWN";
+  const flowSides = FLOW_SIDES[ctx.rankdir];
+  const inSide = flowSides.input;
+  const outSide = flowSides.output;
+  const altSide = flowSides.nextLane;
 
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
   interface CrossLaneState {
@@ -241,7 +242,7 @@ function buildElkGraph(
     const tr = ctx.laneRankOf.get(e.to);
     if (src?.kind !== "action" || tgt?.kind !== "object" || column === undefined
       || column !== ctx.laneColumnOf.get(e.to) || sr === undefined || tr === undefined || sr === tr) return undefined;
-    return ctx.rankdir === "TB" ? (sr < tr ? "RIGHT" : "LEFT") : (sr < tr ? "DOWN" : "UP");
+    return sr < tr ? flowSides.nextLane : flowSides.previousLane;
   };
 
   /* eslint-disable functional/immutable-data -- local maps build cross-lane indexes in one pass */
@@ -266,9 +267,8 @@ function buildElkGraph(
           const sr = ctx.laneRankOf.get(src.id);
           const tr = ctx.laneRankOf.get(tgt.id);
           if (sr === undefined || tr === undefined || sr === tr) return;
-          const [actSide, objSide]: readonly [Side, Side] = ctx.rankdir === "TB"
-            ? (sr < tr ? ["LEFT", "RIGHT"] : ["RIGHT", "LEFT"])
-            : (sr < tr ? ["UP", "DOWN"] : ["DOWN", "UP"]);
+          const objSide = sr < tr ? flowSides.nextLane : flowSides.previousLane;
+          const actSide = oppositeSide(objSide);
 
           pinSidePatches.set(tgt.id, {
             ...pinSidePatches.get(tgt.id),
@@ -366,12 +366,12 @@ function buildElkGraph(
     // in TB layouts) after any pins there, so they never land on a pin. When
     // no object flow uses the node's flow-facing side, a pure sequence keeps
     // that side instead, so `first a then b` chains read straight.
-    const crossSide: Side = ctx.rankdir === "TB" ? "RIGHT" : "UP";
+    const crossSide = ctx.rankdir === "TB" ? flowSides.nextLane : flowSides.previousLane;
     const dataOut = edges.some(e => isObjectFlow(e) && e.from === n.id);
     const dataIn = edges.some(e => isObjectFlow(e) && e.to === n.id);
     const controlSide = (e: GEdge): Side => e.from === n.id
-      ? (dataOut ? crossSide : ctx.rankdir === "TB" ? "DOWN" : "RIGHT")
-      : (dataIn ? crossSide : ctx.rankdir === "TB" ? "UP" : "LEFT");
+      ? (dataOut ? crossSide : outSide)
+      : (dataIn ? crossSide : inSide);
     const controlPorts = edges.flatMap((e, i) =>
       isControlFlow(e) && (e.from === n.id || e.to === n.id) ? [i] : []);
     const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };

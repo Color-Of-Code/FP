@@ -14,6 +14,28 @@ export type PinDirection = "in" | "out";
 
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
 
+export interface FlowSides {
+  readonly input: Side;
+  readonly output: Side;
+  readonly previousLane: Side;
+  readonly nextLane: Side;
+}
+
+export const FLOW_SIDES = {
+  LR: {
+    input: "LEFT",
+    output: "RIGHT",
+    previousLane: "UP",
+    nextLane: "DOWN",
+  },
+  TB: {
+    input: "UP",
+    output: "DOWN",
+    previousLane: "LEFT",
+    nextLane: "RIGHT",
+  },
+} as const satisfies Record<"LR" | "TB", FlowSides>;
+
 export const pinCenter = (node: Box, placement: PinPlacement): Point =>
   anchor(node, placement.side, placement.offset);
 
@@ -73,8 +95,9 @@ export function pinPlacementForSlot(
 
 /** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
 export function defaultPinSide(direction: PinDirection, rankdir: "LR" | "TB"): Side {
-  if (rankdir === "TB") return direction === "in" ? "UP" : "DOWN";
-  return direction === "in" ? "LEFT" : "RIGHT";
+  return direction === "in"
+    ? FLOW_SIDES[rankdir].input
+    : FLOW_SIDES[rankdir].output;
 }
 
 export interface PinSlot {
