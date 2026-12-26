@@ -154,13 +154,15 @@ describe("geometry changes", () => {
   });
 
   it("matches pins by direction and name and reports a moved pin and its caption", () => {
+    const previous = nodeGeometry(node);
+    const reordered = { ...previous, pins: [...previous.pins].reverse() };
     const moved = {
       ...node,
       pinPlacements: { ...node.pinPlacements!, in: { same: { side: "LEFT" as const, offset: 10 } } },
     };
     const proposed = nodeGeometry(moved);
     const pin = proposed.pins[0]!;
-    const changes = geometryChanges(nodeGeometry(node), proposed);
+    const changes = geometryChanges(reordered, proposed);
     expect(changes).toEqual({
       bodyChanged: false,
       changedPins: [boxOf(pin.box), pin.caption!.bounds],

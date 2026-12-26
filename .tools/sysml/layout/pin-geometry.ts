@@ -12,6 +12,8 @@ import {
 
 export type PinDirection = "in" | "out";
 
+export const pinKey = (direction: PinDirection, name: string): string => `${direction}:${name}`;
+
 type Box = Pick<GNode, "x" | "y" | "w" | "h">;
 
 const PIN_CAPTION_CLEARANCE = 2;
@@ -157,7 +159,7 @@ export function clockwisePinIndexes(
         return b.index - a.index;
       }),
   );
-  return new Map(ordered.map((slot, index) => [`${slot.direction}:${slot.pin}`, index]));
+  return new Map(ordered.map((slot, index) => [pinKey(slot.direction, slot.pin), index]));
 }
 
 export function directedPinSlots(

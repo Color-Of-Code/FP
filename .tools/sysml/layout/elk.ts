@@ -3,7 +3,7 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy, O } from "../lib/fp.ts";
 import { anchor, oppositeSide, SIDE_TANGENT, type CenteredBox, type Size } from "../lib/geometry.ts";
 import {
-  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot,
+  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinKey, pinPlacementForSlot,
   type FlowSides, type PinSlot,
 } from "./pin-geometry.ts";
 import {
@@ -160,7 +160,7 @@ export function actionChild(
       ...position(slot),
       layoutOptions: {
         "port.borderOffset": String(-PIN_SZ / 2),
-        "port.index": String(clockwiseIndexes.get(`${slot.direction}:${slot.pin}`)),
+        "port.index": String(clockwiseIndexes.get(pinKey(slot.direction, slot.pin))),
         "port.side": ELK_SIDE[slot.side],
       },
     }))],

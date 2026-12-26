@@ -1,9 +1,10 @@
 import { boxOf, type Bounds, type CenteredBox } from "../lib/geometry.ts";
+import { indexBy } from "../lib/fp.ts";
 import { pinCaptionWidth, PIN_LABEL_FONT_SIZE } from "../model/measurement.ts";
 import { visiblePinCaption, type GNode } from "../types.ts";
 import {
   directedPinSlots, pinBox, pinCaptionPlacement, placementForSlot, type DirectedPinSlot,
-  type PinDirection, type TextPlacement,
+  pinKey, type PinDirection, type TextPlacement,
 } from "./pin-geometry.ts";
 
 interface CaptionGeometry {
@@ -86,9 +87,9 @@ function changedPinBounds(previous: PinGeometry | undefined, proposed: PinGeomet
 /** Changed pin bounds include their captions; removed geometry cannot cause new collisions. */
 export function geometryChanges(previous: NodeGeometry, proposed: NodeGeometry): GeometryChanges {
   const bodyChanged = !sameBounds(previous.body, proposed.body);
+  const previousPins = indexBy(previous.pins, pin => pinKey(pin.direction, pin.name));
   const changedPins = proposed.pins.flatMap(pin => {
-    const old = previous.pins.find(p => p.direction === pin.direction && p.name === pin.name);
-    return changedPinBounds(old, pin);
+    return changedPinBounds(previousPins.get(pinKey(pin.direction, pin.name)), pin);
   });
   return { bodyChanged, changedPins, changedBounds: bodyChanged ? proposed.visible : changedPins };
 }
