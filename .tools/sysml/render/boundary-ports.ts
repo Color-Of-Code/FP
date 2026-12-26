@@ -5,6 +5,7 @@ import { isNoteAttachment, PIN_SZ } from "../types.ts";
 import { permits } from "../model/directions.ts";
 import { boundaryPortNodeId } from "../model/names.ts";
 import { anchor, square } from "../lib/geometry.ts";
+import { indexBy } from "../lib/fp.ts";
 import { portOn, routeBetween } from "../layout/routing.ts";
 
 export interface BoundaryPortPlacement {
@@ -48,9 +49,9 @@ export function placeBoundaryPorts(
 
   const input = place(inputPorts);
   const output = place(outputPorts);
-  const inputById = new Map(input.map(position => [boundaryPortNodeId(position.port.id), position]));
-  const outputById = new Map(output.map(position => [boundaryPortNodeId(position.port.id), position]));
-  const nodesById = new Map(nodes.map(node => [node.id, node]));
+  const inputById = indexBy(input, position => boundaryPortNodeId(position.port.id));
+  const outputById = indexBy(output, position => boundaryPortNodeId(position.port.id));
+  const nodesById = indexBy(nodes, node => node.id);
   const portAt = (id: string, end: "first" | "last") => {
     const left = inputById.get(id);
     const right = outputById.get(id);

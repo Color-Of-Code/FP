@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { maskFencedCodeBlocks } from "./markdown-fences.ts";
 import { findFiles } from "./sysml/test-utils/fixtures.ts";
-import { E, groupBy, lookup, pipe } from "./sysml/lib/fp.ts";
+import { E, groupBy, indexBy, lookup, pipe } from "./sysml/lib/fp.ts";
 import { diagnosticErrors, errorMessage, NODE_BUDGET } from "./sysml/build/diagnostics.ts";
 import type { Model } from "./sysml/model/ast.ts";
 import { parse } from "./sysml/parser.ts";
@@ -200,7 +200,7 @@ function checkDiagramFiles(
   parseSource: typeof parse,
 ): string[] {
   const analyses = sysml.map((source) => analyzeSysmlSource(repoRoot, source, parseSource));
-  const sourceBySvg = new Map(analyses.map((analysis) => [analysis.svg, analysis]));
+  const sourceBySvg = indexBy(analyses, analysis => analysis.svg);
   const markdownResults = markdown.flatMap((file) => {
     const contents = fs.readFileSync(file, "utf8");
     return parseImages(maskFencedCodeBlocks(contents)).map((image) =>

@@ -5,7 +5,7 @@
 
 import { CstUtils, GrammarUtils, type AstNode, type CstNode } from "langium";
 import * as G from "../generated/ast.ts";
-import { duplicatesBy, fromPairs, isNil, sortBy } from "../lib/fp.ts";
+import { duplicatesBy, fromPairs, indexBy, isNil, sortBy } from "../lib/fp.ts";
 import type {
   ActionBody, ActionDef, ActionUsage, AttributeUsage, ConnectionUsage,
   DecisionNode, DirectedFeature, FlowUsage, ItemUsage, LaneBlock, MergeNode, NodePresentation, NoteUsage,
@@ -238,7 +238,7 @@ function adaptLanes(
   members: readonly (G.ActionBodyMember | G.PartDefMember)[],
 ): LaneBlock[] {
   // The adapters partition nodes by kind; implicit positions follow the original declarations.
-  const byId = new Map(nodes.map(node => [node.id, node]));
+  const byId = indexBy(nodes, node => node.id);
   const orderedNodes = members.flatMap(member => {
     if (!("id" in member) || G.isPinDeclaration(member) || G.isFlowUsage(member) || G.isConnectionUsage(member)) {
       return [];

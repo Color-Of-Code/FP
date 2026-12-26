@@ -458,12 +458,12 @@ export function applyElkPositions(
   nodes: readonly GNode[],
   ctx: LayoutContext,
 ): GNode[] {
-  const childMap = new Map((elkResult.children ?? []).map(c => [c.id, c]));
+  const childMap = indexBy(elkResult.children ?? [], c => c.id);
   return nodes.map(n => {
     const c = childMap.get(n.id);
     if (!c) throw new Error(`ELK result is missing node "${n.id}"`);
     if (!hasCoordinates(c)) throw new Error(`ELK result has invalid position for node "${n.id}"`);
-    const placed = new Map((c.ports ?? []).map(p => [p.id, p]));
+    const placed = indexBy(c.ports ?? [], p => p.id);
     const slots = directedPinSlots(n, ctx.rankdir);
     const solitary = (side: Side): boolean => slots.filter(slot => slot.side === side).length === 1;
     const placementsOf = (direction: "in" | "out") =>
