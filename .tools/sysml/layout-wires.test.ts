@@ -42,8 +42,26 @@ const lastRun = (p: EdgePolyline): number => {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 };
 const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === id)!;
-const close = (a: number, b: number): void => {
-  expect(a).toBeCloseTo(b, 5);
+
+const layoutCrossLaneObject = async (
+  rankdir: "LR" | "TB",
+  sourceLane: "first" | "second",
+) => {
+  const sourceIsFirst = sourceLane === "first";
+  const lanes: LaneSpec[] = [
+    { id: "source", label: "Source", members: sourceIsFirst ? ["Ma"] : ["lift"], memberSlots: [0] },
+    { id: "target", label: "Target", members: sourceIsFirst ? ["lift"] : ["Ma"], memberSlots: [0] },
+  ];
+  const result = await layoutGraph(
+    [node("Ma", "object"), node("lift", "action", { inPins: ["Ma"] })],
+    [flow("Ma", "lift", { dstPin: "Ma" })],
+    rankdir,
+    lanes,
+  );
+  return {
+    source: byId(result.nodes, "Ma"),
+    start: result.routedEdges[0]!.path[0]!,
+  };
 };
 
 it("preserves node clearance when sliding a block to a pin", () => {
@@ -452,8 +470,8 @@ describe("wires meet pins", () => {
     const layout = await lr();
     const anchor = findPinAnchor(byId(layout.nodes, "act"), "in", "y", "LR")!;
     const end = last(requireAt(layout.routedEdges, 0).path);
-    close(end[0], anchor.x);
-    close(end[1], anchor.y);
+    expect(end[0]).toBeCloseTo(anchor.x, 5);
+    expect(end[1]).toBeCloseTo(anchor.y, 5);
   });
 
   it("keeps an unrouted edge without shifting the routes of later edges", async () => {
@@ -465,16 +483,16 @@ describe("wires meet pins", () => {
     expect(requireAt(routedEdges, 0).path).toEqual([]);
     const { path } = requireAt(routedEdges, 1);
     const anchor = findPinAnchor(byId(placed, inbound.to), "in", "y", "LR")!;
-    close(last(path)[0], anchor.x);
-    close(last(path)[1], anchor.y);
+    expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
+    expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
   });
 
   it("starts an output wire on the outer edge of its pin (LR)", async () => {
     const layout = await lr();
     const anchor = findPinAnchor(byId(layout.nodes, "act"), "out", "r", "LR")!;
     const start = first(requireAt(layout.routedEdges, 1).path);
-    close(start[0], anchor.x);
-    close(start[1], anchor.y);
+    expect(start[0]).toBeCloseTo(anchor.x, 5);
+    expect(start[1]).toBeCloseTo(anchor.y, 5);
   });
 
   it("records a center-relative placement for every pin of an action", async () => {
@@ -485,14 +503,14 @@ describe("wires meet pins", () => {
 
   it("centres each pin square on the node border on all four sides", async () => {
     const lrAct = byId((await lr()).nodes, "act");
-    close(pinCenter(lrAct, lrAct.pinPlacements!.in.x!)[0], lrAct.x - lrAct.w / 2);
-    close(pinCenter(lrAct, lrAct.pinPlacements!.out.r!)[0], lrAct.x + lrAct.w / 2);
+    expect(pinCenter(lrAct, lrAct.pinPlacements!.in.x!)[0]).toBeCloseTo(lrAct.x - lrAct.w / 2, 5);
+    expect(pinCenter(lrAct, lrAct.pinPlacements!.out.r!)[0]).toBeCloseTo(lrAct.x + lrAct.w / 2, 5);
 
     const { nodes, edges } = graph();
     const tb = await layoutGraph(nodes, edges, "TB");
     const tbAct = byId(tb.nodes, "act");
-    close(pinCenter(tbAct, tbAct.pinPlacements!.in.x!)[1], tbAct.y - tbAct.h / 2);
-    close(pinCenter(tbAct, tbAct.pinPlacements!.out.r!)[1], tbAct.y + tbAct.h / 2);
+    expect(pinCenter(tbAct, tbAct.pinPlacements!.in.x!)[1]).toBeCloseTo(tbAct.y - tbAct.h / 2, 5);
+    expect(pinCenter(tbAct, tbAct.pinPlacements!.out.r!)[1]).toBeCloseTo(tbAct.y + tbAct.h / 2, 5);
   });
 
   it("keeps the first declared input pin above the second", async () => {
@@ -504,7 +522,7 @@ describe("wires meet pins", () => {
     const nodes = [node("a", "object"), node("act", "action", { inPins: ["x"], outPins: ["r"] }), node("c", "object")];
     const r = await layoutGraph(nodes, [flow("a", "act", { dstPin: "x" }), flow("act", "c", { srcPin: "r" })], "LR");
     const act = byId(r.nodes, "act");
-    close(findPinAnchor(act, "in", "x", "LR")!.y, act.y);
+    expect(findPinAnchor(act, "in", "x", "LR")!.y).toBeCloseTo(act.y, 5);
   });
 
   // In TB layouts ELK routed to the north / south sides while the pins stayed
@@ -517,8 +535,8 @@ describe("wires meet pins", () => {
     expect(act.pinPlacements!.out.r!.side).toBe("DOWN");
     const anchor = findPinAnchor(act, "in", "y", "TB")!;
     const { path } = requireAt(r.routedEdges, 0);
-    close(last(path)[0], anchor.x);
-    close(last(path)[1], anchor.y);
+    expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
+    expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
     expect(last(path)[0]).toBe(requireAt(path, path.length - 2)[0]); // arrives vertically
   });
 
@@ -554,7 +572,7 @@ describe("wires meet nodes without pins", () => {
     const r = await layoutGraph(nodes, [flow("a", "act"), flow("act", "c")], "LR");
     const act = byId(r.nodes, "act");
     const end = last(requireAt(r.routedEdges, 0).path);
-    close(end[0], act.x - act.w / 2);
+    expect(end[0]).toBeCloseTo(act.x - act.w / 2, 5);
     expect(Math.abs(end[1] - act.y)).toBeLessThan(act.h / 2 - 6);
   });
 });
@@ -579,8 +597,8 @@ describe("control-flow wires", () => {
     const r = await layoutGraph(nodes, edges, "LR");
     const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
     const { path } = requireAt(r.routedEdges, 0);
-    close(first(path)[1], p.y - p.h / 2);
-    close(last(path)[1], q.y - q.h / 2);
+    expect(first(path)[1]).toBeCloseTo(p.y - p.h / 2, 5);
+    expect(last(path)[1]).toBeCloseTo(q.y - q.h / 2, 5);
   });
 
   it("keeps a pure sequence on the flow-facing sides", async () => {
@@ -588,8 +606,8 @@ describe("control-flow wires", () => {
     const r = await layoutGraph(nodes, [control("p", "q")], "LR");
     const [p, q] = [byId(r.nodes, "p"), byId(r.nodes, "q")];
     const { path } = requireAt(r.routedEdges, 0);
-    close(first(path)[0], p.x + p.w / 2);
-    close(last(path)[0], q.x - q.w / 2);
+    expect(first(path)[0]).toBeCloseTo(p.x + p.w / 2, 5);
+    expect(last(path)[0]).toBeCloseTo(q.x - q.w / 2, 5);
     expect(path.every(([, y]) => Math.abs(y - p.y) < 1)).toBe(true);
   });
 
@@ -609,12 +627,12 @@ describe("decision and merge nodes", () => {
     const res = await layoutGraph(nodes, edges, "LR");
     const d = byId(res.nodes, "d");
     res.routedEdges.slice(1).forEach(({ path }) => {
-      close(first(path)[0], d.x + d.w / 2);
-      close(first(path)[1], d.y);
+      expect(first(path)[0]).toBeCloseTo(d.x + d.w / 2, 5);
+      expect(first(path)[1]).toBeCloseTo(d.y, 5);
     });
     const end = last(requireAt(res.routedEdges, 0).path);
-    close(end[0], d.x - d.w / 2);
-    close(end[1], d.y);
+    expect(end[0]).toBeCloseTo(d.x - d.w / 2, 5);
+    expect(end[1]).toBeCloseTo(d.y, 5);
   });
 });
 
@@ -657,8 +675,8 @@ describe("note attachments", () => {
   it("meets the target on the middle of a border, not a corner", () => {
     const { target, run } = setup(200, 20);
     const end = last(run());
-    close(end[0], target.x);
-    close(end[1], target.y - target.h / 2);
+    expect(end[0]).toBeCloseTo(target.x, 5);
+    expect(end[1]).toBeCloseTo(target.y - target.h / 2, 5);
   });
 
   it("avoids the side that carries the target's pins", () => {
@@ -702,7 +720,27 @@ describe("lanes", () => {
     expect(byId(r.nodes, "lift").pinPlacements!.out.Ma!.side).toBe("DOWN");
     const drop = r.routedEdges.find(({ edge }) => edge.to === "Ma")!.path;
     expect(drop).toHaveLength(2);
-    close(drop[0]![0], drop[1]![0]);
+    expect(drop[0]![0]).toBeCloseTo(drop[1]![0], 5);
+  });
+
+  it("starts an LR source in lane 1 on the lower border", async () => {
+    const { source, start } = await layoutCrossLaneObject("LR", "first");
+    expect(start[1]).toBeCloseTo(source.y + source.h / 2, 5);
+  });
+
+  it("starts an LR source in lane 2 on the upper border", async () => {
+    const { source, start } = await layoutCrossLaneObject("LR", "second");
+    expect(start[1]).toBeCloseTo(source.y - source.h / 2, 5);
+  });
+
+  it("starts a TB source in lane 1 on the right border", async () => {
+    const { source, start } = await layoutCrossLaneObject("TB", "first");
+    expect(start[0]).toBeCloseTo(source.x + source.w / 2, 5);
+  });
+
+  it("starts a TB source in lane 2 on the left border", async () => {
+    const { source, start } = await layoutCrossLaneObject("TB", "second");
+    expect(start[0]).toBeCloseTo(source.x - source.w / 2, 5);
   });
 
   // The lane rewrite used the node centre for the pin, so wires ended between
@@ -714,8 +752,8 @@ describe("lanes", () => {
     r.routedEdges.forEach(({ edge, path }) => {
       const pin = objectFlowOf(edge).dstPin!;
       const anchor = findPinAnchor(bind, "in", pin, "LR")!;
-      close(last(path)[0], anchor.x);
-      close(last(path)[1], anchor.y);
+      expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
+      expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
       expect(path[path.length - 2]![0]).toBeCloseTo(anchor.x); // final run is vertical
       expect(path[path.length - 2]![1]).toBeLessThan(anchor.y);
     });
@@ -746,8 +784,8 @@ describe("lanes", () => {
     const [a, b, c] = ["a", "b", "c"].map(id => byId(result, id));
 
     expect([a!.x, b!.x, c!.x]).toEqual([a!.x, a!.x, a!.x]);
-    close(b!.y - b!.h / 2 - (a!.y + a!.h / 2), NODE_NODE);
-    close(c!.y - c!.h / 2 - (b!.y + b!.h / 2), NODE_NODE);
+    expect(b!.y - b!.h / 2 - (a!.y + a!.h / 2)).toBeCloseTo(NODE_NODE, 5);
+    expect(c!.y - c!.h / 2 - (b!.y + b!.h / 2)).toBeCloseTo(NODE_NODE, 5);
   });
 
   it("keeps each lane below the one above it", async () => {
@@ -765,10 +803,10 @@ describe("lanes", () => {
     const layout = await layoutGraph([...nodes, node("result", "object")],
       [...edges, flow("bind", "result", { srcPin: "_" })], "TB", columns);
     const [left, right] = layout.lanes;
-    close(left!.x + left!.w, right!.x);
-    close(left!.h, right!.h);
+    expect(left!.x + left!.w).toBeCloseTo(right!.x, 5);
+    expect(left!.h).toBeCloseTo(right!.h, 5);
     const bind = byId(layout.nodes, "bind");
-    close(byId(layout.nodes, "h").y, bind.y);
+    expect(byId(layout.nodes, "h").y).toBeCloseTo(bind.y, 5);
     columns.forEach((lane, i) => {
       const box = requireAt(layout.lanes, i);
       lane.members.forEach(id => {
@@ -781,14 +819,14 @@ describe("lanes", () => {
     });
     const fn = findPinAnchor(bind, "in", "f", "TB")!;
     const side = requireAt(layout.routedEdges, 1).path;
-    close(last(side)[0], fn.x);
-    close(last(side)[1], fn.y);
+    expect(last(side)[0]).toBeCloseTo(fn.x, 5);
+    expect(last(side)[1]).toBeCloseTo(fn.y, 5);
     expect(first(side)[0]).toBeLessThan(fn.x);
-    close(first(side)[1], fn.y);
+    expect(first(side)[1]).toBeCloseTo(fn.y, 5);
     [0, 2].forEach(i => {
       const wire = requireAt(layout.routedEdges, i).path;
       expect(wire).toHaveLength(2);
-      close(first(wire)[0], last(wire)[0]);
+      expect(first(wire)[0]).toBeCloseTo(last(wire)[0], 5);
       expect(first(wire)[1]).toBeLessThan(last(wire)[1]);
     });
   });
@@ -822,10 +860,10 @@ describe("lanes", () => {
     const { nodes: out, routedEdges } = await layoutGraph(inputs, connections, "LR", defaultLanes);
     const hof = byId(out, "h"), output = byId(out, result.id);
     expect(output.x).toBeGreaterThan(hof.x + hof.w / 2 + output.w / 2);
-    close(output.y, hof.y);
+    expect(output.y).toBeCloseTo(hof.y, 5);
     const { path: wire } = requireAt(routedEdges, 1);
     expect(wire).toHaveLength(2);
-    close(first(wire)[0], last(wire)[0]);
+    expect(first(wire)[0]).toBeCloseTo(last(wire)[0], 5);
   });
 
   it("aligns explicit columns on compact row baselines, including unconnected values", () => {
@@ -841,8 +879,8 @@ describe("lanes", () => {
     const edge = flow("input", "output", { label: "double" });
     const ctx = buildContext(placed, [edge], "LR", columnLanes);
     const out = adjustLanePositions(placed, [edge], ctx);
-    close(byId(out, "output").x, byId(out, "unreached").x);
-    close(byId(out, "output").y, byId(out, "input").y);
+    expect(byId(out, "output").x).toBeCloseTo(byId(out, "unreached").x, 5);
+    expect(byId(out, "output").y).toBeCloseTo(byId(out, "input").y, 5);
     expect(byId(out, "output").x).toBeGreaterThan(byId(out, "input").x);
     expect(byId(out, "unreached").y - byId(out, "output").y).toBeLessThan(100);
   });
@@ -916,7 +954,7 @@ describe("lanes", () => {
     const { routedEdges, lanes, nodes: placed } = await layoutGraph(callNodes, callEdges, "LR", columnLanes);
     routedEdges.slice(1).forEach(({ path }) => {
       expect(path).toHaveLength(2);
-      close(first(path)[1], last(path)[1]);
+      expect(first(path)[1]).toBeCloseTo(last(path)[1], 5);
     });
     columnLanes.forEach((lane, i) => {
       const top = Math.min(...lane.members.map(id => {

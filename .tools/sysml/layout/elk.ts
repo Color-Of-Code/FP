@@ -224,7 +224,7 @@ function buildElkGraph(
   // ── Cross-lane pin-side overrides ──────────────────────────────────────
   interface CrossLaneState {
     readonly objectSrcPort:   ReadonlyMap<number, string>;
-    readonly objectPorts:     ReadonlyMap<string, readonly { side: string; portId: string }[]>;
+    readonly objectPorts:     ReadonlyMap<string, readonly { side: Side; portId: string }[]>;
     readonly pinSidePatches:  ReadonlyMap<string, Readonly<PinSides>>;
     readonly outPinSidePatches: ReadonlyMap<string, Readonly<PinSides>>;
   }
@@ -248,7 +248,7 @@ function buildElkGraph(
   const crossLane: CrossLaneState = useLanes
     ? (() => {
         const objectSrcPort = new Map<number, string>();
-        const objectPorts = new Map<string, readonly { side: string; portId: string }[]>();
+        const objectPorts = new Map<string, readonly { side: Side; portId: string }[]>();
         const pinSidePatches = new Map<string, Readonly<PinSides>>();
         const outPinSidePatches = new Map<string, Readonly<PinSides>>();
         edges.forEach((e, idx) => {
@@ -266,17 +266,17 @@ function buildElkGraph(
           const sr = ctx.laneRankOf.get(src.id);
           const tr = ctx.laneRankOf.get(tgt.id);
           if (sr === undefined || tr === undefined || sr === tr) return;
-          const [actSide, objSide] = ctx.rankdir === "TB"
+          const [actSide, objSide]: readonly [Side, Side] = ctx.rankdir === "TB"
             ? (sr < tr ? ["LEFT", "RIGHT"] : ["RIGHT", "LEFT"])
             : (sr < tr ? ["UP", "DOWN"] : ["DOWN", "UP"]);
 
           pinSidePatches.set(tgt.id, {
             ...pinSidePatches.get(tgt.id),
-            [e.dstPin]: actSide as Side,
+            [e.dstPin]: actSide,
           });
           if (src.kind === "decision") return;
 
-          const elkObjSide = ELK_SIDE[objSide as Side];
+          const elkObjSide = ELK_SIDE[objSide];
           const portId = objectPortIdOf(src.id, elkObjSide);
           const list = objectPorts.get(src.id) ?? [];
           if (!list.find(p => p.portId === portId)) {
@@ -347,7 +347,10 @@ function buildElkGraph(
           ? { layoutOptions: { ...baseLayout, ...(hasPorts ? { "portConstraints": "FIXED_SIDE" } : {}) } }
           : {}),
         ...(hasPorts
-          ? { ports: objPorts.map(p => ({ id: p.portId, width: 1, height: 1, layoutOptions: { "port.side": p.side } })) }
+          ? { ports: objPorts.map(p => ({
+              id: p.portId, width: 1, height: 1,
+              layoutOptions: { "port.side": ELK_SIDE[p.side] },
+            })) }
           : {}),
       };
     }
