@@ -1,10 +1,11 @@
 import { indexBy, sortBy } from "../lib/fp.ts";
 import { anchor } from "../lib/geometry.ts";
-import { defaultPinSide, pinCenter } from "./pin-geometry.ts";
+import { pinCenter } from "./pin-geometry.ts";
 import { countRouteCrossings } from "./routing.ts";
 import {
   isBlock,
   isObjectFlow,
+  defaultPinSide,
   PIN_PIN,
   PIN_SZ,
   type GEdge,

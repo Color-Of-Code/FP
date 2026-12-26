@@ -5,7 +5,7 @@
  */
 
 import { PIN_SZ, type GNode, type LayoutDirection, type PinPlacement, type Side } from "../types.ts";
-import { pinsAndSides } from "../model/graph.ts";
+import { defaultPinSide, pinsAndSides } from "../model/graph.ts";
 import {
   anchor, boxOf, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
 } from "../lib/geometry.ts";
@@ -28,14 +28,14 @@ export interface FlowSides {
 
 export const FLOW_SIDES: Record<LayoutDirection, FlowSides> = {
   LR: {
-    input: "LEFT",
-    output: "RIGHT",
+    input: defaultPinSide("in", "LR"),
+    output: defaultPinSide("out", "LR"),
     previousLane: "UP",
     nextLane: "DOWN",
   },
   TB: {
-    input: "UP",
-    output: "DOWN",
+    input: defaultPinSide("in", "TB"),
+    output: defaultPinSide("out", "TB"),
     previousLane: "LEFT",
     nextLane: "RIGHT",
   },
@@ -100,13 +100,6 @@ export function pinPlacementForSlot(
 export function placementForSlot(node: GNode, slot: DirectedPinSlot): PinPlacement {
   return node.pinPlacements?.[slot.direction][slot.pin]
     ?? pinPlacementForSlot(slot.side, slot.index, slot.total, node, node.pinGap);
-}
-
-/** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
-export function defaultPinSide(direction: PinDirection, rankdir: LayoutDirection): Side {
-  return direction === "in"
-    ? FLOW_SIDES[rankdir].input
-    : FLOW_SIDES[rankdir].output;
 }
 
 export interface PinSlot {

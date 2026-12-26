@@ -3,11 +3,20 @@
  */
 
 import { displayName } from "./names.ts";
+import type { LayoutDirection } from "./ast.ts";
 
 // ── Pin placement ──────────────────────────────────────────────────────────
 
 /** Side of a node's border. */
 export type Side = "UP" | "DOWN" | "LEFT" | "RIGHT";
+
+const DEFAULT_PIN_SIDES: Record<LayoutDirection, Record<"in" | "out", Side>> = {
+  LR: { in: "LEFT", out: "RIGHT" },
+  TB: { in: "UP", out: "DOWN" },
+};
+
+export const defaultPinSide = (direction: "in" | "out", rankdir: LayoutDirection): Side =>
+  DEFAULT_PIN_SIDES[rankdir][direction];
 
 /** The side each pin of one direction sits on, keyed by pin name. */
 export type PinSides = Record<string, Side>;

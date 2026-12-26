@@ -10,7 +10,8 @@ import {
   PIN_PIN,
   PIN_SZ,
 } from "../theme/theme.ts";
-import { pinsAndSides, visiblePinCaption, type GNode, type Side } from "./graph.ts";
+import { defaultPinSide, pinsAndSides, visiblePinCaption, type GNode, type Side } from "./graph.ts";
+import type { LayoutDirection } from "./ast.ts";
 
 export const ACTION_LINE_HEIGHT = 13;
 export const NOTE_LINE_HEIGHT = 14;
@@ -34,15 +35,17 @@ export function measureTextBlock(
   ];
 }
 
-export function measureAction(n: GNode): [number, number] {
+export function measureAction(n: GNode, rankdir: LayoutDirection = "LR"): [number, number] {
   const lines = n.label.split("\n");
   const [labelWidth, labelHeight] = measureTextBlock(lines, 6, ACTION_LINE_HEIGHT, 0, 0);
   const baseWidth = Math.max(ACTION_W, labelWidth + 36);
   const inputPins = pinsAndSides(n, "in");
   const outputPins = pinsAndSides(n, "out");
   const sideMetrics = (side: Side) => {
-    const inputs = inputPins.pins.filter(pin => (inputPins.sides?.[pin] ?? "LEFT") === side);
-    const outputs = outputPins.pins.filter(pin => (outputPins.sides?.[pin] ?? "RIGHT") === side);
+    const inputs = inputPins.pins.filter(pin =>
+      (inputPins.sides?.[pin] ?? defaultPinSide("in", rankdir)) === side);
+    const outputs = outputPins.pins.filter(pin =>
+      (outputPins.sides?.[pin] ?? defaultPinSide("out", rankdir)) === side);
     return {
       pinCount: inputs.length + outputs.length,
       widestCaption: Math.max(
@@ -80,14 +83,14 @@ export function measureObject(n: GNode): [number, number] {
   return [Math.max(OBJECT_W, n.label.length * 7.2 + 20), OBJECT_H];
 }
 
-export function nodeDimensions(n: GNode): [number, number] {
+export function nodeDimensions(n: GNode, rankdir: LayoutDirection = "LR"): [number, number] {
   if (n.kind === "initial") return [INIT_R * 2, INIT_R * 2];
   if (n.kind === "final") return [FINAL_R * 2, FINAL_R * 2];
   if (n.kind === "decision" || n.kind === "merge") {
     const w = n.label ? Math.max(DECISION_SZ, n.label.length * 6 + 16) : DECISION_SZ;
     return [w, DECISION_SZ];
   }
-  if (n.kind === "action") return measureAction(n);
+  if (n.kind === "action") return measureAction(n, rankdir);
   if (n.kind === "note") return measureNote(n);
   if (n.boundaryPort) return [PIN_SZ, PIN_SZ];
   return measureObject(n);

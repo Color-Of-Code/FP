@@ -73,6 +73,17 @@ describe("node measurement", () => {
     expect(measureAction(action)).toEqual([294, 56]);
   });
 
+  it("uses top-side defaults for top-down sizing but honors explicit left pins", () => {
+    const caption = "abcdefghij".repeat(3);
+    const action = node({
+      kind: "action", label: "f", inPins: ["input"],
+      pinLabels: { in: new Map([["input", caption]]), out: new Map() },
+    });
+
+    expect(measureAction(action, "TB")[0]).toBe(120);
+    expect(measureAction({ ...action, inPinSides: { input: "LEFT" } }, "TB")[0]).toBe(294);
+  });
+
   it("does not reserve width or bounds for hidden or empty captions", () => {
     const action = node({
       kind: "action", label: "f", w: 120, h: 44,

@@ -3,13 +3,13 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy, O } from "../lib/fp.ts";
 import { anchor, oppositeSide, SIDE_TANGENT, type CenteredBox, type Size } from "../lib/geometry.ts";
 import {
-  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinKey, pinPlacementForSlot,
+  clockwisePinIndexes, directedPinSlots, FLOW_SIDES, pinKey, pinPlacementForSlot,
   type FlowSides, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
   EDGE_NODE, EDGE_NODE_BETWEEN_LAYERS, NODE_NODE, NODE_NODE_BETWEEN_LAYERS, PIN_PIN,
-  type GNode, type GEdge, type PinPlacement, type PinSides, type Side,
+  defaultPinSide, type GNode, type GEdge, type PinPlacement, type PinSides, type Side,
 } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
 import { resolveCrossLaneEndpoints, type LayoutContext } from "./context.ts";
@@ -295,7 +295,7 @@ function resolveActionNodes(
       inPinSides: sidesOf(node.inPins, node.inPinSides, inputPinSides.get(node.id), "in"),
       outPinSides: sidesOf(node.outPins, node.outPinSides, outputPinSides.get(node.id), "out"),
     };
-    const [w, h] = nodeDimensions(resolved);
+    const [w, h] = nodeDimensions(resolved, ctx.rankdir);
     return { ...resolved, w: Math.max(w, minWidths.get(node.id) ?? 0), h };
   });
 }

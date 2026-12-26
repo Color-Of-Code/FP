@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
+import { defaultPinSide, PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
 import {
   clockwisePinIndexes,
-  defaultPinSide,
   findPinAnchor,
   nodePinSlots,
   pinBox,
