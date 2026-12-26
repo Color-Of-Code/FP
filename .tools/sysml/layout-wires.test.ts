@@ -477,9 +477,7 @@ describe("wires meet pins", () => {
   it("starts an output wire on the outer edge of its pin (LR)", async () => {
     const layout = await lr();
     const anchor = findPinAnchor(byId(layout.nodes, "act"), "out", "r", "LR")!;
-    const start = first(requireAt(layout.routedEdges, 1).path);
-    expect(start[0]).toBeCloseTo(anchor.x, 5);
-    expect(start[1]).toBeCloseTo(anchor.y, 5);
+    expect(requireAt(layout.routedEdges, 1).path).toStartAtPoint([anchor.x, anchor.y]);
   });
 
   it("records a center-relative placement for every pin of an action", async () => {
@@ -613,8 +611,7 @@ describe("decision and merge nodes", () => {
     const res = await layoutGraph(nodes, edges, "LR");
     const d = byId(res.nodes, "d");
     res.routedEdges.slice(1).forEach(({ path }) => {
-      expect(first(path)[0]).toBeCloseTo(d.x + d.w / 2, 5);
-      expect(first(path)[1]).toBeCloseTo(d.y, 5);
+      expect(path).toStartAtPoint([d.x + d.w / 2, d.y]);
     });
     expect(requireAt(res.routedEdges, 0).path).toEndAtPoint([d.x - d.w / 2, d.y]);
   });

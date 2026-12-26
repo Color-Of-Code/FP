@@ -16,6 +16,12 @@ it("measures only the final segment and accepts the exact minimum", () => {
   expect(() => { expect([[0, 0]]).toHaveFinalRunAtLeast(0); }).toThrow("a final segment");
 });
 
+it("checks the first point to five decimal places by default", () => {
+  expect([[0.000004, -0.000004], [1, 1]]).toStartAtPoint([0, 0]);
+  expect(() => { expect([[0.000006, 0], [0, 0]]).toStartAtPoint([0, 0]); })
+    .toThrow("start at (0, 0) (precision 5); started at (0.000006, 0)");
+});
+
 it("checks each endpoint coordinate to five decimal places by default", () => {
   expect([[1, 1], [0.000004, -0.000004]]).toEndAtPoint([0, 0]);
   expect(() => { expect([[1, 1], [0, 0.000006]]).toEndAtPoint([0, 0]); })

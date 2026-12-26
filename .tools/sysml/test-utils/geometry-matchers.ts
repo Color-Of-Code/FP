@@ -7,6 +7,7 @@ declare module "vitest" {
   interface Matchers {
     toBeOrthogonalRoute(): void;
     toHaveFinalRunAtLeast(minimum: number): void;
+    toStartAtPoint(target: Point, precision?: number): void;
     toEndAtPoint(target: Point, precision?: number): void;
     toHaveNoGeometryFindings(): void;
   }
@@ -14,6 +15,19 @@ declare module "vitest" {
 
 const DEFAULT_ENDPOINT_PRECISION = 5;
 const point = ([x, y]: Point): string => `(${x}, ${y})`;
+
+function matchEndpoint(actual: Point | undefined, target: Point, position: "start" | "end", precision: number) {
+  // Match Vitest's toBeCloseTo cutoff independently on each axis.
+  const tolerance = 10 ** -precision / 2;
+  const pass = actual !== undefined && Math.abs(actual[0] - target[0]) < tolerance &&
+    Math.abs(actual[1] - target[1]) < tolerance;
+  return {
+    pass,
+    message: () => `Expected route ${pass ? "not " : ""}to ${position} at ${point(target)} (precision ${precision}); ${
+      actual ? `${position === "start" ? "started" : "ended"} at ${point(actual)}` : "route has no points"
+    }`,
+  };
+}
 
 expect.extend({
   toBeOrthogonalRoute(route: readonly Point[]) {
@@ -43,18 +57,11 @@ expect.extend({
       } ${minimum}; measured ${length}`,
     };
   },
+  toStartAtPoint(route: readonly Point[], target: Point, precision = DEFAULT_ENDPOINT_PRECISION) {
+    return matchEndpoint(route[0], target, "start", precision);
+  },
   toEndAtPoint(route: readonly Point[], target: Point, precision = DEFAULT_ENDPOINT_PRECISION) {
-    const end = route.at(-1);
-    // Match Vitest's toBeCloseTo cutoff independently on each axis.
-    const tolerance = 10 ** -precision / 2;
-    const pass = end !== undefined && Math.abs(end[0] - target[0]) < tolerance &&
-      Math.abs(end[1] - target[1]) < tolerance;
-    return {
-      pass,
-      message: () => `Expected route ${pass ? "not " : ""}to end at ${point(target)} (precision ${precision}); ${
-        end ? `ended at ${point(end)}` : "route has no points"
-      }`,
-    };
+    return matchEndpoint(route.at(-1), target, "end", precision);
   },
   toHaveNoGeometryFindings(svg: string) {
     const findings = auditSvg(svg);
