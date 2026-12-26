@@ -116,6 +116,12 @@ after a typing colon. See
 Start with the [diagram-type rules](../../specs/diagrams.md#diagram-type-selection-rationale), then
 compare what each view explains:
 
+- For flow labels, follow the
+  [call-versus-mapping rule](../../specs/diagrams.md#flow-labels-distinguish-calls-from-value-mappings).
+  In the [`double` application](../../docs/01-function/application.sysml), `3` enters the `double`
+  action, the calculation `3 + 3` is inside it, and `6` leaves; the flows carry values unchanged. In
+  the [value mapping](../../docs/01-function/function.sysml), the arrow from domain `0` to codomain
+  `0` is labelled `double` because it names the mapping between values, not an action call.
 - In the [`map` activity](../../docs/05-higher-order-functions/map-example.sysml), trace `square`
   and `[1, 2, 3]` into `map`, then follow its output to `[1, 4, 9]`.
 - In the [`map` IBD](../../docs/05-higher-order-functions/map-ibd.sysml), trace `f` and each element

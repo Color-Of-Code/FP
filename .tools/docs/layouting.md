@@ -132,6 +132,22 @@ center `(70, 70)`. If the pin is 8 units wide, its box is centered there and its
 `(66, 70)`. The renderer draws the square using its top-left `(66, 66)`; routing uses the tip. Using
 the same placement avoids a gap between wire and pin.
 
+### One pin from slot to wire tip
+
+Consider an action centered at `(100, 100)`, sized `80 × 40`, with one input pin `upper` assigned to
+the `UP` side and captioned `abc`. With no recorded placement, its single slot on that side has
+offset `0`. The pin center is `(100, 80)`, on the node's top border. With `PIN_SZ = 8`, the square
+has bounds `(96, 76)` to `(104, 84)`, and the wire tip is `(100, 76)`, the midpoint of its outer
+edge.
+
+The `UP` caption starts at `(108, 74)`; its measured bounds are `(108, 66)` to `(122, 76)`. These
+coordinates are asserted in [node-geometry.test.ts](../sysml/layout/node-geometry.test.ts). The
+caption extends the node's visible bounds above the pin and body. Hiding it removes those caption
+bounds from the visible geometry, but leaves the slot, pin square, and wire tip unchanged: routing
+and drawing the pin use the same placement. The
+[snapshot workflow](../../specs/tooling.md#snapshot-workflow) describes verification when an
+intentional rendering change affects snapshots.
+
 Moving a node moves its pins with it. `resizeHeight` changes height without moving the center: a
 left or right pin keeps its vertical position, while a top or bottom pin moves with its border.
 Recentering is different: if the node center moves down by 10 but a side pin must stay at the same

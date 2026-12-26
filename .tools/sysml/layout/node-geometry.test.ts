@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { boxOf, clearanceBounds } from "../lib/geometry.ts";
 import { action, nodeFixture } from "../test-utils/graph-fixtures.ts";
 import { geometryChanges, nodeGeometry, nodeGeometryCache, pinCaptionBounds } from "./node-geometry.ts";
+import { pinPlacementForNode, pinTip } from "./pin-geometry.ts";
 import { pathClearsBoxes } from "./routing.ts";
 
 describe("occupied geometry", () => {
@@ -29,6 +30,31 @@ describe("occupied geometry", () => {
   });
 
   describe("caption geometry", () => {
+    it("keeps the pin and wire tip fixed when its caption is hidden", () => {
+      const node = action("a", {
+        x: 100, y: 100, w: 80, h: 40, inPins: ["upper"],
+        inPinSides: { upper: "UP" },
+        pinLabels: { in: new Map([["upper", "abc"]]), out: new Map() },
+      });
+      const hiddenCaption = { ...node, hideInPinLabels: true };
+      const placement = pinPlacementForNode(node, "in", "upper");
+      const hiddenPlacement = pinPlacementForNode(hiddenCaption, "in", "upper");
+
+      expect(placement).toEqual({ side: "UP", offset: 0 });
+      expect(hiddenPlacement).toEqual(placement);
+      if (!placement || !hiddenPlacement) throw new Error("Expected the input pin placement");
+
+      const visible = nodeGeometry(node);
+      const hidden = nodeGeometry(hiddenCaption);
+      expect(visible.pins[0]?.box).toEqual({ x: 100, y: 80, w: 8, h: 8 });
+      expect(visible.pins[0]?.caption?.bounds).toEqual({ x0: 108, y0: 66, x1: 122, y1: 76 });
+      expect(visible.visible).toContainEqual({ x0: 108, y0: 66, x1: 122, y1: 76 });
+      expect(hidden.visible).not.toContainEqual({ x0: 108, y0: 66, x1: 122, y1: 76 });
+      expect(hidden.pins[0]?.box).toEqual(visible.pins[0]?.box);
+      expect(pinTip(node, placement)).toEqual([100, 76]);
+      expect(pinTip(hiddenCaption, hiddenPlacement)).toEqual([100, 76]);
+    });
+
     it("uses caption positions, visible labels, and measured text width", () => {
       const node = action("a", {
         x: 100, y: 100, w: 80, h: 40, inPins: ["hidden"], outPins: ["top", "bottom"],

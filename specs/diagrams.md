@@ -332,12 +332,23 @@ as internal parts wired together. Intermediate types that never leave the block 
 | `part def` + `port`            | IBD structural block with typed boundary ports                |
 | `connection connect A to B`    | IBD wire (structural, not a data flow)                        |
 
-**Call traces.** An object flow carries a value unchanged between pins. Its label may identify the
-value, type, or multiplicity; it must not perform a computation. Distinguish three cases:
+### Flow labels distinguish calls from value mappings
 
-- **Inside a call:** in [the application example](../docs/01-function/application.sysml), `3` enters
-  `double`, `3 + 3` appears inside the action, and `6` leaves. Use a separate detail view for a
-  longer calculation, not a downstream instruction to evaluate it.
+An arrow's label depends on what its endpoints represent. In a **call trace**, endpoints are
+operation pins, so a flow carries a value unchanged; its label may identify the value, type, or
+multiplicity, but must not name work to perform. In a **value mapping**, endpoints are values, so
+the arrow may name the mapping between them.
+
+Compare [the application example](../docs/01-function/application.sysml) with
+[the value mapping](../docs/01-function/function.sysml): in the call trace, `3` flows into the
+`double` action, `3 + 3` appears inside that action, and `6` flows out. Neither flow is labelled
+`double`; the action performs it. In the value mapping, the `double` arrow connects domain value `0`
+to codomain value `0`, naming the relationship between those values rather than a call.
+
+In call traces, distinguish three cases:
+
+- **Inside a call:** put computations inside the action. Use a separate detail view for a longer
+  calculation, not a downstream instruction to evaluate it.
 - **Between calls:** `bind` can produce a `State s a` computation. To show its execution, draw a
   `runState` action with that computation and the initial state as inputs. The pair `(a, s)` comes
   from `runState`, not from `bind` via an arrow labelled `runState`.
@@ -347,10 +358,6 @@ value, type, or multiplicity; it must not perform a computation. Distinguish thr
 
 Check both ends of each wire against the example. A pair cannot feed a pin expecting just its first
 component. Trace both components to their consumers when both are needed, even if their types match.
-
-**Value mappings** such as [image versus codomain](../docs/01-function/function.sysml) use an arrow
-between values to name the mapping itself. This differs from a wire leaving an action: `3 → 6`
-labelled `double` shows one application, not another call after a `double` box.
 
 **Decision / merge nodes**: Use a `decide` node when the flow depends on the shape or value of an
 incoming token (e.g. a pattern match on `Just a` vs `Nothing`). Name each outgoing flow and guard it
