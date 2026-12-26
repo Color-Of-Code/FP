@@ -28,8 +28,13 @@ export interface Finding {
   readonly detail: string;
 }
 
-const TOUCH = 0.6;      // max distance for "touching"
-const CORNER = 6;       // wires must stay this far from node corners
+const WIRE_CONTACT_TOLERANCE = 0.6;
+const MIN_CORNER_CLEARANCE = 6;
+const ARROW_INSIDE_PROBE_DISTANCE = 1.5;
+const ARROW_OUTSIDE_PROBE_DISTANCE = 3;
+const MIN_ARROW_SEGMENT_LENGTH = 0.5;
+const NODE_INTERIOR_INSET = 1.5;
+const NODE_OVERLAP_TOLERANCE = 1;
 
 // ── Geometry ───────────────────────────────────────────────────────────────
 
@@ -84,8 +89,10 @@ const fmt = ([x, y]: Point): string => `(${x.toFixed(1)}, ${y.toFixed(1)})`;
 const isNodeRect = (shape: Shape): shape is RectShape => shape.kind === "rect" && !shape.pin;
 
 function arrowEnters(tip: Point, direction: Point, touching: readonly Shape[]): boolean {
-  const ahead: Point = [tip[0] + direction[0] * 1.5, tip[1] + direction[1] * 1.5];
-  const behind: Point = [tip[0] - direction[0] * 3, tip[1] - direction[1] * 3];
+  const [x, y] = tip;
+  const [dx, dy] = direction;
+  const ahead: Point = [x + dx * ARROW_INSIDE_PROBE_DISTANCE, y + dy * ARROW_INSIDE_PROBE_DISTANCE];
+  const behind: Point = [x - dx * ARROW_OUTSIDE_PROBE_DISTANCE, y - dy * ARROW_OUTSIDE_PROBE_DISTANCE];
   return touching.some(shape => contains(ahead, shape)) && !touching.some(shape => contains(behind, shape));
 }
 
@@ -95,7 +102,7 @@ function auditWire({ pts, hasArrow }: Wire, shapes: readonly Shape[], nodes: rea
   const before = requireAt(pts, pts.length - 2);
   const dx = end[0] - before[0], dy = end[1] - before[1];
   const length = Math.hypot(dx, dy);
-  if (hasArrow && length < 0.5) {
+  if (hasArrow && length < MIN_ARROW_SEGMENT_LENGTH) {
     return [{ kind: "collapsed", detail: `final segment at ${fmt(end)} has no length, so the arrowhead has no direction` }];
   }
 
@@ -103,7 +110,7 @@ function auditWire({ pts, hasArrow }: Wire, shapes: readonly Shape[], nodes: rea
   // The marker starts at the path end and extends ARROW_DEPTH further.
   const tip: Point = hasArrow ? [end[0] + dir[0] * ARROW_DEPTH, end[1] + dir[1] * ARROW_DEPTH] : end;
 
-  const touching = (point: Point) => shapes.filter(shape => distanceToBorder(point, shape) <= TOUCH);
+  const touching = (point: Point) => shapes.filter(shape => distanceToBorder(point, shape) <= WIRE_CONTACT_TOLERANCE);
   const endShapes = touching(tip);
   const endpoints = [
     { role: "end", point: tip, hits: endShapes },
@@ -114,10 +121,11 @@ function auditWire({ pts, hasArrow }: Wire, shapes: readonly Shape[], nodes: rea
   const entry: Finding[] = hasArrow && endShapes.length > 0 && !arrowEnters(tip, dir, endShapes)
     ? [{ kind: "entry", detail: `arrow tip ${fmt(tip)} does not enter the shape it touches` }] : [];
   const cornersHit = endpoints.flatMap(({ role, point, hits }): Finding[] =>
-    hits.filter(isNodeRect).flatMap(corners).some(([x, y]) => Math.hypot(point[0] - x, point[1] - y) < CORNER)
-      ? [{ kind: "corner", detail: `wire ${role} ${fmt(point)} is within ${CORNER} of a node corner` }] : []);
+    hits.filter(isNodeRect).flatMap(corners)
+      .some(([x, y]) => Math.hypot(point[0] - x, point[1] - y) < MIN_CORNER_CLEARANCE)
+      ? [{ kind: "corner", detail: `wire ${role} ${fmt(point)} is within ${MIN_CORNER_CLEARANCE} of a node corner` }] : []);
   const crossings = adjacentPairs(pts).flatMap(([a, b]): Finding[] => {
-    const hit = nodes.find(node => crossesInterior(a, b, node, 1.5));
+    const hit = nodes.find(node => crossesInterior(a, b, node, NODE_INTERIOR_INSET));
     return hit
       ? [{ kind: "through-node", detail: `wire segment ${fmt(a)}→${fmt(b)} crosses the node at (${hit.x}, ${hit.y})` }] : [];
   });
@@ -127,7 +135,8 @@ function auditWire({ pts, hasArrow }: Wire, shapes: readonly Shape[], nodes: rea
 export function auditGeometry({ shapes, wires }: DiagramGeometry): Finding[] {
   const nodes = shapes.filter(isNodeRect);
   const overlaps = nodes.flatMap((a, i) => nodes.slice(i + 1).flatMap((b): Finding[] =>
-    a.x + 1 < b.x + b.w && b.x + 1 < a.x + a.w && a.y + 1 < b.y + b.h && b.y + 1 < a.y + a.h
+    a.x + NODE_OVERLAP_TOLERANCE < b.x + b.w && b.x + NODE_OVERLAP_TOLERANCE < a.x + a.w &&
+    a.y + NODE_OVERLAP_TOLERANCE < b.y + b.h && b.y + NODE_OVERLAP_TOLERANCE < a.y + a.h
       ? [{ kind: "overlap", detail: `nodes at (${a.x}, ${a.y}) and (${b.x}, ${b.y}) overlap` }]
       : []));
 
