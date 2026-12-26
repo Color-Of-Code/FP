@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH } from "./types.ts";
 import { clearanceBounds } from "./lib/geometry.ts";
 import { findClearRoute, pathClearsBoxes, portOn, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
+import "./test-utils/geometry-matchers.ts";
 
 const east = (x: number, y: number): Port => ({ point: [x, y], outward: [1, 0] });
 const west = (x: number, y: number): Port => ({ point: [x, y], outward: [-1, 0] });
@@ -13,8 +14,6 @@ const finalRun = (pts: readonly Point[]): number => {
   const [a, b] = [pts[pts.length - 2]!, pts[pts.length - 1]!];
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 };
-const orthogonal = (pts: readonly Point[]): boolean =>
-  pts.slice(1).every((q, i) => q[0] === pts[i]![0] || q[1] === pts[i]![1]);
 
 describe("portOn", () => {
   const box = { x: 100, y: 80, w: 60, h: 40 };
@@ -42,7 +41,7 @@ describe("routeBetween", () => {
 
   it("joins facing ports at different heights with a Z that leaves a final run for the arrowhead", () => {
     const route = routeBetween(east(0, 0), west(100, 40));
-    expect(orthogonal(route)).toBe(true);
+    expect(route).toBeOrthogonalRoute();
     expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
   });
 
@@ -62,7 +61,7 @@ describe("routeBetween", () => {
 
   it("detours when the target is behind the source", () => {
     const route = routeBetween(east(100, 0), west(0, 40));
-    expect(orthogonal(route)).toBe(true);
+    expect(route).toBeOrthogonalRoute();
     expect(route[1]![0]).toBeGreaterThan(100); // leaves forward before turning back
     expect(finalRun(route)).toBeGreaterThanOrEqual(ARROW_APPROACH);
   });
@@ -78,7 +77,7 @@ describe("findClearRoute", () => {
   it("goes around a box that blocks the direct route", () => {
     const route = findClearRoute(east(0, 50), west(120, 50), clearanceBounds([block], 8))!;
     expect(route).toBeDefined();
-    expect(orthogonal(route)).toBe(true);
+    expect(route).toBeOrthogonalRoute();
     const crosses = route.slice(1).some((q, i) => {
       const p = route[i]!;
       return Math.max(p[0], q[0]) > block.x0 && Math.min(p[0], q[0]) < block.x1 &&

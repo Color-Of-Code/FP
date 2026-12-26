@@ -1,0 +1,25 @@
+import { expect } from "vitest";
+import { adjacentPairs } from "../lib/fp.ts";
+import type { Point } from "../lib/geometry.ts";
+
+declare module "vitest" {
+  interface Matchers {
+    toBeOrthogonalRoute(): void;
+  }
+}
+
+const point = ([x, y]: Point): string => `(${x}, ${y})`;
+
+expect.extend({
+  toBeOrthogonalRoute(route: readonly Point[]) {
+    const diagonal = adjacentPairs(route).find(([a, b]) => a[0] !== b[0] && a[1] !== b[1]);
+    return {
+      pass: route.length >= 2 && diagonal === undefined,
+      message: () => diagonal
+        ? `Expected an orthogonal route; found diagonal segment ${point(diagonal[0])} to ${point(diagonal[1])}`
+        : route.length < 2
+          ? `Expected an orthogonal route with at least two points; received ${route.length}`
+          : "Expected the route to contain a diagonal segment",
+    };
+  },
+});
