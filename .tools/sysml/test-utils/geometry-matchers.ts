@@ -6,6 +6,7 @@ declare module "vitest" {
   interface Matchers {
     toBeOrthogonalRoute(): void;
     toHaveFinalRunAtLeast(minimum: number): void;
+    toEndAtPoint(target: Point, precision: number): void;
   }
 }
 
@@ -26,7 +27,9 @@ expect.extend({
   toHaveFinalRunAtLeast(route: readonly Point[], minimum: number) {
     const start = route.at(-2);
     const end = route.at(-1);
-    if (!start || !end) return { pass: false, message: () => "Expected a route with a final segment" };
+    if (!start || !end) {
+      return { pass: false, message: () => `Expected a route with a final segment; received ${route.length} points` };
+    }
 
     const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
     const pass = length >= minimum;
@@ -35,6 +38,19 @@ expect.extend({
       message: () => `Expected final run ${point(start)} to ${point(end)} to be ${
         pass ? "shorter than" : "at least"
       } ${minimum}; measured ${length}`,
+    };
+  },
+  toEndAtPoint(route: readonly Point[], target: Point, precision: number) {
+    const end = route.at(-1);
+    // Match Vitest's toBeCloseTo cutoff independently on each axis.
+    const tolerance = 10 ** -precision / 2;
+    const pass = end !== undefined && Math.abs(end[0] - target[0]) < tolerance &&
+      Math.abs(end[1] - target[1]) < tolerance;
+    return {
+      pass,
+      message: () => `Expected route ${pass ? "not " : ""}to end at ${point(target)} (precision ${precision}); ${
+        end ? `ended at ${point(end)}` : "route has no points"
+      }`,
     };
   },
 });

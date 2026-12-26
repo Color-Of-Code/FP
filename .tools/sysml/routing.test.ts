@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARROW_APPROACH } from "./types.ts";
 import { clearanceBounds } from "./lib/geometry.ts";
-import { findClearRoute, pathClearsBoxes, portOn, routeBetween, simplify, type Box, type Point, type Port } from "./layout/routing.ts";
+import { findClearRoute, pathClearsBoxes, portOn, routeBetween, simplify, type Box, type Port } from "./layout/routing.ts";
 import "./test-utils/geometry-matchers.ts";
 
 const east = (x: number, y: number): Port => ({ point: [x, y], outward: [1, 0] });

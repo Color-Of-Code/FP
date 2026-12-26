@@ -459,9 +459,7 @@ describe("wires meet pins", () => {
   it("ends an input wire on the outer edge of the pin it targets (LR)", async () => {
     const layout = await lr();
     const anchor = findPinAnchor(byId(layout.nodes, "act"), "in", "y", "LR")!;
-    const end = last(requireAt(layout.routedEdges, 0).path);
-    expect(end[0]).toBeCloseTo(anchor.x, 5);
-    expect(end[1]).toBeCloseTo(anchor.y, 5);
+    expect(requireAt(layout.routedEdges, 0).path).toEndAtPoint([anchor.x, anchor.y], 5);
   });
 
   it("keeps an unrouted edge without shifting the routes of later edges", async () => {
@@ -473,8 +471,7 @@ describe("wires meet pins", () => {
     expect(requireAt(routedEdges, 0).path).toEqual([]);
     const { path } = requireAt(routedEdges, 1);
     const anchor = findPinAnchor(byId(placed, inbound.to), "in", "y", "LR")!;
-    expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
-    expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
+    expect(path).toEndAtPoint([anchor.x, anchor.y], 5);
   });
 
   it("starts an output wire on the outer edge of its pin (LR)", async () => {
@@ -525,8 +522,7 @@ describe("wires meet pins", () => {
     expect(act.pinPlacements!.out.r!.side).toBe("DOWN");
     const anchor = findPinAnchor(act, "in", "y", "TB")!;
     const { path } = requireAt(r.routedEdges, 0);
-    expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
-    expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
+    expect(path).toEndAtPoint([anchor.x, anchor.y], 5);
     expect(last(path)[0]).toBe(requireAt(path, path.length - 2)[0]); // arrives vertically
   });
 
@@ -620,9 +616,7 @@ describe("decision and merge nodes", () => {
       expect(first(path)[0]).toBeCloseTo(d.x + d.w / 2, 5);
       expect(first(path)[1]).toBeCloseTo(d.y, 5);
     });
-    const end = last(requireAt(res.routedEdges, 0).path);
-    expect(end[0]).toBeCloseTo(d.x - d.w / 2, 5);
-    expect(end[1]).toBeCloseTo(d.y, 5);
+    expect(requireAt(res.routedEdges, 0).path).toEndAtPoint([d.x - d.w / 2, d.y], 5);
   });
 });
 
@@ -664,9 +658,7 @@ describe("note attachments", () => {
   // ELK ended these dashed lines in the target's top-left corner.
   it("meets the target on the middle of a border, not a corner", () => {
     const { target, run } = setup(200, 20);
-    const end = last(run());
-    expect(end[0]).toBeCloseTo(target.x, 5);
-    expect(end[1]).toBeCloseTo(target.y - target.h / 2, 5);
+    expect(run()).toEndAtPoint([target.x, target.y - target.h / 2], 5);
   });
 
   it("avoids the side that carries the target's pins", () => {
@@ -735,8 +727,7 @@ describe("lanes", () => {
     r.routedEdges.forEach(({ edge, path }) => {
       const pin = objectFlowOf(edge).dstPin!;
       const anchor = findPinAnchor(bind, "in", pin, "LR")!;
-      expect(last(path)[0]).toBeCloseTo(anchor.x, 5);
-      expect(last(path)[1]).toBeCloseTo(anchor.y, 5);
+      expect(path).toEndAtPoint([anchor.x, anchor.y], 5);
       expect(path[path.length - 2]![0]).toBeCloseTo(anchor.x); // final run is vertical
       expect(path[path.length - 2]![1]).toBeLessThan(anchor.y);
     });
