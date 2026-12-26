@@ -7,7 +7,7 @@ import { geometryChanges, nodeGeometry, nodeGeometryCache, type NodeGeometry } f
 import { findClearRoute, pathClearsBoxes, portOn, routeBetween, type Point, type Port } from "./routing.ts";
 import {
   ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
-  type GNode, type PinPlacement, type Side,
+  type GNode, type LayoutDirection, type PinPlacement, type Side,
 } from "../types.ts";
 import type { LayoutContext } from "./context.ts";
 import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
@@ -191,7 +191,7 @@ function attachPorts(
   direction: "in" | "out",
   pin: string | undefined,
   toward: Port | Point,
-  rankdir: "LR" | "TB",
+  rankdir: LayoutDirection,
 ): Port[] {
   const pinAnchor = pin === undefined ? undefined : findPinAnchor(n, direction, pin, rankdir);
   if (pinAnchor) return [{ point: [pinAnchor.x, pinAnchor.y], outward: pinAnchor.outward }];

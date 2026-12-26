@@ -4,7 +4,7 @@
  * wire ends exactly where its pin is drawn.
  */
 
-import { PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
+import { PIN_SZ, type GNode, type LayoutDirection, type PinPlacement, type Side } from "../types.ts";
 import { pinsAndSides } from "../model/graph.ts";
 import {
   anchor, boxOf, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
@@ -26,7 +26,7 @@ export interface FlowSides {
   readonly nextLane: Side;
 }
 
-export const FLOW_SIDES: Record<"LR" | "TB", FlowSides> = {
+export const FLOW_SIDES: Record<LayoutDirection, FlowSides> = {
   LR: {
     input: "LEFT",
     output: "RIGHT",
@@ -103,7 +103,7 @@ export function placementForSlot(node: GNode, slot: DirectedPinSlot): PinPlaceme
 }
 
 /** Side a pin sits on when nothing overrides it (LR: in west / out east; TB: in north / out south). */
-export function defaultPinSide(direction: PinDirection, rankdir: "LR" | "TB"): Side {
+export function defaultPinSide(direction: PinDirection, rankdir: LayoutDirection): Side {
   return direction === "in"
     ? FLOW_SIDES[rankdir].input
     : FLOW_SIDES[rankdir].output;
@@ -164,7 +164,7 @@ export function clockwisePinIndexes(
 
 export function directedPinSlots(
   n: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
-  rankdir: "LR" | "TB" = "LR",
+  rankdir: LayoutDirection = "LR",
 ): readonly DirectedPinSlot[] {
   const directions: readonly PinDirection[] = ["in", "out"];
   return directions.flatMap(direction =>
@@ -176,7 +176,7 @@ export function directedPinSlots(
 export function nodePinSlots(
   n: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
   direction: PinDirection,
-  rankdir: "LR" | "TB" = "LR",
+  rankdir: LayoutDirection = "LR",
 ): PinSlot[] {
   const fallback = defaultPinSide(direction, rankdir);
   const selection = pinsAndSides(n, direction);
@@ -190,7 +190,7 @@ export function pinPlacementForNode(
   node: GNode,
   direction: PinDirection,
   pin: string,
-  rankdir: "LR" | "TB" = "LR",
+  rankdir: LayoutDirection = "LR",
 ): PinPlacement | undefined {
   const placed = node.pinPlacements?.[direction][pin];
   if (placed) return placed;
@@ -212,7 +212,7 @@ export function findPinAnchor(
   n: GNode,
   direction: PinDirection,
   pin: string,
-  rankdir: "LR" | "TB" = "LR",
+  rankdir: LayoutDirection = "LR",
 ): PinAnchor | undefined {
   const placement = pinPlacementForNode(n, direction, pin, rankdir);
   if (!placement) return undefined;

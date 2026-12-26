@@ -9,6 +9,7 @@ import {
   PIN_SZ,
   type GEdge,
   type GNode,
+  type LayoutDirection,
 } from "../types.ts";
 import { objectFlowsAt, type LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
@@ -169,7 +170,7 @@ export function outputOrders(nodes: readonly GNode[], ctx: LayoutContext): Reado
 export function inputOrders(
   nodes: readonly GNode[],
   ctx: LayoutContext,
-  rankdir: "LR" | "TB",
+  rankdir: LayoutDirection,
 ): ReadonlyMap<string, string[]> {
   const byId = indexBy(nodes, n => n.id);
   const horizontal = rankdir === "LR";

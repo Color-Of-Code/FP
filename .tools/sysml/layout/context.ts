@@ -1,5 +1,5 @@
 import { indexBy } from "../lib/fp.ts";
-import { isNoteAttachment, isObjectFlow, type GEdge, type GNode, type ObjectFlowEdge } from "../types.ts";
+import { isNoteAttachment, isObjectFlow, type GEdge, type GNode, type LayoutDirection, type ObjectFlowEdge } from "../types.ts";
 import type { LaneSpec } from "./types.ts";
 import { O } from "../lib/fp.ts";
 import { FLOW_SIDES } from "./pin-geometry.ts";
@@ -11,7 +11,7 @@ export interface LayoutContext {
   readonly hasIncoming: ReadonlySet<string>;
   readonly useLanes:   boolean;
   readonly lanes:      readonly LaneSpec[];
-  readonly rankdir:    "LR" | "TB";
+  readonly rankdir:    LayoutDirection;
   readonly direction:  string;
   /** nodeId → lane index (empty when no lanes). */
   readonly laneRankOf: ReadonlyMap<string, number>;
@@ -55,7 +55,7 @@ export function resolveCrossLaneEndpoints(
 export function buildContext(
   nodes: readonly GNode[],
   edges: readonly GEdge[],
-  rankdir: "LR" | "TB",
+  rankdir: LayoutDirection,
   lanes: readonly LaneSpec[],
 ): LayoutContext {
   const nodeIndex = indexBy(nodes, n => n.id);

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { GEdge, GNode, Side } from "../types.ts";
+import type { GEdge, GNode, LayoutDirection, Side } from "../types.ts";
 import { buildContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import {
@@ -113,7 +113,7 @@ it.each([
   expect(layout).toHaveBeenCalledTimes(2);
 });
 
-function inputFixture(rankdir: "LR" | "TB" = "LR") {
+function inputFixture(rankdir: LayoutDirection = "LR") {
   const horizontal = rankdir === "LR";
   const narrow = node("lower", horizontal ? { y: 40 } : { x: 40 });
   const wide = node("upper", { w: 80 });

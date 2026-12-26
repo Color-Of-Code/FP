@@ -11,6 +11,7 @@ import type { Resolved } from "./namespace.ts";
 
 export type Role       = "hof" | "type" | "value" | "function" | "initial" | "final" | "decision" | "merge" | "note";
 export type DiagramType = "ibd" | "activity";
+export type LayoutDirection = "LR" | "TB";
 
 /** Presentation metadata read from `@FpNodePresentation`. */
 export interface NodePresentation {
@@ -204,7 +205,7 @@ export interface ViewUsage {
   rendering?: string;
   title?: string;
   name?: string;
-  direction?: "LR" | "TB";
+  direction?: LayoutDirection;
   alignLaneColumns?: boolean;
 }
 
@@ -215,7 +216,7 @@ export interface DiagramMeta extends PresentationMaps {
   /** Short operation name for the activity-frame tab label (e.g. "traverse") */
   name?: string;
   /** Layout direction: "LR" (default, left→right) or "TB" (top→bottom) */
-  direction?: "LR" | "TB";
+  direction?: LayoutDirection;
   alignLaneColumns?: boolean;
 }
 

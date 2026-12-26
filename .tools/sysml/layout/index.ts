@@ -1,6 +1,6 @@
 import { indexBy } from "../lib/fp.ts";
 import { union } from "../lib/geometry.ts";
-import { isNoteAttachment, type GNode, type GEdge } from "../types.ts";
+import { isNoteAttachment, type GNode, type GEdge, type LayoutDirection } from "../types.ts";
 import { nodeDimensions } from "../model/measurement.ts";
 import { buildContext, type LayoutContext } from "./context.ts";
 import {
@@ -20,7 +20,7 @@ export type { LaneSpec } from "./types.ts";
 function prepareGraph(
   nodes: readonly GNode[],
   edges: readonly GEdge[],
-  rankdir: "LR" | "TB",
+  rankdir: LayoutDirection,
   lanes: readonly LaneSpec[],
 ): { nodes: GNode[]; context: LayoutContext } {
   const sizedNodes = nodes.map(node => {
@@ -80,7 +80,7 @@ export function containLayout(layout: LayoutResult): LayoutResult {
 export async function layoutGraph(
   nodes: readonly GNode[],
   edges: readonly GEdge[],
-  rankdir: "LR" | "TB" = "LR",
+  rankdir: LayoutDirection = "LR",
   lanes: readonly LaneSpec[] = [],
 ): Promise<LayoutResult> {
   if (nodes.length === 0) {

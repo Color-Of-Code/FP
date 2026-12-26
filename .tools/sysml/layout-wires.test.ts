@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ARROW_APPROACH, ARROW_DEPTH, LANE_HEADER_H, NODE_NODE, type GEdge, type GNode,
-  type ObjectFlowEdge,
+  type LayoutDirection, type ObjectFlowEdge,
 } from "./types.ts";
 import { nodeDimensions } from "./model/measurement.ts";
 import { findPinAnchor, pinCenter } from "./layout/pin-geometry.ts";
@@ -34,7 +34,7 @@ const last = (p: EdgePolyline) => p[p.length - 1]!;
 const byId = (ns: readonly GNode[], id: string): GNode => ns.find(n => n.id === id)!;
 
 const layoutCrossLaneObject = async (
-  rankdir: "LR" | "TB",
+  rankdir: LayoutDirection,
   sourceLane: "first" | "second",
 ) => {
   const sourceIsFirst = sourceLane === "first";

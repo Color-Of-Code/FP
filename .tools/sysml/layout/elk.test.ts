@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { GNode, GEdge, PinPlacement, Side } from "../types.ts";
+import type { GNode, GEdge, LayoutDirection, PinPlacement, Side } from "../types.ts";
 import { requireAt } from "../lib/fp.ts";
 import { buildContext } from "./context.ts";
 import {
@@ -308,11 +308,11 @@ describe("cross-lane ELK placement", () => {
   const valueInput = (id: string) => action(id, { inPins: ["value"] });
   const valueFlow = (from: string, to: string) => objectFlow(from, to, { dstPin: "value" });
 
-  function runLaneElk(nodes: GNode[], edges: GEdge[], lanes: LaneSpec[], rankdir: "LR" | "TB" = "LR") {
+  function runLaneElk(nodes: GNode[], edges: GEdge[], lanes: LaneSpec[], rankdir: LayoutDirection = "LR") {
     return runElk(nodes, edges, buildContext(nodes, edges, rankdir, lanes));
   }
 
-  async function objectToAction(rankdir: "LR" | "TB", sourceLane: "first" | "second") {
+  async function objectToAction(rankdir: LayoutDirection, sourceLane: "first" | "second") {
     const nodes = [objectNode("value"), valueInput("action")];
     const edges = [valueFlow("value", "action")];
     const lanes = sourceLane === "first"
