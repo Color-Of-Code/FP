@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type {
-  ControlFlowEdge, GNode, GEdge, NoteAttachmentEdge, ObjectFlowEdge,
+  ControlFlowEdge, GNode, GEdge, NoteAttachmentEdge, ObjectFlowEdge, PinPlacement, Side,
 } from "./types.ts";
 import { ARROW_APPROACH } from "./types.ts";
 import { requireAt } from "./lib/fp.ts";
@@ -11,7 +11,8 @@ import { nodeGeometry } from "./layout/node-geometry.ts";
 import { pathClearsBoxes } from "./layout/routing.ts";
 import {
   actionChild, actionIncidentEdges, applyElkPositions, blockChild, buildRootLayoutOptions, controlChild,
-  controlNodePorts, elkChild, extractRoutedEdges, parallelComponents, runElk,
+  controlNodePorts, elkChild, extractRoutedEdges, fromElkNodePosition, fromElkPinPosition, localBox,
+  parallelComponents, runElk, toElkPinPosition,
 } from "./layout/elk.ts";
 import { adjustLanePositions, computeCanvasAndLanes, verticalLaneLayout } from "./layout/lanes.ts";
 import type { EdgePolyline, LaneSpec } from "./layout/types.ts";
@@ -36,6 +37,33 @@ function makeNoteAttachmentEdge(from: string, to: string): NoteAttachmentEdge {
 }
 
 // ── buildContext ────────────────────────────────────────────────────────────
+
+describe("ELK coordinate conversions", () => {
+  const size = { w: 137, h: 83 };
+  const sides: readonly Side[] = ["UP", "RIGHT", "DOWN", "LEFT"];
+  const offsets = [-31.5, -4, 0, 12.25, 44];
+  const placements: readonly PinPlacement[] = sides.flatMap(side =>
+    offsets.map(offset => ({ side, offset })),
+  );
+
+  it.each(placements)("round-trips $side pin offset $offset", placement => {
+    const position = toElkPinPosition(size, placement);
+    const restored = fromElkPinPosition(size, placement.side, position);
+    expect(restored.side).toBe(placement.side);
+    expect(restored.offset).toBeCloseTo(placement.offset, 10);
+  });
+
+  it("uses a local box centered on the ELK child origin", () => {
+    expect(localBox(size)).toEqual({ x: size.w / 2, y: size.h / 2, ...size });
+  });
+
+  it("converts ELK node top-left coordinates to center coordinates", () => {
+    expect(fromElkNodePosition(size, { x: 12.5, y: 30 })).toEqual({
+      x: 12.5 + size.w / 2,
+      y: 30 + size.h / 2,
+    });
+  });
+});
 
 describe("ELK child constructors", () => {
   it("constructs control children with fixed positions", () => {

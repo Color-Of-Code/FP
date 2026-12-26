@@ -1,7 +1,7 @@
 import ElkBundle from "elkjs/lib/elk.bundled.js";
 import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy, O } from "../lib/fp.ts";
-import { anchor, oppositeSide, SIDE_TANGENT } from "../lib/geometry.ts";
+import { anchor, oppositeSide, SIDE_TANGENT, type CenteredBox, type Size } from "../lib/geometry.ts";
 import {
   clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot,
   type FlowSides, type PinSlot,
@@ -35,6 +35,42 @@ const decisionPortIdOf = (nodeId: string, role: "in" | "outFwd" | "outAlt", i: n
 
 const objectPortIdOf = (nodeId: string, side: string): string =>
   `${nodeId}__obj__${side}`;
+
+export const localBox = ({ w, h }: Size): CenteredBox => ({
+  x: w / 2,
+  y: h / 2,
+  w,
+  h,
+});
+
+export function toElkPinPosition(
+  size: Size,
+  placement: { readonly side: Side; readonly offset: number },
+): { readonly x: number; readonly y: number } {
+  const [x, y] = anchor(localBox(size), placement.side, placement.offset);
+  return { x: x - PIN_SZ / 2, y: y - PIN_SZ / 2 };
+}
+
+export function fromElkPinPosition(
+  size: Size,
+  side: Side,
+  position: { readonly x: number; readonly y: number },
+): { readonly side: Side; readonly offset: number } {
+  const [tx] = SIDE_TANGENT[side];
+  const centerX = position.x + PIN_SZ / 2;
+  const centerY = position.y + PIN_SZ / 2;
+  return {
+    side,
+    offset: tx === 1 ? centerX - size.w / 2 : centerY - size.h / 2,
+  };
+}
+
+export function fromElkNodePosition(
+  size: Size,
+  position: { readonly x: number; readonly y: number },
+): { readonly x: number; readonly y: number } {
+  return { x: position.x + size.w / 2, y: position.y + size.h / 2 };
+}
 
 function isTerminalSink(n: GNode, ctx: LayoutContext): boolean {
   return (n.kind === "object" || n.kind === "final") &&
@@ -101,12 +137,11 @@ export function actionChild(
   const controlSide = (edge: GEdge): Side => edge.from === n.id
     ? (dataOut ? crossSide : flowSides.output)
     : (dataIn ? crossSide : flowSides.input);
-  const localBox = { w: n.w, h: n.h, x: n.w / 2, y: n.h / 2 };
+  const box = localBox(n);
   const position = ({ side, index, total }: PinSlot) => {
     if (n.pinGap === undefined) return {};
-    const placement = pinPlacementForSlot(side, index, total, localBox, n.pinGap);
-    const [x, y] = anchor(localBox, side, placement.offset);
-    return { x: x - PIN_SZ / 2, y: y - PIN_SZ / 2 };
+    const placement = pinPlacementForSlot(side, index, total, box, n.pinGap);
+    return toElkPinPosition(n, placement);
   };
   return {
     ...nodeAttrs(n),
@@ -293,10 +328,10 @@ export function controlNodePorts(
   outSide: Side,
   altSide: Side,
 ): ControlNodePorts {
-  const localBox = { x: node.w / 2, y: node.h / 2, w: node.w, h: node.h };
+  const box = localBox(node);
   const vertexPort = (id: string, side: Side): ElkPort => {
     const elkSide = ELK_SIDE[side];
-    const [x, y] = anchor(localBox, side);
+    const [x, y] = anchor(box, side);
     return { id, x, y, width: 0, height: 0, layoutOptions: { "port.side": elkSide } };
   };
   const targetAssignments: PortAssignment[] = incoming.map(({ index }, i) => ({
@@ -520,18 +555,17 @@ export function applyElkPositions(
         const vertical = ctx.useLanes && ctx.rankdir === "TB";
         const centred = solitary(side) && (vertical || ctx.laneColumnOf.has(n.id));
         const sidePin = side === "LEFT" || side === "RIGHT";
-        const x = centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x;
-        const y = centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y;
-        const [tx] = SIDE_TANGENT[side];
-        const offset = tx === 1
-          ? x + PIN_SZ / 2 - n.w / 2
-          : y + PIN_SZ / 2 - n.h / 2;
-        return [[pin, { side, offset }]];
+        const pinPosition = {
+          x: centred && !sidePin ? (n.w - PIN_SZ) / 2 : port.x,
+          y: centred && sidePin ? (n.h - PIN_SZ) / 2 : port.y,
+        };
+        const placement = fromElkPinPosition(n, side, pinPosition);
+        return [[pin, placement]];
       }));
+    const position = fromElkNodePosition(n, c);
     return {
       ...n,
-      x: c.x + n.w / 2,
-      y: c.y + n.h / 2,
+      ...position,
       ...(n.kind === "action" && (slots.length > 0 || (c.ports?.length ?? 0) > 0)
         ? { pinPlacements: { in: placementsOf("in"), out: placementsOf("out") } }
         : {}),
