@@ -8,7 +8,7 @@ import {
   type ActionBody, type ActionDef, type DiagramMeta, type GNode, type GEdge, type PackageDecl,
   ACTION_W, ACTION_H, DECISION_SZ,
 } from "../types.ts";
-import { findActionDef } from "../model/project.ts";
+import { actionParameters } from "../model/project.ts";
 import type { LaneSpec } from "../layout/types.ts";
 import { buildLaneSpecs, buildNotes, withNodeDimensions } from "./graph.ts";
 import { indexBy } from "../lib/fp.ts";
@@ -24,8 +24,7 @@ const buildActionNode = (
   diagram: DiagramMeta,
   hideInPinLabels: boolean,
 ) => (a: ActionBody["actions"][number]): GNode => {
-  const parameters = (a.definition === undefined ? undefined : findActionDef(packages, a.definition))?.parameters ?? [];
-  const pins = pinConfiguration(parameters);
+  const pins = pinConfiguration(actionParameters(packages, a));
   return {
     id: a.id, label: a.label ?? displayName(a.id), stereotype: a.typeLabel ?? a.type,
     kind: "action", isHof: false,

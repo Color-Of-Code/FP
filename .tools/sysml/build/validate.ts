@@ -3,7 +3,7 @@ import type {
   SuccessionUsage,
 } from "../model/ast.ts";
 import { resolveEndpoint } from "../model/names.ts";
-import { findActionDef } from "../model/project.ts";
+import { actionParameters } from "../model/project.ts";
 import { duplicatesBy } from "../lib/fp.ts";
 import { permits } from "../model/directions.ts";
 import { classifyNamedFlows } from "./named-flows.ts";
@@ -92,16 +92,11 @@ function activityErrors(def: ActionBody, packages: readonly PackageDecl[]): stri
   const directedNodes = [...def.items, ...def.decisions, ...def.merges];
   const featureEntries = [
     ...directedNodes.map(node => [node.id, node.features ?? []] as const),
-    ...def.actions.map(action => [
-      action.id,
-      action.definition === undefined
-        ? []
-        : findActionDef(packages, action.definition)?.parameters ?? [],
-    ] as const),
+    ...def.actions.map(action => [action.id, actionParameters(packages, action)] as const),
   ];
   const namedFlows = classifyNamedFlows(def);
   const lookups: ActivityValidationLookups = {
-    features: new Map(featureEntries),
+    features: new Map<string, readonly DirectedFeature[]>(featureEntries),
     namedFlows: namedFlows.namedFlows,
     duplicateControllerIndexes: namedFlows.duplicateControllerIndexes,
   };

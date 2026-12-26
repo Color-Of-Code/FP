@@ -6,7 +6,9 @@
  * exactly one renderable definition.
  */
 
-import type { ActionBody, ActionDef, DiagramMeta, DiagramType, Model, PackageDecl, PartDef, ViewUsage } from "./ast.ts";
+import type {
+  ActionBody, ActionDef, ActionUsage, DiagramMeta, DiagramType, Model, PackageDecl, Parameter, PartDef, ViewUsage,
+} from "./ast.ts";
 import { E } from "../lib/fp.ts";
 import { qualifiedSegments } from "./names.ts";
 
@@ -37,6 +39,10 @@ function findDefinition<D extends { name: string }>(
 /** Look up a linked action definition by its qualified name. */
 export const findActionDef = (packages: readonly PackageDecl[], qualifiedName: string): ActionDef | undefined =>
   findDefinition(packages, qualifiedName, pkg => pkg.actionDefs);
+
+export function actionParameters(packages: readonly PackageDecl[], action: ActionUsage): readonly Parameter[] {
+  return action.definition === undefined ? [] : findActionDef(packages, action.definition)?.parameters ?? [];
+}
 
 const listed = (names: readonly string[]): string =>
   names.length === 0 ? "none" : `${names.length}: ${names.join(", ")}`;
