@@ -119,20 +119,22 @@ function underpassMask(pts: EdgePolyline, underpasses: readonly WireCrossing[]):
   const maskId = `wire-underpass-${requireAt(underpasses, 0).under}`;
   const margin = ARROW_DEPTH + JUMP_RADIUS + UNDERPASS_HALF_GAP;
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
   const bounds = {
-    x: Math.min(...xs) - margin, y: Math.min(...ys) - margin,
-    width: Math.max(...xs) - Math.min(...xs) + 2 * margin,
-    height: Math.max(...ys) - Math.min(...ys) + 2 * margin,
+    x: minX - margin, y: minY - margin,
+    width: maxX - minX + 2 * margin,
+    height: maxY - minY + 2 * margin,
   };
   return svgElement("mask", { id: maskId, maskUnits: "userSpaceOnUse", ...bounds }, [
     svgElement("rect", { ...bounds, fill: "white" }),
     underpasses.map(({ x, y, horizontal, bulge }) => {
-    const cx = horizontal ? x : x + bulge * JUMP_RADIUS;
-    const cy = horizontal ? y + bulge * JUMP_RADIUS : y;
+      const cx = horizontal ? x : x + bulge * JUMP_RADIUS;
+      const cy = horizontal ? y + bulge * JUMP_RADIUS : y;
       return svgElement("rect", {
-      x: cx - UNDERPASS_HALF_GAP, y: cy - UNDERPASS_HALF_GAP,
-      width: 2 * UNDERPASS_HALF_GAP, height: 2 * UNDERPASS_HALF_GAP, fill: "black",
-    });
+        x: cx - UNDERPASS_HALF_GAP, y: cy - UNDERPASS_HALF_GAP,
+        width: 2 * UNDERPASS_HALF_GAP, height: 2 * UNDERPASS_HALF_GAP, fill: "black",
+      });
     }),
   ]);
 }
