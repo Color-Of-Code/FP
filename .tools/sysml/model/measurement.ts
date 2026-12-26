@@ -18,6 +18,8 @@ export const NOTE_LINE_HEIGHT = 14;
 export const PIN_LABEL_FONT_SIZE = 8;
 export const PIN_LABEL_CHAR_WIDTH = 4.4;
 
+export const pinPitch = (gap: number): number => PIN_SZ + gap;
+
 export const pinCaptionWidth = (text: string): number =>
   Math.ceil(text.length * PIN_LABEL_CHAR_WIDTH);
 
@@ -63,7 +65,7 @@ export function measureAction(n: GNode, rankdir: LayoutDirection = "LR"): [numbe
   );
   const pinRows = Math.max(...sides.map(({ pinCount }) => pinCount));
   const pinSpan = (count: number, gap: number) =>
-    count * PIN_SZ + Math.max(0, count - 1) * gap + 12;
+    (count === 0 ? 0 : PIN_SZ + (count - 1) * pinPitch(gap)) + 12;
   const height = Math.max(
     ACTION_H,
     pinRows > 2 || (pinRows === 2 && width > baseWidth) ? 56 : ACTION_H,

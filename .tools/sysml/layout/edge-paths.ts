@@ -6,9 +6,10 @@ import { findPinAnchor, requiredPinHeight } from "./pin-geometry.ts";
 import { geometryChanges, nodeGeometry, nodeGeometryCache, type NodeGeometry } from "./node-geometry.ts";
 import { findClearRoute, pathClearsBoxes, portOn, routeBetween, type Point, type Port } from "./routing.ts";
 import {
-  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN, PIN_SZ,
+  ACTION_RX, ARROW_APPROACH, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD, isBlock, isControlNode, isNoteAttachment, isObjectFlow, PIN_PIN,
   type GNode, type LayoutDirection, type PinPlacement, type Side,
 } from "../types.ts";
+import { pinPitch } from "../model/measurement.ts";
 import type { LayoutContext } from "./context.ts";
 import type { EdgePolyline, LayoutResult, RoutedEdge } from "./types.ts";
 
@@ -95,7 +96,7 @@ function straightenHorizontalInputsOnce(
     if (nextY !== sy || nextX <= sx || sy === ty || tx - sx < Math.max(ARROW_APPROACH, labelWidth)) return result;
     if (parallelActions && (nextX !== bendX || bendY !== ty || tx <= bendX)) return result;
 
-    const pitch = PIN_SZ + PIN_PIN;
+    const pitch = pinPitch(Math.max(PIN_PIN, target.pinGap ?? 0));
     const pinOffset = sy - target.y;
     const oldOffset = inputPin.offset;
     if (Object.entries(pins.in).some(([id, pin]) => id !== input

@@ -226,10 +226,11 @@ it("rejects a resized action that would overlap a neighbouring pin", () => {
 });
 
 describe("straightening an input within unchanged action bounds", () => {
-  const setup = (caption = "") => {
+  const setup = (caption = "", pinGap?: number) => {
     const source = nodeFixture("source", { x: 20, y: 110, w: 40, h: 20 });
     const target = action("target", {
       x: 200, y: 100, w: 80, h: 100, inPins: ["top", "in", "bottom"],
+      ...(pinGap === undefined ? {} : { pinGap }),
       pinLabels: { in: new Map([["top", ""], ["in", caption], ["bottom", ""]]), out: new Map() },
       pinPlacements: {
         in: {
@@ -319,6 +320,15 @@ describe("straightening an input within unchanged action bounds", () => {
     expect(boxOf(moved)).toEqual(boxOf(target));
     expect(findPinAnchor(moved, "in", "in")?.y).toBe(110);
     expect(result.routedEdges[0]!.path).toEqual([[40, 110], [156, 110]]);
+  });
+
+  it("keeps the requested pin pitch when moving an input", () => {
+    const onePixelShort = setup("", 13);
+    const exactPitch = setup("", 12);
+
+    expect(straightenHorizontalInputs(onePixelShort.layout)).toBe(onePixelShort.layout);
+    expect(straightenHorizontalInputs(exactPitch.layout).routedEdges[0]!.path)
+      .toEqual([[40, 110], [156, 110]]);
   });
 
   it("allows another input wire to remain attached to its unchanged pin", () => {

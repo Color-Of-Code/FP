@@ -6,6 +6,7 @@
 
 import { PIN_SZ, type GNode, type LayoutDirection, type PinPlacement, type Side } from "../types.ts";
 import { defaultPinSide, pinsAndSides } from "../model/graph.ts";
+import { pinPitch } from "../model/measurement.ts";
 import {
   anchor, boxOf, SIDE_OUTWARD, SIDE_TANGENT, square, type CenteredBox, type Point, type Vec,
 } from "../lib/geometry.ts";
@@ -93,7 +94,7 @@ export function pinPlacementForSlot(
   const length = tx === 1 ? node.w : node.h;
   const along = gap === undefined
     ? (length / (total + 1)) * (index + 1)
-    : length / 2 + (index - (total - 1) / 2) * (PIN_SZ + gap);
+    : length / 2 + (index - (total - 1) / 2) * pinPitch(gap);
   return { side, offset: along - length / 2 };
 }
 
