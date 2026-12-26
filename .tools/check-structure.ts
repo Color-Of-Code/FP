@@ -9,37 +9,42 @@ const sections = new Map([
   ["Concept catalog", "ct"],
 ]);
 
-export function checkStructure(
-  pages: ReadonlyMap<string, string>,
-  exists: (file: string) => boolean = file => pages.has(file),
-): string[] {
-  const files = [...pages.keys()];
-  const chapters = files.filter(file => dirname(file) === "docs");
-  const numbers = chapters.map(file => Number(/^docs\/(\d\d)-/.exec(file)?.[1]));
-  const headings = chapters.flatMap((file, index) => {
-    const number = numbers[index];
-    const title = /^# (\d+)\. /m.exec(maskFencedCodeBlocks(pages.get(file)!));
-    if (!number || Number(title?.[1]) !== number) return [`${file}:1: chapter number mismatch`];
-    return numbers.indexOf(number) === index ? [] : [`${file}:1: duplicate chapter ${number}`];
-  });
+interface Chapter {
+  number: number;
+  content: string;
+}
 
-  const links = [...pages].flatMap(([file, content]) => {
-    const lines = maskFencedCodeBlocks(content).split("\n");
-    return lines.flatMap((line, index) =>
-      [...line.replace(/`[^`]*`/g, "").matchAll(/\]\(<?([^)\s?#>]+\.md)(?=[)>?#\s])/g)]
-        .filter(match => !/^(?:\w+:|\/\/)/.test(match[1]!))
-        .map(match => ({
-          file, line, location: `${file}:${index + 1}`,
-          target: join(dirname(file), match[1]!),
-          section: line.startsWith("|")
-            ? lines.slice(0, index).findLast(text => text.startsWith("## "))?.slice(3)
-            : undefined,
-        })),
-    );
+function checkChapters(chapters: ReadonlyMap<string, Chapter>) {
+  const byNumber = Map.groupBy(chapters, ([, chapter]) => chapter.number);
+  return [...chapters].flatMap(([file, { number, content }]) => {
+    const title = /^# (\d+)\. /m.exec(content);
+    if (!number || Number(title?.[1]) !== number) return [`${file}:1: chapter number mismatch`];
+    return byNumber.get(number)?.[0]?.[0] === file ? [] : [`${file}:1: duplicate chapter ${number}`];
   });
-  const broken = links.filter(link => !exists(link.target))
-    .map(link => `${link.location}: missing ${link.target}`);
-  const catalogues = [...sections].flatMap(([section, directory]) => {
+}
+
+function localLinks(file: string, markdown: string) {
+  const lines = markdown.split("\n");
+  // The section cursor belongs to this scan, not to the caller.
+  // eslint-disable-next-line functional/no-let
+  let section: string | undefined;
+  return lines.flatMap((line, index) => {
+    if (line.startsWith("## ")) section = line.slice(3);
+    return [...line.replace(/`[^`]*`/g, "").matchAll(/\]\(<?([^)\s?#>]+\.md)(?=[)>?#\s])/g)]
+      .flatMap(([, href]) => href === undefined || /^(?:\w+:|\/\/)/.test(href) ? [] : [{
+        file, line, location: `${file}:${index + 1}`,
+        target: join(dirname(file), href),
+        section: line.startsWith("|") ? section : undefined,
+      }]);
+  });
+}
+
+function checkCatalogues(
+  files: readonly string[],
+  links: ReturnType<typeof localLinks>,
+  chapters: ReadonlyMap<string, Chapter>,
+) {
+  return [...sections].flatMap(([section, directory]) => {
     const catalogue = directory === "ct" ? "ct/README.md" : "README.md";
     const expected = files.filter(file => dirname(file) === directory && file !== catalogue);
     const rows = links.filter(link => link.file === catalogue && link.section === section &&
@@ -51,14 +56,28 @@ export function checkStructure(
         return [`${row.location}: duplicate ${row.target}`];
       }
       if (directory === "docs" && (Number(/^\|\s*(\d+)\s*\|/.exec(row.line)?.[1]) !== index + 1 ||
-        numbers[chapters.indexOf(row.target)] !== index + 1)) {
+        chapters.get(row.target)?.number !== index + 1)) {
         return [`${row.location}: expected chapter ${index + 1}, found ${row.target}`];
       }
       return [];
     });
     return [...missing, ...errors];
   });
-  return [...headings, ...broken, ...catalogues];
+}
+
+export function checkStructure(
+  pages: ReadonlyMap<string, string>,
+  exists: (file: string) => boolean = file => pages.has(file),
+): string[] {
+  const markdown = new Map([...pages].map(([file, content]) => [file, maskFencedCodeBlocks(content)]));
+  const files = [...markdown.keys()];
+  const chapters = new Map([...markdown]
+    .filter(([file]) => dirname(file) === "docs")
+    .map(([file, content]) => [file, { number: Number(/^docs\/(\d\d)-/.exec(file)?.[1]), content }]));
+  const links = [...markdown].flatMap(([file, content]) => localLinks(file, content));
+  const broken = links.filter(link => !exists(link.target))
+    .map(link => `${link.location}: missing ${link.target}`);
+  return [...checkChapters(chapters), ...broken, ...checkCatalogues(files, links, chapters)];
 }
 
 if (import.meta.main) {
