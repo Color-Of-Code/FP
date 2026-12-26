@@ -716,24 +716,17 @@ describe("lanes", () => {
     expect(drop[0]![0]).toBeCloseTo(drop[1]![0], 5);
   });
 
-  it("starts an LR source in lane 1 on the lower border", async () => {
-    const { source, start } = await layoutCrossLaneObject("LR", "first");
-    expect(start[1]).toBeCloseTo(source.y + source.h / 2, 5);
-  });
-
-  it("starts an LR source in lane 2 on the upper border", async () => {
-    const { source, start } = await layoutCrossLaneObject("LR", "second");
-    expect(start[1]).toBeCloseTo(source.y - source.h / 2, 5);
-  });
-
-  it("starts a TB source in lane 1 on the right border", async () => {
-    const { source, start } = await layoutCrossLaneObject("TB", "first");
-    expect(start[0]).toBeCloseTo(source.x + source.w / 2, 5);
-  });
-
-  it("starts a TB source in lane 2 on the left border", async () => {
-    const { source, start } = await layoutCrossLaneObject("TB", "second");
-    expect(start[0]).toBeCloseTo(source.x - source.w / 2, 5);
+  it.each([
+    ["LR", "first", "lower", 1],
+    ["LR", "second", "upper", -1],
+    ["TB", "first", "right", 1],
+    ["TB", "second", "left", -1],
+  ] as const)("starts a %s %s-lane source on the %s border", async (direction, lane, _side, sign) => {
+    const { source, start } = await layoutCrossLaneObject(direction, lane);
+    const [coordinate, center, size] = direction === "LR"
+      ? [start[1], source.y, source.h]
+      : [start[0], source.x, source.w];
+    expect(coordinate).toBeCloseTo(center + sign * size / 2, 5);
   });
 
   // The lane rewrite used the node centre for the pin, so wires ended between

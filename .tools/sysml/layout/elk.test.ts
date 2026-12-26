@@ -335,24 +335,17 @@ describe("cross-lane ELK placement", () => {
     return runLaneElk(nodes, edges, lanes);
   }
 
-  it("uses the lower object port when the LR source is in the first lane", async () => {
-    const { source, start } = await objectToAction("LR", "first");
-    expect(start[1]).toBeCloseTo(source.y + source.h / 2 + 1, 5);
-  });
-
-  it("uses the upper object port when the LR source is in the second lane", async () => {
-    const { source, start } = await objectToAction("LR", "second");
-    expect(start[1]).toBeCloseTo(source.y - source.h / 2 - 1, 5);
-  });
-
-  it("uses the right object port when the TB source is in the first lane", async () => {
-    const { source, start } = await objectToAction("TB", "first");
-    expect(start[0]).toBeCloseTo(source.x + source.w / 2 + 1, 5);
-  });
-
-  it("uses the left object port when the TB source is in the second lane", async () => {
-    const { source, start } = await objectToAction("TB", "second");
-    expect(start[0]).toBeCloseTo(source.x - source.w / 2 - 1, 5);
+  it.each([
+    ["LR", "first", "lower", 1],
+    ["LR", "second", "upper", -1],
+    ["TB", "first", "right", 1],
+    ["TB", "second", "left", -1],
+  ] as const)("uses the %s %s-lane object's %s port", async (direction, lane, _side, sign) => {
+    const { source, start } = await objectToAction(direction, lane);
+    const [coordinate, center, size] = direction === "LR"
+      ? [start[1], source.y, source.h]
+      : [start[0], source.x, source.w];
+    expect(coordinate).toBeCloseTo(center + sign * (size / 2 + 1), 5);
   });
 
   it("places an object-fed input on the side facing its source", async () => {
