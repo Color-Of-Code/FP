@@ -3,7 +3,7 @@ import type { ElkExtendedEdge, ElkNode, ElkPoint, ElkPort } from "elkjs";
 import { indexBy, O } from "../lib/fp.ts";
 import { anchor, oppositeSide, SIDE_TANGENT } from "../lib/geometry.ts";
 import {
-  directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot, type PinSlot,
+  clockwisePinIndexes, directedPinSlots, defaultPinSide, FLOW_SIDES, pinPlacementForSlot, type PinSlot,
 } from "./pin-geometry.ts";
 import {
   isControlFlow, isControlNode, isNoteAttachment, isObjectFlow, PIN_SZ, EDGE_EDGE, EDGE_LABEL, EDGE_LABEL_CHAR_W, EDGE_LABEL_PAD,
@@ -20,17 +20,6 @@ const ELK_SIDE: Readonly<Record<Side, string>> = {
 const EDGE_LABEL_H = 14;
 const LANE_TOP = 14;
 const LANE_ROW = 74;
-
-/**
- * Position of a pin in ELK's fixed port order, which runs clockwise from the
- * top-left: top side left→right, east top→bottom, bottom right→left, west
- * bottom→top. The first pin declared on a side is the top / leftmost one.
- */
-const clockwiseRank = ({ side, index, total }: PinSlot): number =>
-  side === "UP" ? index
-  : side === "RIGHT" ? 1000 + index
-  : side === "DOWN" ? 2000 + (total - 1 - index)
-  : 3000 + (total - 1 - index);
 
 const portIdOf = (nodeId: string, side: "in" | "out", pin: string): string =>
   `${nodeId}__${side}__${pin}`;
@@ -333,10 +322,14 @@ function buildElkGraph(
   // Pre-compute edge→port assignments for decision/merge nodes, keyed by node
   // id so the per-node result can be reused when building ELK children below.
   const decMergeNodes = patchedNodes.filter(isControlNode);
-  const controlPortsByNode = new Map(decMergeNodes.map(n => {
+  const controlPortsByNode = new Map<string, ControlNodePorts>(decMergeNodes.map(n => {
     const inEdges = ctx.incomingEdges.get(n.id) ?? [];
     const outEdges = ctx.outgoingEdges.get(n.id) ?? [];
-    return [n.id, controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide)] as const;
+    const ports: readonly [string, ControlNodePorts] = [
+      n.id,
+      controlNodePorts(n, inEdges, outEdges, mergeIds, inSide, outSide, altSide),
+    ];
+    return ports;
   }));
   const controlPorts = [...controlPortsByNode.values()];
   const edgeSrcPort = new Map(controlPorts.flatMap(({ sourcePorts }) => [...sourcePorts]));
@@ -377,11 +370,8 @@ function buildElkGraph(
     // Action node — one port per pin; ELK places them and the result is
     // recorded on the node (see applyElkPositions) so the pins are drawn where
     // the wires end.
-    const slots = directedPinSlots(n, ctx.rankdir).map(slot => ({
-      slot,
-      direction: slot.direction,
-    }));
-    const clockwise = [...slots].sort((a, b) => clockwiseRank(a.slot) - clockwiseRank(b.slot));
+    const slots = directedPinSlots(n, ctx.rankdir);
+    const clockwiseIndexes = clockwisePinIndexes(slots);
     // Control-flow edges attach to zero-size ports on the top side (east side
     // in TB layouts) after any pins there, so they never land on a pin. When
     // no object flow uses the node's flow-facing side, a pure sequence keeps
@@ -408,13 +398,13 @@ function buildElkGraph(
           "port.index": String(slots.length + k),
           "port.side":  ELK_SIDE[controlSide(edges[edgeIndex]!)],
         },
-      })), ...slots.map(({ slot, direction }): ElkPort => ({
-        id: portIdOf(n.id, direction, slot.pin),
+      })), ...slots.map(slot => ({
+        id: portIdOf(n.id, slot.direction, slot.pin),
         width: PIN_SZ, height: PIN_SZ,
         ...position(slot),
         layoutOptions: {
           "port.borderOffset": String(-PIN_SZ / 2), // straddle the node border like the drawn pin
-          "port.index":        String(clockwise.findIndex(c => c.direction === direction && c.slot.pin === slot.pin)),
+          "port.index":        String(clockwiseIndexes.get(`${slot.direction}:${slot.pin}`)),
           "port.side":         ELK_SIDE[slot.side],
         },
       }))],

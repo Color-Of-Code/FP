@@ -21,7 +21,7 @@ export interface FlowSides {
   readonly nextLane: Side;
 }
 
-export const FLOW_SIDES = {
+export const FLOW_SIDES: Record<"LR" | "TB", FlowSides> = {
   LR: {
     input: "LEFT",
     output: "RIGHT",
@@ -34,7 +34,7 @@ export const FLOW_SIDES = {
     previousLane: "LEFT",
     nextLane: "RIGHT",
   },
-} as const satisfies Record<"LR" | "TB", FlowSides>;
+};
 
 export const pinCenter = (node: Box, placement: PinPlacement): Point =>
   anchor(node, placement.side, placement.offset);
@@ -137,11 +137,28 @@ export interface DirectedPinSlot extends PinSlot {
   readonly direction: PinDirection;
 }
 
+export const CLOCKWISE: readonly Side[] = ["UP", "RIGHT", "DOWN", "LEFT"];
+
+export function clockwisePinIndexes(
+  slots: readonly DirectedPinSlot[],
+): ReadonlyMap<string, number> {
+  const ordered = CLOCKWISE.flatMap(side =>
+    slots
+      .filter(slot => slot.side === side)
+      .sort((a, b) => {
+        if (side === "UP" || side === "RIGHT") return a.index - b.index;
+        return b.index - a.index;
+      }),
+  );
+  return new Map(ordered.map((slot, index) => [`${slot.direction}:${slot.pin}`, index]));
+}
+
 export function directedPinSlots(
   n: Pick<GNode, "inPins" | "outPins" | "inPinSides" | "outPinSides">,
   rankdir: "LR" | "TB" = "LR",
 ): readonly DirectedPinSlot[] {
-  return (["in", "out"] as const).flatMap(direction =>
+  const directions: readonly PinDirection[] = ["in", "out"];
+  return directions.flatMap(direction =>
     nodePinSlots(n, direction, rankdir).map(slot => ({ ...slot, direction })),
   );
 }

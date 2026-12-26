@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PIN_SZ, type GNode, type PinPlacement, type Side } from "../types.ts";
 import {
+  clockwisePinIndexes,
   defaultPinSide,
   findPinAnchor,
   nodePinSlots,
@@ -12,6 +13,8 @@ import {
   pinSlots,
   pinTip,
   requiredPinHeight,
+  type DirectedPinSlot,
+  type TextPlacement,
 } from "./pin-geometry.ts";
 import { action } from "../test-utils/graph-fixtures.ts";
 import { pinsAndSides } from "../model/graph.ts";
@@ -33,7 +36,10 @@ it("keeps pin centers within clearance without shrinking the node", () => {
 
 it("resizes around the node center without shifting side pins vertically", () => {
   const n = node();
-  const pins = [{ side: "LEFT", offset: -20 }, { side: "RIGHT", offset: 15 }] as const;
+  const pins: readonly PinPlacement[] = [
+    { side: "LEFT", offset: -20 },
+    { side: "RIGHT", offset: 15 },
+  ];
   const resized = resizeHeight(n, 100);
   const originalPinY = pins.map(pin => pinCenter(n, pin)[1]);
   const resizedPinY = pins.map(pin => pinCenter(resized, pin)[1]);
@@ -87,6 +93,44 @@ describe("pinSlots", () => {
       { pin: "b", side: "UP", index: 0, total: 1 },
       { pin: "c", side: "LEFT", index: 1, total: 2 },
     ]);
+  });
+});
+
+describe("clockwisePinIndexes", () => {
+  it("orders all four sides clockwise and reverses lower and left slots", () => {
+    const slots: readonly DirectedPinSlot[] = [
+      { pin: "up0", side: "UP", index: 0, total: 2, direction: "in" },
+      { pin: "up1", side: "UP", index: 1, total: 2, direction: "in" },
+      { pin: "right0", side: "RIGHT", index: 0, total: 2, direction: "out" },
+      { pin: "right1", side: "RIGHT", index: 1, total: 2, direction: "out" },
+      { pin: "down0", side: "DOWN", index: 0, total: 2, direction: "in" },
+      { pin: "down1", side: "DOWN", index: 1, total: 2, direction: "in" },
+      { pin: "left0", side: "LEFT", index: 0, total: 2, direction: "out" },
+      { pin: "left1", side: "LEFT", index: 1, total: 2, direction: "out" },
+    ];
+
+    expect(Object.fromEntries(clockwisePinIndexes(slots))).toEqual({
+      "in:up0": 0,
+      "in:up1": 1,
+      "out:right0": 2,
+      "out:right1": 3,
+      "in:down1": 4,
+      "in:down0": 5,
+      "out:left1": 6,
+      "out:left0": 7,
+    });
+  });
+
+  it("keeps same-named input and output pins in stable declaration order", () => {
+    const slots: readonly DirectedPinSlot[] = [
+      { pin: "_", side: "UP", index: 0, total: 1, direction: "in" },
+      { pin: "_", side: "UP", index: 0, total: 1, direction: "out" },
+    ];
+
+    expect(Object.fromEntries(clockwisePinIndexes(slots))).toEqual({
+      "in:_": 0,
+      "out:_": 1,
+    });
   });
 });
 
@@ -183,12 +227,13 @@ describe("nodePinSlots", () => {
 });
 
 describe("pinCaptionPlacement", () => {
-  it.each([
+  const cases: readonly (readonly [PinPlacement, Omit<TextPlacement, "text">])[] = [
     [{ side: "UP", offset: -20 }, { origin: [88, 164], alignment: "start", baseline: "alphabetic" }],
     [{ side: "DOWN", offset: 20 }, { origin: [128, 236], alignment: "start", baseline: "hanging" }],
     [{ side: "LEFT", offset: -20 }, { origin: [66, 180], alignment: "start", baseline: "middle" }],
     [{ side: "RIGHT", offset: 20 }, { origin: [134, 220], alignment: "end", baseline: "middle" }],
-  ] as const)("preserves the %s label coordinates", (placement, expected) => {
+  ];
+  it.each(cases)("preserves the %s label coordinates", (placement, expected) => {
     const caption = pinCaptionPlacement(pinBox(geometryNode, placement), placement.side, "caption");
     expect(caption).toEqual({ text: "caption", ...expected });
   });
@@ -259,12 +304,13 @@ describe("findPinAnchor", () => {
 describe("pinPlacementForSlot", () => {
   const nodeSize = { w: 80, h: 60 };
 
-  it.each([
+  const cases: readonly (readonly [Side, PinPlacement])[] = [
     ["UP", { side: "UP", offset: 0 }],
     ["DOWN", { side: "DOWN", offset: 0 }],
     ["LEFT", { side: "LEFT", offset: 0 }],
     ["RIGHT", { side: "RIGHT", offset: 0 }],
-  ] as const)("centres a lone %s pin", (side, expected) => {
+  ];
+  it.each(cases)("centres a lone %s pin", (side, expected) => {
     const placement = pinPlacementForSlot(side, 0, 1, nodeSize);
     expect(placement).toEqual(expected);
   });
