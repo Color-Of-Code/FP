@@ -73,8 +73,8 @@ newtype Cont r a = Cont { runCont :: (a -> r) -> r }
 ```
 
 `>>=` sequences continuations automatically, so `do`-notation in `Cont` reads like direct style
-while running in CPS under the hood. See the [Cont monad catalogue page](../monads/cont.md) for
-type, bind semantics, and full examples.
+while running in CPS under the hood. See the [Cont monad catalogue page](monads/cont.md) for type,
+bind semantics, and full examples.
 
 ## Laws
 
@@ -327,4 +327,4 @@ func main() {
 
 - [17. Traversable](./17-traversable.md) — effectful mapping; Cont is the "universal effect"
 - [19. Monad](./19-monad.md) — Cont is a monad; CPS is the bridge from functions to monads
-- [Cont monad](../monads/cont.md) — type, bind mechanics, `callCC`, `reset`/`shift` with examples
+- [Cont monad](monads/cont.md) — type, bind mechanics, `callCC`, `reset`/`shift` with examples

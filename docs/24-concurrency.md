@@ -72,7 +72,7 @@ atomically $ do
     transfer accountB accountC 50
 ```
 
-See [STM in the monad catalogue](../monads/stm.md) for the full API.
+See [STM in the monad catalogue](monads/stm.md) for the full API.
 
 ## Async tasks and structured concurrency
 
@@ -512,6 +512,6 @@ func main() {
 
 ## See also
 
-- [../monads/stm.md](../monads/stm.md) — STM monad in detail: `TVar`, `retry`, `orElse`
+- [monads/stm.md](monads/stm.md) — STM monad in detail: `TVar`, `retry`, `orElse`
 - [19. Monad](./19-monad.md) — `IO` and `STM` are monads; `>>=` sequences concurrent actions
 - [22. Composing Effects](./22-effects.md) — how effects stacks interact with concurrency

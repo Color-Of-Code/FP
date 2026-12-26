@@ -263,5 +263,5 @@ conversions between representationally equal types.
 
 - [7. Algebraic Data Types](./07-adt.md) — newtype is a degenerate product type (one field)
 - [9. Type Classes](./09-type-classes.md) — newtypes unlock multiple instances per underlying type
-- [10. Semigroup & Monoid](./10-semigroup-monoid.md) — `Sum` and `Product` are the canonical newtype
+- [11. Semigroup & Monoid](./11-semigroup-monoid.md) — `Sum` and `Product` are the canonical newtype
   example
