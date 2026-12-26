@@ -3,8 +3,8 @@
  *
  * For every *.sysml source under docs/ this test renders the model and
  * compares the result against the committed *.svg sibling using vitest's
- * `toMatchFileSnapshot`.  Any rendering change therefore produces a
- * reviewable git diff in CI.
+ * `toMatchFileSnapshot`. The geometry audit also checks the serialized
+ * wires and shapes independently of the snapshot comparison.
  *
  * Update snapshots after intentional changes with:
  *   npx vitest run -u

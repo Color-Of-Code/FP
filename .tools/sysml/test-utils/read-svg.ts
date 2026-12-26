@@ -1,6 +1,6 @@
 import { JSDOM } from "jsdom";
 import type { Point } from "../lib/geometry.ts";
-import { requireAt } from "../lib/fp.ts";
+import { adjacentPairs, requireAt } from "../lib/fp.ts";
 
 const { DOMParser } = new JSDOM().window;
 const svgParser = new DOMParser();
@@ -31,7 +31,7 @@ export function attribute(element: Element, name: string): string {
   return value;
 }
 
-export function readNumber(value: string, description: string): number {
+function readNumber(value: string, description: string): number {
   const number = Number(value);
   if (!NUMBER.test(value) || !Number.isFinite(number)) {
     throw new Error(`Invalid ${description}: expected a finite number, received ${JSON.stringify(value)}`);
@@ -56,6 +56,8 @@ export type WireCommand =
   | { readonly kind: "M" | "L"; readonly end: Point }
   | { readonly kind: "Q"; readonly control: Point; readonly end: Point }
   | { readonly kind: "A"; readonly radius: Point; readonly sweep: 0 | 1; readonly end: Point };
+
+type WirePath = readonly [WireCommand, WireCommand, ...WireCommand[]];
 
 const COMMAND_ARITY = { M: 2, L: 2, Q: 4, A: 7 };
 
@@ -82,12 +84,81 @@ function readCommand(command: string): WireCommand {
 }
 
 /** Read only the absolute commands emitted for wires, not arbitrary SVG paths. */
-export function readWirePath(element: Element): WireCommand[] {
+export function readWirePath(element: Element): WirePath {
   const d = attribute(element, "d").trim();
-  const commands = d.split(/(?=[MLQA])/).map(readCommand);
-  const [start, ...steps] = commands;
-  if (start?.kind !== "M" || steps.length === 0 || steps.some(step => step.kind === "M")) {
+  // e/E can be part of a coordinate's exponent.
+  const commands = d.split(/(?=[a-df-z])/i).map(readCommand);
+  const [start, first, ...rest] = commands;
+  if (start?.kind !== "M" || !first || first.kind === "M" || rest.some(step => step.kind === "M")) {
     throw new Error(`Invalid wire path ${JSON.stringify(d)}: expected one move followed by drawing commands`);
   }
-  return commands;
+  return [start, first, ...rest];
+}
+
+function jumpApex([sx, sy]: Point, jump: Extract<WireCommand, { kind: "A" }>): Point {
+  const [x, y] = jump.end;
+  const [rx, ry] = jump.radius;
+  const sweep = jump.sweep ? 1 : -1;
+  if (sy === y && sx !== x) return [(sx + x) / 2, sy + Math.sign(sx - x) * sweep * ry];
+  if (sx === x && sy !== y) return [sx + Math.sign(y - sy) * sweep * rx, (sy + y) / 2];
+  throw new Error(`Expected an axis-aligned wire jump from ${sx},${sy} to ${x},${y}`);
+}
+
+type WireVertices = readonly [Point, Point, ...Point[]];
+
+/** Include rounded corners and jump apices when inspecting a wire's extent. */
+export function wireVertices(path: WirePath): WireVertices {
+  const vertices = adjacentPairs(path).flatMap(([previous, command]) => {
+    if (command.kind === "Q") return [command.control, command.end];
+    if (command.kind === "A") return [jumpApex(previous.end, command), command.end];
+    return [command.end];
+  });
+  return [path[0].end, requireAt(vertices, 0), ...vertices.slice(1)];
+}
+
+export type Shape =
+  | { readonly kind: "rect"; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly pin: boolean }
+  | { readonly kind: "poly"; readonly pts: readonly Point[] }
+  | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number };
+
+export interface Wire {
+  readonly pts: WireVertices;
+  readonly hasArrow: boolean;
+}
+
+export interface DiagramGeometry {
+  readonly shapes: readonly Shape[];
+  readonly wires: readonly Wire[];
+}
+
+function readPolygon(element: Element): Shape {
+  const points = attribute(element, "points").trim().split(/\s+/);
+  if (points.length < 3) throw new Error("Expected at least three points on <polygon>");
+  const pts = points.map((point): Point => {
+    const [x, y, ...rest] = point.split(",");
+    if (x === undefined || y === undefined || rest.length > 0) throw new Error(`Invalid polygon point ${point}`);
+    return [readNumber(x, "polygon x"), readNumber(y, "polygon y")];
+  });
+  return { kind: "poly", pts };
+}
+
+/** Read diagram-local geometry; outer frame, lane, and mask elements are decorations. */
+export function readDiagramGeometry(source: string): DiagramGeometry {
+  const svg = readSvg(source);
+  const rects = Array.from(svg.querySelectorAll(".action-node > rect, .object-node > rect, .pin > rect, .port > rect"),
+    (element): Shape => ({ kind: "rect", ...readRect(element), pin: element.matches(".pin > rect, .port > rect") }));
+  const polygons = Array.from(svg.querySelectorAll(".decision-node > polygon, .merge-node > polygon, .note-node > polygon"),
+    readPolygon);
+  const circles = Array.from(svg.querySelectorAll(".initial-node > circle, .final-node > circle"),
+    (element): Shape => ({
+      kind: "circle",
+      cx: numberAttribute(element, "cx"),
+      cy: numberAttribute(element, "cy"),
+      r: numberAttribute(element, "r"),
+    }));
+  const wires = Array.from(svg.querySelectorAll("g.edge"), (edge, index): Wire => {
+    const path = exactlyOne(childrenOf(edge, "path"), `path in edge ${index + 1}`);
+    return { pts: wireVertices(readWirePath(path)), hasArrow: path.hasAttribute("marker-end") };
+  });
+  return { shapes: [...rects, ...polygons, ...circles], wires };
 }

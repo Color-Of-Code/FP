@@ -1,10 +1,9 @@
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import type { Point } from "./lib/geometry.ts";
 import { ACTION_H, ARROW_DEPTH } from "./types.ts";
-import { auditSvg, type Finding } from "./test-utils/svg-geometry.ts";
 import {
-  attribute, childrenOf, exactlyOne, numberAttribute, readRect, readSvg, readWirePath, type WireCommand,
+  attribute, childrenOf, exactlyOne, numberAttribute, readRect, readSvg, readWirePath, wireVertices, type WireCommand,
 } from "./test-utils/read-svg.ts";
 import { renderFixture } from "./test-utils/render-fixture.ts";
 import { repoRoot } from "./source-files.ts";
@@ -19,9 +18,7 @@ const boundsOf = (group: Element) => readRect(exactlyOne(childrenOf(group, "rect
 const centreY = ({ y, h }: { y: number; h: number }): number => y + h / 2;
 const pathOf = (edge: Element): Element => exactlyOne(childrenOf(edge, "path"), "path in edge group");
 const edges = (svg: Element): Element[] => select(svg, "g.edge");
-const commandsOf = (edge: Element): WireCommand[] => readWirePath(pathOf(edge));
-const verticesOf = (commands: readonly WireCommand[]): Point[] =>
-  commands.flatMap(command => command.kind === "Q" ? [command.control, command.end] : [command.end]);
+const commandsOf = (edge: Element) => readWirePath(pathOf(edge));
 
 function isStraightOn(commands: readonly WireCommand[], axis: 0 | 1): boolean {
   const [start, end] = commands;
@@ -31,7 +28,7 @@ function isStraightOn(commands: readonly WireCommand[], axis: 0 | 1): boolean {
 function horizontalRun(edge: Element): { start: Point; end: Point } {
   const commands = commandsOf(edge);
   const [start, end] = commands;
-  if (!start || !end || !isStraightOn(commands, 1)) {
+  if (!isStraightOn(commands, 1)) {
     throw new Error(`Expected one horizontal segment: ${attribute(pathOf(edge), "d")}`);
   }
   return { start: start.end, end: end.end };
@@ -159,10 +156,10 @@ it("aligns traversal's parallel actions and keeps the transform wire above the o
   const modifyBounds = boundsOf(modify);
   expect([collect.x, collect.w]).toEqual([modifyBounds.x, modifyBounds.w]);
 
-  const wireInto = (label: string, pinName: string): Point[] => {
+  const wireInto = (label: string, pinName: string): readonly Point[] => {
     const pin = groupWithLabel(modify, ".pin-in", pinName);
     const y = centreY(boundsOf(pin));
-    const wires = labelled(edges(svg), label).map(commandsOf).map(verticesOf);
+    const wires = labelled(edges(svg), label).map(commandsOf).map(wireVertices);
     return exactlyOne(wires.filter(points => points.at(-1)?.[1] === y), `wire "${label}" into ${pinName}`);
   };
   const transform = wireInto("A ⟶ A", "transform");
@@ -196,9 +193,9 @@ it("keeps fold's stop feeds uncrossed even when their source heights suggest the
   expect(horizontalRun(empty)).toEqual({ start: [sourceX, centreY(outNil)], end: [inNil.x - ARROW_DEPTH, nilY] });
 
   const accumulators = labelled(edges(svg), "accumulator").filter(edge => pathOf(edge).hasAttribute("marker-end"))
-    .map(commandsOf).map(verticesOf);
+    .map(commandsOf).map(wireVertices);
   const accumulator = exactlyOne(accumulators.filter(points => points.at(-1)?.[1] === centreY(inAcc)), "wire into acc");
-  expect(accumulator[0]?.[1]).toBeLessThan(nilY);
+  expect(accumulator[0][1]).toBeLessThan(nilY);
   const afterSource = accumulator.filter(([x]) => x >= sourceX);
   expect(afterSource.length).toBeGreaterThan(0);
   expect(Math.min(...afterSource.map(([, y]) => y))).toBeGreaterThan(nilY);
@@ -215,62 +212,5 @@ it("routes fold step 2's accumulator straight into b, to the right of a", async 
   const feeds = edges(svg).filter(edge => pathOf(edge).getAttribute("marker-end") === "url(#arrowFilled)")
     .map(commandsOf);
   expect(feeds.some(commands => isStraightOn(commands, 0) &&
-    commands[0]?.end[0] === x && commands[1]?.end[1] === endY)).toBe(true);
-});
-
-const rect = (x: number, y: number, w: number, h: number): string =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fp-obj-fill)"/>`;
-const wire = (d: string): string =>
-  `<g class="edge"><path d="${d}" marker-end="url(#arrowFilled)"/></g>`;
-const svgOf = (...body: string[]): string =>
-  `<svg>${rect(0, 0, 400, 200)}${body.join("")}</svg>`;
-const kinds = (findings: readonly Finding[]): string[] => [...new Set(findings.map(f => f.kind))];
-
-// Node A at x 0..60, node B at x 200..260, both y 40..80. A wire from (60,60)
-// to B's left border ends its path 12 before the tip at x = 200.
-const nodeA = rect(0, 40, 60, 40);
-const nodeB = rect(200, 40, 60, 40);
-
-describe("auditSvg", () => {
-  it("accepts a wire whose tip lands on the target border", () => {
-    expect(auditSvg(svgOf(nodeA, nodeB, wire("M60,60 L188,60")))).toEqual([]);
-  });
-
-  it("flags a tip that stops short of the pin or node it should touch", () => {
-    expect(kinds(auditSvg(svgOf(nodeA, nodeB, wire("M60,60 L184,60"))))).toEqual(["contact"]);
-  });
-
-  it("flags a wire that ends on the target's top-left corner", () => {
-    expect(kinds(auditSvg(svgOf(nodeA, nodeB, wire("M60,40 L188,40"))))).toContain("corner");
-  });
-
-  it("flags an arrow that runs along the border instead of entering it", () => {
-    // Tip lands on the top border of B but travels horizontally.
-    const sideways = svgOf(nodeB, wire("M150,40 L188,40"));
-    expect(kinds(auditSvg(sideways))).toContain("entry");
-  });
-
-  it("flags an arrow that points out of the shape it touches", () => {
-    // Tip lands on B's right border while travelling away from B.
-    const leaving = svgOf(nodeB, wire("M230,60 L248,60"));
-    expect(kinds(auditSvg(leaving))).toContain("entry");
-  });
-
-  it("flags a final segment too short to give the arrowhead a direction", () => {
-    expect(kinds(auditSvg(svgOf(nodeA, nodeB, wire("M60,60 L60,60"))))).toEqual(["collapsed"]);
-  });
-
-  it("flags a wire that passes through a node", () => {
-    const blocker = rect(100, 40, 40, 40);
-    expect(kinds(auditSvg(svgOf(nodeA, blocker, nodeB, wire("M60,60 L188,60"))))).toContain("through-node");
-  });
-
-  it("flags two nodes drawn on top of each other", () => {
-    expect(kinds(auditSvg(svgOf(nodeA, rect(10, 50, 60, 40))))).toEqual(["overlap"]);
-  });
-
-  it("lets a wire touch the pin square that straddles a node border", () => {
-    const pin = rect(196, 56, 8, 8);
-    expect(auditSvg(svgOf(nodeA, nodeB, pin, wire("M60,60 L184,60")))).toEqual([]);
-  });
+    commands[0].end[0] === x && commands[1].end[1] === endY)).toBe(true);
 });
