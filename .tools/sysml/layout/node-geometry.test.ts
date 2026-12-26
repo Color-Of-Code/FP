@@ -183,6 +183,17 @@ describe("geometry changes", () => {
     expect(geometryChanges(previous, hidden).changedPins).toEqual([]);
   });
 
+  it("does not report a removed pin as a new obstacle", () => {
+    const previous = nodeGeometry(node);
+    const proposed = nodeGeometry({ ...node, inPins: [] });
+
+    expect(geometryChanges(previous, proposed)).toEqual({
+      bodyChanged: false,
+      changedPins: [],
+      changedBounds: [],
+    });
+  });
+
   it("includes the bounds and caption of a new pin", () => {
     const proposed = nodeGeometry({
       ...node,

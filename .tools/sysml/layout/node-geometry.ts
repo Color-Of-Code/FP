@@ -74,17 +74,21 @@ export interface GeometryChanges {
 const sameBounds = (a: Bounds, b: Bounds): boolean =>
   a.x0 === b.x0 && a.y0 === b.y0 && a.x1 === b.x1 && a.y1 === b.y1;
 
+function changedPinBounds(previous: PinGeometry | undefined, proposed: PinGeometry): readonly Bounds[] {
+  const bounds = boxOf(proposed.box);
+  const caption = proposed.caption?.bounds;
+  return [
+    ...(previous && sameBounds(bounds, boxOf(previous.box)) ? [] : [bounds]),
+    ...(caption && (!previous?.caption || !sameBounds(caption, previous.caption.bounds)) ? [caption] : []),
+  ];
+}
+
 /** Changed pin bounds include their captions; removed geometry cannot cause new collisions. */
 export function geometryChanges(previous: NodeGeometry, proposed: NodeGeometry): GeometryChanges {
   const bodyChanged = !sameBounds(previous.body, proposed.body);
   const changedPins = proposed.pins.flatMap(pin => {
     const old = previous.pins.find(p => p.direction === pin.direction && p.name === pin.name);
-    const bounds = boxOf(pin.box);
-    const caption = pin.caption?.bounds;
-    return [
-      ...(old && sameBounds(bounds, boxOf(old.box)) ? [] : [bounds]),
-      ...(caption && (!old?.caption || !sameBounds(caption, old.caption.bounds)) ? [caption] : []),
-    ];
+    return changedPinBounds(old, pin);
   });
   return { bodyChanged, changedPins, changedBounds: bodyChanged ? proposed.visible : changedPins };
 }
