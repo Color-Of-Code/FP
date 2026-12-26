@@ -14,9 +14,12 @@ import { objectFlowsAt, type LayoutContext } from "./context.ts";
 import { runElk } from "./elk.ts";
 import type { PlacementCandidate } from "./types.ts";
 
-export interface PlacementAttempt {
+interface PlacementProposal {
   nodes: readonly GNode[];
   widths: ReadonlyMap<string, number>;
+}
+
+export interface PlacementAttempt extends PlacementProposal {
   result: PlacementCandidate;
 }
 
@@ -187,65 +190,90 @@ export function inputOrders(
   });
 }
 
-/** Try pin orders and column widths based on the first ELK placement. */
+function prepareBaselinePins(
+  sizedNodes: readonly GNode[],
+  positioned: readonly GNode[],
+  ctx: LayoutContext,
+  orderIbdPins: boolean,
+) {
+  const parallel = ctx.rankdir === "LR" ? parallelActionLayout(positioned, ctx) : [];
+  const branches = indexBy(parallel, branch => branch.id);
+  const outputs = orderIbdPins ? outputOrders(positioned, ctx) : new Map<string, string[]>();
+  const nodes = sizedNodes.map(node => ({
+    ...node,
+    inPins: branches.get(node.id)?.inPins ?? node.inPins,
+    outPins: outputs.get(node.id) ?? node.outPins,
+  }));
+  return {
+    proposal: { nodes, widths: new Map(parallel.map(branch => [branch.id, branch.width] as const)) },
+    needsRelayout: outputs.size > 0 || parallel.some(branch => branch.changed),
+    parallelActions: new Set(branches.keys()),
+  };
+}
+
+function proposeColumnAlignment(
+  baseline: PlacementAttempt,
+  initialNodes: readonly GNode[],
+): PlacementProposal | undefined {
+  const columns = columnWidths(initialNodes);
+  if (columns.size === 0) return undefined;
+
+  const widths = new Map([
+    ...baseline.widths,
+    ...Array.from(columns, ([id, width]) => [id, Math.max(width, baseline.widths.get(id) ?? 0)] as const),
+  ]);
+  const nodes = baseline.nodes.map(node => {
+    const width = columns.get(node.id);
+    return node.kind === "object" && width !== undefined ? { ...node, w: width } : node;
+  });
+  return { nodes, widths };
+}
+
+function proposeInputOrder(baseline: PlacementAttempt, ctx: LayoutContext): PlacementProposal | undefined {
+  const orders = inputOrders(baseline.result.positioned, ctx, ctx.rankdir);
+  if (orders.size === 0) return undefined;
+  return {
+    nodes: baseline.nodes.map(node => ({ ...node, inPins: orders.get(node.id) ?? node.inPins })),
+    widths: baseline.widths,
+  };
+}
+
+/** Establish baseline pin orders, then keep only improvements from optional ELK retries. */
 export async function optimizePlacement(
   sizedNodes: readonly GNode[],
   edges: readonly GEdge[],
   ctx: LayoutContext,
 ) {
-  const first = await runElk(sizedNodes, edges, ctx);
-  if (ctx.useLanes) return { ...first, parallelActions: new Set<string>() };
+  const initial = await runElk(sizedNodes, edges, ctx);
+  if (ctx.useLanes) return { ...initial, parallelActions: new Set<string>() };
 
+  const place = async (proposal: PlacementProposal): Promise<PlacementAttempt> => ({
+    ...proposal,
+    result: await runElk(proposal.nodes, edges, ctx, proposal.widths),
+  });
   const tryPlacement = async (
     baseline: PlacementAttempt,
-    proposal: Omit<PlacementAttempt, "result"> | undefined,
+    proposal: PlacementProposal | undefined,
     accepts: (baseline: PlacementAttempt, candidate: PlacementAttempt) => boolean,
-  ): Promise<PlacementAttempt> => {
-    if (!proposal) return baseline;
-    const result = await runElk(proposal.nodes, edges, ctx, proposal.widths);
-    return keepBaselineUnlessAccepted(baseline, { ...proposal, result }, accepts);
-  };
+  ): Promise<PlacementAttempt> => proposal
+    ? keepBaselineUnlessAccepted(baseline, await place(proposal), accepts)
+    : baseline;
 
-  const { rankdir } = ctx;
-  const parallel = rankdir === "LR"
-    ? parallelActionLayout(first.positioned, ctx)
-    : [];
-  const byId = indexBy(parallel, branch => branch.id);
-  const canOrderIbdPins = rankdir === "LR" && sizedNodes.some(n => n.boundaryPort);
-  const outputs = canOrderIbdPins
-    ? outputOrders(first.positioned, ctx)
-    : new Map<string, string[]>();
-  const orderedNodes = sizedNodes.map(n => ({
-    ...n, inPins: byId.get(n.id)?.inPins ?? n.inPins, outPins: outputs.get(n.id) ?? n.outPins,
-  }));
-  const parallelWidths = new Map(parallel.map(branch => [branch.id, branch.width] as const));
-  const unaligned = {
-    nodes: orderedNodes,
-    widths: parallelWidths,
-    result: outputs.size > 0 || parallel.some(branch => branch.changed)
-      ? await runElk(orderedNodes, edges, ctx, parallelWidths) : first,
-  };
-  const columns = rankdir === "LR" ? columnWidths(first.positioned) : new Map<string, number>();
-  const widths = new Map([
-    ...parallelWidths,
-    ...[...columns].map(([id, width]) => [id, Math.max(width, parallelWidths.get(id) ?? 0)] as const),
-  ]);
-  const widened = orderedNodes.map(n => n.kind === "object" && columns.has(n.id) ? { ...n, w: columns.get(n.id) ?? n.w } : n);
-  const alignedProposal = columns.size > 0 ? { nodes: widened, widths } : undefined;
-  const baseline = await tryPlacement(unaligned, alignedProposal, withinWidthAllowance);
-  const inputs = canOrderIbdPins || rankdir === "TB"
-    ? inputOrders(baseline.result.positioned, ctx, rankdir)
-    : new Map<string, string[]>();
-  const reorderedProposal = inputs.size > 0
-    ? {
-      nodes: baseline.nodes.map(n => ({ ...n, inPins: inputs.get(n.id) ?? n.inPins })),
-      widths: baseline.widths,
-    }
-    : undefined;
-  const chosen = await tryPlacement(baseline, reorderedProposal, reducesRouteCrossings);
-  const higherOrder = higherOrderProposal(chosen, edges, ctx);
-  const aligned = higherOrder
-    ? await tryPlacement(chosen, higherOrder, (_, candidate) => acceptsHigherOrderPlacement(higherOrder, candidate))
-    : chosen;
-  return { ...aligned.result, parallelActions: new Set(byId.keys()) };
+  const horizontal = ctx.rankdir === "LR";
+  const orderIbdPins = horizontal && sizedNodes.some(node => node.boundaryPort);
+  const { proposal, needsRelayout, parallelActions } =
+    prepareBaselinePins(sizedNodes, initial.positioned, ctx, orderIbdPins);
+  const baseline = needsRelayout ? await place(proposal) : { ...proposal, result: initial };
+
+  const columns = horizontal ? proposeColumnAlignment(baseline, initial.positioned) : undefined;
+  const aligned = await tryPlacement(baseline, columns, withinWidthAllowance);
+
+  const inputs = orderIbdPins || !horizontal ? proposeInputOrder(aligned, ctx) : undefined;
+  const reordered = await tryPlacement(aligned, inputs, reducesRouteCrossings);
+
+  const higherOrder = higherOrderProposal(reordered, edges, ctx);
+  const fitted = higherOrder
+    ? await tryPlacement(reordered, higherOrder, (_, candidate) => acceptsHigherOrderPlacement(higherOrder, candidate))
+    : reordered;
+  return { ...fitted.result, parallelActions };
 }

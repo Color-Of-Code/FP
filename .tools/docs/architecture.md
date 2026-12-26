@@ -172,11 +172,11 @@ Detailed table in [tooling spec](../../specs/tooling.md).
 - Each `RoutedEdge` keeps the graph edge and its polyline together through route adjustments,
   coordinate shifts, crossing detection, and rendering. Edges remain in input order; an empty path
   draws nothing.
-- [placement.ts](../sysml/layout/placement.ts) considers pin order, column widths, and eligible
-  higher-order call alignment. It accepts candidate placements according to width, crossing, or
-  straightness criteria. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and computes
-  lane and canvas bounds. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes after
-  placement.
+- [placement.ts](../sysml/layout/placement.ts) sets baseline pin orders, then tries column alignment
+  within the width allowance, input pin reordering that reduces crossings, and higher-order fitting
+  that straightens the wires. [lanes.ts](../sysml/layout/lanes.ts) positions lane members and
+  computes lane and canvas bounds. [edge-paths.ts](../sysml/layout/edge-paths.ts) adjusts routes
+  after placement.
 - **Lane routing.** Lane layouts use ELK's `INTERACTIVE` placement with `mergeEdges = false`.
   Cross-lane object flows use facing pin sides appropriate to the layout direction. After lane
   members move, eligible edges are rerouted to their actual attachment points.

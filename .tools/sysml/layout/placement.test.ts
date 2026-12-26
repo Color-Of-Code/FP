@@ -308,7 +308,7 @@ it("retries with the unaligned nodes and widths when rejected columns would wide
   );
 });
 
-it("does not call ELK again when neither retry has a proposal", async () => {
+it("does not call ELK again when no placement stage has a proposal", async () => {
   const nodes = [node("single", {})];
   const ctx = buildContext(nodes, [], "LR", []);
   const first: PlacementCandidate = { width: 100, positioned: nodes, routedEdges: [] };
